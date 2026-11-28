@@ -1,0 +1,224 @@
+import { Check, FileText, Mail, Search, Store } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
+
+type PositionStatement = {
+  amount?: string;
+  text: string;
+  tone: "neutral" | "cobalt" | "orange" | "warning";
+};
+
+const positionStatements: PositionStatement[] = [
+  { text: "The provider-reported $42,800 should not be treated as fully recovered.", tone: "neutral" },
+  { amount: "$31,400", text: "is supported as paid and reconciled.", tone: "cobalt" },
+  { amount: "$3,600", text: "was later offset.", tone: "warning" },
+  { amount: "$4,200", text: "was approved, but payment is not yet verified.", tone: "orange" },
+  { amount: "$2,100", text: "remains incomplete because required evidence is missing.", tone: "neutral" },
+  { amount: "$1,500", text: "does not currently support further action.", tone: "warning" },
+  { text: "The remaining unresolved position is $6,300.", tone: "warning" },
+];
+
+const statementStyles = {
+  neutral: { border: "#E1E1E1", background: "#FCFCFC", dot: "#858787", text: "#4D4F50" },
+  cobalt: { border: "#BBD8F2", background: "#F8FBFE", dot: "#0B74DE", text: "#315F89" },
+  orange: { border: "#EBD1AE", background: "#FFFBF5", dot: "#C97823", text: "#8D612F" },
+  warning: { border: "#E5CACA", background: "#FFF9F9", dot: "#A45757", text: "#8B5555" },
+};
+
+const confidenceRows = [
+  { label: "Position", value: "Supported with unresolved items", tone: "cobalt" },
+  { label: "Evidence completeness", value: "Partial", tone: "orange" },
+  { label: "Further action", value: "Justified for defined items", tone: "indigo" },
+  { label: "Closure", value: "Not complete", tone: "warning" },
+] as const;
+
+const confidenceStyles = {
+  cobalt: { border: "#C9DFF2", background: "#F8FBFE", dot: "#0B74DE", value: "#315F89" },
+  orange: { border: "#EBD1AE", background: "#FFFBF5", dot: "#C97823", value: "#8D612F" },
+  indigo: { border: "#D4D6F0", background: "#FAFAFF", dot: "#5A61B9", value: "#5159A1" },
+  warning: { border: "#E5CACA", background: "#FFF9F9", dot: "#A45757", value: "#8B5555" },
+};
+
+function Navbar() {
+  return (
+    <header className="flex h-[68px] items-center justify-between border-b border-[#E1E1E1] bg-white px-5 sm:px-7 lg:px-9">
+      <div className="flex items-center gap-3">
+        <div className="flex h-8 w-8 items-center justify-center rounded-[3px] bg-[#18191A] text-[12px] font-semibold text-white">M</div>
+        <span className="brand-wordmark text-[17px] text-[#18191A]">Margin</span>
+      </div>
+      <div className="flex items-center gap-4 sm:gap-6">
+        <div className="hidden h-9 w-[clamp(180px,26vw,330px)] items-center gap-2 rounded-[8px] border border-[#DEDEDE] bg-[#FAFAFA] px-3 sm:flex">
+          <Search className="h-4 w-4 text-[#858787]" strokeWidth={1.65} />
+          <span className="h-3 w-px bg-[#E6E6E6]" />
+        </div>
+        <Store className="h-[18px] w-[18px] text-[#5E6061]" strokeWidth={1.7} />
+        <div className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#D8D8D8] bg-white text-[#272829]">
+          <Mail className="h-[18px] w-[18px]" strokeWidth={1.7} />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function ConclusionHeader({ complete, reducedMotion }: { complete: boolean; reducedMotion: boolean }) {
+  return (
+    <div className="border-b border-[#E4E4E4] pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-[11px] text-[#969797]">Plain-language conclusion</p>
+          <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">The financial position is written in plain language</h1>
+        </div>
+        <motion.div
+          animate={complete ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#F4F4F4", color: "#77797A", borderColor: "#E5E5E5" }}
+          transition={{ duration: reducedMotion ? 0 : 0.35 }}
+          className="rounded-full border px-3 py-1.5 text-[11px]"
+        >
+          {complete ? "Position established" : "Writing position"}
+        </motion.div>
+      </div>
+      <p className="mt-3 max-w-[720px] text-[12px] leading-5 text-[#77797A]">The answer is stated directly so it can be carried into finance, leadership, operations, or a provider conversation.</p>
+    </div>
+  );
+}
+
+function StatementRow({ statement, index, visibleCount, reducedMotion }: { statement: PositionStatement; index: number; visibleCount: number; reducedMotion: boolean }) {
+  const visible = index < visibleCount;
+  const focused = index === visibleCount - 1 && visibleCount < positionStatements.length;
+  const styles = statementStyles[statement.tone];
+
+  return (
+    <AnimatePresence initial={!reducedMotion}>
+      {visible ? (
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: 9 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -5 }}
+          transition={{ duration: reducedMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
+          style={{ borderColor: focused ? "#AFC9DE" : styles.border, backgroundColor: focused ? "#FFFFFF" : styles.background }}
+          className="rounded-[7px] border px-4 py-3"
+        >
+          <div className="flex items-start gap-3">
+            <motion.span
+              animate={{ scale: focused ? [1, 1.25, 1] : 1, backgroundColor: styles.dot }}
+              transition={{ duration: focused && !reducedMotion ? 0.65 : 0.2 }}
+              className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
+            />
+            <p style={{ color: styles.text }} className="text-[13px] leading-5 tracking-tight">
+              {statement.amount ? <span className="font-semibold">{statement.amount} </span> : null}{statement.text}
+            </p>
+          </div>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+function PositionPanel({ visibleCount, reducedMotion }: { visibleCount: number; reducedMotion: boolean }) {
+  return (
+    <section className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
+      <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
+        <div className="flex items-center gap-2"><FileText className="h-4 w-4 text-[#5E6061]" strokeWidth={1.7} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position established</h2></div>
+        <span className="text-[11px] text-[#969797]">{visibleCount} of {positionStatements.length} statements</span>
+      </div>
+      <div className="space-y-2.5">
+        {positionStatements.map((statement, index) => <StatementRow key={`${statement.amount ?? "opening"}-${statement.text}`} statement={statement} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}
+      </div>
+    </section>
+  );
+}
+
+function ConfidencePanel({ visible, reducedMotion }: { visible: boolean; reducedMotion: boolean }) {
+  return (
+    <AnimatePresence>
+      {visible ? (
+        <motion.aside
+          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6"
+        >
+          <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
+            <div className="flex items-center gap-2"><Check className="h-4 w-4 text-[#3F6B4E]" strokeWidth={1.9} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Evidence confidence</h2></div>
+            <span className="text-[11px] text-[#969797]">No score assigned</span>
+          </div>
+          <div className="space-y-2.5">
+            {confidenceRows.map((row, index) => {
+              const styles = confidenceStyles[row.tone];
+              return (
+                <motion.div
+                  key={row.label}
+                  initial={reducedMotion ? false : { opacity: 0, x: 8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.3, delay: reducedMotion ? 0 : index * 0.08 }}
+                  style={{ borderColor: styles.border, backgroundColor: styles.background }}
+                  className="rounded-[6px] border px-3 py-3"
+                >
+                  <div className="flex items-center gap-2"><span style={{ backgroundColor: styles.dot }} className="h-1.5 w-1.5 rounded-full" /><span className="text-[11px] text-[#77797A]">{row.label}</span></div>
+                  <p style={{ color: styles.value }} className="mt-1.5 text-[12px] font-medium tracking-tight">{row.value}</p>
+                </motion.div>
+              );
+            })}
+          </div>
+        </motion.aside>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+function CarryForwardPanel({ visible, reducedMotion }: { visible: boolean; reducedMotion: boolean }) {
+  return (
+    <AnimatePresence>
+      {visible ? (
+        <motion.section
+          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.45, delay: reducedMotion ? 0 : 0.15, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-[8px] border border-[#CFE3D5] bg-[#F8FBF8] px-5 py-5 sm:px-6"
+        >
+          <p className="text-[11px] text-[#587361]">Decision-ready language</p>
+          <p className="mt-2 text-[14px] font-semibold leading-5 tracking-tight text-[#2F553C]">An answer that can survive a hard question.</p>
+          <p className="mt-2 text-[11px] leading-5 text-[#587361]">The unresolved items remain visible instead of being hidden inside a summary number.</p>
+        </motion.section>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+export default function DemoSceneFive() {
+  const reducedMotion = useReducedMotion() ?? false;
+  const [visibleCount, setVisibleCount] = useState(reducedMotion ? positionStatements.length : 0);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setVisibleCount(positionStatements.length);
+      return;
+    }
+
+    setVisibleCount(0);
+    const timers = positionStatements.map((_, index) => window.setTimeout(() => setVisibleCount(index + 1), 650 + index * 600));
+    return () => timers.forEach(window.clearTimeout);
+  }, [reducedMotion]);
+
+  const complete = visibleCount >= positionStatements.length;
+
+  return (
+    <main className="min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10">
+      <section className="relative mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#FAFAFA] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-5rem)]">
+        <Navbar />
+        <div className="min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
+          <div className="mx-auto w-full max-w-[1120px]">
+            <ConclusionHeader complete={complete} reducedMotion={reducedMotion} />
+            <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.78fr)]">
+              <PositionPanel visibleCount={visibleCount} reducedMotion={reducedMotion} />
+              <div className="space-y-5">
+                <ConfidencePanel visible={complete} reducedMotion={reducedMotion} />
+                <CarryForwardPanel visible={complete} reducedMotion={reducedMotion} />
+              </div>
+            </div>
+            <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The conclusion is written so the next decision does not require another dashboard.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
