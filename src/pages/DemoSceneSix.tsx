@@ -1,0 +1,259 @@
+import { ArrowUpRight, Check, ClipboardCheck, Mail, Search, Store } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
+
+type ActionItem = {
+  amount: string;
+  state: string;
+  owner: string;
+  action: string;
+  dependency: string;
+  dueDate: string;
+  escalation: string;
+  approval: string;
+  tone: "cobalt" | "orange" | "warning" | "neutral" | "indigo";
+};
+
+const actionItems: ActionItem[] = [
+  {
+    amount: "$4,200",
+    state: "Approved, payment unverified",
+    owner: "Margin",
+    action: "Trace payout and follow up",
+    dependency: "Required before escalation",
+    dueDate: "Within 5 business days",
+    escalation: "Escalate to customer finance",
+    approval: "Required before escalation",
+    tone: "orange",
+  },
+  {
+    amount: "$3,600",
+    state: "Reversed or offset",
+    owner: "Customer finance",
+    action: "Correct ledger treatment",
+    dependency: "Customer-controlled",
+    dueDate: "Next close",
+    escalation: "Controller review",
+    approval: "Customer-controlled",
+    tone: "warning",
+  },
+  {
+    amount: "$2,100",
+    state: "Incomplete",
+    owner: "Customer operations",
+    action: "Supply missing receiving evidence",
+    dependency: "Not applicable",
+    dueDate: "Within 5 business days",
+    escalation: "Return to operations owner",
+    approval: "Not applicable",
+    tone: "neutral",
+  },
+  {
+    amount: "$1,500",
+    state: "No action justified",
+    owner: "None",
+    action: "Close with rationale",
+    dependency: "Customer informed",
+    dueDate: "At closure",
+    escalation: "No escalation unless new evidence",
+    approval: "Customer informed",
+    tone: "indigo",
+  },
+];
+
+const toneStyles = {
+  cobalt: { border: "#C9DFF2", background: "#F8FBFE", dot: "#0B74DE", value: "#315F89" },
+  orange: { border: "#EBD1AE", background: "#FFFBF5", dot: "#C97823", value: "#8D612F" },
+  warning: { border: "#E5CACA", background: "#FFF9F9", dot: "#A45757", value: "#8B5555" },
+  neutral: { border: "#E0E0E0", background: "#FCFCFC", dot: "#858787", value: "#686A6B" },
+  indigo: { border: "#D4D6F0", background: "#FAFAFF", dot: "#5A61B9", value: "#5159A1" },
+};
+
+function Navbar() {
+  return (
+    <header className="flex h-[68px] items-center justify-between border-b border-[#E1E1E1] bg-white px-5 sm:px-7 lg:px-9">
+      <div className="flex items-center gap-3">
+        <div className="flex h-8 w-8 items-center justify-center rounded-[3px] bg-[#18191A] text-[12px] font-semibold text-white">M</div>
+        <span className="brand-wordmark text-[17px] text-[#18191A]">Margin</span>
+      </div>
+      <div className="flex items-center gap-4 sm:gap-6">
+        <div className="hidden h-9 w-[clamp(180px,26vw,330px)] items-center gap-2 rounded-[8px] border border-[#DEDEDE] bg-[#FAFAFA] px-3 sm:flex">
+          <Search className="h-4 w-4 text-[#858787]" strokeWidth={1.65} />
+          <span className="h-3 w-px bg-[#E6E6E6]" />
+        </div>
+        <Store className="h-[18px] w-[18px] text-[#5E6061]" strokeWidth={1.7} />
+        <div className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#D8D8D8] bg-white text-[#272829]">
+          <Mail className="h-[18px] w-[18px]" strokeWidth={1.7} />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function RegisterHeader({ complete, reducedMotion }: { complete: boolean; reducedMotion: boolean }) {
+  return (
+    <div className="border-b border-[#E4E4E4] pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-[11px] text-[#969797]">Action ownership</p>
+          <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Ownership is assigned</h1>
+        </div>
+        <motion.div
+          animate={complete ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#F4F4F4", color: "#77797A", borderColor: "#E5E5E5" }}
+          transition={{ duration: reducedMotion ? 0 : 0.35 }}
+          className="rounded-full border px-3 py-1.5 text-[11px]"
+        >
+          {complete ? "Actions assigned" : "Assigning ownership"}
+        </motion.div>
+      </div>
+      <p className="mt-3 max-w-[720px] text-[12px] leading-5 text-[#77797A]">Every justified next action has an owner, a dependency, and a defined path forward.</p>
+    </div>
+  );
+}
+
+function Field({ label, value, tone }: { label: string; value: string; tone?: ActionItem["tone"] }) {
+  const styles = tone ? toneStyles[tone] : null;
+  return (
+    <div className="min-w-0">
+      <p className="text-[10px] text-[#969797]">{label}</p>
+      <p style={styles ? { color: styles.value } : undefined} className="mt-1 text-[11px] leading-4 tracking-tight text-[#4D4F50]">{value}</p>
+    </div>
+  );
+}
+
+function ActionRow({ item, index, visibleCount, reducedMotion }: { item: ActionItem; index: number; visibleCount: number; reducedMotion: boolean }) {
+  const visible = index < visibleCount;
+  const focused = index === visibleCount - 1 && visibleCount < actionItems.length;
+  const styles = toneStyles[item.tone];
+
+  return (
+    <AnimatePresence initial={!reducedMotion}>
+      {visible ? (
+        <motion.article
+          initial={reducedMotion ? false : { opacity: 0, y: 10, scale: 0.99 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: reducedMotion ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
+          style={{ borderColor: focused ? "#AFC9DE" : styles.border, backgroundColor: focused ? "#FFFFFF" : styles.background }}
+          className="rounded-[8px] border px-4 py-4 sm:px-5"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EEEEEE] pb-3">
+            <div className="flex items-start gap-3">
+              <motion.span
+                animate={{ scale: focused ? [1, 1.25, 1] : 1, backgroundColor: styles.dot }}
+                transition={{ duration: focused && !reducedMotion ? 0.7 : 0.2 }}
+                className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
+              />
+              <div>
+                <p style={{ color: styles.value }} className="text-[17px] font-semibold tracking-tight">{item.amount}</p>
+                <p className="mt-1 text-[12px] font-medium tracking-tight text-[#222425]">{item.state}</p>
+              </div>
+            </div>
+            <div className="rounded-full border border-[#E2E2E2] bg-white px-2.5 py-1 text-[10px] text-[#77797A]">{item.owner}</div>
+          </div>
+          <div className="mt-4 grid gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Field label="Owner" value={item.owner} tone={item.tone} />
+            <Field label="Next action" value={item.action} tone={item.tone} />
+            <Field label="Dependency" value={item.dependency} />
+            <Field label="Due date" value={item.dueDate} />
+            <Field label="Escalation path" value={item.escalation} />
+            <Field label="Current state" value={item.state} tone={item.tone} />
+            <Field label="Customer approval" value={item.approval} />
+          </div>
+        </motion.article>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+function ActionRegister({ visibleCount, reducedMotion }: { visibleCount: number; reducedMotion: boolean }) {
+  return (
+    <section className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
+      <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
+        <div className="flex items-center gap-2"><ClipboardCheck className="h-4 w-4 text-[#5E6061]" strokeWidth={1.7} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Action register</h2></div>
+        <span className="text-[11px] text-[#969797]">{visibleCount} of {actionItems.length} assigned</span>
+      </div>
+      <div className="space-y-3">
+        {actionItems.map((item, index) => <ActionRow key={item.amount} item={item} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}
+      </div>
+    </section>
+  );
+}
+
+function ControlSummary({ visible, reducedMotion }: { visible: boolean; reducedMotion: boolean }) {
+  return (
+    <AnimatePresence>
+      {visible ? (
+        <motion.aside
+          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-[8px] border border-[#CFE3D5] bg-[#F8FBF8] px-5 py-5 sm:px-6"
+        >
+          <div className="mb-4 flex items-center gap-2 border-b border-[#DCEBDF] pb-4"><Check className="h-4 w-4 text-[#3F6B4E]" strokeWidth={1.9} /><h2 className="text-[14px] font-semibold tracking-tight text-[#2F553C]">Control remains visible</h2></div>
+          <div className="space-y-3">
+            <Field label="Margin-owned" value="$4,200 payout trace and follow-up" tone="cobalt" />
+            <Field label="Customer-controlled" value="$3,600 ledger correction and $2,100 evidence supply" />
+            <Field label="Close with rationale" value="$1,500 no-action position" tone="indigo" />
+          </div>
+        </motion.aside>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+function OwnershipNote({ visible, reducedMotion }: { visible: boolean; reducedMotion: boolean }) {
+  return (
+    <AnimatePresence>
+      {visible ? (
+        <motion.section
+          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.45, delay: reducedMotion ? 0 : 0.12, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-[8px] border border-[#D4D8F0] bg-[#FAFAFF] px-5 py-5 sm:px-6"
+        >
+          <div className="flex items-start gap-3"><ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-[#5A61B9]" strokeWidth={1.8} /><div><p className="text-[11px] text-[#656BA8]">Ownership boundary</p><p className="mt-2 text-[14px] font-semibold leading-5 tracking-tight text-[#424A92]">The next action is not left between finance, operations, Amazon, and the provider.</p></div></div>
+        </motion.section>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+export default function DemoSceneSix() {
+  const reducedMotion = useReducedMotion() ?? false;
+  const [visibleCount, setVisibleCount] = useState(reducedMotion ? actionItems.length : 0);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setVisibleCount(actionItems.length);
+      return;
+    }
+
+    setVisibleCount(0);
+    const timers = actionItems.map((_, index) => window.setTimeout(() => setVisibleCount(index + 1), 700 + index * 750));
+    return () => timers.forEach(window.clearTimeout);
+  }, [reducedMotion]);
+
+  const complete = visibleCount >= actionItems.length;
+
+  return (
+    <main className="min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10">
+      <section className="relative mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#FAFAFA] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-5rem)]">
+        <Navbar />
+        <div className="min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
+          <div className="mx-auto w-full max-w-[1120px]">
+            <RegisterHeader complete={complete} reducedMotion={reducedMotion} />
+            <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(250px,0.7fr)]">
+              <ActionRegister visibleCount={visibleCount} reducedMotion={reducedMotion} />
+              <div className="space-y-5">
+                <ControlSummary visible={complete} reducedMotion={reducedMotion} />
+                <OwnershipNote visible={complete} reducedMotion={reducedMotion} />
+              </div>
+            </div>
+            <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The next action is not left between finance, operations, Amazon, and the provider.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
