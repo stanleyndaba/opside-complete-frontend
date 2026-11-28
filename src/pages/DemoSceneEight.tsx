@@ -1,0 +1,190 @@
+import { Check, CircleCheck, CircleX, FileCheck2, Mail, Search, Store } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
+
+const evidenceSteps = [
+  { label: "Payout record received", detail: "Payment line supplied for the approved position" },
+  { label: "Amazon response logged", detail: "Response attached to the continuing case record" },
+  { label: "Settlement matched", detail: "Amount and settlement period agree" },
+  { label: "Reversal check completed", detail: "No later offset found for the matched payment" },
+  { label: "Ledger treatment reviewed", detail: "Financial state is ready for a recorded conclusion" },
+];
+
+function Navbar() {
+  return (
+    <header className="flex h-[68px] items-center justify-between border-b border-[#E1E1E1] bg-white px-5 sm:px-7 lg:px-9">
+      <div className="flex items-center gap-3">
+        <div className="flex h-8 w-8 items-center justify-center rounded-[3px] bg-[#18191A] text-[12px] font-semibold text-white">M</div>
+        <span className="brand-wordmark text-[17px] text-[#18191A]">Margin</span>
+      </div>
+      <div className="flex items-center gap-4 sm:gap-6">
+        <div className="hidden h-9 w-[clamp(180px,26vw,330px)] items-center gap-2 rounded-[8px] border border-[#DEDEDE] bg-[#FAFAFA] px-3 sm:flex">
+          <Search className="h-4 w-4 text-[#858787]" strokeWidth={1.65} />
+          <span className="h-3 w-px bg-[#E6E6E6]" />
+        </div>
+        <Store className="h-[18px] w-[18px] text-[#5E6061]" strokeWidth={1.7} />
+        <div className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#D8D8D8] bg-white text-[#272829]">
+          <Mail className="h-[18px] w-[18px]" strokeWidth={1.7} />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function SceneHeader({ complete, reducedMotion }: { complete: boolean; reducedMotion: boolean }) {
+  return (
+    <div className="border-b border-[#E4E4E4] pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-[11px] text-[#969797]">Evidence change review</p>
+          <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">The result changes only when evidence changes</h1>
+        </div>
+        <motion.div
+          animate={complete ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#F4F4F4", color: "#77797A", borderColor: "#E5E5E5" }}
+          transition={{ duration: reducedMotion ? 0 : 0.35 }}
+          className="rounded-full border px-3 py-1.5 text-[11px]"
+        >
+          {complete ? "Closure states recorded" : "Evidence review in progress"}
+        </motion.div>
+      </div>
+      <p className="mt-3 max-w-[780px] text-[12px] leading-5 text-[#77797A]">A matter is not closed because a provider marked it approved; it is closed only when new evidence supports the financial state recorded.</p>
+    </div>
+  );
+}
+
+function EvidenceTimeline({ stage, reducedMotion }: { stage: number; reducedMotion: boolean }) {
+  return (
+    <section className="rounded-[8px] border border-[#D9E3E9] bg-white px-5 py-5 sm:px-6">
+      <div className="flex items-center justify-between gap-3 border-b border-[#E8ECEE] pb-4">
+        <div>
+          <p className="text-[11px] text-[#969797]">Continuing examination</p>
+          <h2 className="mt-1 text-[15px] font-semibold tracking-tight text-[#252728]">New evidence enters the record</h2>
+        </div>
+        <FileCheck2 className="h-[18px] w-[18px] text-[#577383]" strokeWidth={1.7} />
+      </div>
+      <div className="relative mt-5 space-y-3">
+        <div className="absolute bottom-5 left-[11px] top-5 w-px bg-[#DCE7EC]" />
+        {evidenceSteps.map((step, index) => {
+          const active = stage > index;
+          return (
+            <motion.div
+              key={step.label}
+              initial={reducedMotion ? false : { opacity: 0, x: -8 }}
+              animate={active ? { opacity: 1, x: 0 } : { opacity: 0.48, x: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.35, delay: reducedMotion ? 0 : index * 0.03 }}
+              className="relative flex items-start gap-3"
+            >
+              <motion.div
+                animate={active ? { backgroundColor: "#EAF4ED", borderColor: "#BFDAC7", color: "#4A7D5A" } : { backgroundColor: "#F6F7F7", borderColor: "#DCE1E2", color: "#A5AAAC" }}
+                transition={{ duration: reducedMotion ? 0 : 0.25 }}
+                className="z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border bg-white"
+              >
+                {active ? <Check className="h-3.5 w-3.5" strokeWidth={2.1} /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}
+              </motion.div>
+              <div className="min-w-0 flex-1 rounded-[6px] border border-[#EEF0F0] bg-[#FCFCFC] px-3 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                  <p className="text-[12px] font-medium tracking-tight text-[#333637]">{step.label}</p>
+                  <span className={`text-[10px] ${active ? "text-[#4A7D5A]" : "text-[#A0A3A4]"}`}>{active ? "Recorded" : "Awaiting"}</span>
+                </div>
+                <p className="mt-1 text-[11px] leading-4 text-[#858889]">{step.detail}</p>
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function ResultCard({ supported, visible, reducedMotion }: { supported: boolean; visible: boolean; reducedMotion: boolean }) {
+  return (
+    <AnimatePresence>
+      {visible ? (
+        <motion.section
+          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className={`rounded-[8px] border px-5 py-5 sm:px-6 ${supported ? "border-[#CFE3D5] bg-[#F8FCF9]" : "border-[#E5D6D1] bg-[#FFF9F7]"}`}
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${supported ? "bg-[#EAF4ED] text-[#4A7D5A]" : "bg-[#F8ECE8] text-[#A65B48]"}`}>
+                {supported ? <CircleCheck className="h-[18px] w-[18px]" strokeWidth={1.8} /> : <CircleX className="h-[18px] w-[18px]" strokeWidth={1.8} />}
+              </div>
+              <div>
+                <p className={`text-[11px] ${supported ? "text-[#5E8068]" : "text-[#A66554]"}`}>{supported ? "Possible positive result" : "Evidence boundary"}</p>
+                <h3 className="mt-1 text-[15px] font-semibold leading-5 tracking-tight text-[#303334]">{supported ? "$4,200 paid and reconciled" : "Not supported by available evidence"}</h3>
+              </div>
+            </div>
+            <span className={`rounded-full border px-2.5 py-1 text-[10px] ${supported ? "border-[#CFE3D5] bg-white text-[#4A7D5A]" : "border-[#E5D6D1] bg-white text-[#A66554]"}`}>{supported ? "Supported" : "Unresolved"}</span>
+          </div>
+          <div className={`mt-5 border-t pt-4 ${supported ? "border-[#DCEBDF]" : "border-[#F0DFDA]"}`}>
+            <p className={`text-[12px] font-medium tracking-tight ${supported ? "text-[#45684E]" : "text-[#804E42]"}`}>{supported ? "Closed as paid and reconciled" : "Closed as unresolved with reason recorded."}</p>
+            <p className="mt-2 text-[11px] leading-5 text-[#77797A]">{supported ? "Payout record, settlement match, reversal check, and ledger treatment support the recorded financial state." : "No matching payout record was received for this approved item. The approval remains part of the history, not proof of payment."}</p>
+          </div>
+        </motion.section>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+export default function DemoSceneEight() {
+  const reducedMotion = useReducedMotion() ?? false;
+  const [stage, setStage] = useState(reducedMotion ? evidenceSteps.length + 1 : 0);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setStage(evidenceSteps.length + 1);
+      return;
+    }
+
+    setStage(0);
+    const timers = evidenceSteps.map((_, index) => window.setTimeout(() => setStage(index + 1), 550 + index * 500));
+    timers.push(window.setTimeout(() => setStage(evidenceSteps.length + 1), 3000));
+    return () => timers.forEach(window.clearTimeout);
+  }, [reducedMotion]);
+
+  const complete = stage > evidenceSteps.length;
+
+  return (
+    <main className="min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10">
+      <section className="relative mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#FAFAFA] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-5rem)]">
+        <Navbar />
+        <div className="min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
+          <div className="mx-auto w-full max-w-[1120px]">
+            <SceneHeader complete={complete} reducedMotion={reducedMotion} />
+            <div className="mt-5 space-y-5">
+              <EvidenceTimeline stage={stage} reducedMotion={reducedMotion} />
+              <AnimatePresence>
+                {complete ? (
+                  <motion.div
+                    initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reducedMotion ? 0 : 0.4 }}
+                    className="grid gap-5 lg:grid-cols-2"
+                  >
+                    <ResultCard supported visible={complete} reducedMotion={reducedMotion} />
+                    <ResultCard supported={false} visible={complete} reducedMotion={reducedMotion} />
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+              <AnimatePresence>
+                {complete ? (
+                  <motion.div
+                    initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reducedMotion ? 0 : 0.45, delay: reducedMotion ? 0 : 0.15 }}
+                    className="border-t border-[#E4E4E4] pt-5"
+                  >
+                    <p className="text-[15px] font-medium tracking-tight text-[#4D4F50]">Margin does not call the work finished because someone said “approved.”</p>
+                    <p className="mt-2 text-[15px] font-medium tracking-tight text-[#4D4F50]">The record closes when the financial state supports closure.</p>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
