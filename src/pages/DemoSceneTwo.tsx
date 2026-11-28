@@ -1,0 +1,191 @@
+import { Check, Mail, MousePointer2, Search, Store, X } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
+
+const scopeRows = [
+  ["Seller account", "Account A"],
+  ["Marketplace", "Amazon US"],
+  ["Entity", "Example Holdings Inc."],
+  ["Period", "January 1–March 31"],
+  ["Question", "Validate reported reimbursement position"],
+  ["Mode", "Read-only"],
+] as const;
+
+type ScenePhase = "scope" | "button-hover" | "button-click" | "examining";
+
+const cursorPositions: Record<ScenePhase, { left: string; top: string }> = {
+  scope: { left: "16%", top: "75%" },
+  "button-hover": { left: "51%", top: "83%" },
+  "button-click": { left: "51%", top: "83%" },
+  examining: { left: "110%", top: "110%" },
+};
+
+function SceneCursor({ phase, reducedMotion }: { phase: ScenePhase; reducedMotion: boolean }) {
+  const position = cursorPositions[phase];
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      initial={reducedMotion ? false : { opacity: 0, scale: 0.8 }}
+      animate={{ left: position.left, top: position.top, opacity: phase === "examining" ? 0 : 1, scale: 1 }}
+      transition={{ duration: reducedMotion ? 0 : 1, ease: [0.22, 1, 0.36, 1] }}
+      className="pointer-events-none absolute z-40"
+    >
+      <MousePointer2 className="h-7 w-7 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} />
+      {phase === "button-click" && !reducedMotion ? (
+        <motion.span
+          initial={{ opacity: 0, scale: 0.4 }}
+          animate={{ opacity: [0, 0.8, 0], scale: [0.4, 1.4, 1.8] }}
+          transition={{ duration: 0.65, ease: "easeOut" }}
+          className="absolute -left-2 -top-2 h-9 w-9 rounded-full border border-[#0B74DE]/55"
+        />
+      ) : null}
+    </motion.div>
+  );
+}
+
+function Navbar() {
+  return (
+    <header className="flex h-[68px] items-center justify-between border-b border-[#E1E1E1] bg-white px-5 sm:px-7 lg:px-9">
+      <div className="flex items-center gap-3">
+        <div className="flex h-8 w-8 items-center justify-center rounded-[3px] bg-[#18191A] text-[12px] font-semibold text-white">M</div>
+        <span className="brand-wordmark text-[17px] text-[#18191A]">Margin</span>
+      </div>
+      <div className="flex items-center gap-4 sm:gap-6">
+        <div className="hidden h-9 w-[clamp(180px,26vw,330px)] items-center gap-2 rounded-[8px] border border-[#DEDEDE] bg-[#FAFAFA] px-3 sm:flex">
+          <Search className="h-4 w-4 text-[#858787]" strokeWidth={1.65} />
+          <span className="h-3 w-px bg-[#E6E6E6]" />
+        </div>
+        <Store className="h-[18px] w-[18px] text-[#5E6061]" strokeWidth={1.7} />
+        <div className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#D8D8D8] bg-white text-[#272829]">
+          <Mail className="h-[18px] w-[18px]" strokeWidth={1.7} />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function ScopeRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="grid grid-cols-[minmax(112px,0.7fr)_minmax(0,1.3fr)] gap-4 border-b border-[#EEEEEE] py-3 last:border-b-0 sm:grid-cols-[180px_minmax(0,1fr)]">
+      <span className="text-[12px] text-[#77797A]">{label}</span>
+      <span className="text-[12px] font-medium tracking-tight text-[#222425]">{value}</span>
+    </div>
+  );
+}
+
+function EvidenceLedger() {
+  return (
+    <aside className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
+      <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
+        <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Evidence boundary</h2>
+        <span className="text-[11px] text-[#969797]">Read-only</span>
+      </div>
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between rounded-[6px] border border-[#E7E7E7] bg-[#FCFCFC] px-3 py-3">
+          <span className="text-[12px] text-[#77797A]">Required records</span>
+          <span className="text-[14px] font-semibold tracking-tight text-[#222425]">6</span>
+        </div>
+        <div className="flex items-center justify-between rounded-[6px] border border-[#D9E8DE] bg-[#F8FBF8] px-3 py-3">
+          <span className="flex items-center gap-2 text-[12px] text-[#587361]"><Check className="h-3.5 w-3.5" strokeWidth={2} />Available evidence</span>
+          <span className="text-[14px] font-semibold tracking-tight text-[#3F6B4E]">5</span>
+        </div>
+        <div className="rounded-[6px] border border-[#E8D8D8] bg-[#FCF8F8] px-3 py-3">
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2 text-[12px] text-[#8C5F5F]"><X className="h-3.5 w-3.5" strokeWidth={2} />Missing evidence</span>
+            <span className="text-[14px] font-semibold tracking-tight text-[#9A5B5B]">1</span>
+          </div>
+          <p className="mt-2 border-t border-[#EEDDDD] pt-2 text-[11px] leading-4 text-[#8C5F5F]">Payout detail for one settlement period</p>
+        </div>
+      </div>
+      <div className="mt-5 border-t border-[#EEEEEE] pt-4">
+        <p className="text-[11px] text-[#969797]">Cannot yet be concluded</p>
+        <p className="mt-1 text-[12px] font-medium tracking-tight text-[#4D4F50]">A complete reimbursement position</p>
+      </div>
+    </aside>
+  );
+}
+
+function BoundaryWorkspace({ phase, reducedMotion }: { phase: ScenePhase; reducedMotion: boolean }) {
+  const examining = phase === "examining";
+
+  return (
+    <motion.div
+      initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reducedMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="relative min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"
+    >
+      <div className="mx-auto w-full max-w-[1120px]">
+        <div className="border-b border-[#E4E4E4] pb-5">
+          <p className="text-[11px] text-[#969797]">Scope definition</p>
+          <h1 className="mt-2 text-[24px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[30px]">Review boundary</h1>
+          <p className="mt-2 max-w-[620px] text-[12px] leading-5 text-[#77797A]">The evidence boundary is established before any examination begins.</p>
+        </div>
+
+        <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(260px,0.8fr)]">
+          <section className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-7">
+            <div className="mb-3 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-[#18191A]" />
+                <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Scope</h2>
+              </div>
+              <span className="rounded-full bg-[#F0F0F0] px-2.5 py-1 text-[10px] text-[#77797A]">Defined</span>
+            </div>
+            <div>
+              {scopeRows.map(([label, value]) => <ScopeRow key={label} label={label} value={value} />)}
+            </div>
+            <div className="mt-6 border-t border-[#EEEEEE] pt-5">
+              <motion.button
+                type="button"
+                animate={examining ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#18191A", color: "#FFFFFF", borderColor: "#18191A" }}
+                transition={{ duration: 0.35 }}
+                className="rounded-[7px] border px-4 py-2.5 text-[12px] font-medium tracking-tight"
+              >
+                {examining ? "Read-only examination started" : "Begin read-only examination"}
+              </motion.button>
+            </div>
+          </section>
+          <EvidenceLedger />
+        </div>
+
+        <motion.p
+          animate={{ opacity: examining ? 1 : 0.72 }}
+          className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]"
+        >
+          First establish what can actually be examined.
+        </motion.p>
+      </div>
+    </motion.div>
+  );
+}
+
+export default function DemoSceneTwo() {
+  const reducedMotion = useReducedMotion() ?? false;
+  const [phase, setPhase] = useState<ScenePhase>(reducedMotion ? "examining" : "scope");
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setPhase("examining");
+      return;
+    }
+
+    const timeline: Array<[number, ScenePhase]> = [
+      [1500, "button-hover"],
+      [2800, "button-click"],
+      [3650, "examining"],
+    ];
+    const timers = timeline.map(([delay, nextPhase]) => window.setTimeout(() => setPhase(nextPhase), delay));
+    return () => timers.forEach(window.clearTimeout);
+  }, [reducedMotion]);
+
+  return (
+    <main className="min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10">
+      <section className="relative mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#FAFAFA] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-5rem)]">
+        <Navbar />
+        <SceneCursor phase={phase} reducedMotion={reducedMotion} />
+        <BoundaryWorkspace phase={phase} reducedMotion={reducedMotion} />
+      </section>
+    </main>
+  );
+}
