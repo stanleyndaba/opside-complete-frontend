@@ -1,6 +1,7 @@
 import { Check, ClipboardCheck, Download, FileText, Mail, Search, Share2, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 
 type ViewKey = "finance" | "operations" | "provider" | "executive" | "ledger";
 
@@ -219,6 +220,7 @@ export default function DemoSceneNine() {
     <main className="min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10">
       <section className="relative mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#FAFAFA] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-5rem)]">
         <Navbar />
+        <SceneFlowControls current={9} />
         <div className="min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
           <div className="mx-auto w-full max-w-[1120px]">
             <SceneHeader ready={stage >= 3} reducedMotion={reducedMotion} />

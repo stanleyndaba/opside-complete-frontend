@@ -73,6 +73,10 @@
       "title": "Routine"
     },
     {
+      "path": "/demo-flow",
+      "title": "Demo Flow"
+    },
+    {
       "path": "/sandbox-demo",
       "title": "Sandbox Demo"
     },
