@@ -1,0 +1,225 @@
+import { ArrowRight, Check, Mail, Search, ShieldCheck, Store } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
+
+const marginOwns = [
+  "Evidence preparation",
+  "Case continuity",
+  "Payout tracing",
+  "Follow-up record",
+  "Status updates",
+  "Outcome verification",
+];
+
+const customerControls = [
+  "Consequential submissions",
+  "Account changes",
+  "External authorization",
+  "Approval of additional scope",
+  "Final commercial decision",
+];
+
+function Navbar() {
+  return (
+    <header className="flex h-[68px] items-center justify-between border-b border-[#E1E1E1] bg-white px-5 sm:px-7 lg:px-9">
+      <div className="flex items-center gap-3">
+        <div className="flex h-8 w-8 items-center justify-center rounded-[3px] bg-[#18191A] text-[12px] font-semibold text-white">M</div>
+        <span className="brand-wordmark text-[17px] text-[#18191A]">Margin</span>
+      </div>
+      <div className="flex items-center gap-4 sm:gap-6">
+        <div className="hidden h-9 w-[clamp(180px,26vw,330px)] items-center gap-2 rounded-[8px] border border-[#DEDEDE] bg-[#FAFAFA] px-3 sm:flex">
+          <Search className="h-4 w-4 text-[#858787]" strokeWidth={1.65} />
+          <span className="h-3 w-px bg-[#E6E6E6]" />
+        </div>
+        <Store className="h-[18px] w-[18px] text-[#5E6061]" strokeWidth={1.7} />
+        <div className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#D8D8D8] bg-white text-[#272829]">
+          <Mail className="h-[18px] w-[18px]" strokeWidth={1.7} />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function BoundaryHeader({ ready, reducedMotion }: { ready: boolean; reducedMotion: boolean }) {
+  return (
+    <div className="border-b border-[#E4E4E4] pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-[11px] text-[#969797]">Approval boundary</p>
+          <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">The approval boundary is explicit</h1>
+        </div>
+        <motion.div
+          animate={ready ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#F4F4F4", color: "#77797A", borderColor: "#E5E5E5" }}
+          transition={{ duration: reducedMotion ? 0 : 0.35 }}
+          className="rounded-full border px-3 py-1.5 text-[11px]"
+        >
+          {ready ? "Approval boundary ready" : "Defining control"}
+        </motion.div>
+      </div>
+      <p className="mt-3 max-w-[760px] text-[12px] leading-5 text-[#77797A]">Margin carries the agreed financial work forward while the customer keeps authority over consequential decisions, scope, and external action.</p>
+    </div>
+  );
+}
+
+function ProposedAction({ visible, reducedMotion }: { visible: boolean; reducedMotion: boolean }) {
+  return (
+    <AnimatePresence>
+      {visible ? (
+        <motion.section
+          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-[8px] border border-[#D4D8F0] bg-[#FAFAFF] px-5 py-5 sm:px-6"
+        >
+          <div className="flex items-start gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EEF0FF] text-[#5A61B9]"><ArrowRight className="h-4 w-4" strokeWidth={1.8} /></div>
+            <div>
+              <p className="text-[11px] text-[#656BA8]">Proposed action</p>
+              <p className="mt-2 text-[15px] font-semibold leading-5 tracking-tight text-[#424A92]">Investigate and follow up on the $4,200 approved-but-unverified payment position.</p>
+              <p className="mt-2 text-[11px] leading-5 text-[#777A9B]">Defined scope: payout tracing, continuity of the case record, and a documented follow-up.</p>
+            </div>
+          </div>
+        </motion.section>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+function ResponsibilityColumn({ title, items, customer, visible, reducedMotion }: { title: string; items: string[]; customer?: boolean; visible: boolean; reducedMotion: boolean }) {
+  return (
+    <AnimatePresence>
+      {visible ? (
+        <motion.section
+          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className={`rounded-[8px] border px-5 py-5 sm:px-6 ${customer ? "border-[#EBD1AE] bg-[#FFFBF5]" : "border-[#C9DFF2] bg-[#F8FBFE]"}`}
+        >
+          <div className={`mb-4 flex items-center gap-2 border-b pb-4 ${customer ? "border-[#F0DEC7]" : "border-[#DCEAF6]"}`}>
+            {customer ? <ShieldCheck className="h-4 w-4 text-[#C97823]" strokeWidth={1.8} /> : <Check className="h-4 w-4 text-[#0B74DE]" strokeWidth={1.9} />}
+            <h2 className={`text-[14px] font-semibold tracking-tight ${customer ? "text-[#8D612F]" : "text-[#315F89]"}`}>{title}</h2>
+          </div>
+          <div className="space-y-2.5">
+            {items.map((item, index) => (
+              <motion.div
+                key={item}
+                initial={reducedMotion ? false : { opacity: 0, x: customer ? 8 : -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: reducedMotion ? 0 : 0.3, delay: reducedMotion ? 0 : index * 0.06 }}
+                className="flex items-center gap-3 rounded-[6px] border border-white/80 bg-white/75 px-3 py-2.5"
+              >
+                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${customer ? "bg-[#C97823]" : "bg-[#0B74DE]"}`} />
+                <span className="text-[12px] tracking-tight text-[#4D4F50]">{item}</span>
+              </motion.div>
+            ))}
+          </div>
+        </motion.section>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+function ApprovalPanel({ visible, approved, onApprove, reducedMotion }: { visible: boolean; approved: boolean; onApprove: () => void; reducedMotion: boolean }) {
+  return (
+    <AnimatePresence>
+      {visible ? (
+        <motion.section
+          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.45, delay: reducedMotion ? 0 : 0.12, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-[11px] text-[#969797]">Customer authority</p>
+              <p className="mt-1 text-[13px] font-medium tracking-tight text-[#222425]">Approval is meaningful because the defined boundary is visible.</p>
+            </div>
+            <motion.button
+              type="button"
+              aria-pressed={approved}
+              onClick={onApprove}
+              animate={approved ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#18191A", color: "#FFFFFF", borderColor: "#18191A" }}
+              transition={{ duration: reducedMotion ? 0 : 0.3 }}
+              className="inline-flex items-center gap-2 rounded-[7px] border px-4 py-2.5 text-[12px] font-medium tracking-tight"
+            >
+              {approved ? <Check className="h-3.5 w-3.5" strokeWidth={2} /> : null}
+              {approved ? "Defined follow-through approved" : "Approve defined follow-through"}
+            </motion.button>
+          </div>
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={approved ? "approved" : "pending"}
+              initial={reducedMotion ? false : { opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: reducedMotion ? 0 : 0.25 }}
+              className={`mt-4 border-t pt-4 text-[11px] leading-5 ${approved ? "border-[#DCEBDF] text-[#587361]" : "border-[#EEEEEE] text-[#77797A]"}`}
+            >
+              {approved ? "Margin may carry the defined evidence work forward. Consequential submissions, account changes, and final commercial decisions remain with the customer." : "No external action or expanded scope is authorized until this defined follow-through is approved."}
+            </motion.p>
+          </AnimatePresence>
+        </motion.section>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+function BoundaryStatement({ visible, reducedMotion }: { visible: boolean; reducedMotion: boolean }) {
+  return (
+    <AnimatePresence>
+      {visible ? (
+        <motion.p
+          initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.45, delay: reducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]"
+        >
+          You do not hand over the business. You hand over the agreed financial work.
+        </motion.p>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+export default function DemoSceneSeven() {
+  const reducedMotion = useReducedMotion() ?? false;
+  const [stage, setStage] = useState(reducedMotion ? 3 : 0);
+  const [approved, setApproved] = useState(false);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setStage(3);
+      return;
+    }
+
+    setStage(0);
+    const timers = [
+      window.setTimeout(() => setStage(1), 650),
+      window.setTimeout(() => setStage(2), 1350),
+      window.setTimeout(() => setStage(3), 2200),
+    ];
+    return () => timers.forEach(window.clearTimeout);
+  }, [reducedMotion]);
+
+  return (
+    <main className="min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10">
+      <section className="relative mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#FAFAFA] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-5rem)]">
+        <Navbar />
+        <div className="min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
+          <div className="mx-auto w-full max-w-[1120px]">
+            <BoundaryHeader ready={stage >= 3} reducedMotion={reducedMotion} />
+            <div className="mt-5 space-y-5">
+              <ProposedAction visible={stage >= 1} reducedMotion={reducedMotion} />
+              <div className="grid gap-5 lg:grid-cols-2">
+                <ResponsibilityColumn title="Margin will own" items={marginOwns} visible={stage >= 2} reducedMotion={reducedMotion} />
+                <ResponsibilityColumn title="Customer retains control over" items={customerControls} customer visible={stage >= 2} reducedMotion={reducedMotion} />
+              </div>
+              <ApprovalPanel visible={stage >= 3} approved={approved} onApprove={() => setApproved((current) => !current)} reducedMotion={reducedMotion} />
+              <BoundaryStatement visible={stage >= 3} reducedMotion={reducedMotion} />
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
