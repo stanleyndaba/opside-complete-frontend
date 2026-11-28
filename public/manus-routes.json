@@ -89,6 +89,10 @@
       "title": "Demo Scene Three"
     },
     {
+      "path": "/demo-scene-four",
+      "title": "Demo Scene Four"
+    },
+    {
       "path": "/demo-hero",
       "title": "Demo Hero"
     },

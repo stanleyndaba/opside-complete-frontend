@@ -25,6 +25,7 @@ import SandboxDemo from "./pages/SandboxDemo";
 import DemoSceneOne from "./pages/DemoSceneOne";
 import DemoSceneTwo from "./pages/DemoSceneTwo";
 import DemoSceneThree from "./pages/DemoSceneThree";
+import DemoSceneFour from "./pages/DemoSceneFour";
 import DemoHero from "./pages/DemoHero";
 import TryDemo from "./pages/TryDemo";
 import TryDemoTwo from "./pages/TryDemoTwo";
@@ -325,7 +326,7 @@ import { SessionProvider } from '@/contexts/SessionContext';
 const RouteOverlays = () => {
   const location = useLocation();
   usePrivateRouteRobots(location.pathname);
-  const hidePublicChat = ['/review-consent', '/try-demo', '/try-demo-two', '/try-demo-three', '/try-demo-four', '/try-demo-five', '/try-demo-six', '/try-demo-seven', '/try-demo-eight', '/try-demo-nine', '/try-demo-ten', '/try-demo-eleven', '/try-demo-twelve', '/try-demo-thirteen', '/try-demo-fourteen', '/try-demo-fifteen', '/try-demo-sixteen', '/designsimulate', '/platformsimulate', '/documentsimulate', '/auditsimulate', '/platformfly', '/accuracy-graph', '/scatterdesign', '/countdown', '/plane', '/closingcta', '/finality', '/finalpayoffsimulate', '/amazon-asks', '/evidence-chase', '/evidence-insight', '/launch-countdown', '/giving-up', '/results-scroll', '/supplier-chat', '/google-drive', '/intro-pain', '/action-simulate', '/rejection-screen', '/card-review', '/api-connection', '/evidence-analysis', '/evidence-match', '/rejection-loop', '/report-generation', '/duplicate-pipeline-preview', '/routine', '/sandbox-demo', '/demo-scene-one', '/demo-scene-two', '/demo-scene-three', '/progress-review', '/evidence-required', '/issues-found', '/filing-pipeline-preview', '/progress-preview', '/amazon-thread-review', '/auto-submit-preview', '/appeals-review', '/financial-reconciliation', '/accuracy-scaling', '/feedback-learning', '/auditable-workspace', '/auditable-outputs', '/every-case', '/openstatement', '/margin-takes-over', '/margin-reads', '/evidence-before-asked', '/recovery-lifecycle', '/learning-recovery', '/audit-ready-history', '/AppealSimulate', '/appealsimulate', '/timeline-simulation', '/readiness-simulate', '/readiness-simulate-two', '/memory-simulate', '/reconciliation-simulate', '/currency-margin', '/standalone', '/slack-interface'].includes(location.pathname);
+  const hidePublicChat = ['/review-consent', '/try-demo', '/try-demo-two', '/try-demo-three', '/try-demo-four', '/try-demo-five', '/try-demo-six', '/try-demo-seven', '/try-demo-eight', '/try-demo-nine', '/try-demo-ten', '/try-demo-eleven', '/try-demo-twelve', '/try-demo-thirteen', '/try-demo-fourteen', '/try-demo-fifteen', '/try-demo-sixteen', '/designsimulate', '/platformsimulate', '/documentsimulate', '/auditsimulate', '/platformfly', '/accuracy-graph', '/scatterdesign', '/countdown', '/plane', '/closingcta', '/finality', '/finalpayoffsimulate', '/amazon-asks', '/evidence-chase', '/evidence-insight', '/launch-countdown', '/giving-up', '/results-scroll', '/supplier-chat', '/google-drive', '/intro-pain', '/action-simulate', '/rejection-screen', '/card-review', '/api-connection', '/evidence-analysis', '/evidence-match', '/rejection-loop', '/report-generation', '/duplicate-pipeline-preview', '/routine', '/sandbox-demo', '/demo-scene-one', '/demo-scene-two', '/demo-scene-three', '/demo-scene-four', '/progress-review', '/evidence-required', '/issues-found', '/filing-pipeline-preview', '/progress-preview', '/amazon-thread-review', '/auto-submit-preview', '/appeals-review', '/financial-reconciliation', '/accuracy-scaling', '/feedback-learning', '/auditable-workspace', '/auditable-outputs', '/every-case', '/openstatement', '/margin-takes-over', '/margin-reads', '/evidence-before-asked', '/recovery-lifecycle', '/learning-recovery', '/audit-ready-history', '/AppealSimulate', '/appealsimulate', '/timeline-simulation', '/readiness-simulate', '/readiness-simulate-two', '/memory-simulate', '/reconciliation-simulate', '/currency-margin', '/standalone', '/slack-interface'].includes(location.pathname);
 
   return (
     <>
@@ -376,6 +377,7 @@ const App = () => (
                         <Route path='/demo-scene-one' element={<DemoSceneOne />} />
                         <Route path='/demo-scene-two' element={<DemoSceneTwo />} />
                         <Route path='/demo-scene-three' element={<DemoSceneThree />} />
+                        <Route path='/demo-scene-four' element={<DemoSceneFour />} />
                         <Route path='/demo-hero' element={<DemoHero />} />
                         <Route path='/try-demo' element={<TryDemo />} />
                         <Route path='/try-demo-two' element={<TryDemoTwo />} />

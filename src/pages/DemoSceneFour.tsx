@@ -1,0 +1,221 @@
+import { AlertTriangle, Check, Info, Mail, Search, Store } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
+
+type PositionTone = "cobalt" | "orange" | "indigo" | "neutral" | "warning";
+
+type PositionState = {
+  amount: string;
+  label: string;
+  note: string;
+  tone: PositionTone;
+};
+
+const positionStates: PositionState[] = [
+  { amount: "$31,400", label: "Paid and reconciled", note: "Payment and ledger treatment agree", tone: "cobalt" },
+  { amount: "$4,200", label: "Approved, payment not verified", note: "Action required before recognition", tone: "orange" },
+  { amount: "$3,600", label: "Reversed or offset", note: "Later movement reduces the supported position", tone: "warning" },
+  { amount: "$2,100", label: "Incomplete evidence", note: "The record set cannot support a conclusion", tone: "neutral" },
+  { amount: "$1,500", label: "No action justified", note: "Under examination with no supported action", tone: "indigo" },
+  { amount: "$6,300", label: "Remaining unresolved", note: "Requires further examination", tone: "warning" },
+];
+
+const toneStyles: Record<PositionTone, { border: string; background: string; dot: string; amount: string; label: string }> = {
+  cobalt: { border: "#BBD8F2", background: "#F8FBFE", dot: "#0B74DE", amount: "#0B5FAF", label: "#3F6D95" },
+  orange: { border: "#EBD1AE", background: "#FFFBF5", dot: "#C97823", amount: "#A55F17", label: "#97662F" },
+  indigo: { border: "#D2D4F0", background: "#FAFAFF", dot: "#5A61B9", amount: "#4C54A5", label: "#656BA8" },
+  neutral: { border: "#E0E0E0", background: "#FCFCFC", dot: "#858787", amount: "#5E6061", label: "#77797A" },
+  warning: { border: "#E5CACA", background: "#FFF9F9", dot: "#A45757", amount: "#944A4A", label: "#905F5F" },
+};
+
+function Navbar() {
+  return (
+    <header className="flex h-[68px] items-center justify-between border-b border-[#E1E1E1] bg-white px-5 sm:px-7 lg:px-9">
+      <div className="flex items-center gap-3">
+        <div className="flex h-8 w-8 items-center justify-center rounded-[3px] bg-[#18191A] text-[12px] font-semibold text-white">M</div>
+        <span className="brand-wordmark text-[17px] text-[#18191A]">Margin</span>
+      </div>
+      <div className="flex items-center gap-4 sm:gap-6">
+        <div className="hidden h-9 w-[clamp(180px,26vw,330px)] items-center gap-2 rounded-[8px] border border-[#DEDEDE] bg-[#FAFAFA] px-3 sm:flex">
+          <Search className="h-4 w-4 text-[#858787]" strokeWidth={1.65} />
+          <span className="h-3 w-px bg-[#E6E6E6]" />
+        </div>
+        <Store className="h-[18px] w-[18px] text-[#5E6061]" strokeWidth={1.7} />
+        <div className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#D8D8D8] bg-white text-[#272829]">
+          <Mail className="h-[18px] w-[18px]" strokeWidth={1.7} />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function PositionHeader({ complete, reducedMotion }: { complete: boolean; reducedMotion: boolean }) {
+  return (
+    <div className="border-b border-[#E4E4E4] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] text-[#969797]">Position classification</p>
+          <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">The reported number breaks into real states</h1>
+        </div>
+        <div className="rounded-[8px] border border-[#DEDEDE] bg-white px-4 py-3 text-right">
+          <p className="text-[10px] text-[#969797]">Provider-reported recovery</p>
+          <p className="mt-1 text-[17px] font-semibold tracking-tight text-[#222425]">$42,800</p>
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-[650px] text-[12px] leading-5 text-[#77797A]">Margin-established position: classified by evidence state.</p>
+        <motion.span
+          animate={complete ? { backgroundColor: "#F0F4FF", color: "#515AA7", borderColor: "#D4D8F0" } : { backgroundColor: "#F4F4F4", color: "#77797A", borderColor: "#E5E5E5" }}
+          transition={{ duration: reducedMotion ? 0 : 0.3 }}
+          className="rounded-full border px-3 py-1.5 text-[11px]"
+        >
+          {complete ? "Position classified" : "Classifying states"}
+        </motion.span>
+      </div>
+    </div>
+  );
+}
+
+function StateCard({ state, index, visibleCount, reducedMotion }: { state: PositionState; index: number; visibleCount: number; reducedMotion: boolean }) {
+  const visible = index < visibleCount;
+  const focused = index === visibleCount - 1 && visibleCount < positionStates.length;
+  const styles = toneStyles[state.tone];
+
+  return (
+    <AnimatePresence initial={!reducedMotion}>
+      {visible ? (
+        <motion.article
+          initial={reducedMotion ? false : { opacity: 0, x: -12, scale: 0.98 }}
+          animate={{ opacity: 1, x: 0, scale: 1 }}
+          exit={{ opacity: 0, x: 8 }}
+          transition={{ duration: reducedMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
+          style={{ borderColor: styles.border, backgroundColor: focused ? "#FFFFFF" : styles.background }}
+          className="relative rounded-[8px] border px-4 py-3.5"
+        >
+          <div className="flex items-start gap-3">
+            <motion.span
+              animate={{ scale: focused ? [1, 1.25, 1] : 1, backgroundColor: styles.dot }}
+              transition={{ duration: focused && !reducedMotion ? 0.7 : 0.2 }}
+              className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="text-[13px] font-semibold tracking-tight text-[#222425]">{state.label}</h3>
+                <span style={{ color: styles.amount }} className="text-[17px] font-semibold tracking-tight">{state.amount}</span>
+              </div>
+              <p style={{ color: styles.label }} className="mt-1 text-[11px] leading-4">{state.note}</p>
+            </div>
+          </div>
+        </motion.article>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+function Breakdown({ visibleCount, reducedMotion }: { visibleCount: number; reducedMotion: boolean }) {
+  return (
+    <section className="rounded-[8px] border border-[#DEDEDE] bg-[#FCFCFC] px-5 py-5 sm:px-6">
+      <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
+        <div>
+          <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position breakdown</h2>
+          <p className="mt-1 text-[11px] text-[#969797]">States are classified independently instead of rolled into one outcome.</p>
+        </div>
+        <span className="text-[11px] text-[#969797]">{visibleCount} of {positionStates.length}</span>
+      </div>
+      <div className="space-y-2.5">
+        {positionStates.map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}
+      </div>
+    </section>
+  );
+}
+
+function Explanation({ visible, reducedMotion }: { visible: boolean; reducedMotion: boolean }) {
+  return (
+    <AnimatePresence>
+      {visible ? (
+        <motion.aside
+          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-[8px] border border-[#D4D8F0] bg-[#FAFAFF] px-5 py-5 sm:px-6"
+        >
+          <div className="flex items-start gap-3">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EEF0FF] text-[#5A61B9]"><Info className="h-4 w-4" strokeWidth={1.8} /></div>
+            <div>
+              <p className="text-[11px] text-[#656BA8]">Focused assessment</p>
+              <p className="mt-2 text-[14px] font-semibold leading-5 tracking-tight text-[#424A92]">Approved does not mean paid. Paid does not mean reconciled.</p>
+              <p className="mt-2 text-[11px] leading-5 text-[#777A9B]">Each state carries a different operational consequence, so the reported total is reduced to what the evidence can support.</p>
+            </div>
+          </div>
+        </motion.aside>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+function Summary({ visible, reducedMotion }: { visible: boolean; reducedMotion: boolean }) {
+  return (
+    <AnimatePresence>
+      {visible ? (
+        <motion.section
+          initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.45, delay: reducedMotion ? 0 : 0.12, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-[8px] border border-[#E5CACA] bg-[#FFF9F9] px-5 py-5 sm:px-6"
+        >
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#A45757]" strokeWidth={1.8} />
+            <div>
+              <p className="text-[11px] text-[#905F5F]">What the evidence permits</p>
+              <p className="mt-1 text-[13px] font-semibold tracking-tight text-[#874A4A]">The apparent recovery is not one clean outcome.</p>
+              <p className="mt-2 text-[11px] leading-5 text-[#905F5F]">Margin makes the position smaller where the records require it, rather than overstating recoverable value.</p>
+            </div>
+          </div>
+        </motion.section>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+export default function DemoSceneFour() {
+  const reducedMotion = useReducedMotion() ?? false;
+  const [visibleCount, setVisibleCount] = useState(reducedMotion ? positionStates.length : 0);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setVisibleCount(positionStates.length);
+      return;
+    }
+
+    setVisibleCount(0);
+    const timers = positionStates.map((_, index) => window.setTimeout(() => setVisibleCount(index + 1), 650 + index * 680));
+    return () => timers.forEach(window.clearTimeout);
+  }, [reducedMotion]);
+
+  const complete = visibleCount >= positionStates.length;
+
+  return (
+    <main className="min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10">
+      <section className="relative mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#FAFAFA] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-5rem)]">
+        <Navbar />
+        <div className="min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
+          <div className="mx-auto w-full max-w-[1120px]">
+            <PositionHeader complete={complete} reducedMotion={reducedMotion} />
+            <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.78fr)]">
+              <Breakdown visibleCount={visibleCount} reducedMotion={reducedMotion} />
+              <div className="space-y-5">
+                <Explanation visible={complete} reducedMotion={reducedMotion} />
+                <Summary visible={complete} reducedMotion={reducedMotion} />
+                <div className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
+                  <div className="flex items-center gap-2 border-b border-[#EEEEEE] pb-4"><Check className="h-4 w-4 text-[#3F6B4E]" strokeWidth={1.9} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Evidence state</h2></div>
+                  <p className="mt-4 text-[12px] leading-5 text-[#77797A]">Supported, actionable, examined, incomplete, and reversed states remain visible side by side.</p>
+                </div>
+              </div>
+            </div>
+            <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">Calibrated certainty means the number can become smaller.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
