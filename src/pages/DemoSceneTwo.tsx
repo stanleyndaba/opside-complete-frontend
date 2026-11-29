@@ -161,7 +161,7 @@ function BoundaryWorkspace({ phase, reducedMotion }: { phase: ScenePhase; reduce
   );
 }
 
-export default function DemoSceneTwo() {
+export default function DemoSceneTwo({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
   const [phase, setPhase] = useState<ScenePhase>(reducedMotion ? "examining" : "scope");
 
@@ -181,10 +181,10 @@ export default function DemoSceneTwo() {
   }, [reducedMotion]);
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10">
-      <section className="relative mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#FAFAFA] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-5rem)]">
-        <Navbar />
-        <SceneFlowControls current={2} />
+    <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
+      <section className={embedded ? "relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#FAFAFA]" : "relative mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#FAFAFA] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-5rem)]"}>
+        {!embedded && <Navbar />}
+        {!embedded && <SceneFlowControls current={2} />}
         <SceneCursor phase={phase} reducedMotion={reducedMotion} />
         <BoundaryWorkspace phase={phase} reducedMotion={reducedMotion} />
       </section>

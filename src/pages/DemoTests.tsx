@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useState, type ReactElement, type ReactNode } from "react";
 import {
   Activity,
   Bell,
@@ -20,11 +21,25 @@ import {
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
+import DemoSceneOne from "./DemoSceneOne";
+import DemoSceneTwo from "./DemoSceneTwo";
+import DemoSceneThree from "./DemoSceneThree";
+import DemoSceneFour from "./DemoSceneFour";
+import DemoSceneFive from "./DemoSceneFive";
+import DemoSceneSix from "./DemoSceneSix";
+import DemoSceneSeven from "./DemoSceneSeven";
+import DemoSceneEight from "./DemoSceneEight";
+import DemoSceneNine from "./DemoSceneNine";
+import DemoSceneTen from "./DemoSceneTen";
+
+type SceneComponent = (props: { embedded?: boolean }) => ReactElement;
+type SceneDefinition = { number: number; route: string; parent: string; component: SceneComponent };
 
 type NavItem = {
   label: string;
   icon: LucideIcon;
   count?: number;
+  scene?: number;
 };
 
 type NavGroup = {
@@ -32,29 +47,42 @@ type NavGroup = {
   items: NavItem[];
 };
 
+const sceneDefinitions: SceneDefinition[] = [
+  { number: 1, route: "/demo-scene-one", parent: "Financial questions", component: DemoSceneOne },
+  { number: 2, route: "/demo-scene-two", parent: "Reviews", component: DemoSceneTwo },
+  { number: 3, route: "/demo-scene-three", parent: "Evidence", component: DemoSceneThree },
+  { number: 4, route: "/demo-scene-four", parent: "Financial positions", component: DemoSceneFour },
+  { number: 5, route: "/demo-scene-five", parent: "Financial positions", component: DemoSceneFive },
+  { number: 6, route: "/demo-scene-six", parent: "Actions", component: DemoSceneSix },
+  { number: 7, route: "/demo-scene-seven", parent: "Approvals", component: DemoSceneSeven },
+  { number: 8, route: "/demo-scene-eight", parent: "Evidence", component: DemoSceneEight },
+  { number: 9, route: "/demo-scene-nine", parent: "Reports", component: DemoSceneNine },
+  { number: 10, route: "/demo-scene-ten", parent: "Overview", component: DemoSceneTen },
+];
+
+const sceneByNumber = Object.fromEntries(sceneDefinitions.map((scene) => [scene.number, scene])) as Record<number, SceneDefinition>;
+
 const navigationGroups: NavGroup[] = [
   {
     label: "Workspace",
     items: [
-      { label: "Overview", icon: LayoutDashboard },
-      { label: "Financial questions", icon: ClipboardList },
+      { label: "Overview", icon: LayoutDashboard, scene: 10 },
+      { label: "Financial questions", icon: ClipboardList, scene: 1 },
     ],
   },
   {
     label: "Investigation",
     items: [
-      { label: "Reviews", icon: FolderSearch },
-      { label: "Evidence", icon: FileCheck2 },
-      { label: "Financial positions", icon: CheckSquare },
-      { label: "Actions", icon: ListChecks },
-      { label: "Approvals", icon: ShieldCheck, count: 3 },
+      { label: "Reviews", icon: FolderSearch, scene: 2 },
+      { label: "Evidence", icon: FileCheck2, scene: 3 },
+      { label: "Financial positions", icon: CheckSquare, scene: 4 },
+      { label: "Actions", icon: ListChecks, scene: 6 },
+      { label: "Approvals", icon: ShieldCheck, count: 3, scene: 7 },
     ],
   },
   {
     label: "Handoffs",
-    items: [
-      { label: "Reports", icon: FileOutput },
-    ],
+    items: [{ label: "Reports", icon: FileOutput, scene: 9 }],
   },
   {
     label: "Administration",
@@ -66,22 +94,30 @@ const navigationGroups: NavGroup[] = [
   },
 ];
 
-const questionFilters = ["All questions", "My questions", "Needs attention", "Awaiting approval", "Unresolved", "Closed"];
-const reviewFilters = ["Active reviews", "Review boundaries", "Read-only examinations", "Completed reviews"];
-const evidenceFilters = ["Evidence inbox", "Source register", "Evidence gaps", "Evidence lineage"];
-const positionFilters = ["Position register", "Draft positions", "Unresolved positions", "Verified positions", "Closed positions"];
-const actionFilters = ["Action register", "Assigned to me", "Blocked by evidence", "Follow-ups", "Escalations", "Completed actions"];
-const approvalFilters = ["Awaiting my approval", "Approved", "Declined", "Approval history"];
-const reportFilters = ["Position reports", "Executive summaries", "Finance handoff", "Operations action list", "Provider verification record", "Evidence ledger", "Export history"];
-
-const filterMap: Record<string, string[]> = {
-  "Financial questions": questionFilters,
-  Reviews: reviewFilters,
-  Evidence: evidenceFilters,
-  "Financial positions": positionFilters,
-  Actions: actionFilters,
-  Approvals: approvalFilters,
-  Reports: reportFilters,
+const viewMap: Record<string, NavItem[]> = {
+  "Financial questions": [
+    { label: "Question requiring an established position", icon: Activity, scene: 1 },
+  ],
+  Reviews: [
+    { label: "Review boundary", icon: Activity, scene: 2 },
+  ],
+  Evidence: [
+    { label: "Evidence chain reconstruction", icon: Activity, scene: 3 },
+    { label: "Evidence change review", icon: Activity, scene: 8 },
+  ],
+  "Financial positions": [
+    { label: "Position classification", icon: Activity, scene: 4 },
+    { label: "Position established", icon: Activity, scene: 5 },
+  ],
+  Actions: [
+    { label: "Action register", icon: Activity, scene: 6 },
+  ],
+  Approvals: [
+    { label: "Approval boundary", icon: Activity, scene: 7 },
+  ],
+  Reports: [
+    { label: "Financial position record", icon: Activity, scene: 9 },
+  ],
 };
 
 type DemoTestsWorkspaceItem = { label: string; icon: LucideIcon };
@@ -92,9 +128,7 @@ function SidebarItem({ item, active, onClick, nested = false }: { item: NavItem;
     <button
       type="button"
       onClick={onClick}
-      className={`group flex w-full items-center gap-2.5 rounded-[9px] px-3 py-2 text-left transition-colors sm:py-2.5 ${
-        nested ? "pl-9" : ""
-      } ${active ? "bg-[#efefef] text-[#25292a]" : "text-[#525455] hover:bg-[#f5f5f5]"}`}
+      className={`group flex w-full items-center gap-2.5 rounded-[9px] px-3 py-2 text-left transition-colors sm:py-2.5 ${nested ? "pl-9" : ""} ${active ? "bg-[#efefef] text-[#25292a]" : "text-[#525455] hover:bg-[#f5f5f5]"}`}
     >
       <Icon className={`h-[17px] w-[17px] shrink-0 stroke-[1.8] ${active ? "text-[#25292a]" : "text-[#1c1d1e]"}`} />
       <span className="min-w-0 flex-1 truncate text-[12px] font-medium tracking-[-0.02em] sm:text-[14px]">{item.label}</span>
@@ -103,25 +137,35 @@ function SidebarItem({ item, active, onClick, nested = false }: { item: NavItem;
   );
 }
 
-function SidebarGroup({ group, currentActive, onSelect }: { group: NavGroup; currentActive: string; onSelect: (label: string) => void }) {
+function SidebarGroup({ group, currentActive, onSelect }: { group: NavGroup; currentActive: string; onSelect: (item: NavItem) => void }) {
   return (
     <nav aria-label={`${group.label} navigation`} className="space-y-1">
       <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a0a1a1]">{group.label}</p>
-      {group.items.map((item) => (
-        <SidebarItem key={item.label} item={item} active={currentActive === item.label} onClick={() => onSelect(item.label)} />
-      ))}
+      {group.items.map((item) => <SidebarItem key={item.label} item={item} active={currentActive === item.label} onClick={() => onSelect(item)} />)}
     </nav>
   );
 }
 
-export function DemoTestsShell({ children, embedded = false, workspaceItems = [], activeWorkspace, onWorkspaceChange }: { children?: ReactNode; embedded?: boolean; workspaceItems?: DemoTestsWorkspaceItem[]; activeWorkspace?: string; onWorkspaceChange?: (label: string) => void }) {
+export function DemoTestsShell({ children, embedded = false, workspaceItems = [], activeWorkspace, onWorkspaceChange, sceneNumber }: { children?: ReactNode; embedded?: boolean; workspaceItems?: DemoTestsWorkspaceItem[]; activeWorkspace?: string; onWorkspaceChange?: (label: string) => void; sceneNumber?: number }) {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [active, setActive] = useState("Overview");
-  const currentActive = activeWorkspace ?? active;
-  const selectItem = (label: string) => {
-    setActive(label);
-    onWorkspaceChange?.(label);
+  const currentScene = sceneNumber ? sceneByNumber[sceneNumber] : undefined;
+  const currentActive = currentScene?.parent ?? activeWorkspace ?? active;
+  const activeViews = viewMap[currentActive] ?? [];
+
+  const selectItem = (item: NavItem) => {
+    setActive(item.label);
+    onWorkspaceChange?.(item.label);
+    if (!item.scene || embedded) return;
+    const nextRoute = `/demo-tests?scene=${item.scene}`;
+    if (location.pathname === "/demo-tests" && location.search === `?scene=${item.scene}`) return;
+    navigate(nextRoute);
   };
-  const activeFilters = filterMap[currentActive];
+
+  const selectStartReview = () => {
+    if (!embedded) navigate("/demo-tests?scene=1");
+  };
 
   return (
     <main className={`${embedded ? "h-full min-h-0 w-full p-0" : "min-h-screen px-3 py-3 sm:px-6 sm:py-6 lg:px-10 lg:py-10"} overflow-x-hidden bg-white text-[#18191a]`}>
@@ -132,7 +176,7 @@ export function DemoTestsShell({ children, embedded = false, workspaceItems = []
               <p className="truncate text-[13px] font-semibold tracking-[-0.03em] text-[#18191a]">Margin</p>
               <p className="mt-1 truncate text-[10px] text-[#969797]">Financial position workspace</p>
             </div>
-            <button type="button" onClick={() => selectItem("Start financial review")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#25292a] text-white transition hover:bg-[#3b4142]" aria-label="Start financial review">
+            <button type="button" onClick={selectStartReview} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#25292a] text-white transition hover:bg-[#3b4142]" aria-label="Start financial review">
               <ClipboardCheck className="h-4 w-4" />
             </button>
           </div>
@@ -143,17 +187,15 @@ export function DemoTestsShell({ children, embedded = false, workspaceItems = []
             {workspaceItems.length > 0 && (
               <nav aria-label="Additional workspace navigation" className="space-y-1 border-t border-[#ececec] pt-5">
                 <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a0a1a1]">Workspace views</p>
-                {workspaceItems.map(({ label, icon: Icon }) => (
-                  <SidebarItem key={label} item={{ label, icon: Icon }} active={currentActive === label} onClick={() => selectItem(label)} />
-                ))}
+                {workspaceItems.map(({ label, icon: Icon }) => <SidebarItem key={label} item={{ label, icon: Icon }} active={currentActive === label} onClick={() => selectItem({ label, icon: Icon })} />)}
               </nav>
             )}
 
-            {activeFilters && (
-              <nav aria-label={`${currentActive} filters`} className="border-t border-[#ececec] pt-5">
-                <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a0a1a1]">Views</p>
+            {activeViews.length > 0 && (
+              <nav aria-label={`${currentActive} views`} className="border-t border-[#ececec] pt-5">
+                <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a0a1a1]">Current scene</p>
                 <div className="space-y-1">
-                  {activeFilters.map((label) => <SidebarItem key={label} item={{ label, icon: Activity }} nested active={currentActive === label} onClick={() => selectItem(label)} />)}
+                  {activeViews.map((item) => <SidebarItem key={item.label} item={item} nested active={item.scene === sceneNumber} onClick={() => selectItem(item)} />)}
                 </div>
               </nav>
             )}
@@ -178,16 +220,16 @@ export function DemoTestsShell({ children, embedded = false, workspaceItems = []
                 <ChevronDown className="h-3 w-3 shrink-0 text-[#77797a]" />
               </button>
               <div className="relative min-w-0 max-w-[610px] flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 stroke-[1.7] text-[#656767]" />
-              <input placeholder="Search financial questions, records, positions, actions…" aria-label="Search Margin" className="h-[42px] w-full rounded-[20px] border-0 bg-[#f0f0f0] pl-10 pr-3 text-[12px] text-[#1e2021] outline-none placeholder:text-[#7d7e7f] focus:ring-2 focus:ring-[#ccd0d0] sm:text-[15px]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 stroke-[1.7] text-[#656767]" />
+                <input placeholder="Search financial questions, records, positions, actions…" aria-label="Search Margin" className="h-[42px] w-full rounded-[20px] border-0 bg-[#f0f0f0] pl-10 pr-3 text-[12px] text-[#1e2021] outline-none placeholder:text-[#7d7e7f] focus:ring-2 focus:ring-[#ccd0d0] sm:text-[15px]" />
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => selectItem("Start financial review")} className="hidden h-8 items-center gap-1.5 rounded-[8px] bg-[#25292a] px-3 text-[11px] font-semibold text-white transition hover:bg-[#3b4142] sm:flex" aria-label="Start financial review">
+              <button type="button" onClick={selectStartReview} className="hidden h-8 items-center gap-1.5 rounded-[8px] bg-[#25292a] px-3 text-[11px] font-semibold text-white transition hover:bg-[#3b4142] sm:flex" aria-label="Start financial review">
                 <ClipboardCheck className="h-3.5 w-3.5" />
                 Start review
               </button>
-              <button type="button" onClick={() => selectItem("Approvals")} className="relative flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#dedede] bg-white text-[#25292a] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#f4f4f4]" aria-label="Approvals">
+              <button type="button" onClick={() => selectItem({ label: "Approvals", icon: ShieldCheck, scene: 7 })} className="relative flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#dedede] bg-white text-[#25292a] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#f4f4f4]" aria-label="Approvals">
                 <Bell className="h-4 w-4" strokeWidth={1.9} />
                 <span className="absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[#245BFF] px-1 text-[8px] font-semibold text-white">3</span>
               </button>
@@ -206,5 +248,14 @@ export function DemoTestsShell({ children, embedded = false, workspaceItems = []
 }
 
 export default function DemoTests() {
-  return <DemoTestsShell />;
+  const location = useLocation();
+  const queryScene = Number(new URLSearchParams(location.search).get("scene"));
+  const sceneNumber = queryScene >= 1 && queryScene <= sceneDefinitions.length ? queryScene : 1;
+  const Scene = sceneByNumber[sceneNumber].component;
+
+  return (
+    <DemoTestsShell sceneNumber={sceneNumber}>
+      <Scene embedded />
+    </DemoTestsShell>
+  );
 }
