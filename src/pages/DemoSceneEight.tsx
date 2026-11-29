@@ -1,6 +1,7 @@
 import { Check, CircleCheck, CircleX, FileCheck2, Mail, Search, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 
 const evidenceSteps = [
@@ -131,9 +132,15 @@ function ResultCard({ supported, visible, reducedMotion }: { supported: boolean;
 
 export default function DemoSceneEight({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
-  const [stage, setStage] = useState(reducedMotion ? evidenceSteps.length + 1 : 0);
+  const flow = useDemoFlow();
+  const [stage, setStage] = useState(embedded ? 0 : reducedMotion ? evidenceSteps.length + 1 : 0);
 
   useEffect(() => {
+    if (embedded) {
+      setStage(0);
+      return;
+    }
+
     if (reducedMotion) {
       setStage(evidenceSteps.length + 1);
       return;
@@ -143,7 +150,7 @@ export default function DemoSceneEight({ embedded = false }: { embedded?: boolea
     const timers = evidenceSteps.map((_, index) => window.setTimeout(() => setStage(index + 1), 550 + index * 500));
     timers.push(window.setTimeout(() => setStage(evidenceSteps.length + 1), 3000));
     return () => timers.forEach(window.clearTimeout);
-  }, [reducedMotion]);
+  }, [embedded, reducedMotion]);
 
   const complete = stage > evidenceSteps.length;
 
@@ -155,6 +162,10 @@ export default function DemoSceneEight({ embedded = false }: { embedded?: boolea
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
             <SceneHeader complete={complete} reducedMotion={reducedMotion} />
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[7px] border border-[#E4E4E4] bg-white px-4 py-3 text-[11px] text-[#686A6B]">
+              <span className="font-medium text-[#343637]">{flow.caseFile.title}</span>
+              <span>Provider-reported baseline: <strong className="font-semibold text-[#315F89]">${flow.caseFile.reportedAmount.toLocaleString("en-US")}</strong></span>
+            </div>
             <div className="mt-5 space-y-5">
               <EvidenceTimeline stage={stage} reducedMotion={reducedMotion} />
               <AnimatePresence>
@@ -184,6 +195,14 @@ export default function DemoSceneEight({ embedded = false }: { embedded?: boolea
                 ) : null}
               </AnimatePresence>
             </div>
+            {embedded ? (
+              <SceneCursorTarget
+                scene={8}
+                label="Apply evidence and record outcome"
+                completeLabel="Evidence outcome recorded"
+                onCommit={() => setStage(evidenceSteps.length + 1)}
+              />
+            ) : null}
           </div>
         </div>
       </section>

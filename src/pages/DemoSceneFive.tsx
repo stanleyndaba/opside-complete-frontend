@@ -1,6 +1,7 @@
 import { Check, FileText, Mail, Search, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 
 type PositionStatement = {
@@ -61,13 +62,18 @@ function Navbar() {
   );
 }
 
-function ConclusionHeader({ complete, reducedMotion }: { complete: boolean; reducedMotion: boolean }) {
+function ConclusionHeader({ complete, reducedMotion, title, reportedAmount }: { complete: boolean; reducedMotion: boolean; title: string; reportedAmount: number }) {
   return (
     <div className="border-b border-[#E4E4E4] pb-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[11px] text-[#969797]">Plain-language conclusion</p>
           <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">The financial position is written in plain language</h1>
+          <p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{title}</p>
+        </div>
+        <div className="rounded-[8px] border border-[#DEDEDE] bg-white px-4 py-3 text-right">
+          <p className="text-[10px] text-[#969797]">Provider-reported recovery</p>
+          <p className="mt-1 text-[17px] font-semibold tracking-tight text-[#222425]">${reportedAmount.toLocaleString("en-US")}</p>
         </div>
         <motion.div
           animate={complete ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#F4F4F4", color: "#77797A", borderColor: "#E5E5E5" }}
@@ -187,9 +193,11 @@ function CarryForwardPanel({ visible, reducedMotion }: { visible: boolean; reduc
 
 export default function DemoSceneFive({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
-  const [visibleCount, setVisibleCount] = useState(reducedMotion ? positionStatements.length : 0);
+  const flow = useDemoFlow();
+  const [visibleCount, setVisibleCount] = useState(embedded ? 0 : reducedMotion ? positionStatements.length : 0);
 
   useEffect(() => {
+    if (embedded) return;
     if (reducedMotion) {
       setVisibleCount(positionStatements.length);
       return;
@@ -198,9 +206,10 @@ export default function DemoSceneFive({ embedded = false }: { embedded?: boolean
     setVisibleCount(0);
     const timers = positionStatements.map((_, index) => window.setTimeout(() => setVisibleCount(index + 1), 650 + index * 600));
     return () => timers.forEach(window.clearTimeout);
-  }, [reducedMotion]);
+  }, [embedded, reducedMotion]);
 
-  const complete = visibleCount >= positionStatements.length;
+  const effectiveVisibleCount = flow.position.established ? positionStatements.length : visibleCount;
+  const complete = effectiveVisibleCount >= positionStatements.length;
 
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
@@ -209,14 +218,22 @@ export default function DemoSceneFive({ embedded = false }: { embedded?: boolean
         {!embedded && <SceneFlowControls current={5} />}
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
-            <ConclusionHeader complete={complete} reducedMotion={reducedMotion} />
+            <ConclusionHeader complete={complete} reducedMotion={reducedMotion} title={flow.caseFile.title} reportedAmount={flow.caseFile.reportedAmount} />
             <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.78fr)]">
-              <PositionPanel visibleCount={visibleCount} reducedMotion={reducedMotion} />
+              <PositionPanel visibleCount={effectiveVisibleCount} reducedMotion={reducedMotion} />
               <div className="space-y-5">
                 <ConfidencePanel visible={complete} reducedMotion={reducedMotion} />
                 <CarryForwardPanel visible={complete} reducedMotion={reducedMotion} />
               </div>
             </div>
+            {embedded ? (
+              <SceneCursorTarget
+                scene={5}
+                label="Establish financial position"
+                completeLabel="Position established"
+                onCommit={() => setVisibleCount(positionStatements.length)}
+              />
+            ) : null}
             <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The conclusion is written so the next decision does not require another dashboard.</p>
           </div>
         </div>

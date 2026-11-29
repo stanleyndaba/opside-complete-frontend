@@ -1,6 +1,7 @@
 import { Check, Mail, Search, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 
 type EvidenceNode = {
@@ -42,7 +43,7 @@ function Navbar() {
   );
 }
 
-function CaseHeader({ revealedCount, reducedMotion }: { revealedCount: number; reducedMotion: boolean }) {
+function CaseHeader({ revealedCount, reducedMotion, title, reportedAmount }: { revealedCount: number; reducedMotion: boolean; title: string; reportedAmount: number }) {
   const complete = revealedCount >= evidenceChain.length;
 
   return (
@@ -51,6 +52,11 @@ function CaseHeader({ revealedCount, reducedMotion }: { revealedCount: number; r
         <div>
           <p className="text-[11px] text-[#969797]">Case investigation</p>
           <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Evidence chain reconstruction</h1>
+          <p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{title}</p>
+        </div>
+        <div className="rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-right">
+          <p className="text-[10px] text-[#78868D]">Provider-reported recovery</p>
+          <p className="mt-0.5 text-[16px] font-semibold tracking-tight text-[#315F89]">${reportedAmount.toLocaleString("en-US")}</p>
         </div>
         <motion.div
           animate={complete ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#F4F4F4", color: "#77797A", borderColor: "#E5E5E5" }}
@@ -182,9 +188,11 @@ function ResultPanel({ visible, reducedMotion }: { visible: boolean; reducedMoti
 
 export default function DemoSceneThree({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
-  const [revealedCount, setRevealedCount] = useState(reducedMotion ? evidenceChain.length : 0);
+  const { caseFile } = useDemoFlow();
+  const [revealedCount, setRevealedCount] = useState(embedded ? 0 : reducedMotion ? evidenceChain.length : 0);
 
   useEffect(() => {
+    if (embedded) return;
     if (reducedMotion) {
       setRevealedCount(evidenceChain.length);
       return;
@@ -193,7 +201,7 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
     setRevealedCount(0);
     const timers = evidenceChain.map((_, index) => window.setTimeout(() => setRevealedCount(index + 1), 700 + index * 720));
     return () => timers.forEach(window.clearTimeout);
-  }, [reducedMotion]);
+  }, [embedded, reducedMotion]);
 
   const resultVisible = revealedCount >= evidenceChain.length;
 
@@ -204,7 +212,7 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
         {!embedded && <SceneFlowControls current={3} />}
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
-            <CaseHeader revealedCount={revealedCount} reducedMotion={reducedMotion} />
+            <CaseHeader revealedCount={revealedCount} reducedMotion={reducedMotion} title={caseFile.title} reportedAmount={caseFile.reportedAmount} />
             <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(240px,0.72fr)_minmax(0,1.45fr)]">
               <div className="space-y-5">
                 <SelectedItem />
@@ -212,6 +220,14 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
               </div>
               <EvidenceChain revealedCount={revealedCount} reducedMotion={reducedMotion} />
             </div>
+            {embedded ? (
+              <SceneCursorTarget
+                scene={3}
+                label="Connect nine evidence records"
+                completeLabel="Evidence chain connected"
+                onCommit={() => setRevealedCount(evidenceChain.length)}
+              />
+            ) : null}
             <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">A number becomes useful when its trail is connected.</p>
           </div>
         </div>

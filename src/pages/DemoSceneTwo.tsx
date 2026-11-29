@@ -1,6 +1,7 @@
 import { Check, Mail, MousePointer2, Search, Store, X } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 
 const scopeRows = [
@@ -107,8 +108,9 @@ function EvidenceLedger() {
   );
 }
 
-function BoundaryWorkspace({ phase, reducedMotion }: { phase: ScenePhase; reducedMotion: boolean }) {
+function BoundaryWorkspace({ phase, reducedMotion, onCommit }: { phase: ScenePhase; reducedMotion: boolean; onCommit: () => void }) {
   const examining = phase === "examining";
+  const { caseFile } = useDemoFlow();
 
   return (
     <motion.div
@@ -120,7 +122,16 @@ function BoundaryWorkspace({ phase, reducedMotion }: { phase: ScenePhase; reduce
       <div className="mx-auto w-full max-w-[1120px]">
         <div className="border-b border-[#E4E4E4] pb-5">
           <p className="text-[11px] text-[#969797]">Scope definition</p>
-          <h1 className="mt-2 text-[24px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[30px]">Review boundary</h1>
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 className="text-[24px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[30px]">Review boundary</h1>
+              <p className="mt-1 text-[12px] font-medium tracking-tight text-[#4D4F50]">{caseFile.title}</p>
+            </div>
+            <div className="rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-right">
+              <p className="text-[10px] text-[#78868D]">Provider-reported recovery</p>
+              <p className="mt-0.5 text-[16px] font-semibold tracking-tight text-[#315F89]">${caseFile.reportedAmount.toLocaleString("en-US")}</p>
+            </div>
+          </div>
           <p className="mt-2 max-w-[620px] text-[12px] leading-5 text-[#77797A]">The evidence boundary is established before any examination begins.</p>
         </div>
 
@@ -137,14 +148,12 @@ function BoundaryWorkspace({ phase, reducedMotion }: { phase: ScenePhase; reduce
               {scopeRows.map(([label, value]) => <ScopeRow key={label} label={label} value={value} />)}
             </div>
             <div className="mt-6 border-t border-[#EEEEEE] pt-5">
-              <motion.button
-                type="button"
-                animate={examining ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#18191A", color: "#FFFFFF", borderColor: "#18191A" }}
-                transition={{ duration: 0.35 }}
-                className="rounded-[7px] border px-4 py-2.5 text-[12px] font-medium tracking-tight"
-              >
-                {examining ? "Read-only examination started" : "Begin read-only examination"}
-              </motion.button>
+              <SceneCursorTarget
+                scene={2}
+                label="Begin read-only examination"
+                completeLabel="Read-only examination started"
+                onCommit={onCommit}
+              />
             </div>
           </section>
           <EvidenceLedger />
@@ -163,9 +172,10 @@ function BoundaryWorkspace({ phase, reducedMotion }: { phase: ScenePhase; reduce
 
 export default function DemoSceneTwo({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
-  const [phase, setPhase] = useState<ScenePhase>(reducedMotion ? "examining" : "scope");
+  const [phase, setPhase] = useState<ScenePhase>(embedded ? "scope" : reducedMotion ? "examining" : "scope");
 
   useEffect(() => {
+    if (embedded) return;
     if (reducedMotion) {
       setPhase("examining");
       return;
@@ -178,7 +188,7 @@ export default function DemoSceneTwo({ embedded = false }: { embedded?: boolean 
     ];
     const timers = timeline.map(([delay, nextPhase]) => window.setTimeout(() => setPhase(nextPhase), delay));
     return () => timers.forEach(window.clearTimeout);
-  }, [reducedMotion]);
+  }, [embedded, reducedMotion]);
 
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
@@ -186,7 +196,7 @@ export default function DemoSceneTwo({ embedded = false }: { embedded?: boolean 
         {!embedded && <Navbar />}
         {!embedded && <SceneFlowControls current={2} />}
         <SceneCursor phase={phase} reducedMotion={reducedMotion} />
-        <BoundaryWorkspace phase={phase} reducedMotion={reducedMotion} />
+        <BoundaryWorkspace phase={phase} reducedMotion={reducedMotion} onCommit={() => setPhase("examining")} />
       </section>
     </main>
   );

@@ -31,6 +31,7 @@ import DemoSceneSeven from "./DemoSceneSeven";
 import DemoSceneEight from "./DemoSceneEight";
 import DemoSceneNine from "./DemoSceneNine";
 import DemoSceneTen from "./DemoSceneTen";
+import { DemoFlowProvider, useDemoFlow } from "@/components/demo/DemoFlowContext";
 
 type SceneComponent = (props: { embedded?: boolean }) => ReactElement;
 type SceneDefinition = { number: number; route: string; parent: string; component: SceneComponent };
@@ -149,6 +150,7 @@ function SidebarGroup({ group, currentActive, onSelect }: { group: NavGroup; cur
 export function DemoTestsShell({ children, embedded = false, workspaceItems = [], activeWorkspace, onWorkspaceChange, sceneNumber }: { children?: ReactNode; embedded?: boolean; workspaceItems?: DemoTestsWorkspaceItem[]; activeWorkspace?: string; onWorkspaceChange?: (label: string) => void; sceneNumber?: number }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const flow = useDemoFlow();
   const [active, setActive] = useState("Overview");
   const currentScene = sceneNumber ? sceneByNumber[sceneNumber] : undefined;
   const currentActive = currentScene?.parent ?? activeWorkspace ?? active;
@@ -158,6 +160,7 @@ export function DemoTestsShell({ children, embedded = false, workspaceItems = []
     setActive(item.label);
     onWorkspaceChange?.(item.label);
     if (!item.scene || embedded) return;
+    if (!flow.canEnterScene(item.scene)) return;
     const nextRoute = `/demo-tests?scene=${item.scene}`;
     if (location.pathname === "/demo-tests" && location.search === `?scene=${item.scene}`) return;
     navigate(nextRoute);
@@ -249,15 +252,25 @@ export function DemoTestsShell({ children, embedded = false, workspaceItems = []
   );
 }
 
-export default function DemoTests() {
+function DemoTestsFlow() {
   const location = useLocation();
+  const flow = useDemoFlow();
   const queryScene = Number(new URLSearchParams(location.search).get("scene"));
-  const sceneNumber = queryScene >= 1 && queryScene <= sceneDefinitions.length ? queryScene : 1;
+  const requestedScene = queryScene >= 1 && queryScene <= sceneDefinitions.length ? queryScene : flow.currentScene;
+  const sceneNumber = flow.canEnterScene(requestedScene) ? requestedScene : flow.currentScene;
   const Scene = sceneByNumber[sceneNumber].component;
 
   return (
     <DemoTestsShell sceneNumber={sceneNumber}>
       <Scene embedded />
     </DemoTestsShell>
+  );
+}
+
+export default function DemoTests() {
+  return (
+    <DemoFlowProvider>
+      <DemoTestsFlow />
+    </DemoFlowProvider>
   );
 }

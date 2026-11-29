@@ -1,6 +1,7 @@
 import { ArrowUpRight, Check, ClipboardCheck, Mail, Search, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 
 type ActionItem = {
@@ -222,9 +223,12 @@ function OwnershipNote({ visible, reducedMotion }: { visible: boolean; reducedMo
 
 export default function DemoSceneSix({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
-  const [visibleCount, setVisibleCount] = useState(reducedMotion ? actionItems.length : 0);
+  const flow = useDemoFlow();
+  const [visibleCount, setVisibleCount] = useState(reducedMotion || embedded ? actionItems.length : 0);
 
   useEffect(() => {
+    if (embedded) return;
+
     if (reducedMotion) {
       setVisibleCount(actionItems.length);
       return;
@@ -233,9 +237,9 @@ export default function DemoSceneSix({ embedded = false }: { embedded?: boolean 
     setVisibleCount(0);
     const timers = actionItems.map((_, index) => window.setTimeout(() => setVisibleCount(index + 1), 700 + index * 750));
     return () => timers.forEach(window.clearTimeout);
-  }, [reducedMotion]);
+  }, [embedded, reducedMotion]);
 
-  const complete = visibleCount >= actionItems.length;
+  const complete = embedded ? flow.actions.assigned : visibleCount >= actionItems.length;
 
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
@@ -245,6 +249,10 @@ export default function DemoSceneSix({ embedded = false }: { embedded?: boolean 
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
             <RegisterHeader complete={complete} reducedMotion={reducedMotion} />
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[7px] border border-[#E4E4E4] bg-white px-4 py-3 text-[11px] text-[#686A6B]">
+              <span className="font-medium text-[#343637]">{flow.caseFile.title}</span>
+              <span>Provider-reported baseline: <strong className="font-semibold text-[#315F89]">${flow.caseFile.reportedAmount.toLocaleString()}</strong></span>
+            </div>
             <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(250px,0.7fr)]">
               <ActionRegister visibleCount={visibleCount} reducedMotion={reducedMotion} />
               <div className="space-y-5">
@@ -252,6 +260,12 @@ export default function DemoSceneSix({ embedded = false }: { embedded?: boolean 
                 <OwnershipNote visible={complete} reducedMotion={reducedMotion} />
               </div>
             </div>
+            <SceneCursorTarget
+              scene={6}
+              label="Assign ownership and continue"
+              completeLabel="Ownership assigned"
+              onCommit={() => setVisibleCount(actionItems.length)}
+            />
             <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The next action is not left between finance, operations, Amazon, and the provider.</p>
           </div>
         </div>

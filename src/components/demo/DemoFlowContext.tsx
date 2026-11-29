@@ -1,0 +1,207 @@
+import { createContext, useContext, useMemo, useReducer, type ReactNode } from "react";
+import { MousePointer2 } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
+
+export type DemoStage =
+  | "reported"
+  | "examined"
+  | "connected"
+  | "classified"
+  | "position-established"
+  | "assigned"
+  | "approved"
+  | "verified"
+  | "recorded"
+  | "next-step";
+
+export type DemoFlowState = {
+  currentScene: number;
+  completedScenes: number[];
+  stage: DemoStage;
+  caseFile: {
+    title: string;
+    reportedAmount: number;
+    marketplace: string;
+    entity: string;
+    period: string;
+    requiredRecords: number;
+    availableRecords: number;
+    missingRecord: string;
+    sources: string[];
+    reconciliationNote: string;
+  };
+  evidence: { connected: boolean; selectedItem: string; chainComplete: boolean };
+  classifications: { committed: boolean; items: Array<{ amount: number; label: string; state: string }> };
+  position: { established: boolean; closure: "not-complete" | "verified" };
+  actions: { assigned: boolean; approved: boolean; register: Array<{ amount: number; owner: string; nextAction: string }> };
+  verification: { committed: boolean; supportedPaid: number; unresolved: number };
+  record: { built: boolean; exported: boolean; shared: boolean };
+  nextStep: { started: boolean };
+};
+
+type DemoFlowAction =
+  | { type: "commit-scene"; scene: number }
+  | { type: "mark-exported" }
+  | { type: "mark-shared" }
+  | { type: "start-next-step" }
+  | { type: "reset" };
+
+const stageByScene: Record<number, DemoStage> = {
+  1: "reported",
+  2: "examined",
+  3: "connected",
+  4: "classified",
+  5: "position-established",
+  6: "assigned",
+  7: "approved",
+  8: "verified",
+  9: "recorded",
+  10: "next-step",
+};
+
+const initialState: DemoFlowState = {
+  currentScene: 1,
+  completedScenes: [],
+  stage: "reported",
+  caseFile: {
+    title: "FBA inventory reimbursement — Q1 financial position",
+    reportedAmount: 42800,
+    marketplace: "Amazon US",
+    entity: "Example Holdings Inc.",
+    period: "January 1–March 31",
+    requiredRecords: 6,
+    availableRecords: 5,
+    missingRecord: "Payout detail for one settlement period",
+    sources: [
+      "Provider recovery report",
+      "Amazon settlement records",
+      "Inventory movement records",
+      "Amazon case history",
+      "Payout records",
+      "Accounting ledger",
+    ],
+    reconciliationNote: "$6,300 is the remaining unresolved position, not an additional category; it is a residual across the classifications above.",
+  },
+  evidence: { connected: false, selectedItem: "FBA inventory reimbursement — Q1", chainComplete: false },
+  classifications: {
+    committed: false,
+    items: [
+      { amount: 31400, label: "Paid and reconciled", state: "supported" },
+      { amount: 4200, label: "Approved, payment not verified", state: "action-required" },
+      { amount: 3600, label: "Reversed or offset", state: "reversed" },
+      { amount: 2100, label: "Incomplete evidence", state: "incomplete" },
+      { amount: 1500, label: "No action justified", state: "closed-with-rationale" },
+    ],
+  },
+  position: { established: false, closure: "not-complete" },
+  actions: {
+    assigned: false,
+    approved: false,
+    register: [
+      { amount: 4200, owner: "Margin", nextAction: "Trace payout and follow up" },
+      { amount: 3600, owner: "Customer finance", nextAction: "Correct ledger treatment" },
+      { amount: 2100, owner: "Customer operations", nextAction: "Supply missing receiving evidence" },
+      { amount: 1500, owner: "None", nextAction: "Close with rationale" },
+    ],
+  },
+  verification: { committed: false, supportedPaid: 31400, unresolved: 6300 },
+  record: { built: false, exported: false, shared: false },
+  nextStep: { started: false },
+};
+
+function reducer(state: DemoFlowState, action: DemoFlowAction): DemoFlowState {
+  if (action.type === "reset") return initialState;
+  if (action.type === "mark-exported") return { ...state, record: { ...state.record, exported: true } };
+  if (action.type === "mark-shared") return { ...state, record: { ...state.record, shared: true } };
+  if (action.type === "start-next-step") return { ...state, nextStep: { started: true } };
+  if (action.type !== "commit-scene") return state;
+
+  const scene = action.scene;
+  if (scene !== state.currentScene || scene < 1 || scene > 10) return state;
+  const completedScenes = state.completedScenes.includes(scene) ? state.completedScenes : [...state.completedScenes, scene];
+  const nextScene = Math.min(10, scene + 1);
+  return {
+    ...state,
+    currentScene: nextScene,
+    completedScenes,
+    stage: stageByScene[scene],
+    evidence: scene === 3 ? { ...state.evidence, connected: true, chainComplete: true } : state.evidence,
+    classifications: scene === 4 ? { ...state.classifications, committed: true } : state.classifications,
+    position: scene === 5 ? { established: true, closure: "not-complete" } : state.position,
+    actions: scene === 6 ? { ...state.actions, assigned: true } : scene === 7 ? { ...state.actions, assigned: true, approved: true } : state.actions,
+    verification: scene === 8 ? { ...state.verification, committed: true } : state.verification,
+    record: scene === 9 ? { ...state.record, built: true } : state.record,
+  };
+}
+
+type DemoFlowContextValue = DemoFlowState & {
+  isManaged: boolean;
+  commitScene: (scene: number) => void;
+  canEnterScene: (scene: number) => boolean;
+  markExported: () => void;
+  markShared: () => void;
+  startNextStep: () => void;
+  resetFlow: () => void;
+};
+
+const DemoFlowContext = createContext<DemoFlowContextValue | null>(null);
+
+export function DemoFlowProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, initialState);
+  const value = useMemo<DemoFlowContextValue>(() => ({
+    ...state,
+    isManaged: true,
+    commitScene: (scene) => dispatch({ type: "commit-scene", scene }),
+    canEnterScene: (scene) => scene <= state.currentScene,
+    markExported: () => dispatch({ type: "mark-exported" }),
+    markShared: () => dispatch({ type: "mark-shared" }),
+    startNextStep: () => dispatch({ type: "start-next-step" }),
+    resetFlow: () => dispatch({ type: "reset" }),
+  }), [state]);
+  return <DemoFlowContext.Provider value={value}>{children}</DemoFlowContext.Provider>;
+}
+
+export function useDemoFlow() {
+  const context = useContext(DemoFlowContext);
+  if (context) return context;
+  return {
+    ...initialState,
+    isManaged: false,
+    commitScene: () => undefined,
+    canEnterScene: () => true,
+    markExported: () => undefined,
+    markShared: () => undefined,
+    startNextStep: () => undefined,
+    resetFlow: () => undefined,
+  } satisfies DemoFlowContextValue;
+}
+
+export function SceneCursorTarget({ scene, label, completeLabel, onCommit }: { scene: number; label: string; completeLabel?: string; onCommit?: () => void }) {
+  const reducedMotion = useReducedMotion() ?? false;
+  const flow = useDemoFlow();
+  const navigate = useNavigate();
+  const unlocked = !flow.isManaged || flow.currentScene === scene;
+  const complete = flow.completedScenes.includes(scene);
+  const commit = () => {
+    if (!unlocked || complete) return;
+    onCommit?.();
+    flow.commitScene(scene);
+    if (flow.isManaged && scene < 10) navigate(`/demo-tests?scene=${scene + 1}`);
+  };
+  return (
+    <div className="mt-5 flex justify-end">
+      <motion.button
+        type="button"
+        onClick={commit}
+        disabled={!unlocked || complete}
+        className={`relative inline-flex min-h-10 items-center gap-2 rounded-[8px] border px-4 py-2 text-[12px] font-semibold tracking-tight transition-colors ${complete ? "border-[#CFE3D5] bg-[#F2FAF4] text-[#3F6B4E]" : unlocked ? "border-[#18191A] bg-[#18191A] text-white hover:bg-[#303233]" : "cursor-not-allowed border-[#E7E7E7] bg-[#F7F7F7] text-[#A0A1A1]"}`}
+        whileHover={unlocked && !complete && !reducedMotion ? { y: -1 } : undefined}
+        whileTap={unlocked && !complete && !reducedMotion ? { scale: 0.98 } : undefined}
+      >
+        {unlocked && !complete ? <motion.span aria-hidden="true" animate={reducedMotion ? undefined : { x: [0, 5, 0], y: [0, -2, 0] }} transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}><MousePointer2 className="h-4 w-4" /></motion.span> : null}
+        {complete ? (completeLabel ?? "Committed") : unlocked ? label : `Locked — complete Scene ${scene - 1}`}
+      </motion.button>
+    </div>
+  );
+}

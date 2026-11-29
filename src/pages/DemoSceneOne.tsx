@@ -1,6 +1,7 @@
 import { ArrowLeft, Mail, MousePointer2, Search, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 
 const sourceLabels = [
@@ -103,7 +104,7 @@ function NotificationPanel() {
           className="flex min-h-[60px] items-center gap-3 rounded-[6px] border border-[#D8E5F2] px-3"
         >
           <span className="h-2 w-2 shrink-0 rounded-full bg-[#0B74DE]" />
-          <p className="text-[12px] leading-5 tracking-tight text-[#242627]">Provider reported a recovery $42,443</p>
+          <p className="text-[12px] leading-5 tracking-tight text-[#242627]">Provider reported a recovery $42,800</p>
         </motion.div>
         <div className="flex h-11 items-center gap-3 rounded-[6px] px-3 opacity-45"><span className="h-2 w-2 rounded-full bg-[#B4B5B5]" /><span className="h-2 w-28 rounded-full bg-[#E2E2E2]" /></div>
       </div>
@@ -111,17 +112,19 @@ function NotificationPanel() {
   );
 }
 
-function InboxView({ phase, reducedMotion }: { phase: ScenePhase; reducedMotion: boolean }) {
+function InboxView({ phase, reducedMotion, embedded, onOpenCase }: { phase: ScenePhase; reducedMotion: boolean; embedded: boolean; onOpenCase: () => void }) {
   return (
     <div className="relative flex min-h-[calc(100vh-68px)] flex-1 items-center justify-center bg-[#FBFBFB] px-5 py-10 sm:px-8 lg:px-10">
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(#f0f0f0_1px,transparent_1px)] bg-[size:100%_56px] opacity-35" />
-      <div className="relative h-[270px] w-full max-w-[930px] rounded-[9px] border border-[#E5E5E5] bg-white/70 shadow-[0_1px_1px_rgba(0,0,0,0.02)]" />
+      <div className="relative flex min-h-[270px] w-full max-w-[930px] flex-col justify-end rounded-[9px] border border-[#E5E5E5] bg-white/70 p-5 shadow-[0_1px_1px_rgba(0,0,0,0.02)] sm:p-7">
+        {embedded ? <SceneCursorTarget scene={1} label="Open reported case" completeLabel="Case opened" onCommit={onOpenCase} /> : null}
+      </div>
       <AnimatePresence>{phase === "notification-open" || phase === "notification-click" ? <NotificationPanel /> : null}</AnimatePresence>
     </div>
   );
 }
 
-function DetailSlate({ reducedMotion, embedded }: { reducedMotion: boolean; embedded: boolean }) {
+function DetailSlate({ reducedMotion, embedded, title, reportedAmount }: { reducedMotion: boolean; embedded: boolean; title: string; reportedAmount: number }) {
   return (
     <motion.div
       initial={reducedMotion ? false : { opacity: 0, y: 12 }}
@@ -135,10 +138,10 @@ function DetailSlate({ reducedMotion, embedded }: { reducedMotion: boolean; embe
             <button type="button" aria-label="Back" className="mt-1 rounded-[6px] border border-[#E1E1E1] bg-white p-2 text-[#5E6061]"><ArrowLeft className="h-4 w-4" strokeWidth={1.7} /></button>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-[20px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[24px]">FBA inventory reimbursement — Q1</h1>
+                <h1 className="text-[20px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[24px]">{title}</h1>
                 <span className="rounded-full bg-[#F0F0F0] px-2.5 py-1 text-[10px] text-[#77797A]">Unverified</span>
               </div>
-              <p className="mt-2 text-[12px] text-[#77797A]">Provider reports: $42,800 recovered</p>
+              <p className="mt-2 text-[12px] text-[#77797A]">Provider reports: ${reportedAmount.toLocaleString("en-US")} recovered</p>
             </div>
           </div>
         </div>
@@ -189,9 +192,11 @@ function DetailSlate({ reducedMotion, embedded }: { reducedMotion: boolean; embe
 
 export default function DemoSceneOne({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
-  const [phase, setPhase] = useState<ScenePhase>(reducedMotion ? "detail" : "inbox");
+  const flow = useDemoFlow();
+  const [phase, setPhase] = useState<ScenePhase>(reducedMotion && !embedded ? "detail" : "inbox");
 
   useEffect(() => {
+    if (embedded) return;
     if (reducedMotion) {
       setPhase("detail");
       return;
@@ -205,7 +210,7 @@ export default function DemoSceneOne({ embedded = false }: { embedded?: boolean 
     ];
     const timers = timeline.map(([delay, nextPhase]) => window.setTimeout(() => setPhase(nextPhase), delay));
     return () => timers.forEach(window.clearTimeout);
-  }, [reducedMotion]);
+  }, [embedded, reducedMotion]);
 
   const isDetail = phase === "detail";
   const badge = phase === "inbox" ? "4" : "5+";
@@ -219,11 +224,16 @@ export default function DemoSceneOne({ embedded = false }: { embedded?: boolean 
         <AnimatePresence mode="wait">
           {isDetail ? (
             <motion.div key="detail" className="flex min-h-0 flex-1 flex-col">
-              <DetailSlate reducedMotion={reducedMotion} embedded={embedded} />
+              <DetailSlate
+                reducedMotion={reducedMotion}
+                embedded={embedded}
+                title={flow.caseFile.title}
+                reportedAmount={flow.caseFile.reportedAmount}
+              />
             </motion.div>
           ) : (
             <motion.div key="inbox" initial={reducedMotion ? false : { opacity: 1 }} exit={{ opacity: 0, scale: 1.012 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="flex min-h-0 flex-1 flex-col">
-              <InboxView phase={phase} reducedMotion={reducedMotion} />
+              <InboxView phase={phase} reducedMotion={reducedMotion} embedded={embedded} onOpenCase={() => setPhase("detail")} />
             </motion.div>
           )}
         </AnimatePresence>

@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Mail, Search, ShieldCheck, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 
 const marginOwns = [
@@ -120,7 +121,7 @@ function ResponsibilityColumn({ title, items, customer, visible, reducedMotion }
   );
 }
 
-function ApprovalPanel({ visible, approved, onApprove, reducedMotion }: { visible: boolean; approved: boolean; onApprove: () => void; reducedMotion: boolean }) {
+function ApprovalPanel({ visible, approved, onApprove, reducedMotion }: { visible: boolean; approved: boolean; onApprove?: () => void; reducedMotion: boolean }) {
   return (
     <AnimatePresence>
       {visible ? (
@@ -139,12 +140,13 @@ function ApprovalPanel({ visible, approved, onApprove, reducedMotion }: { visibl
               type="button"
               aria-pressed={approved}
               onClick={onApprove}
+              disabled={!onApprove}
               animate={approved ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#18191A", color: "#FFFFFF", borderColor: "#18191A" }}
               transition={{ duration: reducedMotion ? 0 : 0.3 }}
-              className="inline-flex items-center gap-2 rounded-[7px] border px-4 py-2.5 text-[12px] font-medium tracking-tight"
+              className="inline-flex items-center gap-2 rounded-[7px] border px-4 py-2.5 text-[12px] font-medium tracking-tight disabled:cursor-not-allowed disabled:opacity-75"
             >
               {approved ? <Check className="h-3.5 w-3.5" strokeWidth={2} /> : null}
-              {approved ? "Defined follow-through approved" : "Approve defined follow-through"}
+              {approved ? "Defined follow-through approved" : onApprove ? "Approve defined follow-through" : "Approve with cursor target below"}
             </motion.button>
           </div>
           <AnimatePresence mode="wait">
@@ -184,10 +186,16 @@ function BoundaryStatement({ visible, reducedMotion }: { visible: boolean; reduc
 
 export default function DemoSceneSeven({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
-  const [stage, setStage] = useState(reducedMotion ? 3 : 0);
+  const flow = useDemoFlow();
+  const [stage, setStage] = useState(embedded || reducedMotion ? 3 : 0);
   const [approved, setApproved] = useState(false);
 
   useEffect(() => {
+    if (embedded) {
+      setStage(3);
+      return;
+    }
+
     if (reducedMotion) {
       setStage(3);
       return;
@@ -200,7 +208,9 @@ export default function DemoSceneSeven({ embedded = false }: { embedded?: boolea
       window.setTimeout(() => setStage(3), 2200),
     ];
     return () => timers.forEach(window.clearTimeout);
-  }, [reducedMotion]);
+  }, [embedded, reducedMotion]);
+
+  const embeddedApproved = embedded ? flow.actions.approved : approved;
 
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
@@ -210,15 +220,30 @@ export default function DemoSceneSeven({ embedded = false }: { embedded?: boolea
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
             <BoundaryHeader ready={stage >= 3} reducedMotion={reducedMotion} />
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[7px] border border-[#E4E4E4] bg-white px-4 py-3 text-[11px] text-[#686A6B]">
+              <span className="font-medium text-[#343637]">{flow.caseFile.title}</span>
+              <span>Provider-reported baseline: <strong className="font-semibold text-[#315F89]">${flow.caseFile.reportedAmount.toLocaleString("en-US")}</strong></span>
+            </div>
             <div className="mt-5 space-y-5">
               <ProposedAction visible={stage >= 1} reducedMotion={reducedMotion} />
               <div className="grid gap-5 lg:grid-cols-2">
                 <ResponsibilityColumn title="Margin will own" items={marginOwns} visible={stage >= 2} reducedMotion={reducedMotion} />
                 <ResponsibilityColumn title="Customer retains control over" items={customerControls} customer visible={stage >= 2} reducedMotion={reducedMotion} />
               </div>
-              <ApprovalPanel visible={stage >= 3} approved={approved} onApprove={() => setApproved((current) => !current)} reducedMotion={reducedMotion} />
+              <ApprovalPanel visible={stage >= 3} approved={embeddedApproved} onApprove={embedded ? undefined : () => setApproved((current) => !current)} reducedMotion={reducedMotion} />
               <BoundaryStatement visible={stage >= 3} reducedMotion={reducedMotion} />
             </div>
+            {embedded ? (
+              <SceneCursorTarget
+                scene={7}
+                label="Approve defined follow-through"
+                completeLabel="Defined follow-through approved"
+                onCommit={() => {
+                  setApproved(true);
+                  setStage(3);
+                }}
+              />
+            ) : null}
           </div>
         </div>
       </section>

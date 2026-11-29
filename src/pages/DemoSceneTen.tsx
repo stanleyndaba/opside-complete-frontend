@@ -1,6 +1,7 @@
 import { ArrowRight, Check, ChevronDown, FileCheck2, Mail, Search, ShieldCheck, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 
 const positionRows = [
@@ -136,11 +137,13 @@ function DecisionPanel({ visible, started, onStart, standardOpen, onToggleStanda
 
 export default function DemoSceneTen({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
-  const [stage, setStage] = useState(reducedMotion ? 3 : 0);
+  const flow = useDemoFlow();
+  const [stage, setStage] = useState(embedded ? 0 : reducedMotion ? 3 : 0);
   const [started, setStarted] = useState(false);
   const [standardOpen, setStandardOpen] = useState(false);
 
   useEffect(() => {
+    if (embedded) return;
     if (reducedMotion) {
       setStage(3);
       return;
@@ -148,7 +151,7 @@ export default function DemoSceneTen({ embedded = false }: { embedded?: boolean 
     setStage(0);
     const timers = [window.setTimeout(() => setStage(1), 700), window.setTimeout(() => setStage(2), 1450), window.setTimeout(() => setStage(3), 2200)];
     return () => timers.forEach(window.clearTimeout);
-  }, [reducedMotion]);
+  }, [embedded, reducedMotion]);
 
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
@@ -158,15 +161,31 @@ export default function DemoSceneTen({ embedded = false }: { embedded?: boolean 
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
             <SceneHeader ready={stage >= 3} reducedMotion={reducedMotion} />
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[7px] border border-[#E4E4E4] bg-white px-4 py-3 text-[11px] text-[#686A6B]">
+              <span className="font-medium text-[#343637]">{flow.caseFile.title}</span>
+              <span>Provider-reported baseline: <strong className="font-semibold text-[#315F89]">${flow.caseFile.reportedAmount.toLocaleString("en-US")}</strong></span>
+            </div>
             <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.08fr)_minmax(340px,0.92fr)]">
               <PositionSummary visible={stage >= 1} reducedMotion={reducedMotion} />
-              <DecisionPanel visible={stage >= 2} started={started} onStart={() => setStarted((current) => !current)} standardOpen={standardOpen} onToggleStandard={() => setStandardOpen((current) => !current)} reducedMotion={reducedMotion} />
+              <DecisionPanel visible={stage >= 2} started={started} onStart={() => setStarted(true)} standardOpen={standardOpen} onToggleStandard={() => setStandardOpen((current) => !current)} reducedMotion={reducedMotion} />
             </div>
             <AnimatePresence>
               {stage >= 3 ? (
                 <motion.p initial={reducedMotion ? false : { opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.45, delay: reducedMotion ? 0 : 0.2 }} className="mt-6 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The next decision is smaller because the position is established first.</motion.p>
               ) : null}
             </AnimatePresence>
+            {embedded ? (
+              <SceneCursorTarget
+                scene={10}
+                label="Start the bounded financial position review"
+                completeLabel="Bounded financial position review started"
+                onCommit={() => {
+                  setStage(3);
+                  setStarted(true);
+                  flow.startNextStep();
+                }}
+              />
+            ) : null}
           </div>
         </div>
       </section>

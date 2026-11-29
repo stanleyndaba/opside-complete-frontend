@@ -1,6 +1,7 @@
 import { Check, ClipboardCheck, Download, FileText, Mail, Search, Share2, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 
 type ViewKey = "finance" | "operations" | "provider" | "executive" | "ledger";
@@ -203,10 +204,16 @@ function ViewDetail({ selected, visible, reducedMotion }: { selected: ViewKey; v
 
 export default function DemoSceneNine({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
-  const [stage, setStage] = useState(reducedMotion ? 3 : 0);
+  const flow = useDemoFlow();
+  const [stage, setStage] = useState(embedded ? 0 : reducedMotion ? 3 : 0);
   const [selected, setSelected] = useState<ViewKey>("finance");
 
   useEffect(() => {
+    if (embedded) {
+      setStage(0);
+      return;
+    }
+
     if (reducedMotion) {
       setStage(3);
       return;
@@ -214,7 +221,7 @@ export default function DemoSceneNine({ embedded = false }: { embedded?: boolean
     setStage(0);
     const timers = [window.setTimeout(() => setStage(1), 650), window.setTimeout(() => setStage(2), 1450), window.setTimeout(() => setStage(3), 2300)];
     return () => timers.forEach(window.clearTimeout);
-  }, [reducedMotion]);
+  }, [embedded, reducedMotion]);
 
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
@@ -224,11 +231,26 @@ export default function DemoSceneNine({ embedded = false }: { embedded?: boolean
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
             <SceneHeader ready={stage >= 3} reducedMotion={reducedMotion} />
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[7px] border border-[#E4E4E4] bg-white px-4 py-3 text-[11px] text-[#686A6B]">
+              <span className="font-medium text-[#343637]">{flow.caseFile.title}</span>
+              <span>Provider-reported baseline: <strong className="font-semibold text-[#315F89]">${flow.caseFile.reportedAmount.toLocaleString("en-US")}</strong></span>
+            </div>
             <div className="mt-5 space-y-5">
               <PositionRecord visible={stage >= 1} reducedMotion={reducedMotion} />
               <ViewSwitcher visible={stage >= 2} selected={selected} onSelect={setSelected} reducedMotion={reducedMotion} />
               <ViewDetail selected={selected} visible={stage >= 3} reducedMotion={reducedMotion} />
             </div>
+            {embedded ? (
+              <SceneCursorTarget
+                scene={9}
+                label="Build and export the durable record"
+                completeLabel="Durable record built and exported"
+                onCommit={() => {
+                  setStage(3);
+                  flow.markExported();
+                }}
+              />
+            ) : null}
           </div>
         </div>
       </section>

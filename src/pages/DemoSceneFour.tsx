@@ -1,6 +1,7 @@
 import { AlertTriangle, Check, Info, Mail, Search, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 
 type PositionTone = "cobalt" | "orange" | "indigo" | "neutral" | "warning";
@@ -50,13 +51,14 @@ function Navbar() {
   );
 }
 
-function PositionHeader({ complete, reducedMotion }: { complete: boolean; reducedMotion: boolean }) {
+function PositionHeader({ complete, reducedMotion, title }: { complete: boolean; reducedMotion: boolean; title: string }) {
   return (
     <div className="border-b border-[#E4E4E4] pb-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] text-[#969797]">Position classification</p>
           <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">The reported number breaks into real states</h1>
+          <p className="mt-2 text-[11px] text-[#77797A]">{title}</p>
         </div>
         <div className="rounded-[8px] border border-[#DEDEDE] bg-white px-4 py-3 text-right">
           <p className="text-[10px] text-[#969797]">Provider-reported recovery</p>
@@ -180,9 +182,11 @@ function Summary({ visible, reducedMotion }: { visible: boolean; reducedMotion: 
 
 export default function DemoSceneFour({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
-  const [visibleCount, setVisibleCount] = useState(reducedMotion ? positionStates.length : 0);
+  const flow = useDemoFlow();
+  const [visibleCount, setVisibleCount] = useState(embedded ? 0 : reducedMotion ? positionStates.length : 0);
 
   useEffect(() => {
+    if (embedded) return;
     if (reducedMotion) {
       setVisibleCount(positionStates.length);
       return;
@@ -191,9 +195,10 @@ export default function DemoSceneFour({ embedded = false }: { embedded?: boolean
     setVisibleCount(0);
     const timers = positionStates.map((_, index) => window.setTimeout(() => setVisibleCount(index + 1), 650 + index * 680));
     return () => timers.forEach(window.clearTimeout);
-  }, [reducedMotion]);
+  }, [embedded, reducedMotion]);
 
-  const complete = visibleCount >= positionStates.length;
+  const effectiveVisibleCount = flow.classifications.committed ? positionStates.length : visibleCount;
+  const complete = effectiveVisibleCount >= positionStates.length;
 
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
@@ -202,9 +207,9 @@ export default function DemoSceneFour({ embedded = false }: { embedded?: boolean
         {!embedded && <SceneFlowControls current={4} />}
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
-            <PositionHeader complete={complete} reducedMotion={reducedMotion} />
+            <PositionHeader complete={complete} reducedMotion={reducedMotion} title={flow.caseFile.title} />
             <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.78fr)]">
-              <Breakdown visibleCount={visibleCount} reducedMotion={reducedMotion} />
+              <Breakdown visibleCount={effectiveVisibleCount} reducedMotion={reducedMotion} />
               <div className="space-y-5">
                 <Explanation visible={complete} reducedMotion={reducedMotion} />
                 <Summary visible={complete} reducedMotion={reducedMotion} />
@@ -214,6 +219,14 @@ export default function DemoSceneFour({ embedded = false }: { embedded?: boolean
                 </div>
               </div>
             </div>
+            {embedded ? (
+              <SceneCursorTarget
+                scene={4}
+                label="Commit classified position"
+                completeLabel="Position classification committed"
+                onCommit={() => setVisibleCount(positionStates.length)}
+              />
+            ) : null}
             <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">Calibrated certainty means the number can become smaller.</p>
           </div>
         </div>
