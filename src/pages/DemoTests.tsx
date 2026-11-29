@@ -239,7 +239,9 @@ export function DemoTestsShell({ children, embedded = false, workspaceItems = []
           </div>
 
           <div className={`${embedded ? "mt-3 min-h-0" : "mt-7 min-h-[calc(100vh-150px)] sm:mt-9"} overflow-hidden`}>
-            {children}
+            <div className={embedded ? "demo-scene-stage h-full min-h-0" : undefined}>
+              {children}
+            </div>
           </div>
         </section>
       </section>

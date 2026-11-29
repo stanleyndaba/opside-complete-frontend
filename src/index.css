@@ -1232,6 +1232,18 @@ html, body, #root {
   font-family: var(--font-sans) !important;
 }
 
+/* Embedded demo scenes sit beside the workspace navigation. Keep their dense
+   operational labels legible at the same visual scale as the sidenav without
+   changing the standalone scene routes. */
+.demo-scene-stage [class*="text-[10px]"] { font-size: 12px !important; }
+.demo-scene-stage [class*="text-[11px]"] { font-size: 13px !important; }
+.demo-scene-stage [class*="text-[12px]"] { font-size: 14px !important; }
+.demo-scene-stage [class*="text-[13px]"] { font-size: 15px !important; }
+.demo-scene-stage [class*="text-[14px]"] { font-size: 16px !important; }
+.demo-scene-stage [class*="text-[15px]"] { font-size: 17px !important; }
+.demo-scene-stage [class*="text-[17px]"] { font-size: 18px !important; }
+.demo-scene-stage [class*="text-[18px]"] { font-size: 19px !important; }
+
 .landing-google-sans h1:not(.demo-visual-isolation *),
 .landing-google-sans h2:not(.demo-visual-isolation *),
 .landing-google-sans h3:not(.demo-visual-isolation *),
