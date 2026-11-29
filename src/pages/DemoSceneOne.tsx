@@ -1,6 +1,6 @@
-import { ArrowLeft, Mail, MousePointer2, Search, Store } from "lucide-react";
+import { ArrowLeft, Building2, CalendarDays, CheckCircle2, CircleAlert, FileText, LockKeyhole, Mail, MousePointer2, Search, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 
@@ -190,6 +190,29 @@ function DetailSlate({ reducedMotion, embedded, title, reportedAmount }: { reduc
   );
 }
 
+function StatusPill({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "missing" | "available" }) {
+  const styles = { neutral: "bg-[#F0F0F0] text-[#686A6B]", missing: "bg-[#FFF4F1] text-[#B85443]", available: "bg-[#F1F8F3] text-[#4D775B]" };
+  return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-[0.02em] ${styles[tone]}`}>{children}</span>;
+}
+
+function MetaRow({ icon: Icon, label, value }: { icon: typeof Building2; label: string; value: string }) {
+  return <div className="flex items-start justify-between gap-4 border-b border-[#EEEEEE] py-3 last:border-0"><div className="flex items-center gap-2 text-[11px] text-[#77797A]"><Icon className="h-3.5 w-3.5 text-[#9A9B9B]" strokeWidth={1.7} />{label}</div><span className="text-right text-[11px] font-semibold tracking-tight text-[#282A2B]">{value}</span></div>;
+}
+
+function SourceRecord({ label, available }: { label: string; available: boolean }) {
+  return <div className={`flex items-center justify-between gap-3 rounded-[7px] border px-3 py-2.5 ${available ? "border-[#E7E7E7] bg-[#FCFCFC]" : "border-[#F0D8D1] bg-[#FFF9F7]"}`}><div className="flex min-w-0 items-center gap-2.5">{available ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#5E896B]" strokeWidth={1.8} /> : <CircleAlert className="h-3.5 w-3.5 shrink-0 text-[#C66755]" strokeWidth={1.8} />}<span className="truncate text-[11px] tracking-tight text-[#414344]">{label}</span></div><span className={`shrink-0 text-[10px] font-semibold ${available ? "text-[#5E896B]" : "text-[#C66755]"}`}>{available ? "Available" : "Missing"}</span></div>;
+}
+
+function IntakeWorkspace({ onOpenCase }: { onOpenCase: () => void }) {
+  return <div className="min-h-full overflow-y-auto bg-[#FBFBFB] px-5 py-6 sm:px-8 sm:py-7 lg:px-10"><div className="mx-auto w-full max-w-[1120px]">
+    <div className="flex flex-wrap items-start justify-between gap-5 border-b border-[#E4E4E4] pb-5"><div className="min-w-0"><div className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9A9B9B]"><span>Financial questions</span><span className="text-[#C3C4C4]">/</span><span>Open questions</span></div><div className="flex flex-wrap items-center gap-2.5"><h1 className="text-[19px] font-semibold leading-tight tracking-[-0.03em] text-[#18191A] sm:text-[24px]">FBA inventory reimbursement — Q1 financial position</h1><StatusPill>Unverified</StatusPill></div><p className="mt-2 text-[12px] text-[#77797A]">Example Holdings Inc. · Amazon US · January 1–March 31</p></div><div className="flex items-center gap-2"><button type="button" className="hidden rounded-[7px] border border-[#DEDEDE] bg-white px-3 py-2 text-[11px] font-semibold text-[#525455] sm:inline-flex">Assign owner</button><button type="button" className="rounded-[7px] border border-[#DEDEDE] bg-white px-3 py-2 text-[11px] font-semibold text-[#525455]">Case menu</button></div></div>
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#DCE8F5] bg-[#F5F9FE] px-4 py-3"><div className="flex items-center gap-2.5"><span className="h-2 w-2 rounded-full bg-[#0B74DE]" /><span className="text-[12px] font-medium text-[#2B4B68]">Provider reported a recovery</span></div><span className="text-[17px] font-semibold tracking-tight text-[#0B5FAF]">$42,800</span></div>
+    <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(270px,0.8fr)]"><section className="rounded-[9px] border border-[#DEDEDE] bg-white px-5 py-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] sm:px-7 sm:py-6"><div className="flex items-start justify-between gap-4 border-b border-[#EEEEEE] pb-4"><div><div className="flex items-center gap-2"><FileText className="h-4 w-4 text-[#25292A]" strokeWidth={1.7} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Financial question</h2></div><p className="mt-2 max-w-[480px] text-[13px] leading-5 text-[#555758]">What happened to the reported reimbursement, and what does the available evidence actually support?</p></div><span className="hidden text-[10px] font-semibold uppercase tracking-[0.12em] text-[#A0A1A1] sm:block">Case 1842</span></div><div className="mt-4 grid gap-x-6 gap-y-4 sm:grid-cols-2"><div><p className="text-[10px] uppercase tracking-[0.12em] text-[#9A9B9B]">Reported amount</p><p className="mt-1 text-[20px] font-semibold tracking-tight text-[#18191A]">$42,800</p></div><div><p className="text-[10px] uppercase tracking-[0.12em] text-[#9A9B9B]">Current state</p><p className="mt-2"><StatusPill>Unverified</StatusPill></p></div><div><p className="text-[10px] uppercase tracking-[0.12em] text-[#9A9B9B]">Owner</p><p className="mt-1 text-[12px] font-semibold text-[#454748]">Not established</p></div><div><p className="text-[10px] uppercase tracking-[0.12em] text-[#9A9B9B]">Closure</p><p className="mt-1 text-[12px] font-semibold text-[#454748]">Not established</p></div></div><div className="mt-5 flex items-center justify-between gap-3 border-t border-[#EEEEEE] pt-4"><p className="text-[11px] leading-4 text-[#77797A]">First establish what the reported value means.</p><SceneCursorTarget scene={1} label="Open reported case" completeLabel="Case opened" onCommit={onOpenCase} /></div></section><section className="rounded-[9px] border border-[#DEDEDE] bg-white px-5 py-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] sm:px-6 sm:py-6"><div className="mb-2 flex items-center gap-2"><Building2 className="h-4 w-4 text-[#25292A]" strokeWidth={1.7} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Case context</h2></div><div className="mt-2"><MetaRow icon={Building2} label="Entity" value="Example Holdings Inc." /><MetaRow icon={Store} label="Marketplace" value="Amazon US" /><MetaRow icon={CalendarDays} label="Period" value="Jan 1–Mar 31" /><MetaRow icon={FileText} label="Account" value="Account A" /><MetaRow icon={LockKeyhole} label="Review mode" value="Read-only" /></div></section></div>
+    <section className="mt-5 rounded-[9px] border border-[#DEDEDE] bg-white px-5 py-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] sm:px-7 sm:py-6"><div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#EEEEEE] pb-4"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Source records</h2><p className="mt-1 text-[11px] text-[#77797A]">6 expected · 5 available · 1 missing</p></div><span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9A9B9B]">Evidence intake</span></div><div className="mt-4 grid gap-2 sm:grid-cols-2"><SourceRecord label="Provider recovery report" available /><SourceRecord label="Amazon settlement records" available /><SourceRecord label="Inventory movement records" available /><SourceRecord label="Amazon case history" available /><SourceRecord label="Payout detail for one settlement period" available={false} /><SourceRecord label="Accounting ledger" available /></div></section>
+    <section className="mt-5 mb-3 flex items-start gap-3 rounded-[9px] border border-[#E4E4E4] bg-[#F7F7F7] px-5 py-4 sm:px-6"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#77797A]" strokeWidth={1.7} /><div><h2 className="text-[12px] font-semibold text-[#363839]">Current position</h2><p className="mt-1 max-w-[850px] text-[12px] leading-5 text-[#666869]">The provider has reported $42,800 recovered. Margin has not yet established whether that amount is supported, paid, reconciled, reversed, or still unresolved.</p></div></section>
+  </div></div>;
+}
+
 export default function DemoSceneOne({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
   const flow = useDemoFlow();
@@ -214,6 +237,10 @@ export default function DemoSceneOne({ embedded = false }: { embedded?: boolean 
 
   const isDetail = phase === "detail";
   const badge = phase === "inbox" ? "4" : "5+";
+
+  if (embedded) {
+    return <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]"><IntakeWorkspace onOpenCase={() => setPhase("detail")} /></main>;
+  }
 
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
