@@ -121,7 +121,7 @@ function InboxView({ phase, reducedMotion }: { phase: ScenePhase; reducedMotion:
   );
 }
 
-function DetailSlate({ reducedMotion }: { reducedMotion: boolean }) {
+function DetailSlate({ reducedMotion, embedded }: { reducedMotion: boolean; embedded: boolean }) {
   return (
     <motion.div
       initial={reducedMotion ? false : { opacity: 0, y: 12 }}
@@ -219,7 +219,7 @@ export default function DemoSceneOne({ embedded = false }: { embedded?: boolean 
         <AnimatePresence mode="wait">
           {isDetail ? (
             <motion.div key="detail" className="flex min-h-0 flex-1 flex-col">
-              <DetailSlate reducedMotion={reducedMotion} />
+              <DetailSlate reducedMotion={reducedMotion} embedded={embedded} />
             </motion.div>
           ) : (
             <motion.div key="inbox" initial={reducedMotion ? false : { opacity: 1 }} exit={{ opacity: 0, scale: 1.012 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="flex min-h-0 flex-1 flex-col">
