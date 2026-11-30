@@ -161,6 +161,7 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit }: { phase: ScenePha
             <p className="max-w-[620px] text-[12px] leading-5 text-[#77797A]">The evidence boundary is established before any examination begins.</p>
             <p className="text-[12px] font-semibold tracking-tight text-[#315F89]">Provider-reported recovery: ${caseFile.reportedAmount.toLocaleString("en-US")}</p>
           </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-[7px] border border-[#E4E4E4] bg-white px-3 py-2.5 text-[11px]"><span className="font-medium text-[#77797A]">Case state</span><span className="rounded-full bg-[#F0F0F0] px-2.5 py-1 font-semibold text-[#686A6B]">Unverified</span><span className="text-[#A0A1A1]">→</span><span className={`rounded-full px-2.5 py-1 font-semibold ${examining ? "bg-[#EAF4ED] text-[#3F6B4E]" : "bg-[#F7F7F7] text-[#A0A1A1]"}`}>Examined</span><span className="ml-auto text-[#77797A]">{examining ? "Read-only examination started" : "Awaiting boundary commit"}</span></div>
         </div>
 
         <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(260px,0.8fr)]">
@@ -182,6 +183,7 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit }: { phase: ScenePha
                 completeLabel="Read-only examination started"
                 onCommit={onCommit}
               />
+              <p className={`mt-3 text-right text-[11px] font-medium tracking-tight ${examining ? "text-[#3F6B4E]" : "text-[#969797]"}`}>{examining ? "Observable confirmation: records can now be examined without changing source systems." : "The cursor commits the defined boundary before examination begins."}</p>
             </div>
           </section>
           <EvidenceLedger />

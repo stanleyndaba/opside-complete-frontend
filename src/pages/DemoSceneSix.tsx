@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, ClipboardCheck, Mail, Search, Store } from "lucide-react";
+import { ArrowUpRight, Check, ClipboardCheck, Mail, MousePointer2, Search, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
@@ -25,10 +25,10 @@ const actionItems: ActionItem[] = [
     action: "Trace payout and follow up",
     dependency: "Required before escalation",
     dueDate: "Within 5 business days",
-    escalation: "Escalate to customer finance",
+    escalation: "Customer finance",
     approval: "Required before escalation",
     closureTest: "Payout evidence or documented exception",
-    tone: "orange",
+    tone: "cobalt",
   },
   {
     amount: "$3,600",
@@ -44,10 +44,10 @@ const actionItems: ActionItem[] = [
   },
   {
     amount: "$2,100",
-    state: "Incomplete",
+    state: "Incomplete evidence",
     owner: "Customer operations",
     action: "Supply missing receiving evidence",
-    dependency: "Not applicable",
+    dependency: "Missing source record",
     dueDate: "Within 5 business days",
     escalation: "Return to operations owner",
     approval: "Not applicable",
@@ -162,7 +162,7 @@ function ActionRow({ item, index, visibleCount, reducedMotion }: { item: ActionI
             <Field label="Owner" value={item.owner} tone={item.tone} />
             <Field label="Next action" value={item.action} tone={item.tone} />
             <Field label="Dependency" value={item.dependency} />
-            <Field label="Due date" value={item.dueDate} />
+            <Field label="Due state" value={item.dueDate} />
             <Field label="Escalation path" value={item.escalation} />
             <Field label="Current state" value={item.state} tone={item.tone} />
             <Field label="Customer approval" value={item.approval} />
@@ -254,6 +254,7 @@ function EmbeddedAuthorityHandoff() {
 function EmbeddedActionWorkspace({ reducedMotion }: { reducedMotion: boolean }) {
   const flow = useDemoFlow();
   const assigned = flow.actions.assigned;
+  const [visibleCount, setVisibleCount] = useState(1);
 
   return (
     <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]">
@@ -262,17 +263,18 @@ function EmbeddedActionWorkspace({ reducedMotion }: { reducedMotion: boolean }) 
           <header className="border-b border-[#E4E4E4] pb-5">
             <p className="text-[11px] text-[#969797]">Actions / Action register</p>
             <div className="mt-2 flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Action register</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title}</p></div><div className="flex flex-wrap items-center justify-end gap-2"><span className="rounded-full bg-[#EEF5FA] px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#315F89]">{assigned ? "Actions assigned" : "Assigning ownership"}</span><span className="text-[12px] font-semibold tracking-tight text-[#315F89]">Provider-reported baseline: $42,800</span></div></div>
-            <p className="mt-3 max-w-[760px] text-[12px] leading-5 text-[#77797A]">Every justified next action has an owner, a dependency, and a defined path forward.</p>
+            <p className="mt-3 max-w-[760px] text-[12px] leading-5 text-[#77797A]">Every justified next action has an owner, a dependency, and a defined path forward.</p><p className="mt-2 text-[11px] font-semibold tracking-tight text-[#315F89]">Ownership begins with the defined item; customer-controlled work remains visible.</p>
           </header>
 
           <section className="mt-5 rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
             <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4"><div className="flex items-center gap-2"><ClipboardCheck className="h-4 w-4 text-[#5E6061]" strokeWidth={1.7} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Action register</h2></div><span className="text-[11px] text-[#969797]">{assigned ? "4 of 4 assigned" : "0 of 4 assigned"}</span></div>
-            <div className="space-y-3">{actionItems.map((item, index) => <ActionRow key={item.amount} item={item} index={index} visibleCount={actionItems.length} reducedMotion={reducedMotion} />)}</div>
+            <div className="space-y-3">{actionItems.map((item, index) => <ActionRow key={item.amount} item={item} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}</div>
+            {visibleCount < actionItems.length ? <button type="button" onClick={() => setVisibleCount((count) => Math.min(count + 1, actionItems.length))} className="mt-4 inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Review next assigned action</button> : null}
           </section>
 
           <div className="mt-5 grid gap-5 lg:grid-cols-2"><EmbeddedOwnershipControl /><EmbeddedAuthorityHandoff /></div>
           <SceneCursorTarget scene={6} label="Assign ownership and continue" completeLabel="Ownership assigned" />
-          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The next action is not left between finance, operations, Amazon, and the provider.</p>
+          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The next action is not left between finance, operations, Amazon, and the provider. Margin owns the defined follow-through; customer-controlled work remains with the customer.</p>
         </div>
       </div>
     </main>

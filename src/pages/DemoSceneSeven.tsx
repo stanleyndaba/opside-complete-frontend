@@ -187,6 +187,7 @@ function BoundaryStatement({ visible, reducedMotion }: { visible: boolean; reduc
 function EmbeddedApprovalWorkspace() {
   const flow = useDemoFlow();
   const approved = flow.actions.approved;
+  const [boundaryReviewed, setBoundaryReviewed] = useState(false);
   const definedScope = [
     "Trace the relevant payout record",
     "Maintain continuity of the Amazon case record",
@@ -213,7 +214,7 @@ function EmbeddedApprovalWorkspace() {
             <p className="mt-3 max-w-[780px] text-[12px] leading-5 text-[#77797A]">Margin carries the agreed financial work forward while the customer retains authority over consequential decisions, scope, and external action.</p>
           </header>
 
-          <p className="mt-5 text-[14px] font-medium tracking-tight text-[#4D4F50]">A position can be clear without giving Margin authority to act beyond the agreed work.</p>
+          <p className="mt-5 text-[14px] font-medium tracking-tight text-[#4D4F50]">A position can be clear without giving Margin authority to act beyond the agreed work.</p><button type="button" onClick={() => setBoundaryReviewed(true)} className={`mt-3 rounded-[7px] border px-3 py-2 text-[11px] font-semibold tracking-tight ${boundaryReviewed ? "border-[#CFE3D5] bg-[#EAF4ED] text-[#3F6B4E]" : "border-[#DCE5EA] bg-[#F7FAFC] text-[#315F89]"}`}>{boundaryReviewed ? "Authority boundary reviewed" : "Review authority boundary"}</button>
 
           <section className="mt-5 rounded-[8px] border-2 border-[#D4D8F0] bg-[#FAFAFF] px-5 py-5 sm:px-6">
             <div className="flex items-start gap-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EEF0FF] text-[#5A61B9]"><ArrowRight className="h-4 w-4" strokeWidth={1.8} /></div><div><p className="text-[11px] font-medium text-[#656BA8]">Proposed follow-through</p><p className="mt-2 text-[16px] font-semibold leading-6 tracking-tight text-[#424A92]">Investigate and follow up on the $4,200 approved-but-unverified payment position.</p></div></div>
@@ -228,7 +229,7 @@ function EmbeddedApprovalWorkspace() {
           <section className="mt-5 rounded-[8px] border border-[#CFCFCF] bg-white px-5 py-5 sm:px-6"><div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#343637]">Authority record</h2><p className="mt-1 text-[11px] text-[#969797]">A durable workspace record, not a legal signature.</p></div><span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-tight ${approved ? "bg-[#EAF4ED] text-[#3F6B4E]" : "bg-[#F4F4F4] text-[#77797A]"}`}>{approved ? "Approved" : "Pending"}</span></div><div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">{[["Requested authority", "Defined payout investigation"], ["Authority holder", "Margin, within agreed scope"], ["Customer decision", "Approve or decline follow-through"], ["Escalation rule", "Customer approval required"], ["Closure condition", "Verified outcome or documented exception"], ["Scope status", "Defined"]].map(([label, value]) => <div key={label} className="flex justify-between gap-4 border-b border-[#F1F1F1] pb-2 text-[11px]"><span className="text-[#969797]">{label}</span><span className="text-right font-medium tracking-tight text-[#4D4F50]">{value}</span></div>)}</div><p className="mt-4 text-[11px] leading-5 text-[#77797A]">No external action or expanded scope is authorized until this defined follow-through is approved.</p></section>
 
           <SceneCursorTarget scene={7} label="Approve defined follow-through" completeLabel="Defined follow-through approved" />
-          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">{approved ? "Margin may carry the defined evidence work forward. Consequential submissions, account changes, and final commercial decisions remain with the customer." : "You do not hand over the business. You hand over the agreed financial work."}</p>
+          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">{approved ? "Margin may carry the defined evidence work forward. Consequential submissions, account changes, and final commercial decisions remain with the customer. You do not hand over the business; you hand over the agreed financial work." : "You do not hand over the business. You hand over the agreed financial work."}</p>
         </div>
       </div>
     </main>

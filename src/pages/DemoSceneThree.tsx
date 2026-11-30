@@ -1,4 +1,4 @@
-import { Check, Mail, Search, Store } from "lucide-react";
+import { Check, Mail, MousePointer2, Search, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
@@ -203,7 +203,7 @@ function ResultPanel({ visible, reducedMotion }: { visible: boolean; reducedMoti
 export default function DemoSceneThree({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
   const { caseFile } = useDemoFlow();
-  const [revealedCount, setRevealedCount] = useState(embedded ? evidenceChain.length : reducedMotion ? evidenceChain.length : 0);
+  const [revealedCount, setRevealedCount] = useState(embedded ? 1 : reducedMotion ? evidenceChain.length : 0);
 
   useEffect(() => {
     if (embedded) return;
@@ -235,12 +235,7 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
               <EvidenceChain revealedCount={revealedCount} reducedMotion={reducedMotion} />
             </div>
             {embedded ? (
-              <SceneCursorTarget
-                scene={3}
-                label="Connect nine evidence records"
-                completeLabel="Evidence chain connected"
-                onCommit={() => setRevealedCount(evidenceChain.length)}
-              />
+              <><div className="mt-5 flex flex-wrap items-center justify-end gap-2">{revealedCount < evidenceChain.length ? <button type="button" onClick={() => setRevealedCount((count) => Math.min(count + 1, evidenceChain.length))} className="inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Connect next evidence record</button> : null}</div><SceneCursorTarget scene={3} label="Connect nine evidence records" completeLabel="Evidence chain connected" onCommit={() => setRevealedCount(evidenceChain.length)} /></>
             ) : null}
             <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">A number becomes useful when its trail is connected.</p>
           </div>

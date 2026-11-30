@@ -1,4 +1,4 @@
-import { Check, FileText, Mail, Search, Store } from "lucide-react";
+import { Check, FileText, Mail, MousePointer2, Search, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
@@ -241,6 +241,7 @@ function DecisionReadySummary() {
 function EmbeddedPositionWorkspace({ reducedMotion }: { reducedMotion: boolean }) {
   const flow = useDemoFlow();
   const established = flow.position.established;
+  const [visibleCount, setVisibleCount] = useState(1);
 
   return (
     <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]">
@@ -258,7 +259,8 @@ function EmbeddedPositionWorkspace({ reducedMotion }: { reducedMotion: boolean }
           <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.78fr)]">
             <section className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
               <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4"><div className="flex items-center gap-2"><FileText className="h-4 w-4 text-[#5E6061]" strokeWidth={1.7} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Plain-language position</h2></div><span className="text-[10px] text-[#969797]">Decision-ready</span></div>
-              <div className="space-y-2.5">{positionStatements.map((statement, index) => <StatementRow key={`${statement.amount ?? "opening"}-${statement.text}`} statement={statement} index={index} visibleCount={positionStatements.length} reducedMotion={reducedMotion} />)}</div>
+              <div className="space-y-2.5">{positionStatements.map((statement, index) => <StatementRow key={`${statement.amount ?? "opening"}-${statement.text}`} statement={statement} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}</div>
+              {visibleCount < positionStatements.length ? <button type="button" onClick={() => setVisibleCount((count) => Math.min(count + 1, positionStatements.length))} className="mt-4 inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Reveal next position statement</button> : null}
               <SceneCursorTarget scene={5} label="Establish financial position" completeLabel="Position established" />
             </section>
             <EmbeddedPositionStatus />
