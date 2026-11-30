@@ -1,7 +1,6 @@
-import { createContext, useContext, useMemo, useReducer, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useReducer, useState, type MouseEvent, type ReactNode } from "react";
 import { MousePointer2 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
 
 export type DemoStage =
   | "reported"
@@ -218,14 +217,12 @@ export function useDemoFlow() {
 export function SceneCursorTarget({ scene, label, completeLabel, onCommit, targetId }: { scene: number; label: string; completeLabel?: string; onCommit?: () => void; targetId?: string }) {
   const reducedMotion = useReducedMotion() ?? false;
   const flow = useDemoFlow();
-  const navigate = useNavigate();
   const unlocked = !flow.isManaged || flow.currentScene === scene;
   const complete = flow.completedScenes.includes(scene);
-  const commit = () => {
-    if (!unlocked || complete) return;
+  const commit = (event: MouseEvent<HTMLButtonElement>) => {
+    if (!unlocked || complete || !event.currentTarget.isConnected) return;
     onCommit?.();
     flow.commitScene(scene);
-    if (flow.isManaged && scene < 10) navigate(`/demo-tests?scene=${scene + 1}`);
   };
   return (
     <div className="mt-5 flex justify-end">

@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
+import { SceneNineSandboxEvents } from "@/components/demo/SandboxEventInsertions";
 
 type ViewKey = "finance" | "operations" | "provider" | "executive" | "ledger";
 

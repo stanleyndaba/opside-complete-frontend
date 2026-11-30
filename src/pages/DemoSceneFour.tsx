@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
+import { SceneFourSandboxEvents } from "@/components/demo/SandboxEventInsertions";
 
 type PositionTone = "cobalt" | "orange" | "indigo" | "neutral" | "warning";
 

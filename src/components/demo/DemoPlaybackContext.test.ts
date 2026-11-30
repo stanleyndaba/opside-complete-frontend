@@ -45,6 +45,18 @@ describe("DemoPlaybackContext registry", () => {
     expect(registry.activateTarget("begin-examination")).toBe(false);
     expect(disabled.events).toHaveLength(0);
   });
+
+  it("ignores a registered target after it has been detached", () => {
+    const target = fakeTarget();
+    Object.defineProperty(target, "isConnected", { value: false });
+    const registry = createDemoPlaybackRegistry();
+
+    registry.registerTarget("stale-target", target);
+
+    expect(registry.hasTarget("stale-target")).toBe(false);
+    expect(registry.activateTarget("stale-target")).toBe(false);
+    expect(target.events).toHaveLength(0);
+  });
 });
 
 describe("demo scene playback adapters", () => {

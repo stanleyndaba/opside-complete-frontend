@@ -156,6 +156,7 @@ function PresentationController({ sceneNumber, blocked = false }: { sceneNumber:
   const navigate = useNavigate();
   const playbackRef = useRef(flow.playback);
   const runningScene = useRef(0);
+  const generationRef = useRef(0);
   const started = useRef(false);
   const loopTimer = useRef<number | null>(null);
   playbackRef.current = flow.playback;
@@ -169,55 +170,68 @@ function PresentationController({ sceneNumber, blocked = false }: { sceneNumber:
 
   useEffect(() => () => {
     if (loopTimer.current !== null) window.clearTimeout(loopTimer.current);
+    generationRef.current += 1;
+    runningScene.current = 0;
   }, []);
 
   useEffect(() => {
+    if (sceneNumber !== 10 || flow.playback.status !== "complete") return;
+    loopTimer.current = window.setTimeout(() => {
+      flow.resetPresentation();
+      runningScene.current = 0;
+      navigate("/demo-tests?scene=1");
+      loopTimer.current = window.setTimeout(flow.startPresentation, 300);
+    }, 2400);
+    return () => {
+      if (loopTimer.current !== null) window.clearTimeout(loopTimer.current);
+    };
+  }, [flow.playback.status, navigate, sceneNumber]);
+
+  useEffect(() => {
+    const generation = ++generationRef.current;
+    let cancelled = false;
+    const isAlive = () => !cancelled && generationRef.current === generation && sceneNumber === flow.currentScene;
+
     if (blocked) {
       runningScene.current = 0;
-      return;
+      return () => { cancelled = true; runningScene.current = 0; };
     }
-    if (flow.playback.status !== "playing" || flow.playback.mode !== "presentation" || runningScene.current === sceneNumber) return;
+    if (flow.playback.status !== "playing" || flow.playback.mode !== "presentation" || runningScene.current === sceneNumber) return () => { cancelled = true; };
     const script = demoPlaybackScripts.find((candidate) => candidate.scene === sceneNumber);
     if (!script || script.targets.length === 0) {
       if (sceneNumber === 10) {
         flow.completePresentation();
-        loopTimer.current = window.setTimeout(() => {
-          flow.resetPresentation();
-          runningScene.current = 0;
-          navigate("/demo-tests?scene=1");
-          loopTimer.current = window.setTimeout(flow.startPresentation, 300);
-        }, 2400);
       }
-      return;
+      return () => { cancelled = true; runningScene.current = 0; };
     }
     runningScene.current = sceneNumber;
-    let cancelled = false;
-    const delay = async (duration: number) => { let elapsed = 0; while (elapsed < duration && !cancelled) { await new Promise((resolve) => window.setTimeout(resolve, 100)); if (playbackRef.current.status === "playing") elapsed += 100; } };
+    const delay = async (duration: number) => { let elapsed = 0; while (elapsed < duration && isAlive()) { await new Promise((resolve) => window.setTimeout(resolve, 100)); if (playbackRef.current.status === "playing") elapsed += 100; } };
     const activateMilestone = async (targetId: string) => {
-      let ready = false;
-      for (let attempt = 0; attempt < 180 && !cancelled; attempt += 1) {
-        if (playbackRef.current.status === "paused") { await delay(200); continue; }
-        ready = registry.hasTarget(targetId);
-        if (ready) break;
+      for (let attempt = 0; attempt < 180 && isAlive(); attempt += 1) {
+        if (playbackRef.current.status === "paused") { await new Promise((resolve) => window.setTimeout(resolve, 200)); continue; }
+        if (playbackRef.current.status !== "playing") return false;
+        if (!registry.hasTarget(targetId)) {
+          await new Promise((resolve) => window.setTimeout(resolve, 100));
+          continue;
+        }
+        await delay(650);
+        if (!isAlive() || playbackRef.current.status !== "playing") return false;
+        if (registry.activateTarget(targetId)) { await delay(500); return isAlive(); }
         await new Promise((resolve) => window.setTimeout(resolve, 100));
       }
-      if (!ready || cancelled) return false;
-      await delay(650);
-      if (cancelled || playbackRef.current.status !== "playing") return false;
-      if (!registry.activateTarget(targetId)) return false;
-      await delay(500); return true;
+      return false;
     };
     const run = async () => {
-      for (let index = 0; index < script.targets.length && !cancelled; index += 1) {
+      for (let index = 0; index < script.targets.length && isAlive(); index += 1) {
         flow.setPlaybackStep(sceneNumber, index + 1);
         const target = script.targets[index];
-        for (let repetition = 0; repetition < (target.repeat ?? 1) && !cancelled; repetition += 1) if (!(await activateMilestone(target.id))) return;
+        for (let repetition = 0; repetition < (target.repeat ?? 1) && isAlive(); repetition += 1) if (!(await activateMilestone(target.id))) return;
         await delay(target.settle ?? 700);
       }
     };
     void run();
-    return () => { cancelled = true; };
-  }, [blocked, flow.playback.mode, flow.playback.status, sceneNumber]);
+    return () => { cancelled = true; runningScene.current = 0; };
+  }, [blocked, flow.currentScene, flow.playback.mode, flow.playback.status, sceneNumber]);
 
   return null;
 }
@@ -330,15 +344,23 @@ export function DemoTestsShell({ children, embedded = false, workspaceItems = []
 
 function DemoTestsFlow() {
   const location = useLocation();
+  const navigate = useNavigate();
   const flow = useDemoFlow();
   const [completedHandoff, setCompletedHandoff] = useState<"finance" | "approval" | null>(null);
   const queryScene = Number(new URLSearchParams(location.search).get("scene"));
   const requestedScene = queryScene >= 1 && queryScene <= sceneDefinitions.length ? queryScene : flow.currentScene;
-  const sceneNumber = flow.canEnterScene(requestedScene) ? requestedScene : flow.currentScene;
-  const Scene = sceneByNumber[sceneNumber].component;
   const presentationActive = flow.playback.mode === "presentation" && flow.playback.status !== "idle";
+  const sceneNumber = presentationActive ? flow.currentScene : (flow.canEnterScene(requestedScene) ? requestedScene : flow.currentScene);
+  const Scene = sceneByNumber[sceneNumber].component;
   const showFinanceHandoff = presentationActive && sceneNumber === 7 && completedHandoff !== "finance";
   const showApprovalHandoff = presentationActive && sceneNumber === 8 && completedHandoff !== "approval";
+
+  useEffect(() => {
+    const expectedSearch = `?scene=${sceneNumber}`;
+    if (location.pathname === "/demo-tests" && location.search !== expectedSearch) {
+      navigate(`/demo-tests${expectedSearch}`, { replace: true });
+    }
+  }, [location.pathname, location.search, navigate, sceneNumber]);
 
   useEffect(() => {
     if (sceneNumber === 1) setCompletedHandoff(null);

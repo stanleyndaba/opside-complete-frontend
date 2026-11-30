@@ -36,7 +36,13 @@ export function createDemoPlaybackRegistry(root?: { querySelector: <T extends HT
     if (element) targets.set(id, element);
     else targets.delete(id);
   };
-  const findTarget = (id: string) => targets.get(id) ?? root?.querySelector<HTMLElement>(`[data-demo-target="${id}"]`) ?? null;
+  const findTarget = (id: string) => {
+    const registered = targets.get(id);
+    if (registered && registered.isConnected !== false) return registered;
+    if (registered) targets.delete(id);
+    const queried = root?.querySelector<HTMLElement>(`[data-demo-target="${id}"]`) ?? null;
+    return queried && queried.isConnected !== false ? queried : null;
+  };
   const activateTarget = (id: string) => {
     const element = findTarget(id);
     if (!element || ("disabled" in element && Boolean(element.disabled))) return false;
