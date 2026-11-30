@@ -30,22 +30,31 @@ type DemoPlaybackRegistry = {
   hasTarget: (id: string) => boolean;
 };
 
+export function createDemoPlaybackRegistry(root?: { querySelector: <T extends HTMLElement>(selector: string) => T | null }) {
+  const targets = new Map<string, HTMLElement>();
+  const registerTarget = (id: string, element: HTMLElement | null) => {
+    if (element) targets.set(id, element);
+    else targets.delete(id);
+  };
+  const findTarget = (id: string) => targets.get(id) ?? root?.querySelector<HTMLElement>(`[data-demo-target="${id}"]`) ?? null;
+  const activateTarget = (id: string) => {
+    const element = findTarget(id);
+    if (!element || ("disabled" in element && Boolean(element.disabled))) return false;
+    element.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    const clickEvent = typeof MouseEvent === "function"
+      ? new MouseEvent("click", { bubbles: true, cancelable: true, view: typeof window === "undefined" ? undefined : window })
+      : ({ type: "click" } as Event);
+    element.dispatchEvent(clickEvent);
+    return true;
+  };
+  return { registerTarget, activateTarget, hasTarget: (id: string) => Boolean(findTarget(id)) };
+}
+
 const DemoPlaybackRegistryContext = createContext<DemoPlaybackRegistry | null>(null);
 
 export function DemoPlaybackProvider({ children }: { children: ReactNode }) {
-  const targets = useRef(new Map<string, HTMLElement>());
-  const registerTarget = useCallback((id: string, element: HTMLElement | null) => {
-    if (element) targets.current.set(id, element);
-    else targets.current.delete(id);
-  }, []);
-  const activateTarget = useCallback((id: string) => {
-    const element = targets.current.get(id) ?? document.querySelector<HTMLElement>(`[data-demo-target="${id}"]`);
-    if (!element || element instanceof HTMLButtonElement && element.disabled) return false;
-    element.scrollIntoView({ behavior: "smooth", block: "center" });
-    element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
-    return true;
-  }, []);
-  const value = useMemo(() => ({ registerTarget, activateTarget, hasTarget: (id: string) => targets.current.has(id) || Boolean(document.querySelector(`[data-demo-target="${id}"]`)) }), [activateTarget, registerTarget]);
+  const registry = useRef(createDemoPlaybackRegistry(document)).current;
+  const value = useMemo(() => registry, [registry]);
   return <DemoPlaybackRegistryContext.Provider value={value}>{children}</DemoPlaybackRegistryContext.Provider>;
 }
 

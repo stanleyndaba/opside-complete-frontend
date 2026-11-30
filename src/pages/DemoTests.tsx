@@ -151,9 +151,11 @@ function SidebarGroup({ group, currentActive, onSelect }: { group: NavGroup; cur
 function PresentationController({ sceneNumber }: { sceneNumber: number }) {
   const flow = useDemoFlow();
   const registry = useDemoPlaybackRegistry();
+  const navigate = useNavigate();
   const playbackRef = useRef(flow.playback);
   const runningScene = useRef(0);
   const started = useRef(false);
+  const loopTimer = useRef<number | null>(null);
   playbackRef.current = flow.playback;
 
   useEffect(() => {
@@ -163,10 +165,25 @@ function PresentationController({ sceneNumber }: { sceneNumber: number }) {
     return () => window.clearTimeout(timer);
   }, []);
 
+  useEffect(() => () => {
+    if (loopTimer.current !== null) window.clearTimeout(loopTimer.current);
+  }, []);
+
   useEffect(() => {
     if (flow.playback.status !== "playing" || flow.playback.mode !== "presentation" || runningScene.current === sceneNumber) return;
     const script = demoPlaybackScripts.find((candidate) => candidate.scene === sceneNumber);
-    if (!script || script.targets.length === 0) { if (sceneNumber === 10) flow.completePresentation(); return; }
+    if (!script || script.targets.length === 0) {
+      if (sceneNumber === 10) {
+        flow.completePresentation();
+        loopTimer.current = window.setTimeout(() => {
+          flow.resetPresentation();
+          runningScene.current = 0;
+          navigate("/demo-tests?scene=1");
+          loopTimer.current = window.setTimeout(flow.startPresentation, 300);
+        }, 2400);
+      }
+      return;
+    }
     runningScene.current = sceneNumber;
     let cancelled = false;
     const delay = async (duration: number) => { let elapsed = 0; while (elapsed < duration && !cancelled) { await new Promise((resolve) => window.setTimeout(resolve, 100)); if (playbackRef.current.status === "playing") elapsed += 100; } };

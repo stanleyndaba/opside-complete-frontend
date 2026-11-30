@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build && node scripts/prerender-public-routes.mjs",
     "test:system-signal-routes": "node scripts/test-system-signal-routes.mjs",
+    "test:demo-playback": "vitest run src/components/demo/DemoPlaybackContext.test.ts",
     "build:dev": "vite build --mode development",
     "test:audit-duration": "node scripts/run-audit-duration-test.mjs",
     "test:seller-audit-handoff": "node scripts/test-seller-audit-handoff-contract.mjs",
@@ -111,6 +112,7 @@
     "typescript": "^5.5.3",
     "typescript-eslint": "^8.0.1",
     "vite": "^7.1.12",
-    "vite-plugin-compression": "^0.5.1"
+    "vite-plugin-compression": "^0.5.1",
+    "vitest": "^5.1.2"
   }
 }
