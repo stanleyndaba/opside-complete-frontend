@@ -56,7 +56,18 @@ const messages = [
   },
 ];
 
-export function SlackInterface({ embedded = false }: { embedded?: boolean }) {
+export type SlackDemoContext = {
+  workspaceName: string;
+  activeChannel: string;
+  channelDescription: string;
+  messages: Array<{ author: string; initials: string; color: string; text: string }>;
+};
+
+export function SlackInterface({ embedded = false, context }: { embedded?: boolean; context?: SlackDemoContext }) {
+  const workspaceName = context?.workspaceName ?? 'Northstar Commerce';
+  const activeChannel = context?.activeChannel ?? 'recovery-operations';
+  const channelDescription = context?.channelDescription ?? 'Evidence-backed recovery handoff';
+  const visibleMessages = context?.messages ?? messages;
   usePageMeta({
     title: embedded ? 'Super Demo | Margin' : 'Team Handoff | Margin',
     description: embedded ? 'Margin’s full-length operating narrative.' : 'A Slack-style recovery operations handoff for a governed Margin investigation.',
@@ -71,13 +82,13 @@ export function SlackInterface({ embedded = false }: { embedded?: boolean }) {
         <header className="flex h-8 shrink-0 items-center gap-3 bg-[#47134f] px-3 text-white sm:h-9 sm:px-4">
           <div className="flex w-[142px] shrink-0 items-center gap-2 text-[11px] font-semibold sm:w-[152px]">
             <span className="h-2 w-2 rounded-full bg-[#f4bd45]" aria-hidden="true" />
-            <span>Northstar Commerce</span>
+            <span>{workspaceName}</span>
             <span className="ml-auto text-[10px] text-white/75">⌄</span>
           </div>
           <div className="flex min-w-0 flex-1 justify-center">
             <div className="flex h-5 w-full max-w-[420px] items-center justify-center gap-2 rounded-[4px] bg-[#6f3c72] px-3 text-[9px] text-white/85 shadow-inner sm:h-6 sm:text-[10px]">
               <Search className="h-3 w-3 shrink-0" strokeWidth={2} />
-              <span>Search Northstar Commerce</span>
+              <span>Search {workspaceName}</span>
             </div>
           </div>
           <div className="w-[142px] shrink-0" aria-hidden="true" />
@@ -86,7 +97,7 @@ export function SlackInterface({ embedded = false }: { embedded?: boolean }) {
         <div className="flex min-h-0 flex-1">
           <aside className="w-[142px] shrink-0 overflow-y-auto bg-[#4a0c4f] px-2.5 py-3 text-white sm:w-[152px] sm:px-3.5">
             <div className="mb-5 flex items-center justify-between">
-              <span className="text-[11px] font-bold tracking-[-0.01em]">Northstar Commerce</span>
+              <span className="text-[11px] font-bold tracking-[-0.01em]">{workspaceName}</span>
               <button type="button" className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#4a0c4f] shadow-sm transition hover:bg-[#f4eaf5]" aria-label="Compose new message">
                 <Pencil className="h-3 w-3" strokeWidth={2.5} />
               </button>
@@ -100,7 +111,7 @@ export function SlackInterface({ embedded = false }: { embedded?: boolean }) {
                 </div>
                 <nav className="space-y-0.5" aria-label="Channels">
                   {channels.map((channel) => {
-                            const active = channel.name === 'recovery-operations';
+                            const active = channel.name === activeChannel;
                     return (
                       <button
                         key={channel.name}
@@ -149,8 +160,8 @@ export function SlackInterface({ embedded = false }: { embedded?: boolean }) {
           <div className="flex min-w-0 flex-1 flex-col bg-white">
             <header className="flex h-9 shrink-0 items-center justify-between border-b border-[#ece8eb] px-4 sm:h-10 sm:px-5">
               <div className="flex min-w-0 items-center gap-2">
-                <h1 className="truncate text-[11px] font-bold text-[#25232a] sm:text-[12px]"><span className="mr-1 text-[#55515a]">#</span>recovery-operations</h1>
-                <span className="hidden truncate text-[9px] text-[#817d83] sm:inline">Evidence-backed recovery handoff</span>
+                <h1 className="truncate text-[11px] font-bold text-[#25232a] sm:text-[12px]"><span className="mr-1 text-[#55515a]">#</span>{activeChannel}</h1>
+                <span className="hidden truncate text-[9px] text-[#817d83] sm:inline">{channelDescription}</span>
               </div>
               <button type="button" className="rounded p-1 text-[#817d83] transition hover:bg-[#f4f1f4] hover:text-[#4a0c4f]" aria-label="Start a huddle">
                 <Headphones className="h-3.5 w-3.5" strokeWidth={1.8} />
@@ -165,7 +176,7 @@ export function SlackInterface({ embedded = false }: { embedded?: boolean }) {
                   <span className="h-px flex-1 bg-[#eee9ed]" />
                 </div>
                 <div className="space-y-4">
-                  {messages.map((message) => (
+                  {visibleMessages.map((message) => (
                     <article key={`${message.author}-${message.time}`} className="flex gap-2.5">
                       <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] text-[9px] font-bold text-white" style={{ backgroundColor: message.color }}>{message.initials}</div>
                       <div className="min-w-0 pt-0.5">
@@ -191,7 +202,7 @@ export function SlackInterface({ embedded = false }: { embedded?: boolean }) {
                     <button type="button" className="rounded hover:text-[#4a0c4f]" aria-label="Add list"><span className="text-[10px]">≡</span></button>
                     <button type="button" className="rounded hover:text-[#4a0c4f]" aria-label="Add code"><span className="text-[10px]">&lt;&gt;</span></button>
                   </div>
-                  <div className="flex min-h-[40px] items-center px-2.5 text-[10px] text-[#8d8990] sm:min-h-[44px] sm:text-[11px]">Message #recovery-operations</div>
+                  <div className="flex min-h-[40px] items-center px-2.5 text-[10px] text-[#8d8990] sm:min-h-[44px] sm:text-[11px]">Message #{activeChannel}</div>
                   <div className="flex items-center justify-between px-2.5 pb-2 text-[#aaa5ac]">
                     <div className="flex items-center gap-2.5">
                       <button type="button" className="rounded-full hover:text-[#4a0c4f]" aria-label="Add attachment"><Plus className="h-3.5 w-3.5" strokeWidth={2.2} /></button>

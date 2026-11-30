@@ -33,6 +33,8 @@ import DemoSceneNine from "./DemoSceneNine";
 import DemoSceneTen from "./DemoSceneTen";
 import { DemoFlowProvider, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { demoPlaybackScripts, DemoPlaybackProvider, useDemoPlaybackRegistry } from "@/components/demo/DemoPlaybackContext";
+import { SlackHandoffInterlude } from "@/components/demo/SlackHandoffInterlude";
+import { financeControlSlackContext, settlementReviewSlackContext } from "@/components/demo/SlackHandoffContexts";
 
 type SceneComponent = (props: { embedded?: boolean }) => ReactElement;
 type SceneDefinition = { number: number; route: string; parent: string; component: SceneComponent };
@@ -325,16 +327,24 @@ export function DemoTestsShell({ children, embedded = false, workspaceItems = []
 function DemoTestsFlow() {
   const location = useLocation();
   const flow = useDemoFlow();
+  const [completedHandoff, setCompletedHandoff] = useState<"finance" | "approval" | null>(null);
   const queryScene = Number(new URLSearchParams(location.search).get("scene"));
   const requestedScene = queryScene >= 1 && queryScene <= sceneDefinitions.length ? queryScene : flow.currentScene;
   const sceneNumber = flow.canEnterScene(requestedScene) ? requestedScene : flow.currentScene;
   const Scene = sceneByNumber[sceneNumber].component;
+  const presentationActive = flow.playback.mode === "presentation" && flow.playback.status !== "idle";
+  const showFinanceHandoff = presentationActive && sceneNumber === 7 && completedHandoff !== "finance";
+  const showApprovalHandoff = presentationActive && sceneNumber === 8 && completedHandoff !== "approval";
+
+  useEffect(() => {
+    if (sceneNumber === 1) setCompletedHandoff(null);
+  }, [sceneNumber]);
 
   return (
     <>
       <PresentationController sceneNumber={sceneNumber} />
       <DemoTestsShell sceneNumber={sceneNumber}>
-        <Scene embedded />
+        {showFinanceHandoff ? <SlackHandoffInterlude context={financeControlSlackContext} playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("finance")} /> : showApprovalHandoff ? <SlackHandoffInterlude context={settlementReviewSlackContext} playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("approval")} /> : <Scene embedded />}
       </DemoTestsShell>
     </>
   );
