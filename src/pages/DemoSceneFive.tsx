@@ -191,6 +191,89 @@ function CarryForwardPanel({ visible, reducedMotion }: { visible: boolean; reduc
   );
 }
 
+function EmbeddedPositionStatus() {
+  const rows = [
+    ["Position", "Supported with unresolved items", "#315F89", "#F8FBFE", "#C9DFF2"],
+    ["Evidence completeness", "Partial", "#8D612F", "#FFFBF5", "#EBD1AE"],
+    ["Further action", "Justified for defined items", "#5159A1", "#FAFAFF", "#D4D6F0"],
+    ["Closure", "Not complete", "#8B5555", "#FFF9F9", "#E5CACA"],
+    ["Review state", "Ready for ownership", "#56636B", "#F7F7F7", "#E1E1E1"],
+  ];
+
+  return (
+    <aside className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
+      <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
+        <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position status</h2>
+        <span className="text-[10px] text-[#969797]">No score assigned</span>
+      </div>
+      <div className="space-y-2">
+        {rows.map(([label, value, color, background, border]) => (
+          <div key={label} className="rounded-[6px] border px-3 py-2.5" style={{ color, backgroundColor: background, borderColor: border }}>
+            <p className="text-[10px] opacity-80">{label}</p>
+            <p className="mt-1 text-[11px] font-semibold tracking-tight">{value}</p>
+          </div>
+        ))}
+      </div>
+    </aside>
+  );
+}
+
+function DecisionReadySummary() {
+  const rows = [
+    ["Supported and reconciled", "$31,400"],
+    ["Requires verification", "$4,200"],
+    ["Offset or correction required", "$3,600"],
+    ["Incomplete evidence", "$2,100"],
+    ["No action justified", "$1,500"],
+  ];
+
+  return (
+    <section className="mt-5 rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
+      <div className="mb-3 border-b border-[#EEEEEE] pb-4"><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Decision-ready summary</h2><p className="mt-1 text-[11px] text-[#969797]">A concise position that can move into the next conversation.</p></div>
+      <div className="divide-y divide-[#EEEEEE]">
+        {rows.map(([label, amount]) => <div key={label} className="flex items-center justify-between gap-4 py-2.5"><span className="text-[11px] text-[#666869]">{label}</span><span className="text-[12px] font-semibold tracking-tight text-[#315F89]">{amount}</span></div>)}
+      </div>
+      <div className="mt-3 rounded-[6px] border border-[#E5CACA] bg-[#FFF9F9] px-3 py-3"><div className="flex items-center justify-between gap-3"><span className="text-[11px] font-semibold text-[#874A4A]">Residual unresolved position</span><span className="text-[14px] font-semibold tracking-tight text-[#944A4A]">$6,300</span></div><p className="mt-1 text-[10px] leading-4 text-[#905F5F]">The residual is non-additive and represents the remaining unresolved position across the classifications above.</p></div>
+    </section>
+  );
+}
+
+function EmbeddedPositionWorkspace({ reducedMotion }: { reducedMotion: boolean }) {
+  const flow = useDemoFlow();
+  const established = flow.position.established;
+
+  return (
+    <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]">
+      <div className="h-full min-h-0 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
+        <div className="mx-auto w-full max-w-[1120px]">
+          <header className="border-b border-[#E4E4E4] pb-5">
+            <p className="text-[11px] text-[#969797]">Financial positions / Position established</p>
+            <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+              <div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial position</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title}</p></div>
+              <div className="flex flex-wrap items-center justify-end gap-2"><span className="rounded-full bg-[#EEF5FA] px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#315F89]">{established ? "Position established" : "Writing position"}</span><span className="text-[12px] font-semibold tracking-tight text-[#315F89]">Provider-reported recovery: $42,800</span></div>
+            </div>
+            <p className="mt-3 max-w-[760px] text-[12px] leading-5 text-[#77797A]">The conclusion is stated directly so it can be carried into finance, leadership, operations, or a provider conversation.</p>
+          </header>
+
+          <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.78fr)]">
+            <section className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
+              <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4"><div className="flex items-center gap-2"><FileText className="h-4 w-4 text-[#5E6061]" strokeWidth={1.7} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Plain-language position</h2></div><span className="text-[10px] text-[#969797]">Decision-ready</span></div>
+              <div className="space-y-2.5">{positionStatements.map((statement, index) => <StatementRow key={`${statement.amount ?? "opening"}-${statement.text}`} statement={statement} index={index} visibleCount={positionStatements.length} reducedMotion={reducedMotion} />)}</div>
+              <SceneCursorTarget scene={5} label="Establish financial position" completeLabel="Position established" />
+            </section>
+            <EmbeddedPositionStatus />
+          </div>
+
+          <DecisionReadySummary />
+
+          <section className="mt-5 rounded-[8px] border border-[#D4D8F0] bg-[#FAFAFF] px-5 py-5 sm:px-6"><h2 className="text-[14px] font-semibold tracking-tight text-[#424A92]">What this means</h2><p className="mt-2 text-[12px] leading-5 text-[#777A9B]">The reported recovery cannot be carried forward as one clean recovered amount. The supported, unresolved, offset, incomplete, and closed states must remain separate for the next action.</p><p className="mt-3 text-[11px] font-semibold tracking-tight text-[#5159A1]">Margin has established the position. The next step is to assign ownership to the defined unresolved items.</p></section>
+          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The conclusion is written so the next decision does not require another dashboard.</p>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export default function DemoSceneFive({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
   const flow = useDemoFlow();
@@ -210,6 +293,8 @@ export default function DemoSceneFive({ embedded = false }: { embedded?: boolean
 
   const effectiveVisibleCount = flow.position.established ? positionStatements.length : visibleCount;
   const complete = effectiveVisibleCount >= positionStatements.length;
+
+  if (embedded) return <EmbeddedPositionWorkspace reducedMotion={reducedMotion} />;
 
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
