@@ -150,7 +150,7 @@ function SidebarGroup({ group, currentActive, onSelect }: { group: NavGroup; cur
   );
 }
 
-function PresentationController({ sceneNumber }: { sceneNumber: number }) {
+function PresentationController({ sceneNumber, blocked = false }: { sceneNumber: number; blocked?: boolean }) {
   const flow = useDemoFlow();
   const registry = useDemoPlaybackRegistry();
   const navigate = useNavigate();
@@ -172,6 +172,10 @@ function PresentationController({ sceneNumber }: { sceneNumber: number }) {
   }, []);
 
   useEffect(() => {
+    if (blocked) {
+      runningScene.current = 0;
+      return;
+    }
     if (flow.playback.status !== "playing" || flow.playback.mode !== "presentation" || runningScene.current === sceneNumber) return;
     const script = demoPlaybackScripts.find((candidate) => candidate.scene === sceneNumber);
     if (!script || script.targets.length === 0) {
@@ -213,7 +217,7 @@ function PresentationController({ sceneNumber }: { sceneNumber: number }) {
     };
     void run();
     return () => { cancelled = true; };
-  }, [flow.playback.mode, flow.playback.status, sceneNumber]);
+  }, [blocked, flow.playback.mode, flow.playback.status, sceneNumber]);
 
   return null;
 }
@@ -342,7 +346,7 @@ function DemoTestsFlow() {
 
   return (
     <>
-      <PresentationController sceneNumber={sceneNumber} />
+      <PresentationController sceneNumber={sceneNumber} blocked={showFinanceHandoff || showApprovalHandoff} />
       <DemoTestsShell sceneNumber={sceneNumber} handoffLabel={showFinanceHandoff ? "Slack handoff · ownership" : showApprovalHandoff ? "Slack handoff · approval" : undefined}>
         {showFinanceHandoff ? <SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("finance")} /> : showApprovalHandoff ? <SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("approval")} /> : <Scene embedded />}
       </DemoTestsShell>
