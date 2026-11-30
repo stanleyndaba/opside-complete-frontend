@@ -43,14 +43,14 @@ function Navbar() {
   );
 }
 
-function CaseHeader({ revealedCount, reducedMotion, title, reportedAmount }: { revealedCount: number; reducedMotion: boolean; title: string; reportedAmount: number }) {
+function CaseHeader({ revealedCount, reducedMotion, title, reportedAmount, embedded }: { revealedCount: number; reducedMotion: boolean; title: string; reportedAmount: number; embedded: boolean }) {
   const complete = revealedCount >= evidenceChain.length;
 
   return (
     <div className="border-b border-[#E4E4E4] pb-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] text-[#969797]">Case investigation</p>
+          <p className="text-[11px] text-[#969797]">Evidence / Evidence chain reconstruction</p>
           <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Evidence chain reconstruction</h1>
           <p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{title}</p>
         </div>
@@ -63,10 +63,13 @@ function CaseHeader({ revealedCount, reducedMotion, title, reportedAmount }: { r
           transition={{ duration: reducedMotion ? 0 : 0.35 }}
           className="rounded-full border px-3 py-1.5 text-[11px]"
         >
-          {complete ? "Chain reconstructed" : `Reconstructing ${revealedCount} of ${evidenceChain.length}`}
+          {embedded ? "9 records mapped" : complete ? "Chain reconstructed" : `Reconstructing ${revealedCount} of ${evidenceChain.length}`}
         </motion.div>
       </div>
-      <p className="mt-3 max-w-[700px] text-[12px] leading-5 text-[#77797A]">One selected reimbursement item, connected from the original inventory event through its ledger treatment.</p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-[700px] text-[12px] leading-5 text-[#77797A]">Margin is connecting one reimbursement item from the original operational event through its financial treatment.</p>
+        <p className="text-[11px] font-semibold tracking-tight text-[#315F89]">Case-level reported recovery: ${reportedAmount.toLocaleString("en-US")}</p>
+      </div>
     </div>
   );
 }
@@ -95,7 +98,16 @@ function SelectedItem() {
             <p className="text-[11px] text-[#969797]">Approved amount</p>
             <p className="mt-1 text-[12px] font-medium tracking-tight text-[#222425]">$8,400</p>
           </div>
+          <div className="col-span-2 border-t border-[#EEEEEE] pt-3">
+            <p className="text-[11px] text-[#969797]">Item state</p>
+            <p className="mt-1 text-[12px] font-medium tracking-tight text-[#315F89]">Under examination</p>
+          </div>
         </div>
+        <div className="border-t border-[#EEEEEE] pt-3">
+          <p className="text-[11px] text-[#969797]">Case-level reported recovery</p>
+          <p className="mt-1 text-[12px] font-medium tracking-tight text-[#222425]">$42,800</p>
+        </div>
+        <p className="border-t border-[#EEEEEE] pt-3 text-[11px] leading-4 text-[#77797A]">One item selected from the reported recovery.</p>
       </div>
     </section>
   );
@@ -125,10 +137,11 @@ function EvidenceNodeCard({ node, index, revealedCount, reducedMotion }: { node:
             className={`rounded-[7px] border px-4 py-3 ${active && !settled ? "border-[#BBD8F2] bg-[#F8FBFE]" : "border-[#E2E2E2] bg-white"}`}
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <h3 className="text-[12px] font-semibold tracking-tight text-[#222425]">{node.title}</h3>
+              <h3 className="text-[12px] font-semibold tracking-tight text-[#222425]"><span className="mr-1.5 text-[#969797]">{String(index + 1).padStart(2, "0")}</span>{node.title}</h3>
               <span className="text-[10px] text-[#969797]">{node.source}</span>
             </div>
             <p className="mt-1 text-[12px] leading-5 text-[#595B5C]">{node.detail}</p>
+            <p className={`mt-2 text-[10px] font-semibold tracking-tight ${index >= 7 ? "text-[#A06B3E]" : "text-[#3F6B4E]"}`}>State: {index >= 7 ? "Requires interpretation" : "Connected"}</p>
           </motion.div>
         ) : null}
       </AnimatePresence>
@@ -170,15 +183,16 @@ function ResultPanel({ visible, reducedMotion }: { visible: boolean; reducedMoti
           <div className="mb-4 flex items-center justify-between border-b border-[#DCEBDF] pb-4">
             <div className="flex items-center gap-2">
               <Check className="h-4 w-4 text-[#3F6B4E]" strokeWidth={2} />
-              <h2 className="text-[14px] font-semibold tracking-tight text-[#2F553C]">Margin result</h2>
+              <h2 className="text-[14px] font-semibold tracking-tight text-[#2F553C]">Reconciliation signal</h2>
             </div>
-            <span className="text-[11px] text-[#587361]">Supported chain</span>
+            <span className="text-[11px] text-[#587361]">Connected evidence</span>
           </div>
           <div className="space-y-3">
-            <div className="flex items-center justify-between border-b border-[#DCEBDF] pb-3"><span className="text-[12px] text-[#587361]">Supported paid amount</span><span className="text-[15px] font-semibold tracking-tight text-[#2F553C]">$6,900</span></div>
-            <div className="flex items-center justify-between border-b border-[#DCEBDF] pb-3"><span className="text-[12px] text-[#587361]">Offset identified</span><span className="text-[15px] font-semibold tracking-tight text-[#2F553C]">$1,500</span></div>
-            <div className="flex items-center justify-between border-b border-[#DCEBDF] pb-3"><span className="text-[12px] text-[#587361]">Ledger variance</span><span className="text-[15px] font-semibold tracking-tight text-[#9A5B5B]">$1,500</span></div>
-            <div className="pt-1"><p className="text-[11px] text-[#587361]">Current state</p><p className="mt-1 text-[13px] font-semibold tracking-tight text-[#2F553C]">Reversed / requires ledger correction</p></div>
+            <div className="flex items-center justify-between border-b border-[#DCEBDF] pb-3"><span className="text-[12px] text-[#587361]">Approved amount</span><span className="text-[15px] font-semibold tracking-tight text-[#2F553C]">$8,400</span></div>
+            <div className="flex items-center justify-between border-b border-[#DCEBDF] pb-3"><span className="text-[12px] text-[#587361]">Settlement amount</span><span className="text-[15px] font-semibold tracking-tight text-[#2F553C]">$6,900</span></div>
+            <div className="flex items-center justify-between border-b border-[#DCEBDF] pb-3"><span className="text-[12px] text-[#587361]">Later offset</span><span className="text-[15px] font-semibold tracking-tight text-[#9A5B5B]">$1,500</span></div>
+            <div className="flex items-center justify-between border-b border-[#DCEBDF] pb-3"><span className="text-[12px] text-[#587361]">Ledger posting</span><span className="text-[15px] font-semibold tracking-tight text-[#2F553C]">$8,400</span></div>
+            <div className="pt-1"><p className="text-[11px] text-[#587361]">Conclusion</p><p className="mt-1 text-[12px] leading-5 font-semibold tracking-tight text-[#2F553C]">The evidence chain is connected, but the financial treatment requires classification before the case can be closed.</p></div>
           </div>
         </motion.section>
       ) : null}
@@ -189,7 +203,7 @@ function ResultPanel({ visible, reducedMotion }: { visible: boolean; reducedMoti
 export default function DemoSceneThree({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
   const { caseFile } = useDemoFlow();
-  const [revealedCount, setRevealedCount] = useState(embedded ? 0 : reducedMotion ? evidenceChain.length : 0);
+  const [revealedCount, setRevealedCount] = useState(embedded ? evidenceChain.length : reducedMotion ? evidenceChain.length : 0);
 
   useEffect(() => {
     if (embedded) return;
@@ -212,11 +226,11 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
         {!embedded && <SceneFlowControls current={3} />}
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
-            <CaseHeader revealedCount={revealedCount} reducedMotion={reducedMotion} title={caseFile.title} reportedAmount={caseFile.reportedAmount} />
+            <CaseHeader revealedCount={revealedCount} reducedMotion={reducedMotion} title={caseFile.title} reportedAmount={caseFile.reportedAmount} embedded={embedded} />
             <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(240px,0.72fr)_minmax(0,1.45fr)]">
               <div className="space-y-5">
                 <SelectedItem />
-                <ResultPanel visible={resultVisible} reducedMotion={reducedMotion} />
+                <ResultPanel visible={embedded || resultVisible} reducedMotion={reducedMotion} />
               </div>
               <EvidenceChain revealedCount={revealedCount} reducedMotion={reducedMotion} />
             </div>
