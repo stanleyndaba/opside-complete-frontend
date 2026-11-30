@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
+import { SceneSixSandboxEvents } from "@/components/demo/SandboxEventInsertions";
 
 type ActionItem = {
   amount: string;
@@ -273,6 +274,7 @@ function EmbeddedActionWorkspace({ reducedMotion }: { reducedMotion: boolean }) 
           </section>
 
           <div className="mt-5 grid gap-5 lg:grid-cols-2"><EmbeddedOwnershipControl /><EmbeddedAuthorityHandoff /></div>
+          <SceneSixSandboxEvents />
           <SceneCursorTarget scene={6} targetId="action-register" label="Assign ownership and continue" completeLabel="Ownership assigned" />
           <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The next action is not left between finance, operations, Amazon, and the provider. Margin owns the defined follow-through; customer-controlled work remains with the customer.</p>
         </div>

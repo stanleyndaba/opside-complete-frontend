@@ -291,6 +291,7 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
           </section>
 
           <SceneCursorTarget scene={4} targetId="classification-commit" label="Commit classified position" completeLabel="Position classification committed" />
+          <SceneFourSandboxEvents />
           <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The reported number is now separated into financial states.</p>
         </div>
       </div>

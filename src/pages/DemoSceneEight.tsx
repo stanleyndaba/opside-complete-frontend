@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
+import { SceneEightSandboxEvents } from "@/components/demo/SandboxEventInsertions";
 
 const evidenceSteps = [
   { label: "Payout record received", detail: "Payment line supplied for the approved position" },
@@ -239,6 +240,7 @@ export default function DemoSceneEight({ embedded = false }: { embedded?: boolea
                 ) : null}
               </AnimatePresence>
             </div>
+            <SceneEightSandboxEvents />
             {embedded ? (
               <SceneCursorTarget
                 scene={8}

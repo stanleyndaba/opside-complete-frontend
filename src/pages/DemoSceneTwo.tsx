@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
+import { SceneTwoSandboxEvents } from "@/components/demo/SandboxEventInsertions";
 
 const scopeRows = [
   ["Seller account", "Account A"],
@@ -190,6 +191,8 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit }: { phase: ScenePha
         </div>
 
         <ReviewRules />
+
+        <SceneTwoSandboxEvents />
 
         <motion.p
           animate={{ opacity: examining ? 1 : 0.72 }}
