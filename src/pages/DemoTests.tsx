@@ -132,8 +132,8 @@ function SidebarItem({ item, active, onClick, nested = false }: { item: NavItem;
       className={`group flex w-full items-center gap-2.5 rounded-[9px] px-3 py-2 text-left transition-colors sm:py-2.5 ${nested ? "pl-9" : ""} ${active ? "bg-[#efefef] text-[#25292a]" : "text-[#525455] hover:bg-[#f5f5f5]"}`}
     >
       <Icon className={`h-[17px] w-[17px] shrink-0 stroke-[1.8] ${active ? "text-[#25292a]" : "text-[#1c1d1e]"}`} />
-      <span className="min-w-0 flex-1 truncate text-[12px] font-medium tracking-[-0.02em] sm:text-[14px]">{item.label}</span>
-      {item.count !== undefined && <span className="text-[11px] font-normal text-[#969797] sm:text-[13px]">{item.count}</span>}
+      <span className="min-w-0 flex-1 truncate text-[12px] font-medium tracking-[-0.02em] sm:text-[14px] [@media(max-width:639px)]:hidden">{item.label}</span>
+      {item.count !== undefined && <span className="text-[11px] font-normal text-[#969797] sm:text-[13px] [@media(max-width:639px)]:hidden">{item.count}</span>}
     </button>
   );
 }
@@ -141,7 +141,7 @@ function SidebarItem({ item, active, onClick, nested = false }: { item: NavItem;
 function SidebarGroup({ group, currentActive, onSelect }: { group: NavGroup; currentActive: string; onSelect: (item: NavItem) => void }) {
   return (
     <nav aria-label={`${group.label} navigation`} className="space-y-1">
-      <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a0a1a1]">{group.label}</p>
+      <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a0a1a1] [@media(max-width:639px)]:hidden">{group.label}</p>
       {group.items.map((item) => <SidebarItem key={item.label} item={item} active={currentActive === item.label} onClick={() => onSelect(item)} />)}
     </nav>
   );
@@ -173,11 +173,11 @@ export function DemoTestsShell({ children, embedded = false, workspaceItems = []
   return (
     <main className={`${embedded ? "h-full min-h-0 w-full p-0" : "min-h-screen px-3 py-3 sm:px-6 sm:py-6 lg:px-10 lg:py-10"} overflow-x-hidden bg-white text-[#18191a]`}>
       <section className={`${embedded ? "h-full min-h-0 max-w-none rounded-[14px] border border-[#e1e1e1] shadow-[0_12px_36px_rgba(15,34,39,0.08)]" : "min-h-[calc(100vh-0.75rem)] max-w-[1420px] rounded-[16px] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-1.5rem)] lg:min-h-[calc(100vh-2.5rem)]"} mx-auto flex w-full overflow-hidden bg-[#fafafa]`}>
-        <aside className={`${embedded ? "flex w-[136px] min-w-[136px] px-2 py-3 sm:w-[184px] sm:min-w-[184px] sm:px-3 sm:py-4" : "flex w-[210px] min-w-[210px] px-3 py-5 sm:w-[240px] sm:min-w-[240px] sm:px-4 sm:py-6"} max-h-full shrink-0 flex-col overflow-y-auto border-r border-[#e1e1e1] bg-white`}>
+        <aside className={`${embedded ? "flex w-[72px] min-w-[72px] px-1.5 py-3 sm:w-[184px] sm:min-w-[184px] sm:px-3 sm:py-4" : "flex w-[210px] min-w-[210px] px-3 py-5 sm:w-[240px] sm:min-w-[240px] sm:px-4 sm:py-6 [@media(max-width:639px)]:w-[72px] [@media(max-width:639px)]:min-w-[72px] [@media(max-width:639px)]:px-1.5 [@media(max-width:639px)]:py-3"} max-h-full shrink-0 flex-col overflow-y-auto border-r border-[#e1e1e1] bg-white`}>
           <div className="mb-7 flex items-center justify-between gap-2 px-2">
             <div className="min-w-0">
               <p className="truncate text-[13px] font-semibold tracking-[-0.03em] text-[#18191a]">Margin</p>
-              <p className="mt-1 truncate text-[10px] text-[#969797]">Financial position workspace</p>
+              <p className="mt-1 truncate text-[10px] text-[#969797] [@media(max-width:639px)]:hidden">Financial position workspace</p>
             </div>
             <button type="button" onClick={selectStartReview} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#25292a] text-white transition hover:bg-[#3b4142]" aria-label="Start financial review">
               <ClipboardCheck className="h-4 w-4" />
@@ -189,14 +189,14 @@ export function DemoTestsShell({ children, embedded = false, workspaceItems = []
 
             {workspaceItems.length > 0 && (
               <nav aria-label="Additional workspace navigation" className="space-y-1 border-t border-[#ececec] pt-5">
-                <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a0a1a1]">Workspace views</p>
+                <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a0a1a1] [@media(max-width:639px)]:hidden">Workspace views</p>
                 {workspaceItems.map(({ label, icon: Icon }) => <SidebarItem key={label} item={{ label, icon: Icon }} active={currentActive === label} onClick={() => selectItem({ label, icon: Icon })} />)}
               </nav>
             )}
 
             {activeViews.length > 0 && (
               <nav aria-label={`${currentActive} views`} className="border-t border-[#ececec] pt-5">
-                <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a0a1a1]">Current scene</p>
+                <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a0a1a1] [@media(max-width:639px)]:hidden">Current scene</p>
                 <div className="space-y-1">
                   {activeViews.map((item) => <SidebarItem key={item.label} item={item} nested active={item.scene === sceneNumber} onClick={() => selectItem(item)} />)}
                 </div>
