@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { useState, type ReactElement, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import {
   Activity,
   Bell,
@@ -147,6 +147,63 @@ function SidebarGroup({ group, currentActive, onSelect }: { group: NavGroup; cur
   );
 }
 
+const presentationSteps: Record<number, string[]> = {
+  1: ["Open reported case", "Open review boundary"], 2: ["Begin read-only examination"],
+  3: ["Connect next evidence record", "Connect nine evidence records"], 4: ["Classify next state", "Commit classified position"],
+  5: ["Reveal next position statement", "Establish financial position"], 6: ["Review next assigned action", "Assign ownership and continue"],
+  7: ["Review authority boundary", "Approve defined follow-through"], 8: ["Record next evidence change", "Apply evidence and record outcome"],
+  9: ["Build and export the durable record"],
+};
+
+function PresentationController({ sceneNumber }: { sceneNumber: number }) {
+  const flow = useDemoFlow();
+  const playbackRef = useRef(flow.playback);
+  const runningScene = useRef(0);
+  const started = useRef(false);
+  playbackRef.current = flow.playback;
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const timer = window.setTimeout(flow.startPresentation, 900);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (flow.playback.status !== "playing" || flow.playback.mode !== "presentation" || runningScene.current === sceneNumber) return;
+    const steps = presentationSteps[sceneNumber];
+    if (!steps) { if (sceneNumber === 10) flow.completePresentation(); return; }
+    runningScene.current = sceneNumber;
+    let cancelled = false;
+    const delay = async (duration: number) => { let elapsed = 0; while (elapsed < duration && !cancelled) { await new Promise((resolve) => window.setTimeout(resolve, 100)); if (playbackRef.current.status === "playing") elapsed += 100; } };
+    const clickMilestone = async (label: string) => {
+      let button: HTMLButtonElement | undefined;
+      for (let attempt = 0; attempt < 180 && !cancelled; attempt += 1) {
+        if (playbackRef.current.status === "paused") { await delay(200); continue; }
+        button = [...document.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")].find((candidate) => (candidate.innerText || "").includes(label));
+        if (button) break;
+        await new Promise((resolve) => window.setTimeout(resolve, 100));
+      }
+      if (!button || cancelled) return false;
+      button.scrollIntoView({ behavior: "smooth", block: "center" }); await delay(650);
+      if (cancelled || playbackRef.current.status !== "playing") return false;
+      button.click(); await delay(500); return true;
+    };
+    const run = async () => {
+      for (let index = 0; index < steps.length && !cancelled; index += 1) {
+        flow.setPlaybackStep(sceneNumber, index + 1);
+        const label = steps[index];
+        const repetitions = label === "Connect next evidence record" ? 8 : label === "Classify next state" ? 4 : label === "Reveal next position statement" ? 6 : label === "Review next assigned action" ? 3 : label === "Record next evidence change" ? 5 : 1;
+        for (let repetition = 0; repetition < repetitions && !cancelled; repetition += 1) if (!(await clickMilestone(label))) return;
+      }
+    };
+    void run();
+    return () => { cancelled = true; };
+  }, [flow.playback.mode, flow.playback.status, sceneNumber]);
+
+  return null;
+}
+
 export function DemoTestsShell({ children, embedded = false, workspaceItems = [], activeWorkspace, onWorkspaceChange, sceneNumber }: { children?: ReactNode; embedded?: boolean; workspaceItems?: DemoTestsWorkspaceItem[]; activeWorkspace?: string; onWorkspaceChange?: (label: string) => void; sceneNumber?: number }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -238,6 +295,7 @@ export function DemoTestsShell({ children, embedded = false, workspaceItems = []
               </button>
               <button type="button" aria-label="Evidence standard" className="hidden h-8 w-8 items-center justify-center rounded-[8px] border border-[#dedede] bg-white text-[#25292a] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#f4f4f4] sm:flex"><CircleHelp className="h-4 w-4" strokeWidth={1.9} /></button>
               <button type="button" aria-label="Workspace menu" className="hidden h-8 items-center gap-1.5 rounded-full bg-[#25292a] px-2 text-white sm:flex"><UserRound className="h-4 w-4" /><ChevronDown className="h-3 w-3" /></button>
+              {!embedded && <div className="hidden items-center gap-2 rounded-[8px] border border-[#dedede] bg-white px-2.5 py-1.5 text-[10px] text-[#686a6b] sm:flex"><span className={`h-1.5 w-1.5 rounded-full ${flow.playback.status === "playing" ? "bg-[#4A7D5A]" : "bg-[#A0A1A1]"}`} />Scene {flow.playback.activeScene} of 10<button type="button" onClick={() => flow.playback.status === "complete" ? window.location.assign("/demo-tests?scene=1") : flow.playback.status === "paused" ? flow.resumePresentation() : flow.pausePresentation()} className="font-semibold text-[#315F89]">{flow.playback.status === "paused" ? "Resume" : flow.playback.status === "complete" ? "Replay" : "Pause"}</button></div>}
             </div>
           </div>
 
@@ -261,9 +319,12 @@ function DemoTestsFlow() {
   const Scene = sceneByNumber[sceneNumber].component;
 
   return (
-    <DemoTestsShell sceneNumber={sceneNumber}>
-      <Scene embedded />
-    </DemoTestsShell>
+    <>
+      <PresentationController sceneNumber={sceneNumber} />
+      <DemoTestsShell sceneNumber={sceneNumber}>
+        <Scene embedded />
+      </DemoTestsShell>
+    </>
   );
 }
 

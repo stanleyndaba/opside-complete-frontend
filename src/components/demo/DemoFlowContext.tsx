@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useReducer, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useReducer, useState, type ReactNode } from "react";
 import { MousePointer2 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -14,6 +14,14 @@ export type DemoStage =
   | "verified"
   | "recorded"
   | "next-step";
+
+export type DemoPlaybackState = {
+  mode: "guided" | "presentation";
+  status: "idle" | "playing" | "paused" | "complete";
+  activeScene: number;
+  activeStep: number;
+  speed: "normal" | "fast";
+};
 
 export type DemoFlowState = {
   currentScene: number;
@@ -110,6 +118,14 @@ const initialState: DemoFlowState = {
   nextStep: { started: false },
 };
 
+const initialPlayback: DemoPlaybackState = {
+  mode: "presentation",
+  status: "idle",
+  activeScene: 1,
+  activeStep: 0,
+  speed: "normal",
+};
+
 function reducer(state: DemoFlowState, action: DemoFlowAction): DemoFlowState {
   if (action.type === "reset") return initialState;
   if (action.type === "mark-exported") return { ...state, record: { ...state.record, exported: true } };
@@ -143,12 +159,20 @@ type DemoFlowContextValue = DemoFlowState & {
   markShared: () => void;
   startNextStep: () => void;
   resetFlow: () => void;
+  playback: DemoPlaybackState;
+  startPresentation: () => void;
+  pausePresentation: () => void;
+  resumePresentation: () => void;
+  resetPresentation: () => void;
+  setPlaybackStep: (scene: number, step: number) => void;
+  completePresentation: () => void;
 };
 
 const DemoFlowContext = createContext<DemoFlowContextValue | null>(null);
 
 export function DemoFlowProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
+  const [playback, setPlayback] = useState(initialPlayback);
   const value = useMemo<DemoFlowContextValue>(() => ({
     ...state,
     isManaged: true,
@@ -158,7 +182,14 @@ export function DemoFlowProvider({ children }: { children: ReactNode }) {
     markShared: () => dispatch({ type: "mark-shared" }),
     startNextStep: () => dispatch({ type: "start-next-step" }),
     resetFlow: () => dispatch({ type: "reset" }),
-  }), [state]);
+    playback,
+    startPresentation: () => setPlayback((current) => ({ ...current, mode: "presentation", status: "playing" })),
+    pausePresentation: () => setPlayback((current) => ({ ...current, status: "paused" })),
+    resumePresentation: () => setPlayback((current) => ({ ...current, mode: "presentation", status: "playing" })),
+    resetPresentation: () => { dispatch({ type: "reset" }); setPlayback(initialPlayback); },
+    setPlaybackStep: (scene, step) => setPlayback((current) => ({ ...current, activeScene: scene, activeStep: step })),
+    completePresentation: () => setPlayback((current) => ({ ...current, status: "complete", activeScene: 10 })),
+  }), [playback, state]);
   return <DemoFlowContext.Provider value={value}>{children}</DemoFlowContext.Provider>;
 }
 
@@ -174,6 +205,13 @@ export function useDemoFlow() {
     markShared: () => undefined,
     startNextStep: () => undefined,
     resetFlow: () => undefined,
+    playback: initialPlayback,
+    startPresentation: () => undefined,
+    pausePresentation: () => undefined,
+    resumePresentation: () => undefined,
+    resetPresentation: () => undefined,
+    setPlaybackStep: () => undefined,
+    completePresentation: () => undefined,
   } satisfies DemoFlowContextValue;
 }
 
@@ -193,6 +231,7 @@ export function SceneCursorTarget({ scene, label, completeLabel, onCommit }: { s
     <div className="mt-5 flex justify-end">
       <motion.button
         type="button"
+        data-demo-target={`scene-${scene}-commit`}
         onClick={commit}
         disabled={!unlocked || complete}
         className={`relative inline-flex min-h-10 items-center gap-2 rounded-[8px] border px-4 py-2 text-[12px] font-semibold tracking-tight transition-colors ${complete ? "border-[#CFE3D5] bg-[#F2FAF4] text-[#3F6B4E]" : unlocked ? "border-[#18191A] bg-[#18191A] text-white hover:bg-[#303233]" : "cursor-not-allowed border-[#E7E7E7] bg-[#F7F7F7] text-[#A0A1A1]"}`}
