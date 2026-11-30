@@ -13,6 +13,7 @@ type ActionItem = {
   dueDate: string;
   escalation: string;
   approval: string;
+  closureTest: string;
   tone: "cobalt" | "orange" | "warning" | "neutral" | "indigo";
 };
 
@@ -26,6 +27,7 @@ const actionItems: ActionItem[] = [
     dueDate: "Within 5 business days",
     escalation: "Escalate to customer finance",
     approval: "Required before escalation",
+    closureTest: "Payout evidence or documented exception",
     tone: "orange",
   },
   {
@@ -37,6 +39,7 @@ const actionItems: ActionItem[] = [
     dueDate: "Next close",
     escalation: "Controller review",
     approval: "Customer-controlled",
+    closureTest: "Ledger correction confirmed",
     tone: "warning",
   },
   {
@@ -48,6 +51,7 @@ const actionItems: ActionItem[] = [
     dueDate: "Within 5 business days",
     escalation: "Return to operations owner",
     approval: "Not applicable",
+    closureTest: "Evidence received or gap accepted",
     tone: "neutral",
   },
   {
@@ -59,6 +63,7 @@ const actionItems: ActionItem[] = [
     dueDate: "At closure",
     escalation: "No escalation unless new evidence",
     approval: "Customer informed",
+    closureTest: "Rationale recorded",
     tone: "indigo",
   },
 ];
@@ -161,6 +166,7 @@ function ActionRow({ item, index, visibleCount, reducedMotion }: { item: ActionI
             <Field label="Escalation path" value={item.escalation} />
             <Field label="Current state" value={item.state} tone={item.tone} />
             <Field label="Customer approval" value={item.approval} />
+            <Field label="Closure test" value={item.closureTest} />
           </div>
         </motion.article>
       ) : null}
@@ -221,6 +227,58 @@ function OwnershipNote({ visible, reducedMotion }: { visible: boolean; reducedMo
   );
 }
 
+function EmbeddedOwnershipControl() {
+  return (
+    <aside className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
+      <div className="mb-4 border-b border-[#EEEEEE] pb-4"><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Ownership control</h2><p className="mt-1 text-[11px] text-[#969797]">Responsibility is assigned without transferring decision authority.</p></div>
+      <div className="space-y-4">
+        <div><p className="text-[10px] font-semibold text-[#315F89]">Margin-owned</p><p className="mt-1 text-[11px] leading-4 text-[#555758]">$4,200 payout trace and follow-up</p></div>
+        <div><p className="text-[10px] font-semibold text-[#8B5555]">Customer-controlled</p><p className="mt-1 text-[11px] leading-4 text-[#555758]">$3,600 ledger correction<br />$2,100 evidence supply</p></div>
+        <div><p className="text-[10px] font-semibold text-[#5159A1]">Close with rationale</p><p className="mt-1 text-[11px] leading-4 text-[#555758]">$1,500 no-action position</p></div>
+      </div>
+    </aside>
+  );
+}
+
+function EmbeddedAuthorityHandoff() {
+  return (
+    <aside className="rounded-[8px] border border-[#D4D8F0] bg-[#FAFAFF] px-5 py-5 sm:px-6">
+      <div className="mb-4 border-b border-[#E5E6F6] pb-4"><h2 className="text-[14px] font-semibold tracking-tight text-[#424A92]">Authority and handoff</h2><p className="mt-1 text-[11px] text-[#777A9B]">The register defines responsibility before approval is requested.</p></div>
+      <p className="text-[12px] leading-5 text-[#777A9B]">Margin may trace the payout and follow up within the agreed scope.</p>
+      <p className="mt-3 text-[12px] leading-5 text-[#777A9B]">Escalation, ledger changes, source-record supply, and any customer commitment remain customer-controlled.</p>
+      <p className="mt-3 text-[11px] font-semibold leading-5 tracking-tight text-[#5159A1]">No action proceeds beyond the agreed authority boundary.</p>
+    </aside>
+  );
+}
+
+function EmbeddedActionWorkspace({ reducedMotion }: { reducedMotion: boolean }) {
+  const flow = useDemoFlow();
+  const assigned = flow.actions.assigned;
+
+  return (
+    <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]">
+      <div className="h-full min-h-0 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
+        <div className="mx-auto w-full max-w-[1120px]">
+          <header className="border-b border-[#E4E4E4] pb-5">
+            <p className="text-[11px] text-[#969797]">Actions / Action register</p>
+            <div className="mt-2 flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Action register</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title}</p></div><div className="flex flex-wrap items-center justify-end gap-2"><span className="rounded-full bg-[#EEF5FA] px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#315F89]">{assigned ? "Actions assigned" : "Assigning ownership"}</span><span className="text-[12px] font-semibold tracking-tight text-[#315F89]">Provider-reported baseline: $42,800</span></div></div>
+            <p className="mt-3 max-w-[760px] text-[12px] leading-5 text-[#77797A]">Every justified next action has an owner, a dependency, and a defined path forward.</p>
+          </header>
+
+          <section className="mt-5 rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
+            <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4"><div className="flex items-center gap-2"><ClipboardCheck className="h-4 w-4 text-[#5E6061]" strokeWidth={1.7} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Action register</h2></div><span className="text-[11px] text-[#969797]">{assigned ? "4 of 4 assigned" : "0 of 4 assigned"}</span></div>
+            <div className="space-y-3">{actionItems.map((item, index) => <ActionRow key={item.amount} item={item} index={index} visibleCount={actionItems.length} reducedMotion={reducedMotion} />)}</div>
+          </section>
+
+          <div className="mt-5 grid gap-5 lg:grid-cols-2"><EmbeddedOwnershipControl /><EmbeddedAuthorityHandoff /></div>
+          <SceneCursorTarget scene={6} label="Assign ownership and continue" completeLabel="Ownership assigned" />
+          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The next action is not left between finance, operations, Amazon, and the provider.</p>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export default function DemoSceneSix({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
   const flow = useDemoFlow();
@@ -240,6 +298,8 @@ export default function DemoSceneSix({ embedded = false }: { embedded?: boolean 
   }, [embedded, reducedMotion]);
 
   const complete = embedded ? flow.actions.assigned : visibleCount >= actionItems.length;
+
+  if (embedded) return <EmbeddedActionWorkspace reducedMotion={reducedMotion} />;
 
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
