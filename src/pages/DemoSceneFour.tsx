@@ -180,6 +180,122 @@ function Summary({ visible, reducedMotion }: { visible: boolean; reducedMotion: 
   );
 }
 
+function ClassificationControl({ committed }: { committed: boolean }) {
+  const rows = [
+    ["Classification status", committed ? "Position classified" : "In progress"],
+    ["Evidence basis", "Connected evidence chain"],
+    ["Reported baseline", "$42,800"],
+    ["Action boundary", "Not yet approved"],
+    ["Residual treatment", "Non-additive unresolved position"],
+  ];
+
+  return (
+    <aside className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
+      <div className="mb-3 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
+        <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Classification control</h2>
+        <span className="rounded-full bg-[#F0F4FF] px-2.5 py-1 text-[10px] font-semibold text-[#515AA7]">Evidence-led</span>
+      </div>
+      <div>
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex items-start justify-between gap-4 border-b border-[#EEEEEE] py-3 last:border-0">
+            <span className="text-[11px] text-[#77797A]">{label}</span>
+            <span className="max-w-[150px] text-right text-[11px] font-semibold tracking-tight text-[#3F4F5A]">{value}</span>
+          </div>
+        ))}
+      </div>
+    </aside>
+  );
+}
+
+function ClassificationRegister() {
+  const rows = [
+    ["Paid and reconciled", "$31,400", "Payout + ledger", "Supported and closed financially", "Durable record"],
+    ["Approved, not verified", "$4,200", "Approval record", "May be payable, payment unverified", "Verification"],
+    ["Reversed or offset", "$3,600", "Later movement", "Original support reduced", "Ledger correction"],
+    ["Incomplete evidence", "$2,100", "Missing records", "No conclusion yet", "Evidence request"],
+    ["No action justified", "$1,500", "No supported action", "Close with rationale", "Durable record"],
+  ];
+
+  return (
+    <section className="mt-5 overflow-hidden rounded-[8px] border border-[#DEDEDE] bg-white">
+      <div className="border-b border-[#EEEEEE] px-5 py-5 sm:px-6">
+        <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Classification register</h2>
+        <p className="mt-1 text-[11px] text-[#969797]">Each state carries its own evidence basis and next state.</p>
+      </div>
+      <div className="overflow-x-auto">
+        <div className="min-w-[720px]">
+          <div className="grid grid-cols-[1.15fr_0.55fr_0.9fr_1.35fr_0.9fr] gap-3 border-b border-[#EEEEEE] bg-[#FAFAFA] px-5 py-3 text-[10px] font-semibold text-[#858787] sm:px-6">
+            <span>State</span><span>Amount</span><span>Evidence basis</span><span>Financial meaning</span><span>Next state</span>
+          </div>
+          {rows.map(([state, amount, basis, meaning, next]) => (
+            <div key={state} className="grid grid-cols-[1.15fr_0.55fr_0.9fr_1.35fr_0.9fr] gap-3 border-b border-[#EEEEEE] px-5 py-3 text-[10px] last:border-0 sm:px-6">
+              <span className="font-semibold tracking-tight text-[#3F464A]">{state}</span>
+              <span className="font-semibold tracking-tight text-[#315F89]">{amount}</span>
+              <span className="text-[#77797A]">{basis}</span>
+              <span className="text-[#666869]">{meaning}</span>
+              <span className="font-semibold text-[#515AA7]">{next}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boolean }) {
+  const flow = useDemoFlow();
+  const committed = flow.classifications.committed;
+
+  return (
+    <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]">
+      <div className="h-full min-h-0 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
+        <div className="mx-auto w-full max-w-[1120px]">
+          <header className="border-b border-[#E4E4E4] pb-5">
+            <p className="text-[11px] text-[#969797]">Financial positions / Position classification</p>
+            <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Position classification</h1>
+                <p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title}</p>
+              </div>
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <span className="rounded-full bg-[#F0F4FF] px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#515AA7]">{committed ? "Position classified" : "Classification in progress"}</span>
+                <span className="text-[12px] font-semibold tracking-tight text-[#315F89]">Provider-reported recovery: $42,800</span>
+              </div>
+            </div>
+            <p className="mt-3 max-w-[730px] text-[12px] leading-5 text-[#77797A]">Margin-established position: each amount is classified by evidence state before any action is recommended.</p>
+          </header>
+
+          <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.78fr)]">
+            <section className="rounded-[8px] border border-[#DEDEDE] bg-[#FCFCFC] px-5 py-5 sm:px-6">
+              <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
+                <div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position breakdown</h2><p className="mt-1 text-[11px] text-[#969797]">States are classified independently instead of rolled into one outcome.</p></div>
+                <span className="text-[11px] text-[#969797]">5 states</span>
+              </div>
+              <div className="space-y-2.5">
+                {positionStates.slice(0, 5).map((state) => <StateCard key={state.label} state={state} index={0} visibleCount={1} reducedMotion={reducedMotion} />)}
+              </div>
+              <div className="mt-3 rounded-[8px] border border-[#E5CACA] bg-[#FFF9F9] px-4 py-3">
+                <div className="flex items-center justify-between gap-3"><span className="text-[12px] font-semibold tracking-tight text-[#874A4A]">Residual unresolved position</span><span className="text-[17px] font-semibold tracking-tight text-[#944A4A]">$6,300</span></div>
+                <p className="mt-1 text-[10px] leading-4 text-[#905F5F]">Non-additive residual across the classifications above.</p>
+              </div>
+            </section>
+            <ClassificationControl committed={committed} />
+          </div>
+
+          <ClassificationRegister />
+
+          <section className="mt-5 rounded-[8px] border border-[#D4D8F0] bg-[#FAFAFF] px-5 py-5 sm:px-6">
+            <div className="flex items-start gap-3"><Info className="mt-0.5 h-4 w-4 shrink-0 text-[#5A61B9]" strokeWidth={1.8} /><div><h2 className="text-[14px] font-semibold tracking-tight text-[#424A92]">Position note</h2><p className="mt-2 text-[12px] font-semibold leading-5 tracking-tight text-[#424A92]">Approved does not mean paid. Paid does not mean reconciled.</p><p className="mt-1 text-[11px] leading-5 text-[#777A9B]">Margin preserves each state so the next action can be assigned without overstating the reported recovery.</p></div></div>
+          </section>
+
+          <SceneCursorTarget scene={4} label="Commit classified position" completeLabel="Position classification committed" />
+          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The reported number is now separated into financial states.</p>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export default function DemoSceneFour({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
   const flow = useDemoFlow();
@@ -199,6 +315,8 @@ export default function DemoSceneFour({ embedded = false }: { embedded?: boolean
 
   const effectiveVisibleCount = flow.classifications.committed ? positionStates.length : visibleCount;
   const complete = effectiveVisibleCount >= positionStates.length;
+
+  if (embedded) return <EmbeddedClassificationWorkspace reducedMotion={reducedMotion} />;
 
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
