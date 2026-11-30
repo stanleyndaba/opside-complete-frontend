@@ -1,4 +1,4 @@
-import { Check, Mail, MousePointer2, Search, Store, X } from "lucide-react";
+import { BookOpen, Check, Mail, MousePointer2, Search, Store, X } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
@@ -67,11 +67,11 @@ function Navbar() {
   );
 }
 
-function ScopeRow({ label, value }: { label: string; value: string }) {
+function ScopeRow({ label, value, emphasized = false }: { label: string; value: string; emphasized?: boolean }) {
   return (
     <div className="grid grid-cols-[minmax(112px,0.7fr)_minmax(0,1.3fr)] gap-4 border-b border-[#EEEEEE] py-3 last:border-b-0 sm:grid-cols-[180px_minmax(0,1fr)]">
       <span className="text-[12px] text-[#77797A]">{label}</span>
-      <span className="text-[12px] font-medium tracking-tight text-[#222425]">{value}</span>
+      <span className={`text-[12px] tracking-tight ${emphasized ? "font-semibold text-[#315F89]" : "font-medium text-[#222425]"}`}>{value}</span>
     </div>
   );
 }
@@ -88,9 +88,9 @@ function EvidenceLedger() {
           <span className="text-[12px] text-[#77797A]">Required records</span>
           <span className="text-[14px] font-semibold tracking-tight text-[#222425]">6</span>
         </div>
-        <div className="flex items-center justify-between rounded-[6px] border border-[#D9E8DE] bg-[#F8FBF8] px-3 py-3">
-          <span className="flex items-center gap-2 text-[12px] text-[#587361]"><Check className="h-3.5 w-3.5" strokeWidth={2} />Available evidence</span>
-          <span className="text-[14px] font-semibold tracking-tight text-[#3F6B4E]">5</span>
+        <div className="flex items-center justify-between rounded-[6px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-3">
+          <span className="flex items-center gap-2 text-[12px] text-[#526F83]"><Check className="h-3.5 w-3.5" strokeWidth={2} />Available evidence</span>
+          <span className="text-[14px] font-semibold tracking-tight text-[#315F89]">5</span>
         </div>
         <div className="rounded-[6px] border border-[#E8D8D8] bg-[#FCF8F8] px-3 py-3">
           <div className="flex items-center justify-between gap-3">
@@ -108,6 +108,31 @@ function EvidenceLedger() {
   );
 }
 
+function ReviewRules() {
+  const rules = [
+    ["Read-only access", "Margin examines the available records without changing source systems."],
+    ["Evidence before conclusion", "A reported amount is not treated as established until supporting records connect it."],
+    ["Missing records remain visible", "Evidence gaps are carried forward rather than hidden inside a final number."],
+  ];
+
+  return (
+    <section className="mt-5 rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-7">
+      <div className="mb-2 flex items-center gap-2 border-b border-[#EEEEEE] pb-4">
+        <BookOpen className="h-4 w-4 text-[#315F89]" strokeWidth={1.7} />
+        <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Review rules</h2>
+      </div>
+      <div className="divide-y divide-[#EEEEEE]">
+        {rules.map(([title, description]) => (
+          <div key={title} className="grid gap-1 py-3 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-5">
+            <p className="text-[11px] font-semibold tracking-tight text-[#3E596C]">{title}</p>
+            <p className="text-[11px] leading-5 text-[#666869]">{description}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function BoundaryWorkspace({ phase, reducedMotion, onCommit }: { phase: ScenePhase; reducedMotion: boolean; onCommit: () => void }) {
   const examining = phase === "examining";
   const { caseFile } = useDemoFlow();
@@ -121,18 +146,21 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit }: { phase: ScenePha
     >
       <div className="mx-auto w-full max-w-[1120px]">
         <div className="border-b border-[#E4E4E4] pb-5">
-          <p className="text-[11px] text-[#969797]">Scope definition</p>
+          <p className="text-[11px] text-[#969797]">Reviews / Review boundary</p>
           <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="text-[24px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[30px]">Review boundary</h1>
+              <h1 className="text-[24px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[30px]">Initial Financial Position Review</h1>
               <p className="mt-1 text-[12px] font-medium tracking-tight text-[#4D4F50]">{caseFile.title}</p>
             </div>
-            <div className="rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-right">
-              <p className="text-[10px] text-[#78868D]">Provider-reported recovery</p>
-              <p className="mt-0.5 text-[16px] font-semibold tracking-tight text-[#315F89]">${caseFile.reportedAmount.toLocaleString("en-US")}</p>
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-[#EEF1F3] px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#56636B]">Defined</span>
+              <span className="rounded-full bg-[#EEF5FA] px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#315F89]">Read-only</span>
             </div>
           </div>
-          <p className="mt-2 max-w-[620px] text-[12px] leading-5 text-[#77797A]">The evidence boundary is established before any examination begins.</p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="max-w-[620px] text-[12px] leading-5 text-[#77797A]">The evidence boundary is established before any examination begins.</p>
+            <p className="text-[12px] font-semibold tracking-tight text-[#315F89]">Provider-reported recovery: ${caseFile.reportedAmount.toLocaleString("en-US")}</p>
+          </div>
         </div>
 
         <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(260px,0.8fr)]">
@@ -140,12 +168,12 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit }: { phase: ScenePha
             <div className="mb-3 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#18191A]" />
-                <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Scope</h2>
+                <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Review scope</h2>
               </div>
-              <span className="rounded-full bg-[#F0F0F0] px-2.5 py-1 text-[10px] text-[#77797A]">Defined</span>
+              <span className="rounded-full bg-[#EEF1F3] px-2.5 py-1 text-[10px] font-semibold text-[#56636B]">Defined</span>
             </div>
             <div>
-              {scopeRows.map(([label, value]) => <ScopeRow key={label} label={label} value={value} />)}
+              {scopeRows.map(([label, value]) => <ScopeRow key={label} label={label} value={value} emphasized={label === "Question"} />)}
             </div>
             <div className="mt-6 border-t border-[#EEEEEE] pt-5">
               <SceneCursorTarget
@@ -158,6 +186,8 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit }: { phase: ScenePha
           </section>
           <EvidenceLedger />
         </div>
+
+        <ReviewRules />
 
         <motion.p
           animate={{ opacity: examining ? 1 : 0.72 }}
