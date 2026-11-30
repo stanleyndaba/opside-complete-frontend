@@ -275,7 +275,7 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
               <div className="space-y-2.5">
                 {positionStates.slice(0, 5).map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}
               </div>
-              {visibleCount < 5 ? <button type="button" onClick={() => setVisibleCount((count) => Math.min(count + 1, 5))} className="mt-4 inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Classify next state</button> : null}
+              {visibleCount < 5 ? <button type="button" data-demo-target="classification-state-next" onClick={() => setVisibleCount((count) => Math.min(count + 1, 5))} className="mt-4 inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Classify next state</button> : null}
               <div className="mt-3 rounded-[8px] border border-[#E5CACA] bg-[#FFF9F9] px-4 py-3">
                 <div className="flex items-center justify-between gap-3"><span className="text-[12px] font-semibold tracking-tight text-[#874A4A]">Residual unresolved position</span><span className="text-[17px] font-semibold tracking-tight text-[#944A4A]">$6,300</span></div>
                 <p className="mt-1 text-[10px] leading-4 text-[#905F5F]">Non-additive residual across the classifications above.</p>
@@ -290,7 +290,7 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
             <div className="flex items-start gap-3"><Info className="mt-0.5 h-4 w-4 shrink-0 text-[#5A61B9]" strokeWidth={1.8} /><div><h2 className="text-[14px] font-semibold tracking-tight text-[#424A92]">Position note</h2><p className="mt-2 text-[12px] font-semibold leading-5 tracking-tight text-[#424A92]">Approved does not mean paid. Paid does not mean reconciled.</p><p className="mt-1 text-[11px] leading-5 text-[#777A9B]">Margin preserves each state so the next action can be assigned without overstating the reported recovery.</p></div></div>
           </section>
 
-          <SceneCursorTarget scene={4} label="Commit classified position" completeLabel="Position classification committed" />
+          <SceneCursorTarget scene={4} targetId="classification-commit" label="Commit classified position" completeLabel="Position classification committed" />
           <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The reported number is now separated into financial states.</p>
         </div>
       </div>

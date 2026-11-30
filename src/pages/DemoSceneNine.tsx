@@ -233,7 +233,7 @@ function EmbeddedRecordWorkspace() {
 
           <section className="mt-5 rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6"><div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4"><div><p className="text-[11px] text-[#969797]">Record history</p><h2 className="mt-1 text-[14px] font-semibold tracking-tight text-[#343637]">The position remains referable</h2></div><span className="text-[11px] text-[#77797A]">Current version: v1 · Source lineage preserved</span></div><div className="flex flex-wrap gap-2">{history.map((item, index) => <div key={item} className="flex items-center gap-2"><span className={`rounded-full border px-2.5 py-1 text-[10px] ${index === history.length - 1 ? "border-[#CFE3D5] bg-[#EAF4ED] font-semibold text-[#3F6B4E]" : "border-[#D9E3E9] bg-[#F8FBFE] text-[#577383]"}`}>{item}</span>{index < history.length - 1 ? <span className="text-[#A5AAAC]">→</span> : null}</div>)}</div></section>
 
-          <SceneCursorTarget scene={9} label="Build and export the durable record" completeLabel="Durable record built and exported" onCommit={() => flow.markExported()} />
+          <SceneCursorTarget scene={9} targetId="durable-record" label="Build and export the durable record" completeLabel="Durable record built and exported" onCommit={() => flow.markExported()} />
           <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The financial position is now durable and shareable. The next commercial decision can be based on what the evidence justifies—not on the original uncertainty.</p>
         </div>
       </div>

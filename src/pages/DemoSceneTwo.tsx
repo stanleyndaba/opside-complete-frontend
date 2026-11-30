@@ -179,7 +179,7 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit }: { phase: ScenePha
             <div className="mt-6 border-t border-[#EEEEEE] pt-5">
               <SceneCursorTarget
                 scene={2}
-                label="Begin read-only examination"
+                label="Begin read-only examination" targetId="begin-examination"
                 completeLabel="Read-only examination started"
                 onCommit={onCommit}
               />

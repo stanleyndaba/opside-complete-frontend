@@ -260,8 +260,8 @@ function EmbeddedPositionWorkspace({ reducedMotion }: { reducedMotion: boolean }
             <section className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
               <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4"><div className="flex items-center gap-2"><FileText className="h-4 w-4 text-[#5E6061]" strokeWidth={1.7} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Plain-language position</h2></div><span className="text-[10px] text-[#969797]">Decision-ready</span></div>
               <div className="space-y-2.5">{positionStatements.map((statement, index) => <StatementRow key={`${statement.amount ?? "opening"}-${statement.text}`} statement={statement} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}</div>
-              {visibleCount < positionStatements.length ? <button type="button" onClick={() => setVisibleCount((count) => Math.min(count + 1, positionStatements.length))} className="mt-4 inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Reveal next position statement</button> : null}
-              <SceneCursorTarget scene={5} label="Establish financial position" completeLabel="Position established" />
+              {visibleCount < positionStatements.length ? <button type="button" data-demo-target="position-statement-next" onClick={() => setVisibleCount((count) => Math.min(count + 1, positionStatements.length))} className="mt-4 inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Reveal next position statement</button> : null}
+              <SceneCursorTarget scene={5} targetId="financial-position" label="Establish financial position" completeLabel="Position established" />
             </section>
             <EmbeddedPositionStatus />
           </div>

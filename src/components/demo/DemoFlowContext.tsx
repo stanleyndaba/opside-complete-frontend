@@ -215,7 +215,7 @@ export function useDemoFlow() {
   } satisfies DemoFlowContextValue;
 }
 
-export function SceneCursorTarget({ scene, label, completeLabel, onCommit }: { scene: number; label: string; completeLabel?: string; onCommit?: () => void }) {
+export function SceneCursorTarget({ scene, label, completeLabel, onCommit, targetId }: { scene: number; label: string; completeLabel?: string; onCommit?: () => void; targetId?: string }) {
   const reducedMotion = useReducedMotion() ?? false;
   const flow = useDemoFlow();
   const navigate = useNavigate();
@@ -231,7 +231,7 @@ export function SceneCursorTarget({ scene, label, completeLabel, onCommit }: { s
     <div className="mt-5 flex justify-end">
       <motion.button
         type="button"
-        data-demo-target={`scene-${scene}-commit`}
+        data-demo-target={targetId ?? `scene-${scene}-commit`}
         onClick={commit}
         disabled={!unlocked || complete}
         className={`relative inline-flex min-h-10 items-center gap-2 rounded-[8px] border px-4 py-2 text-[12px] font-semibold tracking-tight transition-colors ${complete ? "border-[#CFE3D5] bg-[#F2FAF4] text-[#3F6B4E]" : unlocked ? "border-[#18191A] bg-[#18191A] text-white hover:bg-[#303233]" : "cursor-not-allowed border-[#E7E7E7] bg-[#F7F7F7] text-[#A0A1A1]"}`}

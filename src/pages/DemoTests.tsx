@@ -32,6 +32,7 @@ import DemoSceneEight from "./DemoSceneEight";
 import DemoSceneNine from "./DemoSceneNine";
 import DemoSceneTen from "./DemoSceneTen";
 import { DemoFlowProvider, useDemoFlow } from "@/components/demo/DemoFlowContext";
+import { demoPlaybackScripts, DemoPlaybackProvider, useDemoPlaybackRegistry } from "@/components/demo/DemoPlaybackContext";
 
 type SceneComponent = (props: { embedded?: boolean }) => ReactElement;
 type SceneDefinition = { number: number; route: string; parent: string; component: SceneComponent };
@@ -147,16 +148,9 @@ function SidebarGroup({ group, currentActive, onSelect }: { group: NavGroup; cur
   );
 }
 
-const presentationSteps: Record<number, string[]> = {
-  1: ["Open reported case", "Open review boundary"], 2: ["Begin read-only examination"],
-  3: ["Connect next evidence record", "Connect nine evidence records"], 4: ["Classify next state", "Commit classified position"],
-  5: ["Reveal next position statement", "Establish financial position"], 6: ["Review next assigned action", "Assign ownership and continue"],
-  7: ["Review authority boundary", "Approve defined follow-through"], 8: ["Record next evidence change", "Apply evidence and record outcome"],
-  9: ["Build and export the durable record"],
-};
-
 function PresentationController({ sceneNumber }: { sceneNumber: number }) {
   const flow = useDemoFlow();
+  const registry = useDemoPlaybackRegistry();
   const playbackRef = useRef(flow.playback);
   const runningScene = useRef(0);
   const started = useRef(false);
@@ -171,30 +165,31 @@ function PresentationController({ sceneNumber }: { sceneNumber: number }) {
 
   useEffect(() => {
     if (flow.playback.status !== "playing" || flow.playback.mode !== "presentation" || runningScene.current === sceneNumber) return;
-    const steps = presentationSteps[sceneNumber];
-    if (!steps) { if (sceneNumber === 10) flow.completePresentation(); return; }
+    const script = demoPlaybackScripts.find((candidate) => candidate.scene === sceneNumber);
+    if (!script || script.targets.length === 0) { if (sceneNumber === 10) flow.completePresentation(); return; }
     runningScene.current = sceneNumber;
     let cancelled = false;
     const delay = async (duration: number) => { let elapsed = 0; while (elapsed < duration && !cancelled) { await new Promise((resolve) => window.setTimeout(resolve, 100)); if (playbackRef.current.status === "playing") elapsed += 100; } };
-    const clickMilestone = async (label: string) => {
-      let button: HTMLButtonElement | undefined;
+    const activateMilestone = async (targetId: string) => {
+      let ready = false;
       for (let attempt = 0; attempt < 180 && !cancelled; attempt += 1) {
         if (playbackRef.current.status === "paused") { await delay(200); continue; }
-        button = [...document.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")].find((candidate) => (candidate.innerText || "").includes(label));
-        if (button) break;
+        ready = registry.hasTarget(targetId);
+        if (ready) break;
         await new Promise((resolve) => window.setTimeout(resolve, 100));
       }
-      if (!button || cancelled) return false;
-      button.scrollIntoView({ behavior: "smooth", block: "center" }); await delay(650);
+      if (!ready || cancelled) return false;
+      await delay(650);
       if (cancelled || playbackRef.current.status !== "playing") return false;
-      button.click(); await delay(500); return true;
+      if (!registry.activateTarget(targetId)) return false;
+      await delay(500); return true;
     };
     const run = async () => {
-      for (let index = 0; index < steps.length && !cancelled; index += 1) {
+      for (let index = 0; index < script.targets.length && !cancelled; index += 1) {
         flow.setPlaybackStep(sceneNumber, index + 1);
-        const label = steps[index];
-        const repetitions = label === "Connect next evidence record" ? 8 : label === "Classify next state" ? 4 : label === "Reveal next position statement" ? 6 : label === "Review next assigned action" ? 3 : label === "Record next evidence change" ? 5 : 1;
-        for (let repetition = 0; repetition < repetitions && !cancelled; repetition += 1) if (!(await clickMilestone(label))) return;
+        const target = script.targets[index];
+        for (let repetition = 0; repetition < (target.repeat ?? 1) && !cancelled; repetition += 1) if (!(await activateMilestone(target.id))) return;
+        await delay(target.settle ?? 700);
       }
     };
     void run();
@@ -330,8 +325,6 @@ function DemoTestsFlow() {
 
 export default function DemoTests() {
   return (
-    <DemoFlowProvider>
-      <DemoTestsFlow />
-    </DemoFlowProvider>
+      <DemoFlowProvider><DemoPlaybackProvider><DemoTestsFlow /></DemoPlaybackProvider></DemoFlowProvider>
   );
 }
