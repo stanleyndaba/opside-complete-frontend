@@ -218,7 +218,7 @@ function PresentationController({ sceneNumber }: { sceneNumber: number }) {
   return null;
 }
 
-export function DemoTestsShell({ children, embedded = false, workspaceItems = [], activeWorkspace, onWorkspaceChange, sceneNumber }: { children?: ReactNode; embedded?: boolean; workspaceItems?: DemoTestsWorkspaceItem[]; activeWorkspace?: string; onWorkspaceChange?: (label: string) => void; sceneNumber?: number }) {
+export function DemoTestsShell({ children, embedded = false, workspaceItems = [], activeWorkspace, onWorkspaceChange, sceneNumber, handoffLabel }: { children?: ReactNode; embedded?: boolean; workspaceItems?: DemoTestsWorkspaceItem[]; activeWorkspace?: string; onWorkspaceChange?: (label: string) => void; sceneNumber?: number; handoffLabel?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
   const flow = useDemoFlow();
@@ -309,7 +309,7 @@ export function DemoTestsShell({ children, embedded = false, workspaceItems = []
               </button>
               <button type="button" aria-label="Evidence standard" className="hidden h-8 w-8 items-center justify-center rounded-[8px] border border-[#dedede] bg-white text-[#25292a] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#f4f4f4] sm:flex"><CircleHelp className="h-4 w-4" strokeWidth={1.9} /></button>
               <button type="button" aria-label="Workspace menu" className="hidden h-8 items-center gap-1.5 rounded-full bg-[#25292a] px-2 text-white sm:flex"><UserRound className="h-4 w-4" /><ChevronDown className="h-3 w-3" /></button>
-              {!embedded && <div className="hidden items-center gap-2 rounded-[8px] border border-[#dedede] bg-white px-2.5 py-1.5 text-[10px] text-[#686a6b] sm:flex"><span className={`h-1.5 w-1.5 rounded-full ${flow.playback.status === "playing" ? "bg-[#4A7D5A]" : "bg-[#A0A1A1]"}`} />Scene {flow.playback.activeScene} of 10<button type="button" onClick={() => flow.playback.status === "complete" ? window.location.assign("/demo-tests?scene=1") : flow.playback.status === "paused" ? flow.resumePresentation() : flow.pausePresentation()} className="font-semibold text-[#315F89]">{flow.playback.status === "paused" ? "Resume" : flow.playback.status === "complete" ? "Replay" : "Pause"}</button></div>}
+              {!embedded && <div className="hidden items-center gap-2 rounded-[8px] border border-[#dedede] bg-white px-2.5 py-1.5 text-[10px] text-[#686a6b] sm:flex"><span className={`h-1.5 w-1.5 rounded-full ${handoffLabel ? "bg-[#7B4B86]" : flow.playback.status === "playing" ? "bg-[#4A7D5A]" : "bg-[#A0A1A1]"}`} />{handoffLabel ?? `Scene ${flow.playback.activeScene} of 10`}<button type="button" onClick={() => flow.playback.status === "complete" ? window.location.assign("/demo-tests?scene=1") : flow.playback.status === "paused" ? flow.resumePresentation() : flow.pausePresentation()} className="font-semibold text-[#315F89]">{flow.playback.status === "paused" ? "Resume" : flow.playback.status === "complete" ? "Replay" : "Pause"}</button></div>}
             </div>
           </div>
 
@@ -343,8 +343,8 @@ function DemoTestsFlow() {
   return (
     <>
       <PresentationController sceneNumber={sceneNumber} />
-      <DemoTestsShell sceneNumber={sceneNumber}>
-        {showFinanceHandoff ? <SlackHandoffInterlude context={financeControlSlackContext} playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("finance")} /> : showApprovalHandoff ? <SlackHandoffInterlude context={settlementReviewSlackContext} playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("approval")} /> : <Scene embedded />}
+      <DemoTestsShell sceneNumber={sceneNumber} handoffLabel={showFinanceHandoff ? "Slack handoff · ownership" : showApprovalHandoff ? "Slack handoff · approval" : undefined}>
+        {showFinanceHandoff ? <SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("finance")} /> : showApprovalHandoff ? <SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("approval")} /> : <Scene embedded />}
       </DemoTestsShell>
     </>
   );

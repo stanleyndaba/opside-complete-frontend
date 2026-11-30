@@ -35,7 +35,7 @@ function SlackAppSelection({ onComplete, playing }: { onComplete: () => void; pl
   );
 }
 
-export function SlackHandoffInterlude({ context, onComplete, playing, slackDuration = 7600 }: { context: SlackDemoContext; onComplete: () => void; playing: boolean; slackDuration?: number }) {
+export function SlackHandoffInterlude({ context, onComplete, playing, label, detail, slackDuration = 12000 }: { context: SlackDemoContext; onComplete: () => void; playing: boolean; label: string; detail: string; slackDuration?: number }) {
   const [selected, setSelected] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
@@ -45,5 +45,13 @@ export function SlackHandoffInterlude({ context, onComplete, playing, slackDurat
   }, [playing, selected]);
   useEffect(() => { if (selected && elapsed >= slackDuration) onComplete(); }, [elapsed, onComplete, selected, slackDuration]);
 
-  return selected ? <SlackInterface embedded context={context} /> : <SlackAppSelection playing={playing} onComplete={() => setSelected(true)} />;
+  return (
+    <div className="relative">
+      <div className="mb-3 flex items-start gap-3 rounded-[9px] border border-[#D8C9E2] bg-[#FBF7FC] px-4 py-3 text-[#4A2856] shadow-[0_4px_14px_rgba(74,40,86,0.08)]" role="status">
+        <img src="/slack-icon-2019.png" alt="Slack" className="mt-0.5 h-5 w-5 shrink-0 object-contain" />
+        <div className="min-w-0"><p className="text-[12px] font-semibold tracking-tight">{label}</p><p className="mt-0.5 text-[11px] leading-5 text-[#765D80]">{detail}</p></div>
+      </div>
+      {selected ? <SlackInterface embedded context={context} /> : <SlackAppSelection playing={playing} onComplete={() => setSelected(true)} />}
+    </div>
+  );
 }
