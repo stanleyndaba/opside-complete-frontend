@@ -130,6 +130,46 @@ function ResultCard({ supported, visible, reducedMotion }: { supported: boolean;
   );
 }
 
+function EmbeddedVerificationWorkspace() {
+  const flow = useDemoFlow();
+  const committed = flow.verification.committed;
+  const ledgerRows = [
+    ["Approved amount", "$4,200"],
+    ["Payout evidence", "$4,200"],
+    ["Settlement match", "Confirmed"],
+    ["Later offset", "None found"],
+    ["Ledger treatment", "Matched"],
+  ];
+
+  return (
+    <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]">
+      <div className="h-full min-h-0 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
+        <div className="mx-auto w-full max-w-[1120px]">
+          <header className="border-b border-[#E4E4E4] pb-5">
+            <p className="text-[11px] text-[#969797]">Evidence / Evidence change review</p>
+            <div className="mt-2 flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Outcome verification</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title}</p></div><div className="flex flex-wrap items-center justify-end gap-2"><span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold tracking-tight ${committed ? "border-[#CFE3D5] bg-[#EAF4ED] text-[#3F6B4E]" : "border-[#D9E3E9] bg-[#F5F8FA] text-[#577383]"}`}>{committed ? "Outcome recorded" : "Verification in progress"}</span><span className="text-[12px] font-semibold tracking-tight text-[#315F89]">Provider-reported baseline: $42,800</span></div></div>
+            <p className="mt-3 max-w-[790px] text-[12px] leading-5 text-[#77797A]">A matter is not closed because a provider marked it approved. It is closed only when new evidence supports the financial state recorded.</p>
+          </header>
+
+          <p className="mt-5 text-[14px] font-medium tracking-tight text-[#4D4F50]">Approval starts the work. Verification asks whether the expected financial result actually happened.</p>
+
+          <section className="mt-5 rounded-[8px] border-2 border-[#D9E3E9] bg-white px-5 py-5 sm:px-6"><div className="mb-4 border-b border-[#E8ECEE] pb-4"><p className="text-[11px] font-semibold tracking-tight text-[#577383]">Verification subject</p><h2 className="mt-2 text-[16px] font-semibold tracking-tight text-[#252728]">Approved-but-unverified payment position</h2></div><div className="grid gap-x-8 gap-y-3 sm:grid-cols-2"><div className="flex justify-between gap-4 text-[11px]"><span className="text-[#969797]">Approved amount</span><strong className="text-[#315F89]">$4,200</strong></div><div className="flex justify-between gap-4 text-[11px]"><span className="text-[#969797]">Prior state</span><span className="text-right font-medium text-[#4D4F50]">Approved, payment not verified</span></div><div className="flex justify-between gap-4 text-[11px]"><span className="text-[#969797]">Approved authority</span><span className="text-right font-medium text-[#4D4F50]">Margin, within defined scope</span></div><div className="flex justify-between gap-4 text-[11px]"><span className="text-[#969797]">Case</span><span className="font-medium text-[#4D4F50]">Case 1842</span></div><div className="sm:col-span-2"><span className="text-[11px] text-[#969797]">Verification question</span><p className="mt-1 text-[12px] font-medium tracking-tight text-[#4D4F50]">Did the payment reach the account and reconcile to the ledger?</p></div></div></section>
+
+          <div className="mt-5 grid gap-5 lg:grid-cols-2">
+            <section className="rounded-[8px] border border-[#D9E3E9] bg-white px-5 py-5 sm:px-6"><div className="mb-4 flex items-center justify-between border-b border-[#E8ECEE] pb-4"><div><p className="text-[11px] text-[#969797]">Execution feedback</p><h2 className="mt-1 text-[14px] font-semibold tracking-tight text-[#252728]">Evidence changes recorded</h2></div><FileCheck2 className="h-[18px] w-[18px] text-[#577383]" strokeWidth={1.7} /></div><div className="space-y-2.5">{evidenceSteps.map((step) => <div key={step.label} className="flex items-start gap-3 rounded-[6px] border border-[#EEF0F0] bg-[#FCFCFC] px-3 py-2.5"><div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#BFDAC7] bg-[#EAF4ED] text-[#4A7D5A]"><Check className="h-3 w-3" strokeWidth={2.1} /></div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[12px] font-medium tracking-tight text-[#333637]">{step.label}</p><span className="text-[10px] text-[#4A7D5A]">Recorded</span></div><p className="mt-1 text-[11px] leading-4 text-[#858889]">{step.detail}</p></div></div>)}</div><p className="mt-4 border-t border-[#E8ECEE] pt-4 text-[11px] font-medium tracking-tight text-[#577383]">5 of 5 evidence changes recorded</p></section>
+            <section className="rounded-[8px] border border-[#CFCFCF] bg-white px-5 py-5 sm:px-6"><div className="mb-4 border-b border-[#EEEEEE] pb-4"><p className="text-[11px] text-[#969797]">Verification ledger</p><h2 className="mt-1 text-[14px] font-semibold tracking-tight text-[#343637]">Financial comparison</h2></div><div className="space-y-3">{ledgerRows.map(([label, value]) => <div key={label} className="flex justify-between gap-4 border-b border-[#F1F1F1] pb-2 text-[11px]"><span className="text-[#969797]">{label}</span><span className={`text-right font-medium tracking-tight ${value === "Confirmed" || value === "Matched" ? "text-[#4A7D5A]" : "text-[#4D4F50]"}`}>{value}</span></div>)}</div><div className="mt-4 rounded-[6px] border border-[#CFE3D5] bg-[#F8FCF9] px-3 py-3"><p className="text-[10px] text-[#5E8068]">Final verified state</p><p className="mt-1 text-[13px] font-semibold tracking-tight text-[#45684E]">Paid and reconciled</p></div></section>
+          </div>
+
+          <section className="mt-5 rounded-[8px] border border-[#CFE3D5] bg-[#F8FCF9] px-5 py-5 sm:px-6"><div className="flex items-start gap-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EAF4ED] text-[#4A7D5A]"><CircleCheck className="h-[18px] w-[18px]" strokeWidth={1.8} /></div><div><p className="text-[11px] font-semibold text-[#5E8068]">Outcome decision</p><h2 className="mt-1 text-[16px] font-semibold tracking-tight text-[#45684E]">$4,200 paid and reconciled</h2><p className="mt-2 text-[12px] leading-5 text-[#587361]">Payout record, settlement match, reversal check, and ledger treatment support the recorded financial state.</p><p className="mt-3 text-[11px] text-[#77797A]">Source records: Payout record · Settlement record · Amazon response · Accounting ledger</p></div></div></section>
+
+          <SceneCursorTarget scene={8} label="Apply evidence and record outcome" completeLabel="Evidence outcome recorded" />
+          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The outcome is now supported—or honestly marked unresolved. Margin can preserve that result as a durable financial record.</p>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export default function DemoSceneEight({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
   const flow = useDemoFlow();
@@ -153,6 +193,8 @@ export default function DemoSceneEight({ embedded = false }: { embedded?: boolea
   }, [embedded, reducedMotion]);
 
   const complete = stage > evidenceSteps.length;
+
+  if (embedded) return <EmbeddedVerificationWorkspace />;
 
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
