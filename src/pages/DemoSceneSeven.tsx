@@ -184,6 +184,57 @@ function BoundaryStatement({ visible, reducedMotion }: { visible: boolean; reduc
   );
 }
 
+function EmbeddedApprovalWorkspace() {
+  const flow = useDemoFlow();
+  const approved = flow.actions.approved;
+  const definedScope = [
+    "Trace the relevant payout record",
+    "Maintain continuity of the Amazon case record",
+    "Prepare and document follow-up",
+    "Verify the resulting payment or exception",
+  ];
+  const notIncluded = [
+    "Account changes",
+    "Consequential submissions",
+    "Additional marketplaces or periods",
+    "Expanded commercial scope",
+  ];
+
+  return (
+    <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]">
+      <div className="h-full min-h-0 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
+        <div className="mx-auto w-full max-w-[1120px]">
+          <header className="border-b border-[#E4E4E4] pb-5">
+            <p className="text-[11px] text-[#969797]">Approvals / Approval boundary</p>
+            <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+              <div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Approval boundary</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title}</p></div>
+              <div className="flex flex-wrap items-center justify-end gap-2"><span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold tracking-tight ${approved ? "border-[#CFE3D5] bg-[#EAF4ED] text-[#3F6B4E]" : "border-[#EBD1AE] bg-[#FFFBF5] text-[#8D612F]"}`}>{approved ? "Defined follow-through approved" : "Authorization required"}</span><span className="text-[12px] font-semibold tracking-tight text-[#315F89]">Provider-reported baseline: $42,800</span></div>
+            </div>
+            <p className="mt-3 max-w-[780px] text-[12px] leading-5 text-[#77797A]">Margin carries the agreed financial work forward while the customer retains authority over consequential decisions, scope, and external action.</p>
+          </header>
+
+          <p className="mt-5 text-[14px] font-medium tracking-tight text-[#4D4F50]">A position can be clear without giving Margin authority to act beyond the agreed work.</p>
+
+          <section className="mt-5 rounded-[8px] border-2 border-[#D4D8F0] bg-[#FAFAFF] px-5 py-5 sm:px-6">
+            <div className="flex items-start gap-3"><div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EEF0FF] text-[#5A61B9]"><ArrowRight className="h-4 w-4" strokeWidth={1.8} /></div><div><p className="text-[11px] font-medium text-[#656BA8]">Proposed follow-through</p><p className="mt-2 text-[16px] font-semibold leading-6 tracking-tight text-[#424A92]">Investigate and follow up on the $4,200 approved-but-unverified payment position.</p></div></div>
+            <div className="mt-5 grid gap-5 border-t border-[#E5E6F6] pt-5 sm:grid-cols-2"><div><p className="text-[11px] font-semibold tracking-tight text-[#424A92]">Defined scope</p><ul className="mt-3 space-y-2">{definedScope.map((item) => <li key={item} className="flex gap-2 text-[12px] leading-5 text-[#777A9B]"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#315F89]" strokeWidth={2} />{item}</li>)}</ul></div><div><p className="text-[11px] font-semibold tracking-tight text-[#777A9B]">Not included</p><ul className="mt-3 space-y-2">{notIncluded.map((item) => <li key={item} className="flex gap-2 text-[12px] leading-5 text-[#777A9B]"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#9A9B9B]" />{item}</li>)}</ul></div></div>
+          </section>
+
+          <div className="mt-5 grid gap-5 lg:grid-cols-2">
+            <section className="rounded-[8px] border border-[#C9DFF2] bg-[#F8FBFE] px-5 py-5 sm:px-6"><div className="mb-4 flex items-center gap-2 border-b border-[#DCEAF6] pb-4"><Check className="h-4 w-4 text-[#0B74DE]" strokeWidth={1.9} /><h2 className="text-[14px] font-semibold tracking-tight text-[#315F89]">Margin will own</h2></div><div className="space-y-2.5">{marginOwns.map((item) => <div key={item} className="flex items-center gap-3 rounded-[6px] border border-white/80 bg-white/75 px-3 py-2.5"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0B74DE]" /><span className="text-[12px] tracking-tight text-[#4D4F50]">{item}</span></div>)}</div></section>
+            <section className="rounded-[8px] border border-[#EBD1AE] bg-[#FFFBF5] px-5 py-5 sm:px-6"><div className="mb-4 flex items-center gap-2 border-b border-[#F0DEC7] pb-4"><ShieldCheck className="h-4 w-4 text-[#C97823]" strokeWidth={1.8} /><h2 className="text-[14px] font-semibold tracking-tight text-[#8D612F]">Customer retains control over</h2></div><div className="space-y-2.5">{customerControls.map((item) => <div key={item} className="flex items-center gap-3 rounded-[6px] border border-white/80 bg-white/75 px-3 py-2.5"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C97823]" /><span className="text-[12px] tracking-tight text-[#4D4F50]">{item}</span></div>)}</div><p className="mt-4 border-t border-[#F0DEC7] pt-4 text-[11px] leading-5 text-[#8D612F]">Approval authorizes defined follow-through only. It does not authorize Margin to change the account, make commercial commitments, or expand the scope.</p></section>
+          </div>
+
+          <section className="mt-5 rounded-[8px] border border-[#CFCFCF] bg-white px-5 py-5 sm:px-6"><div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#343637]">Authority record</h2><p className="mt-1 text-[11px] text-[#969797]">A durable workspace record, not a legal signature.</p></div><span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-tight ${approved ? "bg-[#EAF4ED] text-[#3F6B4E]" : "bg-[#F4F4F4] text-[#77797A]"}`}>{approved ? "Approved" : "Pending"}</span></div><div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">{[["Requested authority", "Defined payout investigation"], ["Authority holder", "Margin, within agreed scope"], ["Customer decision", "Approve or decline follow-through"], ["Escalation rule", "Customer approval required"], ["Closure condition", "Verified outcome or documented exception"], ["Scope status", "Defined"]].map(([label, value]) => <div key={label} className="flex justify-between gap-4 border-b border-[#F1F1F1] pb-2 text-[11px]"><span className="text-[#969797]">{label}</span><span className="text-right font-medium tracking-tight text-[#4D4F50]">{value}</span></div>)}</div><p className="mt-4 text-[11px] leading-5 text-[#77797A]">No external action or expanded scope is authorized until this defined follow-through is approved.</p></section>
+
+          <SceneCursorTarget scene={7} label="Approve defined follow-through" completeLabel="Defined follow-through approved" />
+          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">{approved ? "Margin may carry the defined evidence work forward. Consequential submissions, account changes, and final commercial decisions remain with the customer." : "You do not hand over the business. You hand over the agreed financial work."}</p>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export default function DemoSceneSeven({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
   const flow = useDemoFlow();
@@ -211,6 +262,8 @@ export default function DemoSceneSeven({ embedded = false }: { embedded?: boolea
   }, [embedded, reducedMotion]);
 
   const embeddedApproved = embedded ? flow.actions.approved : approved;
+
+  if (embedded) return <EmbeddedApprovalWorkspace />;
 
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
