@@ -2217,8 +2217,8 @@ export default function Index() {
                 <Link to="/workflows" className={`${landingPrimaryCtaClass} mt-7 w-fit`}>Discuss the responsibility boundary <ChevronRight className="h-4 w-4" /></Link>
               </motion.div>
               <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.08 }} className="relative mx-auto w-full max-w-[560px]">
-                <div className="overflow-hidden bg-[#F1EFEB] shadow-[0_20px_55px_rgba(48,52,59,0.08)]">
-                  <img src="/margin-workflow-section.png" alt="Margin workflow connecting a financial position to authorized action and reconciled outcome" className="h-auto w-full" loading="lazy" />
+                <div className="overflow-hidden rounded-[10px] border border-[#E1E5E7] bg-white shadow-[0_20px_55px_rgba(37,73,91,0.12)]">
+                  <img src="/margin-workflow-section-flat.png" alt="Margin workflow connecting a financial position to authorised action with accountable human ownership and reconciled outcome" className="block h-auto max-h-[620px] w-full object-contain" loading="lazy" />
                 </div>
               </motion.div>
             </div>
