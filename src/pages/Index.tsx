@@ -831,21 +831,6 @@ function FinancialWorkProofSection() {
             </h2>
             <p className="mx-auto mt-4 max-w-[760px] text-[15px] leading-6 text-[#5F6D77] md:mt-5 md:text-[17px] md:leading-8"><LandingResponsiveCopy desktop={'Margin preserves the records examined, relationships established, evidence gaps identified, decisions made and outcomes verified. Your team can review the financial basis without rebuilding the investigation independently.'} mobile={'Margin preserves the records examined, relationships established, evidence gaps identified, decisions made and outcomes verified. Your team can review the financial basis without rebuilding the investigation independently.'} /></p>
             <p className="mx-auto mt-3 max-w-[760px] text-[15px] leading-6 text-[#5F6D77] md:mt-4 md:text-[17px] md:leading-8"><LandingResponsiveCopy desktop={'Your team can review the financial basis, approve consequential actions and monitor resolved, unresolved and reconciled value without rebuilding the investigation independently.'} mobile={'Your team can review the financial basis, approve consequential actions and monitor resolved, unresolved and reconciled value without rebuilding the investigation independently.'} /></p>
-            <p className="mx-auto mt-3 max-w-[760px] text-[14px] font-semibold leading-6 text-[#182026] md:text-[15px] md:leading-7">The responsibility trail stays inspectable: what was unclear, what Margin investigated, what was established, what action was justified, what outcome was verified and what remains unresolved.</p>
-        </motion.div>
-
-        <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.08 }} className="mt-8 grid gap-3 border-y border-[#D8E3E8] py-5 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            ["What was unclear", "The available records did not explain the financial position."],
-            ["What Margin investigated", "Transactions, inventory movements, adjustments and settlements were examined together."],
-            ["What was established", "Supported activity, evidence gaps and unresolved exposure were separated."],
-            ["What happened next", "Justified action was followed through to a verified outcome, with any remainder kept visible."],
-          ].map(([title, body]) => (
-            <div key={title} className="min-w-0 border-l border-[#D8E3E8] pl-3 first:border-l-0 first:pl-0 sm:first:border-l sm:first:pl-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#245BFF]">{title}</p>
-              <p className="mt-2 text-[12px] leading-5 text-[#5F6D77]">{body}</p>
-            </div>
-          ))}
         </motion.div>
 
         <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.12 }} className="relative mt-10 overflow-hidden py-7 sm:mt-12 sm:py-9">
