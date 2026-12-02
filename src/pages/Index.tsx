@@ -1580,7 +1580,7 @@ function NestedRecoveryBrowsers() {
 
 function MarginStandardDeliverableSection() {
   return (
-    <section className="margin-standard-deliverable-section relative overflow-hidden border-y border-[#D6E3E8] bg-white py-12 sm:py-14 md:py-20" aria-labelledby="margin-standard-deliverable-title">
+    <section className="margin-standard-deliverable-section relative overflow-hidden bg-white py-12 sm:py-14 md:py-20" aria-labelledby="margin-standard-deliverable-title">
       <div className={`${containerClass} grid items-center gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:gap-16`}>
         <motion.div {...revealProps} className="max-w-[600px]">
           <LandingEyebrow>Give Finance the evidence behind the conclusion</LandingEyebrow>
@@ -1588,11 +1588,11 @@ function MarginStandardDeliverableSection() {
             <span className="heading-tone-dark">Give Finance the investigation behind the conclusion—not just the conclusion.</span>
           </h2>
           <p className="mt-5 max-w-[560px] text-[15px] leading-7 text-[#5B6A72] md:text-[17px] md:leading-8"><LandingResponsiveCopy desktop={'A finding should not ask your team to trust a number without understanding how it was reached. For each examined discrepancy, Margin is designed to show the relevant source records, expected treatment, observed outcome, supporting evidence, calculation and variance. Your team can inspect the reasoning, challenge a conclusion, approve an action or hold it where the evidence is insufficient. That makes the financial decision more transparent and the next step more accountable.'} mobile={'A finding should not ask your team to trust a number without understanding how it was reached. For each examined discrepancy, Margin is designed to show the relevant source records, expected treatment, observed outcome, supporting evidence, calculation and variance. Your team can inspect the reasoning, challenge a conclusion, approve an action or hold it where the evidence is insufficient. That makes the financial decision more transparent and the next step more accountable.'} /></p>
-          <p className="mt-4 max-w-[560px] text-[15px] leading-7 text-[#5B6A72] md:text-[17px] md:leading-8"><LandingResponsiveCopy desktop={'The finding can be challenged, approved or held for further investigation, with the decision and subsequent outcome retained in the financial record.'} mobile={'The finding can be challenged, approved or held for further investigation, with the decision and subsequent outcome retained in the financial record.'} /></p>
+          <p className="mt-5 max-w-[560px] font-lora text-[22px] leading-[1.12] tracking-[-0.03em] text-[#315C70] sm:text-[26px]">Give Finance a position it can close—not another discrepancy it has to carry.</p>
           <button type="button" className="landing-supporting-cta landing-pressable mt-6 inline-flex h-11 items-center justify-center gap-2 px-1 text-[13px] font-semibold text-[#245BFF] transition-colors hover:text-[#1747D1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#245BFF]/35 focus-visible:ring-offset-2" aria-label="Explore the Financial Basis">Explore the Financial Basis <ChevronRight className="h-4 w-4" /></button>
         </motion.div>
         <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.1 }} className="flex min-w-0 justify-center lg:justify-end">
-          <img src="/financial-evidence-position-focused.png" alt="Evidence-backed financial position workspace connecting source records, findings, calculations, decisions, and verified outcomes" className="block h-auto max-h-[620px] w-full max-w-[560px] rounded-[10px] object-contain shadow-[0_20px_55px_rgba(37,73,91,0.12)]" loading="lazy" />
+          <img src="/financial-evidence-position-white.png" alt="Evidence-backed financial position workspace connecting source records, findings, calculations, decisions, and verified outcomes" className="block h-auto max-h-[620px] w-full max-w-[560px] object-contain" loading="lazy" />
         </motion.div>
       </div>
     </section>
