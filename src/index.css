@@ -2169,7 +2169,12 @@ html, body, #root {
   background: var(--landing-resolved-surface) !important;
   background-color: var(--landing-resolved-surface) !important;
 }
-
+.landing-page > main > section[aria-labelledby="buyer-reality-title"],
+.landing-page > main > section[aria-labelledby="built-for-title"],
+.landing-page > main > section.recovery-harness-surface {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+}
 /* Lora carries considered conclusions; Google Sans carries operations and actions. */
 .landing-page > main > section h2:not(.demo-visual-isolation *),
 .landing-page > main > section h2:not(.demo-visual-isolation *) .heading-tone-dark {
