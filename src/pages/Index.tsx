@@ -634,7 +634,7 @@ function FinancialExceptionDemoSection() {
           className="relative overflow-hidden"
         >
           <div className="relative h-auto min-h-0 overflow-hidden rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7] shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
-            <ScaledDemoStage designHeight={780}>
+            <ScaledDemoStage designWidth={1180} designHeight={780}>
               <DuplicatePipelineVisual />
             </ScaledDemoStage>
           </div>
