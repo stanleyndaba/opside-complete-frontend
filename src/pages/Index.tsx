@@ -934,7 +934,7 @@ function ApprovalNotificationOrderVisual() {
   }, [sequence.length]);
 
   return (
-    <div className="relative mb-6 aspect-[4/3] overflow-hidden rounded-[12px] border border-[#DCE3E6] bg-white p-3 shadow-[0_10px_28px_rgba(35,54,65,0.08)] sm:p-4" aria-label="Approval notification order">
+    <div className="relative mb-6 aspect-[4/3] overflow-hidden rounded-none border-0 bg-transparent p-3 shadow-none sm:p-4" aria-label="Approval notification order">
       <div className="border-b border-[#EEF1F2] pb-3">
         <div className="min-w-0">
           <p className="text-[12px] font-semibold leading-4 tracking-tight text-[#182026]">Approval follows policy, not inbox traffic</p>
@@ -975,7 +975,7 @@ function GuardrailListVisual() {
           { title: "Amazon rejection · Basis reassessment", detail: "Rejection remains attached while Margin strengthens evidence, escalates, or closes.", status: "Rework", tone: "text-[#7A5147]" },
   ];
   return (
-    <div className="relative mb-6 aspect-[4/3] overflow-hidden rounded-[4px] border-0 bg-white" aria-label="Guardrails evidence status list">
+    <div className="relative mb-6 aspect-[4/3] overflow-hidden rounded-none border-0 bg-transparent" aria-label="Guardrails evidence status list">
       <div className="relative flex h-full items-center justify-center p-3 sm:p-5">
         <div className="w-full max-w-[390px] space-y-2.5">
           {items.map(({ title, detail, status, tone }) => (
@@ -1000,7 +1000,7 @@ function GuardrailListVisual() {
 function RecoveryHarnessSection() {
   function SettlementOutcomeVisual() {
     return (
-      <div className="relative mb-6 aspect-[4/3] overflow-hidden rounded-[4px] border border-[#BFC5C1] bg-[#D7D9D5]" aria-label="Settlement outcome record">
+      <div className="relative mb-6 aspect-[4/3] overflow-hidden rounded-none border-0 bg-transparent" aria-label="Settlement outcome record">
         <img src="/gmaillist.png" alt="Gmail case correspondence showing a recorded recovery outcome" className="h-full w-full object-cover" loading="lazy" />
         <div className="absolute inset-x-2 bottom-3 rounded-[10px] bg-white px-3 py-2.5 shadow-[0_14px_30px_rgba(20,31,34,0.16)] backdrop-blur-xl sm:inset-x-3 sm:bottom-4 sm:px-4 sm:py-3">
           <div className="flex items-start justify-between gap-3">
@@ -1015,7 +1015,7 @@ function RecoveryHarnessSection() {
   }
   function FulfillmentReportVisual() {
     return (
-      <div className="relative mb-6 aspect-[4/3] overflow-hidden rounded-[4px] border border-[#BFC5C1] bg-[#D7D9D5]" aria-label="Fulfillment and settlement reconciliation report">
+      <div className="relative mb-6 aspect-[4/3] overflow-hidden rounded-none border-0 bg-transparent" aria-label="Fulfillment and settlement reconciliation report">
         <img src="/recovery-harness-fulfillment-report.jpg" alt="Settlement reconciliation report with fulfillment metadata and recovery amounts" className="h-full w-full object-cover" loading="lazy" />
         <div className="absolute inset-x-2 bottom-2 min-h-[238px] rounded-[10px] bg-white/75 p-3 shadow-[0_14px_30px_rgba(20,31,34,0.18)] backdrop-blur-xl sm:inset-x-3 sm:bottom-3 sm:min-h-[250px] sm:p-4">
           <div className="mb-2 text-[10px] font-semibold tracking-tight text-[#52616A]">Evidence context</div>
