@@ -2276,7 +2276,6 @@ html, body, #root {
 /* Evidence artifacts use quiet borders and low-noise shadows so the record,
    not decoration, carries the authority. */
 .landing-page .financial-work-proof-surface img,
-.landing-page .recovery-harness-surface article,
 .landing-page [aria-label="Financial control handoff"] article {
   box-shadow: 0 10px 28px rgba(35, 54, 65, 0.08);
 }
