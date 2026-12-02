@@ -69,15 +69,15 @@ function DirectMountedPreview({ children, designHeight }: { children: React.Reac
 }
 
 export const RecoveryOfferSection: React.FC<LandingAuditCtaProps> = ({ onAuditCta }) => (
-  <section className="audit-routing-section relative bg-white py-10 sm:py-10 md:py-14">
+  <section className="audit-routing-section relative bg-white py-10 sm:py-10 md:py-10">
     <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-6 md:px-8 lg:px-10 2xl:px-12">
-      <div className="grid gap-10 lg:grid-cols-[0.74fr_1.26fr] lg:items-center lg:gap-16">
+      <div className="grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-center lg:gap-10">
         <motion.div {...revealProps} className="audit-routing-copy order-1 max-w-[780px] lg:order-1">
           <p className="landing-section-eyebrow font-google-sans text-[11px] font-semibold tracking-tight text-[#245BFF]">Choose the work the position justifies</p>
-          <h2 className="font-lora text-[34px] leading-[1.02] tracking-[-0.045em] text-[#182026] sm:text-[44px] md:text-[58px]" style={{ fontWeight: 400 }}>Start with one financial question. Commit only to the responsibility it requires.</h2>
-          <p className="audit-routing-body mt-6 max-w-[760px] text-[15px] leading-7 tracking-[-0.01em] text-[#4D5B66] md:text-[17px] md:leading-8">Not every financial question needs the same level of investigation or ongoing control. Margin begins by establishing what the available records support, then scopes the work according to the evidence required, the complexity involved and the responsibility you want Margin to carry.</p>
-          <p className="audit-routing-lead mt-5 max-w-[760px] font-lora text-[20px] leading-[1.1] tracking-[-0.03em] text-[#52616A] sm:text-[24px]" style={{ fontWeight: 400 }}>Read-only to begin. Start with the evidence, then commit only to the work it justifies.</p>
-          <p className="mt-4 max-w-[760px] text-[15px] font-semibold leading-7 tracking-[-0.01em] text-[#182026] md:text-[17px] md:leading-8">No paid engagement begins until the scope, ownership boundary, deliverable, dependencies, timeline and fee are clear.</p>
+          <h2 className="font-lora text-[34px] leading-[1.02] tracking-[-0.045em] text-[#182026] sm:text-[36px] md:text-[46px]" style={{ fontWeight: 400 }}>Start with one financial question. Commit only to the responsibility it requires.</h2>
+          <p className="audit-routing-body mt-4 max-w-[780px] text-[15px] leading-7 tracking-[-0.01em] text-[#4D5B66] md:text-[15px] md:leading-7">Not every financial question needs the same level of investigation or ongoing control. Margin begins by establishing what the available records support, then scopes the work according to the evidence required, the complexity involved and the responsibility you want Margin to carry.</p>
+          <p className="audit-routing-lead mt-4 max-w-[780px] font-lora text-[20px] leading-[1.1] tracking-[-0.03em] text-[#52616A] sm:text-[19px]" style={{ fontWeight: 400 }}>Read-only to begin. Start with the evidence, then commit only to the work it justifies.</p>
+          <p className="mt-3 max-w-[780px] text-[15px] font-semibold leading-7 tracking-[-0.01em] text-[#182026] md:text-[15px] md:leading-7">No paid engagement begins until the scope, ownership boundary, deliverable, dependencies, timeline and fee are clear.</p>
         </motion.div>
 
         <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.12 }} className="relative order-2 lg:order-2">
@@ -92,9 +92,9 @@ export const RecoveryOfferSection: React.FC<LandingAuditCtaProps> = ({ onAuditCt
 );
 
 export const RecoveryOfferSectionDuplicate: React.FC<LandingAuditCtaProps> = ({ onAuditCta }) => (
-  <section className="enterprise-routing-section relative bg-white py-10 sm:py-10 md:py-14" aria-labelledby="recovery-audit-duplicate-title">
+  <section className="enterprise-routing-section relative bg-white py-10 sm:py-10 md:py-10" aria-labelledby="recovery-audit-duplicate-title">
     <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-6 md:px-8 lg:px-10 2xl:px-12">
-      <div className="grid gap-10 lg:grid-cols-[1.26fr_0.74fr] lg:items-center lg:gap-16">
+      <div className="grid gap-8 lg:grid-cols-[1.18fr_0.82fr] lg:items-center lg:gap-10">
         <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.12 }} className="relative order-2 lg:order-1">
           <DirectMountedPreview designHeight={900}>
             <AccuracyGraphContent />
@@ -102,10 +102,10 @@ export const RecoveryOfferSectionDuplicate: React.FC<LandingAuditCtaProps> = ({ 
         </motion.div>
         <motion.div {...revealProps} className="enterprise-routing-copy order-1 max-w-[780px] lg:order-2">
           <p className="landing-section-eyebrow font-google-sans text-[11px] font-semibold tracking-tight text-[#245BFF]">Keep financial work accountable over time</p>
-          <h2 id="recovery-audit-duplicate-title" className="font-lora text-[34px] leading-[1.02] tracking-[-0.045em] text-[#182026] sm:text-[44px] md:text-[58px]" style={{ fontWeight: 400 }}>Make every resolved discrepancy easier to account for next time.</h2>
-          <p className="mt-5 max-w-[760px] text-[15px] leading-7 tracking-[-0.01em] text-[#182026] md:text-[17px] md:leading-8">Margin preserves established evidence, prior decisions, linked financial events and verified outcomes so later investigations can build on what is already known. It can compare new activity against previously examined events, identify recurring patterns and distinguish a genuinely new discrepancy from a timing difference, reversal or previously resolved item.</p>
-          <p className="mt-4 max-w-[760px] font-lora text-[20px] leading-[1.1] tracking-[-0.03em] text-[#52616A] sm:text-[24px]" style={{ fontWeight: 400 }}>Each examination adds to the record of what has been established, reducing the need to reconstruct the same financial history repeatedly.</p>
-          <Link to="/sales" className="landing-action-cta landing-pressable mt-6 inline-flex h-11 items-center rounded-[3px] bg-[#F05A3C] px-6 text-[13px] font-bold text-white shadow-[0_18px_48px_rgba(240,90,60,0.24)] transition-colors hover:bg-[#D9472D]">Discuss a Defined Responsibility Scope <ChevronRight className="h-4 w-4" /></Link>
+          <h2 id="recovery-audit-duplicate-title" className="font-lora text-[34px] leading-[1.02] tracking-[-0.045em] text-[#182026] sm:text-[36px] md:text-[46px]" style={{ fontWeight: 400 }}>Make every resolved discrepancy easier to account for next time.</h2>
+          <p className="mt-4 max-w-[780px] text-[15px] leading-7 tracking-[-0.01em] text-[#182026] md:text-[15px] md:leading-7">Margin preserves established evidence, prior decisions, linked financial events and verified outcomes so later investigations can build on what is already known. It can compare new activity against previously examined events, identify recurring patterns and distinguish a genuinely new discrepancy from a timing difference, reversal or previously resolved item.</p>
+          <p className="mt-3 max-w-[780px] font-lora text-[20px] leading-[1.1] tracking-[-0.03em] text-[#52616A] sm:text-[19px]" style={{ fontWeight: 400 }}>Each examination adds to the record of what has been established, reducing the need to reconstruct the same financial history repeatedly.</p>
+          <Link to="/sales" className="landing-action-cta landing-pressable mt-5 inline-flex h-11 items-center rounded-[3px] bg-[#F05A3C] px-6 text-[13px] font-bold text-white shadow-[0_18px_48px_rgba(240,90,60,0.24)] transition-colors hover:bg-[#D9472D]">Discuss a Defined Responsibility Scope <ChevronRight className="h-4 w-4" /></Link>
         </motion.div>
       </div>
     </div>
