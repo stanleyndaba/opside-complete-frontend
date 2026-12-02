@@ -2171,6 +2171,7 @@ html, body, #root {
 }
 .landing-page > main > section[aria-labelledby="buyer-reality-title"],
 .landing-page > main > section[aria-labelledby="built-for-title"],
+.landing-page > main > section#financial-exception-demo,
 .landing-page > main > section.recovery-harness-surface {
   background: #FFFFFF !important;
   background-color: #FFFFFF !important;
