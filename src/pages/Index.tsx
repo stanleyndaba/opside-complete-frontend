@@ -1592,7 +1592,7 @@ function MarginStandardDeliverableSection() {
           <button type="button" className="landing-supporting-cta landing-pressable mt-6 inline-flex h-11 items-center justify-center gap-2 px-1 text-[13px] font-semibold text-[#245BFF] transition-colors hover:text-[#1747D1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#245BFF]/35 focus-visible:ring-offset-2" aria-label="Explore the Financial Basis">Explore the Financial Basis <ChevronRight className="h-4 w-4" /></button>
         </motion.div>
         <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.1 }} className="flex min-w-0 justify-center lg:justify-end">
-          <img src="/finding-evidence-register.png" alt="Finding Evidence Register showing source-backed findings with verified, review, hold, and unresolved states" className="block h-auto max-h-[620px] w-full max-w-[560px] rounded-[10px] object-contain shadow-[0_20px_55px_rgba(37,73,91,0.12)]" loading="lazy" />
+          <img src="/financial-evidence-position.png" alt="Evidence-backed financial position workspace connecting source records, findings, calculations, decisions, and verified outcomes" className="block h-auto max-h-[620px] w-full max-w-[560px] rounded-[10px] object-contain shadow-[0_20px_55px_rgba(37,73,91,0.12)]" loading="lazy" />
         </motion.div>
       </div>
     </section>
