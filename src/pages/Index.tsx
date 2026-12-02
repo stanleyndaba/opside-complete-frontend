@@ -1644,7 +1644,7 @@ function FooterNestedRecoveryVisual() {
           <FinancialCertaintyNestedVisual />
         </div>
         <p className="mx-0 mt-8 max-w-[760px] text-left font-lora text-[24px] leading-[1.12] tracking-[-0.03em] text-[#315C70] sm:mx-auto sm:text-center sm:text-[30px]">Give Finance a position it can close—not another discrepancy it has to carry.</p>
-        <div className="mx-auto mt-8 w-full max-w-[380px] text-[#182026] md:hidden">
+        <div className="mx-0 mt-8 w-full max-w-[380px] text-left text-[#182026] md:hidden">
           <p className="font-google-sans text-[20px] font-semibold leading-tight tracking-tight text-[#182026]">Every case, decision and evidence requirement stays linked to the financial event it concerns.</p>
           <p className="mt-3 font-google-sans text-[13px] leading-6 text-[#66737F]">Start with a limited, records-based Position Check. Any paid investigation is separately scoped and approved before work begins.</p>
           <p className="mt-3 font-google-sans text-[13px] leading-6 text-[#66737F]">Margin establishes what the records explain, what remains unresolved and whether further action is justified. You decide what happens next.</p>
