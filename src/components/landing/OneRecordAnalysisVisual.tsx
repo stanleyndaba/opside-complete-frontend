@@ -74,7 +74,7 @@ export function OneRecordAnalysisVisual() {
   };
 
   return (
-    <div ref={visualRef} className="relative isolate max-h-[360px] overflow-y-auto bg-white sm:max-h-none sm:overflow-hidden">
+    <div ref={visualRef} className="relative isolate h-full max-h-[360px] overflow-y-auto bg-white sm:max-h-none sm:overflow-hidden">
       <div className="relative grid gap-3 bg-white p-3 sm:p-4 lg:grid-cols-[1.32fr_0.68fr] lg:gap-4">
         <div className="bg-white p-3 sm:p-4">
           <div className="flex items-center justify-between gap-3 pb-2"><div><p className="mt-0.5 font-lora text-[14px] font-normal leading-tight tracking-tight text-[#182026] sm:text-[15px]">Inbound receiving variance · Amazon US · Q3 2026</p></div></div>
