@@ -33,7 +33,7 @@ export function PersonalRecoverySupportSection() {
             <ScaledDemoStage designWidth={900} designHeight={620}>
               <div className="h-[620px] w-[900px]">
                 <DemoTestsShell embedded contentOnly>
-                  <div className="overflow-hidden rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7]"><PersonalRecoverySupportVisual /></div>
+                  <div className="h-full overflow-hidden rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7]"><PersonalRecoverySupportVisual /></div>
                 </DemoTestsShell>
               </div>
             </ScaledDemoStage>
