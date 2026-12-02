@@ -317,17 +317,17 @@ function IngestedDocumentsOutcomeSection() {
   return (
     <section className="relative overflow-hidden bg-white py-14 sm:py-20 md:py-24" aria-labelledby="ingested-documents-outcome-title">
       <div className={containerClass}>
-        <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-16 xl:gap-20">
+        <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.15fr)] lg:gap-16 xl:gap-24">
           <motion.div {...revealProps} className="min-w-0">
             <LandingEyebrow>Defensible financial findings</LandingEyebrow>
-            <h2 id="ingested-documents-outcome-title" className="max-w-[620px] font-lora text-[35px] leading-[1.02] tracking-[-0.045em] text-[#182026] sm:text-[46px] md:text-[54px]" style={{ fontWeight: 400 }}>
+            <h2 id="ingested-documents-outcome-title" className="max-w-[760px] font-lora text-[35px] leading-[1.02] tracking-[-0.045em] text-[#182026] sm:text-[46px] md:text-[54px]" style={{ fontWeight: 400 }}>
               <span className="heading-tone-dark">Be able to explain the number—not just report it.</span>
             </h2>
-            <p className="mt-6 max-w-[570px] text-[15px] leading-7 text-[#4D5B66] md:text-[17px] md:leading-8">Margin traces the available transactions, adjustments, references and downstream activity behind a financial position. It distinguishes directly supported relationships from inferred matches and unresolved differences, giving Finance an explainable position with the underlying evidence and calculations available for review.</p>
+            <p className="mt-6 max-w-[680px] text-[15px] leading-7 text-[#4D5B66] md:text-[17px] md:leading-8">Margin traces the available transactions, adjustments, references and downstream activity behind a financial position. It distinguishes directly supported relationships from inferred matches and unresolved differences, giving Finance an explainable position with the underlying evidence and calculations available for review.</p>
             <button type="button" className={`${landingSupportingCtaClass} mt-6`} aria-label="See the evidence standard">See the evidence standard <ChevronRight className="h-4 w-4" /></button>
           </motion.div>
           <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.12 }} className="flex min-w-0 justify-center lg:justify-end">
-            <img src="/finding-evidence-register-flat.png" alt="Finding Evidence Register showing source-backed findings with verified, review, hold, and unresolved states" className="block h-auto max-h-[620px] w-full max-w-[560px] rounded-[10px] object-contain shadow-[0_20px_55px_rgba(37,73,91,0.12)]" loading="lazy" />
+            <img src="/finding-evidence-register-flat.png" alt="Finding Evidence Register showing source-backed findings with verified, review, hold, and unresolved states" className="block h-auto max-h-[620px] w-full max-w-[760px] rounded-[10px] object-contain shadow-[0_20px_55px_rgba(37,73,91,0.12)]" loading="lazy" />
           </motion.div>
         </div>
       </div>
