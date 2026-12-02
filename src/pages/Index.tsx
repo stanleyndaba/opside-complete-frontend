@@ -164,7 +164,7 @@ const supportedMarketplaces = [
   { country: "Saudi Arabia", code: "SA", flagAsset: "sa", region: "Middle East" },
 ];
 
-const containerClass = "mx-auto w-full max-w-[1280px] px-5 sm:px-6 md:px-8 lg:px-10 2xl:px-12";
+const containerClass = "mx-auto w-full max-w-[1600px] px-5 sm:px-6 md:px-8 lg:px-10 2xl:px-12";
 
 function LandingResponsiveCopy({ desktop, mobile }: { desktop: string; mobile: string }) {
   return <>
