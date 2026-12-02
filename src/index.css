@@ -1386,8 +1386,6 @@ html, body, #root {
 
 /* Text follows the surface: image, indigo, orange, blue-gradient and green surfaces stay legible. */
 .landing-page .built-for-marquee-card p,
-.landing-page > main > section[aria-labelledby="founder-note-title"] .founder-note-content p,
-.landing-page > main > section[aria-labelledby="founder-note-title"] .founder-note-content .landing-section-eyebrow,
 .landing-page > main > section[aria-labelledby="enterprise-reviews-title"] p,
 .landing-page > main > section.recovery-routing-section .routing-card-subtitle,
 .landing-page > main > section[aria-labelledby="consumer-recovery-title"] .consumer-recovery-card p,
@@ -2147,10 +2145,13 @@ html, body, #root {
 /* Warm recognition, pale-blue position/evidence, and soft-green resolved work. */
 .landing-page > main > section[aria-labelledby="buyer-reality-title"],
 .landing-page > main > section[aria-labelledby="build-objection-title"],
-.landing-page > main > section[aria-labelledby="built-for-title"],
-.landing-page > main > section[aria-labelledby="founder-note-title"] {
+.landing-page > main > section[aria-labelledby="built-for-title"] {
   background: var(--landing-recognition-surface) !important;
   background-color: var(--landing-recognition-surface) !important;
+}
+.landing-page > main > section[aria-labelledby="founder-note-title"] {
+  background: #F1F2F0 !important;
+  background-color: #F1F2F0 !important;
 }
 .landing-page > main > section[aria-labelledby="position-output-title"],
 .landing-page > main > section#financial-exception-demo,
@@ -2324,4 +2325,13 @@ html, body, #root {
 .landing-page > main > section.recovery-routing-section .routing-card-item-heading {
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* The operating thesis is a light editorial card, not a dark commercial surface. */
+.landing-page > main > section[aria-labelledby="founder-note-title"] .founder-note-content,
+.landing-page > main > section[aria-labelledby="founder-note-title"] .founder-note-content p,
+.landing-page > main > section[aria-labelledby="founder-note-title"] .founder-note-content .landing-section-eyebrow,
+.landing-page > main > section[aria-labelledby="founder-note-title"] h2#founder-note-title {
+  color: #182026 !important;
+  -webkit-text-fill-color: #182026 !important;
 }
