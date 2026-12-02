@@ -82,7 +82,7 @@ export default function RecoverOnce({ embedded = false, contentOnly = false }: {
           </aside>}
           <div className="min-w-0 flex-1">
             <article className="min-w-0 bg-white px-0 py-5 sm:px-6 sm:py-5" aria-labelledby="analysis-workspace-title">
-              <div className="mx-auto max-w-[900px] space-y-8">
+              <div className={`${contentOnly ? 'mx-auto max-w-none' : 'mx-auto max-w-[900px]'} space-y-8`}>
                 <div>
                   <h1 id="analysis-workspace-title" className="font-google-sans text-[28px] font-normal leading-tight tracking-[-0.03em] text-[#191B20] sm:text-[36px]">Analysis Workspace</h1>
                   <p className="mt-2 text-[11px] text-[#858792]">Northstar Commerce LLC · Amazon US Recovery Decision Record · RCR-2026-00418</p>
