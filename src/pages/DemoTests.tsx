@@ -236,7 +236,7 @@ function PresentationController({ sceneNumber, blocked = false }: { sceneNumber:
   return null;
 }
 
-export function DemoTestsShell({ children, embedded = false, workspaceItems = [], activeWorkspace, onWorkspaceChange, sceneNumber, handoffLabel }: { children?: ReactNode; embedded?: boolean; workspaceItems?: DemoTestsWorkspaceItem[]; activeWorkspace?: string; onWorkspaceChange?: (label: string) => void; sceneNumber?: number; handoffLabel?: string }) {
+export function DemoTestsShell({ children, embedded = false, contentOnly = false, workspaceItems = [], activeWorkspace, onWorkspaceChange, sceneNumber, handoffLabel }: { children?: ReactNode; embedded?: boolean; contentOnly?: boolean; workspaceItems?: DemoTestsWorkspaceItem[]; activeWorkspace?: string; onWorkspaceChange?: (label: string) => void; sceneNumber?: number; handoffLabel?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
   const flow = useDemoFlow();
@@ -260,9 +260,9 @@ export function DemoTestsShell({ children, embedded = false, workspaceItems = []
   };
 
   return (
-    <main className={`${embedded ? "h-full min-h-0 w-full p-0" : "min-h-screen px-3 py-3 sm:px-6 sm:py-6 lg:px-10 lg:py-10"} overflow-x-hidden bg-white text-[#18191a]`}>
-      <section className={`${embedded ? "h-full min-h-0 max-w-none rounded-[14px] border border-[#e1e1e1] shadow-[0_12px_36px_rgba(15,34,39,0.08)]" : "min-h-[calc(100vh-0.75rem)] max-w-[1420px] rounded-[16px] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-1.5rem)] lg:min-h-[calc(100vh-2.5rem)]"} mx-auto flex w-full overflow-hidden bg-[#fafafa]`}>
-        <aside className={`${embedded ? "flex w-[72px] min-w-[72px] px-1.5 py-3 sm:w-[184px] sm:min-w-[184px] sm:px-3 sm:py-4" : "flex w-[210px] min-w-[210px] px-3 py-5 sm:w-[240px] sm:min-w-[240px] sm:px-4 sm:py-6 [@media(max-width:639px)]:w-[72px] [@media(max-width:639px)]:min-w-[72px] [@media(max-width:639px)]:px-1.5 [@media(max-width:639px)]:py-3"} max-h-full shrink-0 flex-col overflow-y-auto border-r border-[#e1e1e1] bg-white`}>
+    <main className={`${contentOnly ? "h-full min-h-0 w-full p-0" : embedded ? "h-full min-h-0 w-full p-0" : "min-h-screen px-3 py-3 sm:px-6 sm:py-6 lg:px-10 lg:py-10"} overflow-x-hidden bg-white text-[#18191a]`}>
+      <section className={`${contentOnly ? "h-full min-h-0 max-w-none rounded-none border-0 shadow-none" : embedded ? "h-full min-h-0 max-w-none rounded-[14px] border border-[#e1e1e1] shadow-[0_12px_36px_rgba(15,34,39,0.08)]" : "min-h-[calc(100vh-0.75rem)] max-w-[1420px] rounded-[16px] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-1.5rem)] lg:min-h-[calc(100vh-2.5rem)]"} mx-auto flex w-full overflow-hidden bg-[#fafafa]`}>
+        {!contentOnly && <aside className={`${embedded ? "flex w-[72px] min-w-[72px] px-1.5 py-3 sm:w-[184px] sm:min-w-[184px] sm:px-3 sm:py-4" : "flex w-[210px] min-w-[210px] px-3 py-5 sm:w-[240px] sm:min-w-[240px] sm:px-4 sm:py-6 [@media(max-width:639px)]:w-[72px] [@media(max-width:639px)]:min-w-[72px] [@media(max-width:639px)]:px-1.5 [@media(max-width:639px)]:py-3"} max-h-full shrink-0 flex-col overflow-y-auto border-r border-[#e1e1e1] bg-white`}>
           <div className="mb-7 flex items-center justify-between gap-2 px-2">
             <div className="min-w-0">
               <p className="truncate text-[13px] font-semibold tracking-[-0.03em] text-[#18191a]">Margin</p>
@@ -302,10 +302,10 @@ export function DemoTestsShell({ children, embedded = false, workspaceItems = []
               </div>
             </div>
           </div>
-        </aside>
+        </aside>}
 
-        <section className={`${embedded ? "h-full px-3 py-3 md:px-5 md:py-4" : "px-3 py-5 sm:px-6 sm:py-6 lg:px-8 xl:px-10"} min-w-0 flex-1 overflow-y-auto bg-[#fbfbfb]`}>
-          <div className="flex items-center justify-between gap-3">
+        <section className={`${contentOnly ? "h-full px-0 py-0" : embedded ? "h-full px-3 py-3 md:px-5 md:py-4" : "px-3 py-5 sm:px-6 sm:py-6 lg:px-8 xl:px-10"} min-w-0 flex-1 overflow-y-auto bg-[#fbfbfb]`}>
+          {!contentOnly && <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <button type="button" className="hidden min-w-0 shrink-0 items-center gap-1 rounded-[8px] border border-[#dedede] bg-white px-2.5 py-2 text-left text-[11px] font-medium text-[#25292a] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#f4f4f4] md:flex" aria-label="Switch workspace">
                 <span className="max-w-[150px] truncate">Example Holdings Inc. / Amazon US</span>
@@ -329,9 +329,9 @@ export function DemoTestsShell({ children, embedded = false, workspaceItems = []
               <button type="button" aria-label="Workspace menu" className="hidden h-8 items-center gap-1.5 rounded-full bg-[#25292a] px-2 text-white sm:flex"><UserRound className="h-4 w-4" /><ChevronDown className="h-3 w-3" /></button>
               {!embedded && <div className="hidden items-center gap-2 rounded-[8px] border border-[#dedede] bg-white px-2.5 py-1.5 text-[10px] text-[#686a6b] sm:flex"><span className={`h-1.5 w-1.5 rounded-full ${handoffLabel ? "bg-[#7B4B86]" : flow.playback.status === "playing" ? "bg-[#4A7D5A]" : "bg-[#A0A1A1]"}`} />{handoffLabel ?? `Scene ${flow.playback.activeScene} of 10`}<button type="button" onClick={() => flow.playback.status === "complete" ? window.location.assign("/demo-tests?scene=1") : flow.playback.status === "paused" ? flow.resumePresentation() : flow.pausePresentation()} className="font-semibold text-[#315F89]">{flow.playback.status === "paused" ? "Resume" : flow.playback.status === "complete" ? "Replay" : "Pause"}</button></div>}
             </div>
-          </div>
+          </div>}
 
-          <div className={`${embedded ? "mt-3 min-h-0" : "mt-7 min-h-[calc(100vh-150px)] sm:mt-9"} overflow-hidden`}>
+          <div className={`${contentOnly ? "mt-0 min-h-0" : embedded ? "mt-3 min-h-0" : "mt-7 min-h-[calc(100vh-150px)] sm:mt-9"} overflow-hidden`}>
             <div className={embedded ? "demo-scene-stage h-full min-h-0" : undefined}>
               {children}
             </div>
