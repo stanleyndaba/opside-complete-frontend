@@ -197,7 +197,7 @@ export const RecoveryRoutingSection: React.FC<LandingAuditCtaProps> = ({ onAudit
               <p className="routing-card-subtitle mt-5 max-w-[520px] font-lora text-[19px] leading-[1.16] tracking-[-0.03em] text-[#FFFDF9] sm:text-[22px]">{option.subtitle}</p>
               <div className="mt-8 border-y border-white/25">
                 <p className="routing-card-item-heading py-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-white">{option.itemHeading}</p>
-                <div className="grid gap-0 sm:grid-cols-2">
+                <div className="grid gap-0">
                   {option.items.map((item) => (
                     <div key={item} className="routing-card-item flex items-start gap-2 border-t border-white/25 py-4 text-[12px] leading-6 text-white sm:pr-4 md:text-[13px]">
                       <Check className="routing-card-item-icon mt-0.5 h-4 w-4 shrink-0 text-white" />
