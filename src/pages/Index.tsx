@@ -78,9 +78,9 @@ const landingSecondaryCtaClass = "landing-pressable flex w-fit h-11 items-center
 
 const faqs = [
   {
-    question: "What is the Initial Financial Position Review?",
+    question: "What is the Position Check?",
     answer:
-      "It is a records-based review that establishes what the available evidence supports, what remains unresolved and whether further work is justified. It is read-only to begin. No paid recovery or ongoing engagement is required, and you decide what happens next after seeing the position Margin can establish.",
+      "It is the free, limited and read-only entry point. Margin uses the available records to indicate what can be established, where evidence is missing and whether a paid Financial Position Review or another defined scope may be justified. It is not the full paid investigation, and you decide what happens next.",
   },
   {
     question: "What does my team provide, and what does Margin carry?",
@@ -98,14 +98,14 @@ const faqs = [
       "Margin does not accept an undefined financial problem and improvise ownership. Before paid work begins, the parties define the records, accounts, marketplaces, exception complexity, operating cadence, responsibilities, dependencies, escalation path and delivery capacity required for the agreed scope.",
   },
   {
-    question: "Does Margin require Amazon account access for the Initial Financial Position Review?",
+    question: "Does Margin require Amazon account access for a Position Check?",
     answer:
-      "No Amazon account authorisation is inherently required to begin a records-based review. Margin can examine the relevant records you provide and assess what they establish about your Amazon financial position. The scope depends on the records available. If additional data or access is needed, Margin will explain what is required and why before proceeding.",
+      "No Amazon account authorisation is inherently required to begin a Position Check. Margin can examine the relevant records you provide and indicate what they establish about your Amazon financial position. If a paid review needs additional data or access, Margin will explain what is required and why before proceeding.",
   },
   {
     question: "What can Margin read, change or submit?",
     answer:
-      "The Initial Financial Position Review is based on the records and access agreed for the engagement. Additional account permissions, integrations or operational actions are scoped separately. The access granted determines what Margin can technically access or do.",
+      "A paid Financial Position Review is based on the records and access agreed for that engagement. Additional account permissions, integrations or operational actions are scoped separately. The access granted determines what Margin can technically access or do.",
   },
   {
     question: "Can Margin submit a recovery without authorisation?",
@@ -544,13 +544,14 @@ function KineticHeroSection({
             </motion.span>
             <motion.span className="hidden font-[600] text-[#000000] sm:block" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.58, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}>Margin investigates the financial trail behind your Amazon operation.</motion.span>
           </h1>
-          <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.58, ease: [0.22, 1, 0.36, 1] }} className="mt-5 max-w-[900px] font-google-sans text-[15px] leading-7 text-[#000000] sm:mt-8 sm:text-[18px] sm:leading-8">We help established Amazon businesses, typically operating at $5M+ in annual sales, stop carrying unresolved Amazon financial work across finance, operations, providers and Amazon. Margin connects the records, establishes the position and carries the agreed work without taking approval authority away from your team.</motion.p>
+          <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.58, ease: [0.22, 1, 0.36, 1] }} className="mt-5 max-w-[900px] font-google-sans text-[15px] leading-7 text-[#000000] sm:mt-8 sm:text-[18px] sm:leading-8">We help Finance teams at established Amazon businesses, typically operating at $5M+ in annual GMV, investigate complex financial questions without rebuilding the relationship between marketplace events, transactions, settlements, providers and accounting records from scratch. Your team keeps financial authority. Margin makes the investigation easier to establish, explain and act on.</motion.p>
           <motion.div initial={{ opacity: 0, scale: 0.96, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.55, delay: 0.78, ease: [0.22, 1, 0.36, 1] }} className="mt-6 flex w-full flex-col items-stretch gap-3 font-google-sans sm:mt-10 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
-            <Button onClick={onAuditCta} aria-label="Start an Initial Financial Position Review" className="landing-action-cta landing-pressable group relative h-[54px] min-w-0 w-full justify-center overflow-hidden rounded-[3px] bg-[#F05A3C] px-5 font-google-sans text-[15px] font-bold text-white shadow-[0_14px_36px_rgba(240,90,60,0.22)] transition-[background-color,box-shadow] duration-200 hover:bg-[#D9472D] sm:h-[56px] sm:w-auto sm:min-w-[220px] sm:flex-none sm:px-10 sm:text-[16px]"><div className="absolute inset-0 bg-white/30 opacity-0 transition-opacity duration-300 group-hover:opacity-100" /><span className="whitespace-nowrap">Start an Initial Financial Position Review</span> <ChevronRight className="h-5 w-5 shrink-0" /></Button>
-            <Link to="/contact" aria-label="Discuss Delegated Responsibility" className="inline-flex h-[54px] w-full min-w-0 self-center items-center justify-center gap-1 rounded-[8px] bg-[#E5E8EA] px-2 text-[13.5px] font-semibold text-[#30343B] transition-colors hover:bg-[#D9DEE1] sm:h-[56px] sm:w-auto sm:shrink-0 sm:self-auto sm:justify-center sm:gap-2 sm:rounded-none sm:bg-transparent sm:px-2 sm:text-[14.5px] sm:hover:bg-transparent sm:hover:text-[#52616A]"><span className="whitespace-nowrap">Discuss Delegated Responsibility</span><ChevronRight className="h-5 w-5 shrink-0" /></Link>
+            <Button onClick={onAuditCta} aria-label="Start with a Position Check" className="landing-action-cta landing-pressable group relative h-[54px] min-w-0 w-full justify-center overflow-hidden rounded-[3px] bg-[#F05A3C] px-5 font-google-sans text-[15px] font-bold text-white shadow-[0_14px_36px_rgba(240,90,60,0.22)] transition-[background-color,box-shadow] duration-200 hover:bg-[#D9472D] sm:h-[56px] sm:w-auto sm:min-w-[220px] sm:flex-none sm:px-10 sm:text-[16px]"><div className="absolute inset-0 bg-white/30 opacity-0 transition-opacity duration-300 group-hover:opacity-100" /><span className="whitespace-nowrap">Start with a Position Check</span> <ChevronRight className="h-5 w-5 shrink-0" /></Button>
+            <Link to="/sales" aria-label="Discuss an Investigation Scope" className="inline-flex h-[54px] w-full min-w-0 self-center items-center justify-center gap-1 rounded-[8px] bg-[#E5E8EA] px-2 text-[13.5px] font-semibold text-[#30343B] transition-colors hover:bg-[#D9DEE1] sm:h-[56px] sm:w-auto sm:shrink-0 sm:self-auto sm:justify-center sm:gap-2 sm:rounded-none sm:bg-transparent sm:px-2 sm:text-[14.5px] sm:hover:bg-transparent sm:hover:text-[#52616A]"><span className="whitespace-nowrap">Discuss an Investigation Scope</span><ChevronRight className="h-5 w-5 shrink-0" /></Link>
           </motion.div>
+          <p className="mt-3 max-w-[720px] text-[11px] leading-5 text-[#66737F]">Establish whether there is a material financial question worth investigating before committing to paid work.</p>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 1 }} className="mt-4 flex w-full max-w-[780px] flex-col items-start justify-start gap-2 text-left font-google-sans text-[10px] font-medium text-[#66737F] sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-1 sm:text-[11px]">
-            <span className="inline-flex items-center gap-1.5"><span className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#245BFF] text-white" aria-hidden="true"><Check className="h-2.5 w-2.5" strokeWidth={3} /></span><span>Begin with a read-only review</span></span>
+            <span className="inline-flex items-center gap-1.5"><span className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#245BFF] text-white" aria-hidden="true"><Check className="h-2.5 w-2.5" strokeWidth={3} /></span><span>Begin with a read-only Position Check</span></span>
             <span className="inline-flex items-center gap-1.5"><span className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#245BFF] text-white" aria-hidden="true"><Check className="h-2.5 w-2.5" strokeWidth={3} /></span><span>Findings supported by evidence</span></span>
             <span className="inline-flex items-center gap-1.5"><span className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#245BFF] text-white" aria-hidden="true"><Check className="h-2.5 w-2.5" strokeWidth={3} /></span><span>You approve consequential actions</span></span>
           </motion.div>
@@ -567,9 +568,9 @@ function BuyerRealitySection() {
       <div className={containerClass}>
         <motion.div {...revealProps} className="max-w-[820px]">
           <LandingEyebrow>The reality of operating at scale</LandingEyebrow>
-          <h2 id="buyer-reality-title" className="mt-4 max-w-[760px] font-lora text-[34px] leading-[1.03] tracking-[-0.045em] text-[#182026] sm:text-[46px] md:text-[58px]" style={{ fontWeight: 400 }}>Your Amazon operation has grown. Your financial position needs to keep up.</h2>
-          <p className="mt-5 max-w-[760px] text-[15px] leading-7 text-[#52616A] sm:text-[17px] sm:leading-8">More products, inventory movements, transactions and marketplaces create connected relationships for Finance to understand. Finance, operations, providers and Amazon each hold part of the explanation, so someone inside the business becomes responsible for joining it together, chasing the next action and deciding whether the matter is actually closed.</p>
-          <p className="mt-5 max-w-[760px] border-l-2 border-[#245BFF] pl-4 text-[15px] font-semibold leading-7 text-[#182026] sm:text-[17px] sm:leading-8">Margin establishes what happened, what the evidence supports, what remains uncertain and who owns the next justified action—so your team does not have to rebuild the investigation from the beginning.</p>
+          <h2 id="buyer-reality-title" className="mt-4 max-w-[760px] font-lora text-[34px] leading-[1.03] tracking-[-0.045em] text-[#182026] sm:text-[46px] md:text-[58px]" style={{ fontWeight: 400 }}>Your Amazon operation has grown. The investigation work has grown with it.</h2>
+          <p className="mt-5 max-w-[760px] text-[15px] leading-7 text-[#52616A] sm:text-[17px] sm:leading-8">More products, inventory movements, transactions, settlements and marketplaces create more relationships for Finance to trace. When an unusual event appears, the relevant explanation may sit across Seller Central, provider records, settlement reports, inventory history and the ledger. The records exist. The work is reconstructing how they fit together.</p>
+          <p className="mt-5 max-w-[760px] border-l-2 border-[#245BFF] pl-4 text-[15px] font-semibold leading-7 text-[#182026] sm:text-[17px] sm:leading-8">Margin gives Finance an established investigation path, so the team can spend less time rebuilding the trail and more time examining the position and deciding what to do.</p>
         </motion.div>
         <motion.div {...revealProps} className="mt-10 w-full max-w-[1120px] overflow-hidden">
           <img src="/mg-platform-hero-integrations.png" alt="Mg platform connecting Amazon, finance, operations and collaboration systems" className="block h-auto w-full object-contain" loading="lazy" />
@@ -588,7 +589,7 @@ function FinancialPositionOutputSection() {
           <motion.div {...revealProps} className="min-w-0">
             <LandingEyebrow>Financial truth and accountability</LandingEyebrow>
             <h2 id="position-output-title" className="mt-4 max-w-[620px] font-lora text-[34px] leading-[1.03] tracking-[-0.045em] text-[#182026] sm:text-[46px] md:text-[56px]" style={{ fontWeight: 400 }}>Know whether what happened operationally is reflected in the financial position.</h2>
-            <p className="mt-5 max-w-[620px] text-[15px] leading-7 text-[#48677A] sm:text-[17px] sm:leading-8">An Amazon event can be delayed, reversed, duplicated, incorrectly assessed or reflected differently across records. Margin connects those relationships, investigates the differences and establishes a financial position your business can explain.</p>
+            <p className="mt-5 max-w-[620px] text-[15px] leading-7 text-[#48677A] sm:text-[17px] sm:leading-8">An Amazon event can be delayed, reversed, duplicated, incorrectly assessed or reflected differently across records. Margin connects the relevant history, tests the available explanations and establishes what the financial records can support.</p>
           </motion.div>
           <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.1 }} className="flex min-w-0 justify-center lg:justify-end">
             <img src="/financial-position-record.png" alt="Financial Position Record connecting the original event, evidence, Amazon decision, adjustment, settlement treatment, and remaining responsibility" className="block h-auto w-full max-w-[760px] object-contain" loading="lazy" />
@@ -624,8 +625,8 @@ function FinancialExceptionDemoSection() {
     <section id="financial-exception-demo" aria-label="Financial exception demo" className="relative overflow-hidden bg-white pb-12 pt-10 sm:pb-16 sm:pt-12 md:pb-20 md:pt-16">
       <div className={containerClass}>
         <motion.div {...revealProps} className="mx-auto mb-8 max-w-[900px] text-left sm:mb-10 sm:text-center">
-          <h2 className="font-lora text-[34px] leading-[1.02] tracking-[-0.045em] text-[#182026] sm:text-[46px] md:text-[58px]" style={{ fontWeight: 400 }}>Turn an unresolved Amazon financial question into a defensible position.</h2>
-          <p className="mt-4 max-w-[620px] text-[13px] leading-6 text-[#4D5B66] sm:text-[14px] sm:leading-7 md:text-[15px]">Margin connects the records behind one financial question, separates what is supported from what is missing, paid, reversed or still unresolved, assigns the next action under your approval, and verifies whether the matter is actually closed.</p>
+          <h2 className="font-lora text-[34px] leading-[1.02] tracking-[-0.045em] text-[#182026] sm:text-[46px] md:text-[58px]" style={{ fontWeight: 400 }}>See how Finance moves from a difficult Amazon financial question to an evidence-backed position.</h2>
+          <p className="mt-4 max-w-[620px] text-[13px] leading-6 text-[#4D5B66] sm:text-[14px] sm:leading-7 md:text-[15px]">Margin connects the relevant records, shows what the evidence supports, separates paid, reversed, reconciled and unresolved outcomes, and gives your team a clear basis for deciding what happens next.</p>
         </motion.div>
         <motion.div
           {...revealProps}
@@ -646,7 +647,7 @@ function FinancialExceptionDemoSection() {
 
 function BuiltForSection() {
   const audiences = [
-    { label: "Finance", title: "Finance Teams & Controllers", src: "/generated/teams/finance-teams-controllers.png", description: "For Finance teams that need a defensible account of what happened, what is supported and what remains open.", lead: "Close the gap between reconciliation and explanation.", href: "/finance-teams" },
+    { label: "Finance", title: "Finance Teams & Controllers", src: "/generated/teams/finance-teams-controllers.png", description: "For Finance teams and Controllers who need to understand what happened, what the evidence supports and what requires action—without reconstructing the investigation from scattered records each time.", lead: "Close the gap between reconciliation and explanation.", href: "/finance-teams" },
     { label: "Founder-led", title: "Founder-led Amazon Businesses", src: "/generated/teams/founder-led-amazon-businesses.png", description: "For founders who need to stop carrying every unresolved financial question themselves. Margin takes responsibility for an agreed scope and shows the conclusion.", lead: "Delegate the investigation without losing accountability.", href: "/founder-led" },
     { label: "Marketplace operations", title: "Marketplace Operations Teams", src: "/generated/teams/marketplace-operation-teams.png", description: "For operations teams that need to connect shipments, returns, inventory and marketplace events to the financial consequences they create.", lead: "Connect the event to its financial outcome.", href: "/marketplace-operations" },
     { label: "Multi-brand", title: "Aggregators & Multi-brand Operators", src: "/generated/teams/aggregators-multi-brand-operators.png", description: "For operators managing multiple brands, accounts and portfolios that need one investigative standard and clear ownership across the business.", lead: "Maintain one standard of financial truth across the portfolio.", href: "/aggregators-multi-brand" },
@@ -680,10 +681,10 @@ function BuiltForSection() {
         <motion.div {...revealProps} className="max-w-[900px]">
           <LandingEyebrow>Built for established Amazon businesses with meaningful financial complexity</LandingEyebrow>
             <h2 id="built-for-title" className="max-w-[840px] font-lora text-[34px] leading-[1.03] tracking-[-0.045em] text-[#182026] sm:text-[46px] md:text-[58px]" style={{ fontWeight: 400 }}>
-            Stop carrying unresolved Amazon financial work without a clear owner.
+            Give Finance a faster way to investigate complex Amazon financial questions.
           </h2>
           <p className="mt-5 max-w-[760px] text-[15px] leading-7 text-[#52616A] sm:text-[17px] sm:leading-8">
-            Margin is designed for established Amazon businesses where recurring financial exceptions, unexplained settlement differences and fragmented ownership make periodic checks insufficient.
+            Margin is designed for established Amazon businesses where recurring financial exceptions, unexplained settlement differences and fragmented records make manual investigation slow to repeat and difficult to maintain consistently.
           </p>
           <div className="mt-6 hidden max-w-[920px] flex-wrap gap-x-5 gap-y-2 border-y border-[#D8E3E8] py-3 text-[11px] font-semibold tracking-tight text-[#66737F] sm:flex">
             {operatingDimensions.map((dimension) => <span key={dimension} className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#245BFF]" />{dimension}</span>)}
@@ -757,7 +758,7 @@ function RealityCheckSection() {
             <span className="heading-tone-dark">Know whether the issue was actually resolved.</span>
           </h2>
           <p className="mt-5 max-w-[780px] text-[15px] font-medium leading-7 tracking-[-0.01em] text-[var(--margin-text-primary)] md:text-[17px] md:leading-8"><LandingResponsiveCopy desktop={'As Amazon activity accumulates across transactions, inventory movements, adjustments and settlement periods, the same financial event can appear differently across reports and systems. Margin examines those records together, establishes the relationships that can be supported, and separates explained activity from differences that still require investigation.'} mobile={'As Amazon activity accumulates across transactions, inventory movements, adjustments and settlement periods, the same financial event can appear differently across reports and systems. Margin examines those records together, establishes the relationships that can be supported, and separates explained activity from differences that still require investigation.'} /></p>
-          <p className="mt-6 max-w-[780px] text-[14px] leading-6 text-[var(--margin-text-secondary)] md:text-[15px] md:leading-7"><LandingResponsiveCopy desktop={'A charge in one report, an inventory movement in another, a reimbursement in a case history and a settlement adjustment somewhere else may all belong to the same financial story. Finding those connections manually takes time—and the explanation can become harder to reconstruct as records accumulate. Margin examines the available records together, connecting transactions and events where the evidence supports the relationship. Your existing systems remain in place. The investigation becomes easier to examine.'} mobile={'A charge in one report, an inventory movement in another, a reimbursement in a case history and a settlement adjustment somewhere else may all belong to the same financial story. Finding those connections manually takes time—and the explanation can become harder to reconstruct as records accumulate. Margin examines the available records together, connecting transactions and events where the evidence supports the relationship. Your existing systems remain in place. The investigation becomes easier to examine.'} /></p>
+          <p className="mt-6 max-w-[780px] text-[14px] leading-6 text-[var(--margin-text-secondary)] md:text-[15px] md:leading-7"><LandingResponsiveCopy desktop={'The relevant relationships, evidence and prior conclusions remain connected. When a similar question appears, your team does not begin with an empty page or scattered reports.'} mobile={'The relevant relationships, evidence and prior conclusions remain connected. When a similar question appears, your team does not begin with an empty page or scattered reports.'} /></p>
           <Link to="/contact" className={`${landingSupportingCtaClass} mt-6`}>See how closure is verified <ChevronRight className="h-4 w-4" /></Link>
         </motion.div>
         </div>
@@ -778,10 +779,10 @@ function ReconstructionGapSection() {
           <motion.div {...revealProps} className="order-1 max-w-[920px] border-l border-[#D8E3E8] pl-5 sm:pl-7 md:pl-10 lg:order-1">
             <LandingEyebrow>Connected financial history</LandingEyebrow>
             <h2 id="reconstruction-gap-title" className="max-w-[820px] font-lora text-[32px] leading-[1.03] tracking-[-0.04em] text-[var(--margin-text-primary)] sm:text-[42px] md:text-[54px]" style={{ fontWeight: 400 }}>
-              <span className="heading-tone-dark">Never rebuild the financial history behind a discrepancy.</span>
+              <span className="heading-tone-dark">Give Finance a starting point for the next investigation.</span>
             </h2>
             <div className="mt-6 max-w-[780px] space-y-5 text-[14px] leading-6 text-[var(--margin-text-secondary)] sm:text-[15px] sm:leading-7">
-              <p><LandingResponsiveCopy desktop={'A charge in one report, an inventory movement in another, a reimbursement in a case history and a settlement adjustment somewhere else may all belong to the same financial story. Finding those connections manually takes time—and the explanation can become harder to reconstruct as records accumulate. Margin examines the available records together, connecting transactions and events where the evidence supports the relationship. Your existing systems remain in place. The investigation becomes easier to examine.'} mobile={'A charge in one report, an inventory movement in another, a reimbursement in a case history and a settlement adjustment somewhere else may all belong to the same financial story. Finding those connections manually takes time—and the explanation can become harder to reconstruct as records accumulate. Margin examines the available records together, connecting transactions and events where the evidence supports the relationship. Your existing systems remain in place. The investigation becomes easier to examine.'} /></p>
+              <p><LandingResponsiveCopy desktop={'The relevant relationships, evidence and prior conclusions remain connected. When a similar question appears, your team does not begin with an empty page or scattered reports.'} mobile={'The relevant relationships, evidence and prior conclusions remain connected. When a similar question appears, your team does not begin with an empty page or scattered reports.'} /></p>
               <p><LandingResponsiveCopy desktop={'Your ERP, accounting platform, warehouse systems and Amazon reports already have jobs to do. Margin is designed to work alongside that environment, examining relevant records and connecting the evidence needed to understand discrepancies and financial outcomes. Access is scoped to the records required for the agreed work. Where supported, read-only access is the starting point; additional permissions require separate justification and authorisation.'} mobile={'Your ERP, accounting platform, warehouse systems and Amazon reports already have jobs to do. Margin is designed to work alongside that environment, examining relevant records and connecting the evidence needed to understand discrepancies and financial outcomes. Access is scoped to the records required for the agreed work. Where supported, read-only access is the starting point; additional permissions require separate justification and authorisation.'} /></p>
             <button type="button" className={`${landingSupportingCtaClass} mt-6`} aria-label="See the Evidence">See the Evidence <ChevronRight className="h-4 w-4" /></button>
             </div>
@@ -806,35 +807,15 @@ function ReconstructionGapSection() {
 function FinancialWorkProofSection() {
   const reduceMotion = useReducedMotion();
   const proofPoints: Array<{ value: string; title: string; description?: string; details?: string[] }> = [
-    {
-      value: "28+",
-      title: "hours saved per month",
-      description: "Estimated time returned from the manual work of locating source records, tracing transaction relationships and assembling supporting evidence.",
-    },
-    {
-      value: "SP-API",
-      title: "Selling Partner Connector",
-      details: [
-        "Evidence and case workflows",
-        "Payout reconciliation",
-        "Seller approval before submission",
-        "Tenant isolation",
-      ],
-    },
-    {
-      value: "26",
-      title: "quantitative control models",
-      description: "Purpose-built financial checks evaluate transaction and operational activity for conditions that may warrant investigation.",
-    },
-    {
-      value: "11",
-      title: "financial operation agents",
-      description: "A coordinated agent architecture supports specialised stages of examination, evidence handling, recovery management and financial control.",
-    },
+    { value: "Source records", title: "connected", description: "Relevant marketplace, settlement, provider and accounting records are examined together where the agreed scope supports the relationship." },
+    { value: "Financial position", title: "established", description: "Supported activity, explanations, evidence gaps and unresolved differences are separated." },
+    { value: "Evidence gaps", title: "made visible", description: "Missing or insufficient support remains visible instead of being converted into an unsupported conclusion." },
+    { value: "Next action", title: "assigned", description: "The position carries the justified decision, approval boundary and responsibility for what happens next." },
+    { value: "Outcome", title: "verified or left unresolved", description: "The record distinguishes what was paid, reversed, reconciled, unresolved or not supported by the available evidence." },
   ];
   const renderProofPoint = (point: (typeof proofPoints)[number], index: number) => (
     <article key={`${point.title}-${index}`} className="flex w-[242px] shrink-0 flex-col items-center px-5 text-center sm:w-[286px] sm:px-7 md:w-[310px]">
-      <span className={`${point.value === "SP-API" ? "text-[21px] sm:text-[24px]" : "text-[34px] sm:text-[40px]"} font-lora leading-none tracking-[-0.045em] text-[#182026]`} style={{ fontWeight: 500 }}>{point.value}</span>
+      <span className={`${point.value.length > 14 ? "text-[21px] leading-tight sm:text-[24px]" : "text-[34px] sm:text-[40px]"} font-lora leading-none tracking-[-0.045em] text-[#182026]`} style={{ fontWeight: 500 }}>{point.value}</span>
       <h3 className="mt-3 text-[12px] font-semibold leading-5 tracking-tight text-[#182026] sm:text-[13px]">{point.title}</h3>
       {point.details ? <ul className="mt-3 grid gap-1 text-[10px] leading-4 text-[#5F6D77] sm:text-[11px] sm:leading-5">{point.details.map((detail) => <li key={detail}>{detail}</li>)}</ul> : <p className="mt-3 text-[10px] leading-4 text-[#5F6D77] sm:text-[11px] sm:leading-5">{point.description}</p>}
     </article>
@@ -846,9 +827,9 @@ function FinancialWorkProofSection() {
         <motion.div {...revealProps} className="mx-auto max-w-[900px] text-center">
             <LandingEyebrow>Financial truth and accountability</LandingEyebrow>
             <h2 id="financial-work-proof-title" className="font-lora text-[34px] leading-[1.02] tracking-[-0.045em] text-[var(--margin-text-primary)] sm:text-[44px] md:text-[56px]" style={{ fontWeight: 400 }}>
-              Know what was established, what was done and what remains unresolved.
+              Give Finance the work behind the conclusion.
             </h2>
-            <p className="mx-auto mt-4 max-w-[760px] text-[15px] leading-6 text-[#5F6D77] md:mt-5 md:text-[17px] md:leading-8"><LandingResponsiveCopy desktop={'Financial understanding at scale requires more than matching two numbers. It requires examining source records, testing relationships, preserving evidence, tracking decisions and checking subsequent financial events. Margin brings this work into a structured financial operation.'} mobile={'Financial understanding at scale requires more than matching two numbers. It requires examining source records, testing relationships, preserving evidence, tracking decisions and checking subsequent financial events. Margin brings this work into a structured financial operation.'} /></p>
+            <p className="mx-auto mt-4 max-w-[760px] text-[15px] leading-6 text-[#5F6D77] md:mt-5 md:text-[17px] md:leading-8"><LandingResponsiveCopy desktop={'Margin preserves the records examined, relationships established, evidence gaps identified, decisions made and outcomes verified. Your team can review the financial basis without rebuilding the investigation independently.'} mobile={'Margin preserves the records examined, relationships established, evidence gaps identified, decisions made and outcomes verified. Your team can review the financial basis without rebuilding the investigation independently.'} /></p>
             <p className="mx-auto mt-3 max-w-[760px] text-[15px] leading-6 text-[#5F6D77] md:mt-4 md:text-[17px] md:leading-8"><LandingResponsiveCopy desktop={'Your team can review the financial basis, approve consequential actions and monitor resolved, unresolved and reconciled value without rebuilding the investigation independently.'} mobile={'Your team can review the financial basis, approve consequential actions and monitor resolved, unresolved and reconciled value without rebuilding the investigation independently.'} /></p>
             <p className="mx-auto mt-3 max-w-[760px] text-[14px] font-semibold leading-6 text-[#182026] md:text-[15px] md:leading-7">The responsibility trail stays inspectable: what was unclear, what Margin investigated, what was established, what action was justified, what outcome was verified and what remains unresolved.</p>
         </motion.div>
@@ -1068,7 +1049,7 @@ function RecoveryHarnessSection() {
             <span className="heading-tone-dark">Four connected responsibilities.</span> <span className="heading-tone-muted">One accountable financial position.</span>
           </h2>
           <p className="mt-5 max-w-[720px] text-[16px] leading-7 text-[var(--margin-text-secondary)] sm:text-[18px] sm:leading-8">
-            Margin establishes what is happening, connects events to their financial consequences, determines what requires attention and performs the justified work through to verified resolution. Uncertain conclusions remain distinguishable from established findings. Actions remain within the authority granted by your business, while decisions and subsequent developments stay recorded.
+            Margin establishes what is happening, connects events to their financial consequences and determines what requires attention. Once the position supports action, Margin can carry the authorised next step within the boundary your business sets. Uncertain conclusions remain distinguishable from established findings. Actions remain within the authority granted by your business, while decisions and subsequent developments stay recorded.
           </p>
           <p className="mt-4 max-w-[720px] text-[14px] font-semibold leading-6 text-[#182026] sm:text-[15px] sm:leading-7">You are not paying for a report or an isolated claim. You are paying for a defined owner, connected investigation, justified action, follow-through and a financial outcome that is verified where the records permit.</p>
         </motion.div>
@@ -1344,7 +1325,7 @@ function MarginStandardSection() {
             <LandingEyebrow>Establish the position before acting</LandingEyebrow>
             <h2 id="trust-section-title" className="mt-4 font-lora text-[32px] leading-[1.03] tracking-[-0.04em] text-[#182026] sm:text-[40px] md:text-[48px]" style={{ fontWeight: 400 }}><span className="heading-tone-dark">Margin establishes what happened before determining what to do about it.</span></h2>
             <p className="mt-4 max-w-[780px] text-[14px] leading-6 text-[#4D5B66] md:text-[15px] md:leading-7"><LandingResponsiveCopy desktop={'A difference in the records does not automatically mean Amazon owes your business money. It may be explained by a reversal, timing difference, adjustment, reimbursement, duplicate entry or another legitimate event. Margin examines the available records and tests relevant explanations before classifying a difference as unresolved or identifying evidence that may support recovery. Your team gets a clearer basis for deciding whether to investigate further, pursue recovery or close the matter.'} mobile={'A difference in the records does not automatically mean Amazon owes your business money. It may be explained by a reversal, timing difference, adjustment, reimbursement, duplicate entry or another legitimate event. Margin examines the available records and tests relevant explanations before classifying a difference as unresolved or identifying evidence that may support recovery. Your team gets a clearer basis for deciding whether to investigate further, pursue recovery or close the matter.'} /></p>
-            <button type="button" className={`${landingPrimaryCtaClass} mt-6`} aria-label="Start an Initial Financial Position Review">Start an Initial Financial Position Review <ChevronRight className="h-4 w-4" /></button>
+            <button type="button" className={`${landingPrimaryCtaClass} mt-6`} aria-label="Start with a Position Check">Start with a Position Check <ChevronRight className="h-4 w-4" /></button>
             <p className="mt-4 max-w-[780px] text-[15px] font-semibold leading-7 tracking-[-0.01em] text-[#52616A] md:text-[17px] md:leading-8"><LandingResponsiveCopy desktop={'Your team reviews the established position. It doesn&apos;t have to rebuild the investigation.'} mobile={'Your team reviews the established position. It doesn&apos;t have to rebuild the investigation.'} /></p>
             <p className="mt-4 max-w-[780px] text-[14px] leading-6 text-[#4D5B66] md:text-[15px] md:leading-7">If the evidence is incomplete, Margin identifies the gap and keeps the conclusion qualified rather than forcing an unsupported action.</p>
           </motion.div>
@@ -1664,12 +1645,12 @@ function FooterNestedRecoveryVisual() {
         </div>
         <div className="mx-auto mt-8 w-full max-w-[380px] text-[#182026] md:hidden">
           <p className="font-google-sans text-[20px] font-semibold leading-tight tracking-tight text-[#182026]">Every case, decision and evidence requirement stays linked to the financial event it concerns.</p>
-          <p className="mt-3 font-google-sans text-[13px] leading-6 text-[#66737F]">Start with the Initial Financial Position Review. It is records-based and read-only to begin; no paid recovery or ongoing engagement is required.</p>
+          <p className="mt-3 font-google-sans text-[13px] leading-6 text-[#66737F]">Start with a limited, records-based Position Check. Any paid investigation is separately scoped and approved before work begins.</p>
           <p className="mt-3 font-google-sans text-[13px] leading-6 text-[#66737F]">Margin establishes what the records explain, what remains unresolved and whether further action is justified. You decide what happens next.</p>
           <div className="mt-5 flex flex-col gap-3">
-            <Button type="button" onClick={() => navigate('/context-review')} className="landing-action-cta h-10 w-fit rounded-[3px] bg-[#F05A3C] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(240,90,60,0.18)] hover:bg-[#D9472D]">Start the Initial Financial Position Review <ChevronRight className="h-4 w-4" /></Button>
+            <Button type="button" onClick={() => navigate('/audit-start')} className="landing-action-cta h-10 w-fit rounded-[3px] bg-[#F05A3C] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(240,90,60,0.18)] hover:bg-[#D9472D]">Start with a Position Check <ChevronRight className="h-4 w-4" /></Button>
             <p className="text-[11px] leading-5 text-[#66737F]">See what the available records support before committing to paid work.</p>
-            <Button type="button" variant="outline" onClick={() => navigate('/sales')} className="h-10 w-full rounded-[6px] border-[#C8D6DF] bg-white px-4 text-[13px] font-semibold text-[#182026] hover:bg-[#F3F6F8]">Discuss a Defined Responsibility Scope</Button>
+            <Button type="button" variant="outline" onClick={() => navigate('/sales')} className="h-10 w-full rounded-[6px] border-[#C8D6DF] bg-white px-4 text-[13px] font-semibold text-[#182026] hover:bg-[#F3F6F8]">Discuss a Defined Investigation Scope</Button>
           </div>
           <div className="mt-6 space-y-5 border-t border-[#E6EDF1] pt-5">
             <div>
@@ -1679,10 +1660,10 @@ function FooterNestedRecoveryVisual() {
               <Link to="/pricing" className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#245BFF] no-underline transition-colors hover:text-[#1747D1]">How pricing works <ChevronRight className="h-3.5 w-3.5" /></Link>
             </div>
             <div>
-              <p className="text-[13px] font-semibold leading-5 text-[#245BFF]">Initial Financial Position Review</p>
+              <p className="text-[13px] font-semibold leading-5 text-[#245BFF]">Position Check</p>
               <p className="mt-1 text-[13px] font-semibold leading-5 text-[#182026]">Find out what your records can establish.</p>
               <p className="mt-1 text-[11px] leading-5 text-[#66737F]">Submit the Amazon records you have. Margin establishes what can be verified, identifies evidence gaps and shows whether further work is justified.</p>
-              <Link to="/audit-start" className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#245BFF] no-underline transition-colors hover:text-[#1747D1]">Start the Initial Financial Position Review <ChevronRight className="h-3.5 w-3.5" /></Link>
+              <Link to="/audit-start" className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#245BFF] no-underline transition-colors hover:text-[#1747D1]">Start with a Position Check <ChevronRight className="h-3.5 w-3.5" /></Link>
             </div>
           </div>
         </div>
@@ -1941,7 +1922,7 @@ function RiskSection() {
             <p className="mt-6 max-w-[560px] text-[14px] leading-6 text-[var(--margin-text-secondary)] sm:text-[15px] sm:leading-7"><LandingResponsiveCopy desktop={'A response can close one part of an investigation while leaving another unresolved. Margin brings together the case correspondence, evidence, requirements, decisions, recovery value, subsequent actions and available financial records. Your team can distinguish the marketplace decision from the financial outcome and identify whether further work is justified.'} mobile={'A response can close one part of an investigation while leaving another unresolved. Margin brings together the case correspondence, evidence, requirements, decisions, recovery value, subsequent actions and available financial records. Your team can distinguish the marketplace decision from the financial outcome and identify whether further work is justified.'} /></p>
             <p className="mt-5 max-w-[560px] text-[15px] font-semibold leading-7 tracking-[-0.01em] text-[var(--margin-text-primary)] sm:text-[17px] sm:leading-8"><LandingResponsiveCopy desktop={'The correspondence advances the case. The financial records establish the outcome.'} mobile={'The correspondence advances the case. The financial records establish the outcome.'} /></p>
             <p className="mt-5 max-w-[560px] text-[15px] font-semibold leading-7 tracking-[-0.01em] text-[#48677A] sm:text-[17px] sm:leading-8"></p>
-            <Link to="/privacy" className="landing-action-cta mt-7 inline-flex h-11 w-fit items-center gap-2 rounded-[3px] bg-[#F05A3C] px-5 text-[13px] font-semibold tracking-tight text-white shadow-[0_12px_26px_rgba(240,90,60,0.18)] transition-colors hover:bg-[#D9472D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F05A3C]/35 focus-visible:ring-offset-2">Review the access boundary <ChevronRight className="h-4 w-4" aria-hidden="true" /></Link>
+            <Link to="/access-scope" className="landing-action-cta mt-7 inline-flex h-11 w-fit items-center gap-2 rounded-[3px] bg-[#F05A3C] px-5 text-[13px] font-semibold tracking-tight text-white shadow-[0_12px_26px_rgba(240,90,60,0.18)] transition-colors hover:bg-[#D9472D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F05A3C]/35 focus-visible:ring-offset-2">Review the access boundary <ChevronRight className="h-4 w-4" aria-hidden="true" /></Link>
           </motion.div>
           <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.12 }} className="order-2 min-w-0 overflow-hidden">
             <div className="relative h-[min(600px,62vw)] min-h-[320px] w-full overflow-y-auto overscroll-contain rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7] shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
@@ -2015,10 +1996,9 @@ function EnterpriseReviewsSection() {
     <section className="relative overflow-hidden bg-[#F4F8F8] py-10 sm:py-12 md:py-14" aria-labelledby="enterprise-reviews-title">
       <div className={containerClass}>
         <motion.div {...revealProps} className="mx-auto max-w-[980px] rounded-[12px] bg-[#F05A3C] px-6 py-7 text-white shadow-[0_22px_55px_rgba(240,90,60,0.2)] sm:px-10 sm:py-9 md:px-14 md:py-11">
-          <p className="text-[11px] font-semibold tracking-tight text-white/75">Seller perspective</p>
+          <p className="text-[11px] font-semibold tracking-tight text-white/75">The outcome Margin is designed to create</p>
           <h2 id="enterprise-reviews-title" className="mt-3 font-lora text-[30px] leading-[1.03] tracking-[-0.045em] text-white sm:text-[38px] md:text-[44px]" style={{ fontWeight: 400 }}>Establish the position before acting with accountable ownership.</h2>
-          <blockquote className="mt-7 max-w-[840px] text-[12px] leading-6 tracking-tight text-white/95 sm:mt-8 sm:text-[14px] sm:leading-7"><p>“Margin has taken transactional investigation from a months-long exercise to a structured, evidence-linked process. It works across our distributed data as an agentic investigative researcher, completing the initial scope, tracing the relevant records, and connecting the evidence behind the position.”</p><p className="mt-4">Our finance team can focus on the wider financial operation while Margin handles the investigation work. That has fundamentally changed how convenient and practical financial control can be at scale.”</p></blockquote>
-          <div className="mt-6 text-[12px] leading-5 tracking-tight text-white/90 sm:mt-7 sm:text-[14px] sm:leading-6"><p className="font-google-sans font-semibold">Finance Director</p><p className="italic">Consumer products business operating across multiple marketplaces.</p></div>
+          <div className="mt-7 max-w-[840px] text-[12px] leading-6 tracking-tight text-white/95 sm:mt-8 sm:text-[14px] sm:leading-7"><p>Margin is designed to turn transactional investigation into a structured, evidence-linked process across distributed marketplace and financial records.</p><p className="mt-4">Finance can focus on the wider financial operation while Margin makes the investigation easier to examine, carry forward and verify at scale.</p></div>
         </motion.div>
       </div>
     </section>
@@ -2078,7 +2058,7 @@ function FounderNoteSection() {
               </h2>
             </div>
             <div className="max-w-[720px] text-[15px] leading-6 !text-white sm:text-[16px] sm:leading-8">
-              <p>At scale, the financial story does not disappear—it fragments across transactions, inventory movements, settlements, adjustments and case records. Margin follows those fragments back to the underlying event, separates what the evidence establishes from what it cannot support, and carries justified work through to its recorded financial outcome.</p>
+              <p>At scale, the financial story does not disappear—it fragments across transactions, inventory movements, settlements, adjustments and case records. Margin follows those fragments back to the underlying event, separates what the evidence establishes from what it cannot support, and carries justified work through to its recorded financial outcome. Margin works alongside the people responsible for the numbers; it makes the investigation easier to perform, examine and carry forward.</p>
               <p className="mt-4 sm:mt-5">The point is not to produce another report. It is to give Finance an answer it can examine, defend and act on without rebuilding the investigation from the beginning.</p>
               <p className="mt-4 font-lora text-[21px] leading-6 tracking-[-0.025em] text-white sm:mt-5 sm:text-[24px] sm:leading-8">No unsupported conclusion. No pressure to pursue what the records do not support. No financial outcome treated as settled until the record says it is.</p>
               <button type="button" className={`${landingSecondaryCtaClass} mt-6`} aria-label="Speak with the founder">Speak with the founder <ChevronRight className="h-4 w-4" /></button>
@@ -2204,7 +2184,7 @@ export default function Index() {
 
       <main>
         {/* Phase 1 — Recognize the buyer's operating reality and desired financial state */}
-        <KineticHeroSection onAuditCta={() => { trackEarlyAccessCtaClicked("hero_connect_amazon"); navigate("/review-consent"); }} isFull={isFull} nextBatchHours={nextBatchHours} />
+        <KineticHeroSection onAuditCta={() => { trackEarlyAccessCtaClicked("hero_connect_amazon"); navigate("/audit-start"); }} isFull={isFull} nextBatchHours={nextBatchHours} />
         <FinancialExceptionDemoSection />
         <BuyerRealitySection />
         <BuiltForSection />
@@ -2284,7 +2264,6 @@ export default function Index() {
         {/* Phase 7 — Make the commercial decision easy */}
         <RecoveryRoutingSection onAuditCta={(location) => { trackEarlyAccessCtaClicked(location); navigate("/audit-start"); }} />
         <EnterpriseOnboardingSection onAuditCta={(location) => { trackEarlyAccessCtaClicked(location); navigate("/sales"); }} />
-        <ConsumerRecoverySection onCta={() => { trackEarlyAccessCtaClicked("homepage_consumer_recovery"); navigate("/early-access"); }} />
         <BlogSection />
         <section className="trust-faq-section relative bg-white py-10 md:py-14" aria-labelledby="trust-faq-title">
           <div className={containerClass}>
@@ -2325,22 +2304,22 @@ export default function Index() {
               </motion.div>
               <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-2">
                 <motion.article {...revealProps} transition={{ ...revealProps.transition, delay: 0.1 }} className="closing-review-card group relative flex min-h-[680px] flex-col overflow-hidden rounded-[18px] bg-[#064C38] px-5 pb-5 pt-7 text-white sm:min-h-[760px] sm:px-7 sm:pb-7 sm:pt-9">
-                  <h3 className="max-w-[430px] text-[29px] font-google-sans font-normal leading-[1.04] tracking-[-0.045em] text-white sm:text-[36px]">Find out what your Amazon financial records actually support.</h3>
+                  <h3 className="max-w-[430px] text-[29px] font-google-sans font-normal leading-[1.04] tracking-[-0.045em] text-white sm:text-[36px]">Start with a Position Check.</h3>
                   <p className="mt-6 max-w-[470px] text-[15px] leading-7 !text-white sm:text-[16px] sm:leading-7">Start with the evidence. Establish the financial position, distinguish supported exposure from accounted-for activity and identify what remains unresolved—before committing to paid work. A clean, unsupported or incomplete result is still a valid result.</p>
                   <div className="relative mt-8 flex min-h-[270px] flex-1 items-center justify-center overflow-hidden rounded-[12px] bg-white p-3 sm:mt-10 sm:min-h-[330px] sm:p-5"><img src="/journey-step-review.png" alt="Margin follows the evidence through a financial review" className="h-full w-full object-contain object-center transition-transform duration-500 group-hover:scale-[1.02]" /></div>
-                  <div className="flex justify-center pt-6 sm:pt-7"><Button onClick={() => { trackEarlyAccessCtaClicked("homepage_closing_cta_audit"); navigate("/audit-start"); }} className="landing-pressable inline-flex h-12 w-fit items-center gap-2 rounded-[3px] bg-[#F05A3C] px-5 text-[14px] font-medium text-white shadow-none transition-transform hover:-translate-y-0.5 hover:bg-[#D9472D] sm:px-6">Start the Initial Financial Position Review <ChevronRight className="h-4 w-4" /></Button></div>
+                  <div className="flex justify-center pt-6 sm:pt-7"><Button onClick={() => { trackEarlyAccessCtaClicked("homepage_closing_cta_audit"); navigate("/audit-start"); }} className="landing-pressable inline-flex h-12 w-fit items-center gap-2 rounded-[3px] bg-[#F05A3C] px-5 text-[14px] font-medium text-white shadow-none transition-transform hover:-translate-y-0.5 hover:bg-[#D9472D] sm:px-6">Start with a Position Check <ChevronRight className="h-4 w-4" /></Button></div>
                 </motion.article>
                 <motion.article {...revealProps} transition={{ ...revealProps.transition, delay: 0.2 }} className="group relative flex min-h-[680px] flex-col overflow-hidden rounded-[18px] bg-[#EEF3FF] px-5 pb-5 pt-7 text-[#24212B] sm:min-h-[760px] sm:px-7 sm:pb-7 sm:pt-9">
                   <h3 className="max-w-[430px] text-[29px] font-google-sans font-normal leading-[1.04] tracking-[-0.045em] text-[#24212B] sm:text-[36px]">Let Margin carry the agreed investigation through to verified resolution.</h3>
                   <p className="mt-6 max-w-[470px] text-[15px] leading-7 text-[#24212B]/72 sm:text-[16px] sm:leading-7">Give Margin a defined scope to own. Keep findings, evidence, decisions and outstanding work connected through authorised investigation, follow-through and verified outcome. You retain approval authority; Margin carries the agreed work.</p>
                   <div className="relative mt-8 flex min-h-[270px] flex-1 items-center justify-center overflow-hidden rounded-[12px] bg-white p-3 sm:mt-10 sm:min-h-[330px] sm:p-5"><img src="/journey-step-handoff.png" alt="Organized records handed into an ongoing recovery operation" className="h-full w-full object-contain object-center transition-transform duration-500 group-hover:scale-[1.02]" /></div>
-                  <div className="flex justify-center pt-6 sm:pt-7"><Button onClick={() => { trackEarlyAccessCtaClicked("homepage_closing_cta_handled"); navigate("/contact"); }} className="landing-pressable inline-flex h-12 w-fit items-center gap-2 rounded-[3px] bg-[#F05A3C] px-5 text-[14px] font-medium text-white shadow-none transition-transform hover:-translate-y-0.5 hover:bg-[#D9472D] sm:px-6">Discuss Delegated Responsibility <ChevronRight className="h-4 w-4" /></Button></div>
+                  <div className="flex justify-center pt-6 sm:pt-7"><Button onClick={() => { trackEarlyAccessCtaClicked("homepage_closing_cta_handled"); navigate("/contact"); }} className="landing-pressable inline-flex h-12 w-fit items-center gap-2 rounded-[3px] bg-[#F05A3C] px-5 text-[14px] font-medium text-white shadow-none transition-transform hover:-translate-y-0.5 hover:bg-[#D9472D] sm:px-6">Discuss an Investigation Scope <ChevronRight className="h-4 w-4" /></Button></div>
                 </motion.article>
               </div>
               <div className="w-full">
                 <div className="mt-6 hidden w-full max-w-[380px] p-0 text-[#182026] md:block lg:max-w-none">
                   <div className="lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.25fr)] lg:gap-10">
-                    <div><p className="text-[24px] font-semibold leading-tight tracking-tight text-[#182026]">Margin takes responsibility for the financial work your Amazon business cannot afford to leave unresolved.</p><p className="mt-3 text-[14px] leading-6 text-[#66737F]">Margin connects operational events to their financial consequences, establishes what happened and performs only the work the position justifies, through to verified financial resolution.</p><p className="mt-3 text-[14px] leading-6 text-[#66737F]">The scope, ownership boundary and approval points are clear before work begins. Your business keeps decision authority while Margin owns the agreed investigation and follow-through.</p><div className="mt-5 space-y-3"><Button type="button" onClick={() => navigate('/context-review')} className="landing-action-cta h-10 w-fit rounded-[3px] bg-[#F05A3C] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(240,90,60,0.18)] hover:bg-[#D9472D]">Start with a Position Check <ChevronRight className="h-4 w-4" /></Button><p className="text-[11px] leading-5 text-[#66737F]">Records-based and read-only to begin. Any paid work is separately scoped and approved before it starts.</p><Button type="button" variant="outline" onClick={() => navigate('/sales')} className="h-10 w-full rounded-[6px] border-[#C8D6DF] bg-white px-4 text-[13px] font-semibold text-[#182026] hover:bg-[#F3F6F8]">Discuss a Defined Responsibility Scope</Button></div></div>
+                    <div><p className="text-[24px] font-semibold leading-tight tracking-tight text-[#182026]">Margin helps Finance establish the position before deciding what work should follow.</p><p className="mt-3 text-[14px] leading-6 text-[#66737F]">Margin connects operational events to their financial consequences, establishes what happened and performs only the work the position justifies, through to verified financial resolution.</p><p className="mt-3 text-[14px] leading-6 text-[#66737F]">The scope, ownership boundary and approval points are clear before work begins. Your business keeps decision authority while Margin owns the agreed investigation and follow-through.</p><div className="mt-5 space-y-3"><Button type="button" onClick={() => navigate('/audit-start')} className="landing-action-cta h-10 w-fit rounded-[3px] bg-[#F05A3C] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(240,90,60,0.18)] hover:bg-[#D9472D]">Start with a Position Check <ChevronRight className="h-4 w-4" /></Button><p className="text-[11px] leading-5 text-[#66737F]">Records-based and read-only to begin. Any paid work is separately scoped and approved before it starts.</p><Button type="button" variant="outline" onClick={() => navigate('/sales')} className="h-10 w-full rounded-[6px] border-[#C8D6DF] bg-white px-4 text-[13px] font-semibold text-[#182026] hover:bg-[#F3F6F8]">Discuss a Defined Investigation Scope</Button></div></div>
                     <div className="mt-6 grid gap-5 border-t border-[#E6EDF1] pt-5 lg:mt-0 lg:grid-cols-2 lg:gap-8 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"><div><p className="text-[13px] font-semibold leading-5 text-[#245BFF]">Pricing</p><p className="mt-1 text-[13px] font-semibold leading-5 text-[#182026]">Understand how scope is set.</p><p className="mt-1 text-[11px] leading-5 text-[#66737F]">Engagements follow the financial question, evidence required, complexity and responsibility involved. No public price tier can define that work responsibly.</p><Link to="/pricing" className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#245BFF] no-underline transition-colors hover:text-[#1747D1]">How scope and pricing work <ChevronRight className="h-3.5 w-3.5" /></Link></div><div><p className="text-[13px] font-semibold leading-5 text-[#245BFF]">Get Started</p><p className="mt-1 text-[13px] font-semibold leading-5 text-[#182026]">Find out what your position supports.</p><p className="mt-1 text-[11px] leading-5 text-[#66737F]">Submit the agreed records. Margin establishes what can be verified, identifies evidence gaps and shows whether further work is justified.</p><Link to="/audit-start" className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-[#245BFF] no-underline transition-colors hover:text-[#1747D1]">Start with a Position Check <ChevronRight className="h-3.5 w-3.5" /></Link></div></div>
                   </div>
                 </div>
