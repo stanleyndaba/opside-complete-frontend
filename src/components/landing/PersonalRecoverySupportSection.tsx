@@ -32,7 +32,7 @@ export function PersonalRecoverySupportSection() {
           <div className="relative h-[min(600px,62vw)] min-h-[320px] overflow-y-auto overscroll-contain rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7] shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
             <ScaledDemoStage designWidth={900} designHeight={620}>
               <div className="h-[620px] w-[900px]">
-                <DemoTestsShell embedded>
+                <DemoTestsShell embedded contentOnly>
                   <div className="overflow-hidden rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7]"><PersonalRecoverySupportVisual /></div>
                 </DemoTestsShell>
               </div>
