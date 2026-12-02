@@ -74,7 +74,6 @@ const DEMO_VIDEO_URL = "https://youtu.be/B0ksWTlYbRo";
 const DEMO_VIDEO_THUMBNAIL_URL = "/margin-logo-reveal.gif";
 const landingPrimaryCtaClass = "landing-action-cta landing-pressable inline-flex h-11 w-fit items-center justify-center gap-2 rounded-[3px] bg-[#F05A3C] px-5 text-[13px] font-semibold text-white shadow-[0_12px_26px_rgba(240,90,60,0.18)] transition-colors hover:bg-[#D9472D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F05A3C]/35 focus-visible:ring-offset-2";
 const landingSupportingCtaClass = "landing-supporting-cta landing-pressable inline-flex h-11 w-fit items-center justify-center gap-2 px-1 text-[13px] font-semibold text-[#245BFF] transition-colors hover:text-[#1747D1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#245BFF]/35 focus-visible:ring-offset-2";
-const landingSecondaryCtaClass = "landing-pressable flex w-fit h-11 items-center justify-start gap-2 rounded-[7px] bg-white px-5 text-left text-[13px] font-semibold text-[#182026] transition-colors hover:bg-[#F7F7F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F05A3C]/35 focus-visible:ring-offset-2 sm:inline-flex sm:justify-center";
 
 const faqs = [
   {
@@ -2026,29 +2025,27 @@ function TypewriterText({ text, speed = 3, delay = 0, onComplete }: { text: stri
 function FounderNoteSection() {
   return (
     <section
-      className="relative overflow-hidden bg-[#EAF1F5] py-14 sm:py-16 md:py-20"
+      className="relative overflow-hidden bg-[#F3F4F2] py-14 sm:py-16 md:py-20"
       aria-labelledby="founder-note-title"
     >
       <div className={containerClass}>
         <motion.div
           {...revealProps}
-          className="relative overflow-hidden rounded-[4px] border border-[#8B6DFF]/45 bg-[#3120A9] bg-cover bg-center px-5 py-6 text-white shadow-[0_24px_70px_rgba(49,32,169,0.24)] sm:px-10 sm:py-10 md:px-16 md:py-14"
-          style={{ backgroundImage: "url('/founder-note-indigo-strips-a.png')" }}
+          className="relative overflow-hidden rounded-[4px] border border-[#D8E3E8] bg-white px-5 py-6 text-[#182026] shadow-[0_24px_70px_rgba(37,49,58,0.08)] sm:px-10 sm:py-10 md:px-16 md:py-14"
         >
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_22%_48%,rgba(13,8,78,0.24),transparent_54%),radial-gradient(ellipse_at_76%_52%,rgba(13,8,78,0.12),transparent_62%)]" aria-hidden="true" />
-          <div className="founder-note-content relative grid gap-6 drop-shadow-[0_2px_10px_rgba(13,8,78,0.34)] sm:gap-8 md:grid-cols-[minmax(180px,0.38fr)_minmax(0,1fr)] md:gap-14">
+          <div className="founder-note-content relative grid gap-6 sm:gap-8 md:grid-cols-[minmax(180px,0.38fr)_minmax(0,1fr)] md:gap-14">
             <div>
-              <LandingEyebrow className="!text-white">Margin’s operating thesis</LandingEyebrow>
-              <h2 id="founder-note-title" className="landing-human-voice mt-3 max-w-[260px] font-lora text-[30px] font-normal leading-[1.02] tracking-[-0.045em] text-white sm:mt-4 sm:text-[36px] sm:leading-[1.08]">
+              <LandingEyebrow className="!text-[#182026]">Margin’s operating thesis</LandingEyebrow>
+              <h2 id="founder-note-title" className="landing-human-voice mt-3 max-w-[260px] font-lora text-[30px] font-normal italic leading-[1.02] tracking-[-0.045em] text-[#182026] sm:mt-4 sm:text-[36px] sm:leading-[1.08]">
                 At scale, uncertainty becomes a financial liability.
               </h2>
             </div>
-            <div className="max-w-[720px] text-[15px] leading-6 !text-white sm:text-[16px] sm:leading-8">
+            <div className="max-w-[720px] text-[15px] leading-6 text-[#182026] sm:text-[16px] sm:leading-8">
               <p>At scale, the financial story does not disappear—it fragments across transactions, inventory movements, settlements, adjustments and case records. Margin follows those fragments back to the underlying event, separates what the evidence establishes from what it cannot support, and carries justified work through to its recorded financial outcome. Margin works alongside the people responsible for the numbers; it makes the investigation easier to perform, examine and carry forward.</p>
               <p className="mt-4 sm:mt-5">The point is not to produce another report. It is to give Finance an answer it can examine, defend and act on without rebuilding the investigation from the beginning.</p>
-              <p className="mt-4 font-lora text-[21px] leading-6 tracking-[-0.025em] text-white sm:mt-5 sm:text-[24px] sm:leading-8">No unsupported conclusion. No pressure to pursue what the records do not support. No financial outcome treated as settled until the record says it is.</p>
-              <button type="button" className={`${landingSecondaryCtaClass} mt-6`} aria-label="Speak with the founder">Speak with the founder <ChevronRight className="h-4 w-4" /></button>
-              <p className="mt-6 border-t border-white/30 pt-3 text-[12px] font-semibold tracking-tight !text-white sm:mt-7 sm:pt-4">— Founder &amp; CEO<br /><span className="mt-1 inline-flex items-center gap-1.5 !text-white"><img src="/logoimagetwo.png" alt="Margin" className="h-4 w-auto object-contain brightness-0 invert sm:h-5" /><span className="brand-wordmark font-merriweather text-base tracking-tight !text-white sm:text-lg">Margin</span></span></p>
+              <p className="mt-4 font-lora text-[21px] leading-6 tracking-[-0.025em] text-[#182026] sm:mt-5 sm:text-[24px] sm:leading-8">No unsupported conclusion. No pressure to pursue what the records do not support. No financial outcome treated as settled until the record says it is.</p>
+              <button type="button" className="landing-pressable mt-6 inline-flex h-11 w-fit items-center justify-center gap-2 rounded-[3px] bg-[#182026] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#303A42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#182026]/35 focus-visible:ring-offset-2" aria-label="Speak with the founder">Speak with the founder <ChevronRight className="h-4 w-4" /></button>
+              <p className="mt-6 border-t border-[#D8E3E8] pt-3 text-[12px] font-semibold tracking-tight text-[#182026] sm:mt-7 sm:pt-4">— Founder &amp; CEO<br /><span className="mt-1 inline-flex items-center gap-1.5 text-[#182026]"><img src="/logoimagetwo.png" alt="Margin" className="h-4 w-auto object-contain sm:h-5" /><span className="brand-wordmark font-merriweather text-base tracking-tight sm:text-lg">Margin</span></span></p>
             </div>
           </div>
         </motion.div>
