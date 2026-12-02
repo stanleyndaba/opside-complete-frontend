@@ -71,10 +71,10 @@ function DirectMountedPreview({ children, designHeight }: { children: React.Reac
 export const RecoveryOfferSection: React.FC<LandingAuditCtaProps> = ({ onAuditCta }) => (
   <section className="audit-routing-section relative bg-white py-10 sm:py-10 md:py-10">
     <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-6 md:px-8 lg:px-10 2xl:px-12">
-      <div className="grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-center lg:gap-10">
-        <motion.div {...revealProps} className="audit-routing-copy order-1 max-w-[780px] lg:order-1">
+      <div className="grid gap-8 lg:grid-cols-[0.94fr_1.06fr] lg:items-center lg:gap-10">
+        <motion.div {...revealProps} className="audit-routing-copy order-1 max-w-[780px] lg:order-1 lg:max-w-[560px]">
           <p className="landing-section-eyebrow font-google-sans text-[11px] font-semibold tracking-tight text-[#245BFF]">Choose the work the position justifies</p>
-          <h2 className="font-lora text-[34px] leading-[1.02] tracking-[-0.045em] text-[#182026] sm:text-[36px] md:text-[46px]" style={{ fontWeight: 400 }}>Start with one financial question. Commit only to the responsibility it requires.</h2>
+          <h2 className="font-lora text-[34px] leading-[1.02] tracking-[-0.045em] text-[#182026] sm:text-[36px] md:text-[42px]" style={{ fontWeight: 400 }}>Start with one financial question. Commit only to the responsibility it requires.</h2>
           <p className="audit-routing-body mt-4 max-w-[780px] text-[15px] leading-7 tracking-[-0.01em] text-[#4D5B66] md:text-[15px] md:leading-7">Not every financial question needs the same level of investigation or ongoing control. Margin begins by establishing what the available records support, then scopes the work according to the evidence required, the complexity involved and the responsibility you want Margin to carry.</p>
           <p className="audit-routing-lead mt-4 max-w-[780px] font-lora text-[20px] leading-[1.1] tracking-[-0.03em] text-[#52616A] sm:text-[19px]" style={{ fontWeight: 400 }}>Read-only to begin. Start with the evidence, then commit only to the work it justifies.</p>
           <p className="mt-3 max-w-[780px] text-[15px] font-semibold leading-7 tracking-[-0.01em] text-[#182026] md:text-[15px] md:leading-7">No paid engagement begins until the scope, ownership boundary, deliverable, dependencies, timeline and fee are clear.</p>
