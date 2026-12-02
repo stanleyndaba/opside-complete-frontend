@@ -633,7 +633,7 @@ function FinancialExceptionDemoSection() {
           transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
           className="relative overflow-hidden"
         >
-          <div className="relative h-[min(600px,62vw)] min-h-[320px] overflow-y-auto overscroll-contain rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7] shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
+          <div className="relative h-auto min-h-0 overflow-hidden rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7] shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
             <ScaledDemoStage designHeight={780}>
               <DuplicatePipelineVisual />
             </ScaledDemoStage>
@@ -787,7 +787,7 @@ function ReconstructionGapSection() {
             </div>
           </motion.div>
           <motion.div {...revealProps} className="relative order-2 min-w-0 overflow-hidden lg:order-2">
-            <div className="relative h-[min(600px,62vw)] min-h-[320px] overflow-y-auto overscroll-contain rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7] shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
+            <div className="relative h-auto min-h-0 overflow-hidden rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7] shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
               <ScaledDemoStage designWidth={900} designHeight={620}>
                 <div className="h-[620px] w-[900px]">
                   <DemoTestsShell embedded contentOnly>
@@ -1065,7 +1065,7 @@ function MarginLifecycleSection() {
       <div className={containerClass}>
         <div className="grid items-stretch gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10">
         <motion.div {...revealProps} className="relative order-2 h-fit self-start lg:order-1">
-          <div className="relative h-auto min-h-0 overflow-y-auto overscroll-contain rounded-none border-0 bg-transparent shadow-none sm:h-[min(600px,62vw)] sm:min-h-[320px] sm:rounded-[10px] sm:border sm:border-[#C9D9E1] sm:bg-[#E7E9EB] sm:shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
+          <div className="relative h-auto min-h-0 overflow-hidden rounded-none border-0 bg-transparent shadow-none sm:rounded-[10px] sm:border sm:border-[#C9D9E1] sm:bg-[#E7E9EB] sm:shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
             <ScaledDemoStage designWidth={1180} designHeight={620}>
               <ReportGenerationStage embedded />
             </ScaledDemoStage>
@@ -1159,7 +1159,7 @@ function ControlSection() {
           </motion.div>
 
           <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.1 }} className="relative overflow-hidden">
-            <div className="relative h-[min(600px,62vw)] min-h-[320px] overflow-y-auto overscroll-contain rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7] shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
+            <div className="relative h-auto min-h-0 overflow-hidden rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7] shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
               <ScaledDemoStage designHeight={620}>
                 <ReconciliationPipelineVisual />
               </ScaledDemoStage>
@@ -1187,7 +1187,7 @@ function RepeatableRoutineSection() {
           </motion.div>
 
           <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.12 }} className="relative overflow-hidden bg-white" aria-label="Routine creation visual">
-            <div className="relative h-auto min-h-0 overflow-y-auto overscroll-contain rounded-none border-0 bg-transparent shadow-none sm:h-[min(600px,62vw)] sm:min-h-[320px] sm:rounded-[10px] sm:border sm:border-[#C9D9E1] sm:bg-[#E7E9EB] sm:shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
+            <div className="relative h-auto min-h-0 overflow-hidden rounded-none border-0 bg-transparent shadow-none sm:rounded-[10px] sm:border sm:border-[#C9D9E1] sm:bg-[#E7E9EB] sm:shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
               <ScaledDemoStage designWidth={1100} designHeight={760}>
                 <Routine />
               </ScaledDemoStage>
@@ -1314,7 +1314,7 @@ function MarginStandardSection() {
             <p className="mt-4 max-w-[780px] text-[14px] leading-6 text-[#4D5B66] md:text-[15px] md:leading-7">If the evidence is incomplete, Margin identifies the gap and keeps the conclusion qualified rather than forcing an unsupported action.</p>
           </motion.div>
           <motion.div {...revealProps} className="relative">
-            <div className="relative h-auto min-h-0 overflow-y-auto overscroll-contain rounded-none border-0 bg-transparent shadow-none sm:h-[min(600px,62vw)] sm:min-h-[320px] sm:rounded-[10px] sm:border sm:border-[#C9D9E1] sm:bg-[#FBFAF7] sm:shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
+            <div className="relative h-auto min-h-0 overflow-hidden rounded-none border-0 bg-transparent shadow-none sm:rounded-[10px] sm:border sm:border-[#C9D9E1] sm:bg-[#FBFAF7] sm:shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
               <ScaledDemoStage designWidth={900} designHeight={420}>
                 <OneRecordAnalysisVisual />
               </ScaledDemoStage>
@@ -1602,7 +1602,7 @@ function AutoSubmitSection() {
             <button type="button" className={`${landingSupportingCtaClass} mt-6`} aria-label="See how follow-through is owned">See how follow-through is owned <ChevronRight className="h-4 w-4" /></button>
           </motion.div>
           <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.12 }} className="w-full shrink-0 lg:w-full">
-            <div className="relative mx-auto h-[min(600px,62vw)] min-h-[320px] w-full max-w-[900px] overflow-y-auto overscroll-contain rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7] shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
+            <div className="relative mx-auto h-auto min-h-0 w-full max-w-[900px] overflow-hidden rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7] shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
               <ScaledDemoStage designWidth={900} designHeight={620}>
                 <div className="h-[620px] w-[900px]">
                   <DemoTestsShell embedded contentOnly>
@@ -1910,7 +1910,7 @@ function RiskSection() {
             <Link to="/access-scope" className="landing-action-cta mt-7 inline-flex h-11 w-fit items-center gap-2 rounded-[3px] bg-[#F05A3C] px-5 text-[13px] font-semibold tracking-tight text-white shadow-[0_12px_26px_rgba(240,90,60,0.18)] transition-colors hover:bg-[#D9472D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F05A3C]/35 focus-visible:ring-offset-2">Review the access boundary <ChevronRight className="h-4 w-4" aria-hidden="true" /></Link>
           </motion.div>
           <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.12 }} className="order-2 min-w-0 overflow-hidden">
-            <div className="relative h-[min(600px,62vw)] min-h-[320px] w-full overflow-y-auto overscroll-contain rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7] shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
+            <div className="relative h-auto min-h-0 w-full overflow-hidden rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7] shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
               <ScaledDemoStage designWidth={900} designHeight={620}>
                 <div className="h-[620px] w-[900px]">
                   <DemoTestsShell embedded contentOnly>
@@ -1938,7 +1938,7 @@ function RecoveryOutcomeExplorer() {
             <p className="mt-5 max-w-[760px] text-[15px] font-semibold leading-7 tracking-[-0.01em] text-[var(--margin-text-primary)] sm:text-[17px] sm:leading-8"><LandingResponsiveCopy desktop={'A further action is recommended only when the evidence and applicable process justify it.'} mobile={'A further action is recommended only when the evidence and applicable process justify it.'} /></p>
           </motion.div>
           <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.1 }} className="order-2 min-w-0 overflow-hidden lg:order-1">
-            <div className="relative h-auto min-h-0 overflow-y-auto overscroll-contain rounded-none border-0 bg-transparent shadow-none sm:h-[min(600px,62vw)] sm:min-h-[320px] sm:rounded-[10px] sm:border sm:border-[#C9D9E1] sm:bg-[#E7E9EB] sm:shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
+            <div className="relative h-auto min-h-0 overflow-hidden rounded-none border-0 bg-transparent shadow-none sm:rounded-[10px] sm:border sm:border-[#C9D9E1] sm:bg-[#E7E9EB] sm:shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
               <ScaledDemoStage designWidth={1280} designHeight={900}>
                 <AppealsReviewPresentation embedded />
               </ScaledDemoStage>
@@ -1964,7 +1964,7 @@ function FinancialReconciliationSection() {
             <button type="button" className={`${landingSupportingCtaClass} mt-5`} aria-label="See how closure is verified">See how closure is verified <ChevronRight className="h-4 w-4" /></button>
           </motion.div>
           <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.1 }} className="order-2 min-w-0 overflow-hidden">
-            <div className="relative h-auto min-h-0 overflow-y-auto overscroll-contain rounded-none border-0 bg-transparent shadow-none sm:h-[min(600px,62vw)] sm:min-h-[320px] sm:rounded-[10px] sm:border sm:border-[#C9D9E1] sm:bg-[#E7E9EB] sm:shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
+            <div className="relative h-auto min-h-0 overflow-hidden rounded-none border-0 bg-transparent shadow-none sm:rounded-[10px] sm:border sm:border-[#C9D9E1] sm:bg-[#E7E9EB] sm:shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
               <ScaledDemoStage designWidth={1180} designHeight={1200}>
                 <FinancialReconciliationPresentation embedded />
               </ScaledDemoStage>

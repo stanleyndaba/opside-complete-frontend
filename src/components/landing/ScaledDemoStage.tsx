@@ -22,17 +22,22 @@ export function ScaledDemoStage({
     const update = () => {
       const availableWidth = frame.clientWidth || designWidth;
       const nextScale = Math.min(1, availableWidth / designWidth);
-      setScale(nextScale);
-      setHeight(Math.max(1, scene.scrollHeight * nextScale));
+      const nextHeight = Math.max(1, scene.scrollHeight * nextScale);
+      setScale((current) => (current === nextScale ? current : nextScale));
+      setHeight((current) => (Math.abs(current - nextHeight) < 0.5 ? current : nextHeight));
     };
 
     update();
+    const scheduleUpdate = () => window.requestAnimationFrame(update);
     const resizeObserver = new ResizeObserver(update);
     resizeObserver.observe(frame);
     resizeObserver.observe(scene);
+    const mutationObserver = new MutationObserver(scheduleUpdate);
+    mutationObserver.observe(scene, { childList: true, subtree: true, attributes: true });
     window.addEventListener("resize", update);
     return () => {
       resizeObserver.disconnect();
+      mutationObserver.disconnect();
       window.removeEventListener("resize", update);
     };
   }, [designWidth]);
