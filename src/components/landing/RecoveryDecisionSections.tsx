@@ -82,7 +82,7 @@ export const RecoveryOfferSection: React.FC<LandingAuditCtaProps> = ({ onAuditCt
 
         <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.12 }} className="relative order-2 lg:order-2">
           <DirectMountedPreview designHeight={980}>
-            <RecoveryWorkspace embedded />
+            <RecoveryWorkspace embedded contentOnly />
           </DirectMountedPreview>
         </motion.div>
       </div>

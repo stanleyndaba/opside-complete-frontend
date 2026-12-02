@@ -134,7 +134,7 @@ function WorkspaceResponseBuild({ onFirstParagraphComplete }: { onFirstParagraph
   );
 }
 
-export default function RecoveryWorkspace({ embedded = false }: { embedded?: boolean }) {
+export default function RecoveryWorkspace({ embedded = false, contentOnly = false }: { embedded?: boolean; contentOnly?: boolean }) {
   const [showRecoveryPipeline, setShowRecoveryPipeline] = useState(false);
 
   usePageMeta({
@@ -146,9 +146,9 @@ export default function RecoveryWorkspace({ embedded = false }: { embedded?: boo
   });
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white px-3 py-3 font-sans text-[#191B20] sm:px-6 sm:py-6 lg:px-10 lg:py-10">
-      <section className="mx-auto flex min-h-[calc(100vh-0.75rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#fafafa] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-1.5rem)] lg:min-h-[calc(100vh-2.5rem)]">
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm">
+    <div className={`${contentOnly ? "h-full min-h-0 overflow-hidden bg-[#fafafa]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 sm:px-6 sm:py-6 lg:px-10 lg:py-10"} font-sans text-[#191B20]`}>
+      <section className={`${contentOnly ? "h-full min-h-0 max-w-none rounded-none shadow-none" : "min-h-[calc(100vh-0.75rem)] max-w-[1420px] rounded-[16px] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-1.5rem)] lg:min-h-[calc(100vh-2.5rem)]"} mx-auto flex w-full flex-col overflow-hidden bg-[#fafafa]`}>
+      {!contentOnly && <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex min-h-12 max-w-[1280px] items-center justify-start gap-4 px-4 sm:px-6 lg:px-6">
           <div className="min-w-0 px-1.5 py-1.5">
             <p className="text-[11px] font-medium tracking-tight text-[#595E68]">Northstar Home US · Amazon Financial Audit</p>
@@ -156,18 +156,18 @@ export default function RecoveryWorkspace({ embedded = false }: { embedded?: boo
             <p className="mt-0.5 text-[10px] tracking-tight text-[#858792]">31 August 2026 — 13:41 UTC</p>
           </div>
         </div>
-      </header>
+      </header>}
 
       <main className="min-w-0 flex-1 font-google-sans">
         <div className="mx-auto min-w-[900px] max-w-[1180px] px-4 py-5 sm:min-w-0 sm:px-6 sm:py-5 lg:px-6">
         <div className="flex items-start gap-3 lg:gap-4">
-          <aside aria-label="Recovery Workspace assessment controls" className="sticky top-[76px] flex w-[42px] shrink-0 flex-col items-center gap-2 rounded-[5px] border border-[#DDE3E6] bg-[#EEF1F2] p-1 sm:w-[52px] sm:p-1.5">
+          {!contentOnly && <aside aria-label="Recovery Workspace assessment controls" className="sticky top-[76px] flex w-[42px] shrink-0 flex-col items-center gap-2 rounded-[5px] border border-[#DDE3E6] bg-[#EEF1F2] p-1 sm:w-[52px] sm:p-1.5">
             {assessmentRail.map(({ label, href, icon: Icon }, index) => (
               <a key={label} href={href} title={label} aria-label={label} className={`flex h-8 w-8 items-center justify-center rounded-[5px] text-[#52616A] transition-colors hover:bg-[#D9E0E3] hover:text-[#26333A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B74DE]/35 sm:h-9 sm:w-9 ${index === 0 ? 'bg-[#D9E0E3] text-[#26333A]' : ''}`}>
                 <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.8} />
               </a>
             ))}
-          </aside>
+          </aside>}
           <div className="min-w-0 flex-1">
           <div className="flex flex-col gap-4">
           {showRecoveryPipeline ? <RecoveryPipelineSequence workspaceMode /> : <article id="recovery-workspace-record" className="relative order-1 min-w-0 rounded-none bg-white px-0 py-5 shadow-none sm:px-6 sm:py-5" aria-labelledby="recovery-workspace-title">

@@ -52,7 +52,7 @@ const assessmentRail = [
   { label: 'Next step', href: '#analysis-workspace-title', icon: Search },
 ] as const;
 
-export default function RecoverOnce({ embedded = false }: { embedded?: boolean } = {}) {
+export default function RecoverOnce({ embedded = false, contentOnly = false }: { embedded?: boolean; contentOnly?: boolean } = {}) {
   usePageMeta(embedded ? { title: '', description: '' } : {
     title: 'Recovery Decision Record | Margin',
     description: 'Review an evidence-backed recovery decision record and approve a controlled recovery operation.',
@@ -61,8 +61,8 @@ export default function RecoverOnce({ embedded = false }: { embedded?: boolean }
   });
 
   return (
-    <div className="min-h-screen overflow-x-auto bg-white font-sans text-[#191B20]">
-      {embedded ? null : <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm">
+    <div className={`${contentOnly ? 'h-full min-h-0 overflow-hidden' : 'min-h-screen overflow-x-auto'} bg-white font-sans text-[#191B20]`}>
+      {!contentOnly && <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex min-h-12 max-w-[1280px] items-center justify-start gap-4 px-4 sm:px-6 lg:px-6">
           <div className="min-w-0 px-1.5 py-1.5">
             <p className="text-[11px] font-medium tracking-tight text-[#595E68]">Northstar Commerce LLC · Amazon US Recovery Decision Record</p>
@@ -71,15 +71,15 @@ export default function RecoverOnce({ embedded = false }: { embedded?: boolean }
           </div>
         </div>
       </header>}
-      <main className={`font-google-sans mx-auto ${embedded ? 'max-w-[1180px] px-0 py-0' : 'min-w-[900px] max-w-[1180px] px-4 py-5 sm:min-w-0 sm:px-6 sm:py-5 lg:px-6'}`}>
+      <main className={`font-google-sans mx-auto ${contentOnly ? 'max-w-none px-0 py-0' : embedded ? 'max-w-[1180px] px-0 py-0' : 'min-w-[900px] max-w-[1180px] px-4 py-5 sm:min-w-0 sm:px-6 sm:py-5 lg:px-6'}`}>
         <div className="flex items-start gap-3 lg:gap-4">
-          <aside aria-label="Recover Once assessment controls" className="sticky top-[76px] flex w-[42px] shrink-0 flex-col items-center gap-2 rounded-[5px] border border-[#DDE3E6] bg-[#EEF1F2] p-1 sm:w-[52px] sm:p-1.5">
+          {!contentOnly && <aside aria-label="Recover Once assessment controls" className="sticky top-[76px] flex w-[42px] shrink-0 flex-col items-center gap-2 rounded-[5px] border border-[#DDE3E6] bg-[#EEF1F2] p-1 sm:w-[52px] sm:p-1.5">
             {assessmentRail.map(({ label, href, icon: Icon }, index) => (
               <a key={label} href={href} title={label} aria-label={label} className={`flex h-8 w-8 items-center justify-center rounded-[5px] text-[#52616A] transition-colors hover:bg-[#D9E0E3] hover:text-[#26333A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B74DE]/35 sm:h-9 sm:w-9 ${index === 0 ? 'bg-[#D9E0E3] text-[#26333A]' : ''}`}>
                 <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={1.8} />
               </a>
             ))}
-          </aside>
+          </aside>}
           <div className="min-w-0 flex-1">
             <article className="min-w-0 bg-white px-0 py-5 sm:px-6 sm:py-5" aria-labelledby="analysis-workspace-title">
               <div className="mx-auto max-w-[900px] space-y-8">

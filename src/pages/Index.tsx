@@ -790,7 +790,7 @@ function ReconstructionGapSection() {
             <div className="relative h-[min(600px,62vw)] min-h-[320px] overflow-y-auto overscroll-contain rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7] shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
               <ScaledDemoStage designWidth={900} designHeight={620}>
                 <div className="h-[620px] w-[900px]">
-                  <DemoTestsShell embedded>
+                  <DemoTestsShell embedded contentOnly>
                     <div className="overflow-hidden rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7]"><DiscrepancyModalVisual /></div>
                   </DemoTestsShell>
                 </div>
@@ -1425,7 +1425,7 @@ function NestedRecoveryVisual({
               <div className={`${cleanPresentation ? 'h-full' : 'h-[calc(100%-28px)]'} w-full overflow-y-auto bg-[#FBFAF7] ${isActive ? 'pointer-events-auto' : 'pointer-events-none'}`}>
                 <ScaledDemoStage designWidth={900} designHeight={620}>
                   <div className="h-[620px] w-[900px]">
-                    <DemoTestsShell embedded>
+                    <DemoTestsShell embedded contentOnly>
                       <div className="overflow-hidden rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7]">
                         <Demo embedded showSidebar={false} />
                       </div>
@@ -1450,7 +1450,7 @@ function FinancialCertaintyDemoShell({ type }: { type: keyof typeof financialCer
   return (
     <ScaledDemoStage designWidth={900} designHeight={620}>
       <div className="h-[620px] w-[900px]">
-        <DemoTestsShell embedded>
+        <DemoTestsShell embedded contentOnly>
           <div className="overflow-hidden rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7]">
             {type === 'issues' ? <DiscrepanciesPresentation eyebrow={null} title="Financial Marketplace Issues" /> : <ReconciliationPipelineVisual />}
           </div>
@@ -1605,7 +1605,7 @@ function AutoSubmitSection() {
             <div className="relative mx-auto h-[min(600px,62vw)] min-h-[320px] w-full max-w-[900px] overflow-y-auto overscroll-contain rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7] shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
               <ScaledDemoStage designWidth={900} designHeight={620}>
                 <div className="h-[620px] w-[900px]">
-                  <DemoTestsShell embedded>
+                  <DemoTestsShell embedded contentOnly>
                     <div className="overflow-hidden rounded-[10px] border border-[#C9D9E1] bg-[#FBFAF7]"><AutoSubmitPresentation embedded /></div>
                   </DemoTestsShell>
                 </div>
