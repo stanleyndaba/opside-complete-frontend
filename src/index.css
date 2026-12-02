@@ -2335,3 +2335,8 @@ html, body, #root {
   color: #182026 !important;
   -webkit-text-fill-color: #182026 !important;
 }
+.landing-page > main > section[aria-labelledby="founder-note-title"] .founder-note-content button,
+.landing-page > main > section[aria-labelledby="founder-note-title"] .founder-note-content button * {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
