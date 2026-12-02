@@ -2181,7 +2181,6 @@ export default function Index() {
 
         {/* Phase 3 — Establish the Margin standard, proof, and responsibility boundary */}
         <MarginStandardDeliverableSection />
-        <FinancialWorkProofSection />
         <ControlSection />
         <FounderNoteSection />
         <BuildObjectionSection />
