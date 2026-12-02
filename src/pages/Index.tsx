@@ -1643,7 +1643,7 @@ function FooterNestedRecoveryVisual() {
         <div className="footer-nested-recovery-visual">
           <FinancialCertaintyNestedVisual />
         </div>
-        <p className="mx-auto mt-8 max-w-[760px] text-center font-lora text-[24px] leading-[1.12] tracking-[-0.03em] text-[#315C70] sm:text-[30px]">Give Finance a position it can close—not another discrepancy it has to carry.</p>
+        <p className="mx-0 mt-8 max-w-[760px] text-left font-lora text-[24px] leading-[1.12] tracking-[-0.03em] text-[#315C70] sm:mx-auto sm:text-center sm:text-[30px]">Give Finance a position it can close—not another discrepancy it has to carry.</p>
         <div className="mx-auto mt-8 w-full max-w-[380px] text-[#182026] md:hidden">
           <p className="font-google-sans text-[20px] font-semibold leading-tight tracking-tight text-[#182026]">Every case, decision and evidence requirement stays linked to the financial event it concerns.</p>
           <p className="mt-3 font-google-sans text-[13px] leading-6 text-[#66737F]">Start with a limited, records-based Position Check. Any paid investigation is separately scoped and approved before work begins.</p>
