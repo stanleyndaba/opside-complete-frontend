@@ -328,7 +328,7 @@ function IngestedDocumentsOutcomeSection() {
             <button type="button" className={`${landingSupportingCtaClass} mt-6`} aria-label="See the evidence standard">See the evidence standard <ChevronRight className="h-4 w-4" /></button>
           </motion.div>
           <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.12 }} className="flex min-w-0 justify-center lg:justify-end">
-            <img src="/finding-evidence-register-outcome.png" alt="Finance reviewing settlement, transaction, inventory and case records to establish a supported financial finding" className="block h-auto w-full max-w-[600px] object-contain" loading="lazy" />
+            <img src="/finding-evidence-register.png" alt="Finding Evidence Register showing source-backed findings with verified, review, hold, and unresolved states" className="block h-auto w-full max-w-[760px] object-contain" loading="lazy" />
           </motion.div>
         </div>
       </div>
