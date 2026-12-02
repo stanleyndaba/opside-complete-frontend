@@ -1315,7 +1315,7 @@ function MarginStandardSection() {
           </motion.div>
           <motion.div {...revealProps} className="relative">
             <div className="relative h-auto min-h-0 overflow-hidden rounded-none border-0 bg-transparent shadow-none sm:rounded-[10px] sm:border sm:border-[#C9D9E1] sm:bg-[#FBFAF7] sm:shadow-[0_10px_30px_rgba(37,49,58,0.09)]">
-              <ScaledDemoStage designWidth={900} designHeight={420}>
+              <ScaledDemoStage designWidth={1180} designHeight={420}>
                 <OneRecordAnalysisVisual />
               </ScaledDemoStage>
             </div>
