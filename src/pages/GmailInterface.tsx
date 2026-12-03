@@ -17,9 +17,10 @@ export default function GmailInterface() {
   });
 
   useEffect(() => {
+    void import('./OpenGmailInterface');
     const timer = window.setTimeout(() => {
       if (!hasOpened.current) navigate('/open-gmail-interface');
-    }, 2900);
+    }, 1250);
     return () => window.clearTimeout(timer);
   }, [navigate]);
 
@@ -37,14 +38,14 @@ export default function GmailInterface() {
               className="pointer-events-none absolute z-10 text-[#202124] drop-shadow-[0_2px_3px_rgba(0,0,0,0.28)]"
               initial={{ left: 986, top: 560, opacity: 0 }}
               animate={{ left: [986, 986, 674], top: [560, 560, 190], opacity: [0, 1, 1] }}
-              transition={{ duration: 2.25, times: [0, 0.2, 1], ease: 'easeInOut' }}
+              transition={{ duration: 0.85, times: [0, 0.18, 1], ease: 'easeOut' }}
             >
               <MousePointer2 className="h-7 w-7 fill-white" strokeWidth={1.8} />
               <motion.span
                 className="absolute -left-1.5 -top-1.5 h-9 w-9 rounded-full border border-[#1A73E8]"
                 initial={{ opacity: 0, scale: 0.5 }}
                 animate={{ opacity: [0, 0, 0.7, 0], scale: [0.5, 0.5, 1, 1.25] }}
-                transition={{ delay: 2.15, duration: 0.65, times: [0, 0.35, 0.65, 1] }}
+                transition={{ delay: 0.78, duration: 0.38, times: [0, 0.35, 0.65, 1] }}
               />
             </motion.div>
           </div>
