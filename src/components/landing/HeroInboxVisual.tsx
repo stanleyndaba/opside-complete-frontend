@@ -58,7 +58,7 @@ function NavItem({ icon: Icon, label, count, active = false }: { icon: typeof In
   );
 }
 
-export function HeroInboxVisual({ standalone = false }: { standalone?: boolean } = {}) {
+export function HeroInboxVisual({ standalone = false, onCaseOpen }: { standalone?: boolean; onCaseOpen?: () => void } = {}) {
   return (
     <div aria-hidden={standalone ? undefined : "true"} className={standalone ? "relative h-[629px] w-[1136px] shrink-0 overflow-hidden rounded-[3px] bg-[#F8F9FA] text-[#202124]" : "hero-inbox-frame absolute overflow-hidden bg-[#F8F9FA] text-[#202124] shadow-[0_28px_80px_rgba(24,32,38,0.16)]"}>
       <div className="flex h-full min-w-0">
@@ -136,7 +136,7 @@ export function HeroInboxVisual({ standalone = false }: { standalone?: boolean }
 
           <div className="divide-y divide-[#DDE2E7]">
             {messages.map((message, index) => (
-              <div key={`${message.sender}-${message.subject}-${index}`} className={`flex h-[40px] items-center gap-4 border-b border-[#E4E7EA] px-5 text-[13px] tracking-tight ${message.bold ? "font-semibold text-[#202124]" : "text-[#4A5359]"}`}>
+              <div key={`${message.sender}-${message.subject}-${index}`} role={onCaseOpen && message.subject.startsWith("[Case ID:19823932021]*Your Help Needed*") ? "button" : undefined} tabIndex={onCaseOpen && message.subject.startsWith("[Case ID:19823932021]*Your Help Needed*") ? 0 : undefined} onClick={onCaseOpen && message.subject.startsWith("[Case ID:19823932021]*Your Help Needed*") ? onCaseOpen : undefined} onKeyDown={onCaseOpen && message.subject.startsWith("[Case ID:19823932021]*Your Help Needed*") ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onCaseOpen(); } } : undefined} className={`flex h-[40px] items-center gap-4 border-b border-[#E4E7EA] px-5 text-[13px] tracking-tight ${message.bold ? "font-semibold text-[#202124]" : "text-[#4A5359]"} ${onCaseOpen && message.subject.startsWith("[Case ID:19823932021]*Your Help Needed*") ? "cursor-pointer transition-colors hover:bg-[#F4F8FF] focus:bg-[#F4F8FF] focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#8AB4F8]" : ""}`}>
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border border-[#A7AFB5]" />
                 <Star className="h-[17px] w-[17px] shrink-0 text-[#9AA2A7]" strokeWidth={1.6} />
                 <span className="w-[190px] shrink-0 truncate"><HighlightedSender sender={message.sender} highlightSeller={message.highlightSeller} /></span>
