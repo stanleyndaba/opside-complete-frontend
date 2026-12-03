@@ -383,7 +383,6 @@ const App = () => (
                         <Route path='/routine' element={<Routine />} />
                         <Route path='/demo-flow' element={<Navigate to='/demo-scene-one' replace />} />
                         <Route path='/sandbox-demo' element={<SandboxDemo />} />
-                        <Route path='/question-scene' element={<QuestionScene />} />
                         <Route path='/demo-scene-one' element={<DemoSceneOne />} />
                         <Route path='/demo-scene-two' element={<DemoSceneTwo />} />
                         <Route path='/demo-scene-three' element={<DemoSceneThree />} />
