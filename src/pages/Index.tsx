@@ -571,7 +571,7 @@ function BuyerRealitySection() {
           <p className="mt-5 max-w-[760px] text-[15px] leading-7 text-[#52616A] sm:text-[17px] sm:leading-8">More products, inventory movements, transactions, settlements and marketplaces create more relationships for Finance to trace. When an unusual event appears, the relevant explanation may sit across Seller Central, provider records, settlement reports, inventory history and the ledger. The records exist. The work is reconstructing how they fit together.</p>
           <p className="mt-5 max-w-[760px] border-l-2 border-[#245BFF] pl-4 text-[15px] font-semibold leading-7 text-[#182026] sm:text-[17px] sm:leading-8">Margin gives Finance an established investigation path, so the team can spend less time rebuilding the trail and more time examining the position and deciding what to do.</p>
         </motion.div>
-        <motion.div {...revealProps} className="mt-10 w-full max-w-[1120px] overflow-hidden">
+        <motion.div {...revealProps} className="mx-auto mt-10 w-full max-w-[1120px] overflow-hidden">
           <img src="/mg-platform-hero-integrations.png" alt="Mg platform connecting Amazon, finance, operations and collaboration systems" className="block h-auto w-full object-contain" loading="lazy" />
         </motion.div>
         <p className="mt-6 max-w-[620px] text-[15px] leading-7 text-[#52616A] sm:hidden">Margin takes on the agreed work of investigating discrepancies, connecting financial history and following justified action through to a verified conclusion.</p>
