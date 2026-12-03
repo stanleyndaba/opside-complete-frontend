@@ -76,9 +76,9 @@ export function SlackInterface({ embedded = false, context }: { embedded?: boole
   });
 
   return (
-    <main className="slack-interface min-h-screen overflow-hidden bg-white p-3 font-sans text-[#292530] sm:p-6 lg:p-10">
+    <main className={`slack-interface overflow-hidden bg-white font-sans text-[#292530] ${embedded ? "h-full min-h-[520px] p-3 sm:p-4 lg:p-5" : "min-h-screen p-3 sm:p-6 lg:p-10"}`}>
 
-      <section className="slack-window relative mx-auto flex h-[calc(100vh-24px)] min-h-[560px] w-full max-w-[1120px] flex-col overflow-hidden rounded-[7px] bg-white shadow-[0_25px_70px_rgba(39,55,76,0.26)] sm:h-[calc(100vh-48px)] lg:h-[640px]" aria-label="Slack workspace interface">
+        <section className={`slack-window relative mx-auto flex w-full max-w-[1120px] flex-col overflow-hidden rounded-[7px] bg-white shadow-[0_25px_70px_rgba(39,55,76,0.26)] ${embedded ? "h-full min-h-[488px]" : "h-[calc(100vh-24px)] min-h-[560px] sm:h-[calc(100vh-48px)] lg:h-[640px]"}`} aria-label="Slack workspace interface">
         <header className="flex h-8 shrink-0 items-center gap-3 bg-[#47134f] px-3 text-white sm:h-9 sm:px-4">
           <div className="flex w-[142px] shrink-0 items-center gap-2 text-[11px] font-semibold sm:w-[152px]">
             <span className="h-2 w-2 rounded-full bg-[#f4bd45]" aria-hidden="true" />

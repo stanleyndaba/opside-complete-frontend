@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
   Bell,
@@ -342,6 +343,31 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
   );
 }
 
+function ExternalHandoffShell({ children, label, detail, sceneNumber }: { children: ReactNode; label: string; detail: string; sceneNumber: number }) {
+  return (
+    <main className="min-h-screen overflow-hidden bg-[#f5f4f6] text-[#18191a]">
+      <header className="flex h-[58px] items-center justify-between border-b border-[#dedade] bg-white px-5 shadow-[0_1px_8px_rgba(24,25,26,0.04)] sm:px-8">
+        <div className="flex items-center gap-3">
+          <div className="flex h-8 w-8 items-center justify-center rounded-[7px] bg-[#25292a] text-[12px] font-semibold text-white">M</div>
+          <div><p className="text-[13px] font-semibold tracking-[-0.03em] text-[#18191a]">Margin</p><p className="text-[10px] text-[#8b8c8d]">Financial position workspace</p></div>
+        </div>
+        <div className="hidden items-center gap-3 text-[10px] text-[#77797a] sm:flex"><span>Example Holdings Inc. / Amazon US</span><span className="h-1 w-1 rounded-full bg-[#b6b7b8]" /><span>Scene {sceneNumber} of 10</span></div>
+        <span className="rounded-full border border-[#d8c9e2] bg-[#fbf7fc] px-2.5 py-1 text-[10px] font-semibold text-[#6a3c76]">External handoff</span>
+      </header>
+      <div className="mx-auto flex min-h-[calc(100vh-58px)] w-full max-w-[1320px] flex-col px-3 py-4 sm:px-6 sm:py-6 lg:px-10 lg:py-8">
+        <div className="mb-4 flex items-start gap-3 rounded-[10px] border border-[#d8c9e2] bg-white px-4 py-3 shadow-[0_4px_14px_rgba(74,40,86,0.06)] sm:px-5">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[#f3f0ff] text-[#6a3c76]"><img src="/slack-icon-2019.png" alt="Slack" className="h-4 w-4 object-contain" /></div>
+          <div className="min-w-0"><p className="text-[12px] font-semibold tracking-tight text-[#4a2856]">{label}</p><p className="mt-0.5 text-[11px] leading-5 text-[#765d80]">{detail}</p></div>
+          <span className="ml-auto hidden shrink-0 rounded-full bg-[#f5f1f6] px-2 py-1 text-[10px] text-[#765d80] sm:block">Margin remains the source of truth</span>
+        </div>
+        <div className="relative min-h-0 flex-1 overflow-hidden rounded-[14px] border border-[#dedade] bg-white shadow-[0_18px_45px_rgba(39,30,45,0.12)]">
+          <AnimatePresence mode="wait" initial={false}><motion.div key={label} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }} className="h-full min-h-[520px]">{children}</motion.div></AnimatePresence>
+        </div>
+      </div>
+    </main>
+  );
+}
+
 function DemoTestsFlow() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -354,6 +380,7 @@ function DemoTestsFlow() {
   const Scene = sceneByNumber[sceneNumber].component;
   const showFinanceHandoff = presentationActive && sceneNumber === 7 && completedHandoff !== "finance";
   const showApprovalHandoff = presentationActive && sceneNumber === 8 && completedHandoff !== "approval";
+  const displayMode = showFinanceHandoff ? "finance-handoff" : showApprovalHandoff ? "approval-handoff" : `margin-scene-${sceneNumber}`;
 
   useEffect(() => {
     const expectedSearch = `?scene=${sceneNumber}`;
@@ -369,9 +396,11 @@ function DemoTestsFlow() {
   return (
     <>
       <PresentationController sceneNumber={sceneNumber} blocked={showFinanceHandoff || showApprovalHandoff} />
-      <DemoTestsShell sceneNumber={sceneNumber} handoffLabel={showFinanceHandoff ? "Slack handoff · ownership" : showApprovalHandoff ? "Slack handoff · approval" : undefined}>
-        {showFinanceHandoff ? <SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("finance")} /> : showApprovalHandoff ? <SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("approval")} /> : <Scene embedded />}
-      </DemoTestsShell>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={displayMode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
+          {showFinanceHandoff ? <ExternalHandoffShell sceneNumber={sceneNumber} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team."><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("finance")} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell sceneNumber={sceneNumber} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary."><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("approval")} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
+        </motion.div>
+      </AnimatePresence>
     </>
   );
 }

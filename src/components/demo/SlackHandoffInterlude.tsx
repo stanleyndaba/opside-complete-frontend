@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { MousePointer2 } from "lucide-react";
 import { SlackInterface, type SlackDemoContext } from "@/pages/SlackInterface";
 
@@ -51,7 +51,9 @@ export function SlackHandoffInterlude({ context, onComplete, playing, label, det
         <img src="/slack-icon-2019.png" alt="Slack" className="mt-0.5 h-5 w-5 shrink-0 object-contain" />
         <div className="min-w-0"><p className="text-[12px] font-semibold tracking-tight">{label}</p><p className="mt-0.5 text-[11px] leading-5 text-[#765D80]">{detail}</p></div>
       </div>
-      {selected ? <SlackInterface embedded context={context} /> : <SlackAppSelection playing={playing} onComplete={() => setSelected(true)} />}
+      <AnimatePresence mode="wait" initial={false}>
+        {selected ? <motion.div key="slack" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}><SlackInterface embedded context={context} /></motion.div> : <motion.div key="selection" initial={{ opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 18 }} transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}><SlackAppSelection playing={playing} onComplete={() => setSelected(true)} /></motion.div>}
+      </AnimatePresence>
     </div>
   );
 }
