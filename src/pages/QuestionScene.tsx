@@ -1,94 +1,98 @@
 import { motion } from 'framer-motion';
 import {
   BookOpen,
+  ChevronDown,
   ClipboardList,
   Database,
-  FileClock,
   FileText,
   Landmark,
+  MousePointer2,
   ReceiptText,
+  X,
 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 const sources = [
-  { name: 'Provider recovery report', detail: 'Reported recovery amount', icon: FileText },
-  { name: 'Amazon settlement records', detail: 'Settlement activity', icon: ReceiptText },
-  { name: 'Inventory movement records', detail: 'Units and adjustments', icon: Database },
-  { name: 'Amazon case history', detail: 'Prior decisions and responses', icon: ClipboardList },
-  { name: 'Payout records', detail: 'Funds movement', icon: Landmark },
-  { name: 'Accounting ledger', detail: 'Recorded treatment', icon: BookOpen },
-];
-
-const positionRows = [
-  ['Reported recovery', '$42,800'],
-  ['Current state', 'Unverified'],
-  ['Owner', 'Not established'],
-  ['Closure', 'Not established'],
+  { name: 'Provider recovery report', icon: FileText },
+  { name: 'Amazon settlement records', icon: ReceiptText },
+  { name: 'Inventory movement records', icon: Database },
+  { name: 'Amazon case history', icon: ClipboardList },
+  { name: 'Payout records', icon: Landmark },
+  { name: 'Accounting ledger', icon: BookOpen },
 ];
 
 export default function QuestionScene() {
+  const [expanded, setExpanded] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const hasExpanded = useRef(false);
+
   usePageMeta({
     title: 'The Unresolved Financial Question | Margin',
-    description: 'A simulated Margin case-opening scene showing why a reported recovery is not yet a financial position.',
+    description: 'A simulated Margin notification showing an unresolved financial question.',
     url: '/question-scene',
     robots: 'noindex, nofollow',
   });
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (!hasExpanded.current) {
+        hasExpanded.current = true;
+        setExpanded(true);
+      }
+    }, 1350);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const openDetails = () => {
+    hasExpanded.current = true;
+    setExpanded(true);
+  };
+
   return (
-    <main className="min-h-screen overflow-hidden bg-[#FBFAF7] px-5 py-10 text-[#182026] sm:px-8 sm:py-14 lg:flex lg:items-center lg:py-16">
-      <div className="mx-auto w-full max-w-[1120px]">
-        <header className="flex items-center justify-between border-b border-[#DDE3E3] pb-4 text-[10px] font-medium tracking-[0.12em] text-[#7B8588] sm:text-[11px]">
-          <span>Margin · Financial position</span>
-          <span className="hidden sm:inline">Case opening · Q1</span>
-        </header>
+    <main className="flex min-h-screen items-center justify-center overflow-hidden bg-[#FBFAF7] px-5 py-10 text-[#182026] sm:px-8">
+      <div className="relative w-full max-w-[620px]">
+        {visible ? (
+          <motion.section
+            aria-label="Financial question notification"
+            initial={{ opacity: 0, y: -42, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+            className="relative overflow-hidden rounded-[8px] border border-[#CDD8D9] bg-white shadow-[0_18px_48px_rgba(43,56,58,0.12)]"
+          >
+            <div className="flex items-start gap-3 px-4 py-4 sm:px-5 sm:py-5">
+              <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] bg-[#EEF1EF] text-[#687779]"><FileText className="h-4 w-4" strokeWidth={1.6} /></span>
+              <div className="min-w-0 flex-1 text-left">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#899395]">Unresolved financial question</p>
+                <h1 className="mt-1 text-[15px] font-medium leading-5 tracking-tight text-[#26343A] sm:text-[16px]">Financial question requiring an established position</h1>
+                <p className="mt-1 text-[12px] text-[#778487]">FBA inventory reimbursement — Q1</p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1 text-[#778487]">
+                <button type="button" aria-label={expanded ? 'Collapse notification details' : 'Open notification details'} onClick={openDetails} className="rounded-full p-2 transition-colors hover:bg-[#F0F3F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FA5A0]">
+                  <motion.span animate={{ rotate: expanded ? 180 : 0 }} transition={{ duration: 0.25 }} className="block"><ChevronDown className="h-5 w-5" strokeWidth={1.7} /></motion.span>
+                </button>
+                <button type="button" aria-label="Dismiss notification" onClick={() => setVisible(false)} className="rounded-full p-2 transition-colors hover:bg-[#F0F3F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FA5A0]"><X className="h-4 w-4" strokeWidth={1.8} /></button>
+              </div>
+            </div>
 
-        <section className="mx-auto max-w-[980px] pt-14 text-center sm:pt-20">
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <p className="font-google-sans text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7A8588]">The unresolved financial question</p>
-            <h1 className="mx-auto mt-4 max-w-[760px] font-lora text-[38px] font-normal leading-[1.05] tracking-[-0.045em] text-[#182026] sm:text-[54px] md:text-[64px]">Financial question requiring an established position</h1>
-            <p className="mx-auto mt-5 text-[14px] font-medium text-[#667277] sm:text-[16px]">FBA inventory reimbursement — Q1</p>
-          </motion.div>
-
-          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18, duration: 0.5 }} className="mx-auto mt-12 max-w-[760px] border-y border-[#CBD6D7] py-5 text-left sm:mt-16 sm:py-6">
-            <div className="grid gap-0 sm:grid-cols-4">
-              {positionRows.map(([label, value], index) => (
-                <div key={label} className={`py-3 sm:px-5 sm:py-1 ${index > 0 ? 'border-t border-[#E0E6E5] sm:border-l sm:border-t-0' : ''}`}>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#879194]">{label}</p>
-                  <p className={`mt-2 text-[15px] font-medium tracking-tight ${index === 0 ? 'text-[#182026]' : 'text-[#687579]'}`}>{value}</p>
+            <motion.div initial={false} animate={{ height: expanded ? 'auto' : 0, opacity: expanded ? 1 : 0 }} transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
+              <div className="border-t border-[#E2E7E6] px-4 pb-4 pt-4 text-left sm:px-5 sm:pb-5">
+                <div className="grid grid-cols-2 gap-x-6 gap-y-3 border-b border-[#E2E7E6] pb-4 sm:grid-cols-4">
+                  <div><p className="text-[10px] uppercase tracking-[0.08em] text-[#929D9E]">Provider reports</p><p className="mt-1 text-[14px] font-medium text-[#27353A]">$42,800 recovered</p></div>
+                  <div><p className="text-[10px] uppercase tracking-[0.08em] text-[#929D9E]">Current state</p><p className="mt-1 text-[14px] font-medium text-[#687779]">Unverified</p></div>
+                  <div><p className="text-[10px] uppercase tracking-[0.08em] text-[#929D9E]">Owner</p><p className="mt-1 text-[14px] font-medium text-[#687779]">Not established</p></div>
+                  <div><p className="text-[10px] uppercase tracking-[0.08em] text-[#929D9E]">Closure</p><p className="mt-1 text-[14px] font-medium text-[#687779]">Not established</p></div>
                 </div>
-              ))}
-            </div>
-          </motion.div>
+                <p className="py-4 font-lora text-[19px] leading-6 tracking-[-0.02em] text-[#354449]">A reported number is not yet a financial position.</p>
+                <div className="border-t border-[#E2E7E6] pt-3"><p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#929D9E]">Source records received · unqualified</p>{sources.map(({ name, icon: Icon }) => <div key={name} className="flex items-center gap-2 border-b border-[#EEF1F0] py-2 last:border-0"><Icon className="h-3.5 w-3.5 shrink-0 text-[#879596]" strokeWidth={1.6} /><span className="text-[12px] text-[#566568]">{name}</span><span className="ml-auto text-[10px] text-[#A1AAAB]">Received</span></div>)}</div>
+              </div>
+            </motion.div>
 
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 0.5 }} className="mx-auto mt-10 max-w-[560px] font-lora text-[22px] leading-[1.2] tracking-[-0.025em] text-[#303D42] sm:mt-12 sm:text-[28px]">A reported number is not yet a financial position.</motion.p>
-        </section>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: expanded ? 0 : 1 }} transition={{ duration: 0.2 }} className="border-t border-[#EEF1F0] px-4 py-2 text-[11px] text-[#929D9E] sm:px-5">Open to inspect the records behind the number</motion.div>
 
-        <section aria-labelledby="source-records-title" className="mx-auto mt-14 max-w-[980px] text-left sm:mt-20">
-          <div className="flex items-end justify-between gap-4 border-b border-[#CBD6D7] pb-3">
-            <div>
-              <p className="font-google-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-[#879194]">Evidence entering the case</p>
-              <h2 id="source-records-title" className="mt-2 text-[16px] font-medium tracking-tight text-[#27343A] sm:text-[18px]">Source records received · position not yet established</h2>
-            </div>
-            <FileClock className="hidden h-5 w-5 text-[#9AA5A7] sm:block" strokeWidth={1.5} />
-          </div>
-          <div className="divide-y divide-[#E1E6E5]">
-            {sources.map(({ name, detail, icon: Icon }, index) => (
-              <motion.div
-                key={name}
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.72 + index * 0.16, duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                className="flex min-h-[58px] items-center gap-3 py-3 sm:gap-4"
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] bg-[#EEF1EF] text-[#6F7D7F]"><Icon className="h-4 w-4" strokeWidth={1.6} /></span>
-                <span className="min-w-0 flex-1"><span className="block text-[13px] font-medium text-[#303D42] sm:text-[14px]">{name}</span><span className="mt-0.5 block text-[11px] text-[#8A9597]">{detail}</span></span>
-                <span className="shrink-0 text-[10px] font-medium uppercase tracking-[0.08em] text-[#A0AAAB]">Received · unqualified</span>
-              </motion.div>
-            ))}
-          </div>
-        </section>
-
-        <p className="mx-auto mt-12 max-w-[620px] text-center text-[12px] leading-6 text-[#849092] sm:mt-16 sm:text-[13px]">Margin begins by establishing what the records support, what remains uncertain, and who is responsible for the next decision.</p>
+            <motion.div aria-hidden="true" className="pointer-events-none absolute z-10 text-[#202124] drop-shadow-[0_2px_3px_rgba(0,0,0,0.28)]" initial={{ right: 280, top: 190, opacity: 0 }} animate={{ right: [280, 280, 70], top: [190, 190, 25], opacity: [0, 1, 1] }} transition={{ duration: 1.05, times: [0, 0.18, 1], ease: 'easeOut' }}><MousePointer2 className="h-6 w-6 fill-white" strokeWidth={1.8} /><motion.span className="absolute -left-1 -top-1 h-8 w-8 rounded-full border border-[#6D918D]" initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: [0, 0, 0.8, 0], scale: [0.5, 0.5, 1, 1.2] }} transition={{ delay: 0.98, duration: 0.38, times: [0, 0.35, 0.65, 1] }} /></motion.div>
+          </motion.section>
+        ) : null}
       </div>
     </main>
   );
