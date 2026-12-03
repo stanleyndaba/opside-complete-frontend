@@ -2,10 +2,13 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Archive,
+  ArrowLeft,
   ChevronDown,
   CircleHelp,
   Clock3,
   FileText,
+  Flag,
+  Folder,
   Inbox,
   Mail,
   Menu,
@@ -13,152 +16,104 @@ import {
   MousePointer2,
   Paperclip,
   PenLine,
+  Reply,
   Search,
   Settings,
   Star,
   Trash2,
   Video,
+  X,
 } from "lucide-react";
 
-const message = {
-  sender: "Amazon Seller Support",
-  address: "seller-support@amazon.com",
-  subject: "Amazon reimbursement case response — Case 1842",
-  date: "May 9, 2026, 11:16 AM",
-};
+const originalInboxMessages = [
+  { sender: "seller.service05@am.", subject: "[Case ID:1842] *Your Help Needed* Amazon reimbursement case response -", bold: true },
+  { sender: "Amazon Seller Support", subject: "RE: [Case ID:1842] FBA inventory reimbursement — Q1", bold: true },
+  { sender: "seller.service05@am.", subject: "[Case ID:1842] Supporting records requested for review", bold: true },
+  { sender: "Amazon Seller Support", subject: "RE: [Case ID:1842] Settlement and payout detail", bold: true },
+  { sender: "Amazon Seller Support", subject: "[Case ID:1842] Amazon reimbursement case response", bold: false },
+  { sender: "seller.service05@am.", subject: "[Case ID:1842] FBA inventory reimbursement — Q1", bold: false },
+  { sender: "seller.service05@am.", subject: "[Case ID:1842] Your case requires additional evidence", bold: true },
+  { sender: "seller.service05@am.", subject: "[Case ID:1842] Follow-up on reimbursement position", bold: true },
+  { sender: "seller.service05@am.", subject: "[Case ID:1842] Amazon Seller Support correspondence", bold: false },
+  { sender: "seller.service05@am.", subject: "[Case ID:1842] Evidence request and case history", bold: false },
+  { sender: "Amazon Seller Support", subject: "RE: [Case ID:1842] To contact us again", bold: false },
+];
 
-function GmailSidebar() {
+function GmailAppRail() {
   return (
-    <aside className="hidden w-[190px] shrink-0 border-r border-[#e0e3e7] bg-[#f8f9fc] sm:block">
-      <div className="flex h-[54px] items-center gap-2 px-4 text-[18px] font-normal tracking-[-0.04em] text-[#202124]">
-        <img src="/gmailicon.png" alt="Gmail" className="h-6 w-6 object-contain" />
-        Gmail
+    <aside className="flex h-full w-[66px] shrink-0 flex-col items-center border-r border-[#E0E3E7] bg-[#F7F8FC] pt-4 text-[#4B5358]">
+      <Menu className="mb-5 h-5 w-5" strokeWidth={1.8} />
+      <div className="relative mb-5 flex h-9 w-9 items-center justify-center rounded-full bg-[#D6E8FF] text-[#1A73E8]">
+        <Mail className="h-[19px] w-[19px]" strokeWidth={1.8} />
+        <span className="absolute -right-1 -top-1 rounded-full bg-[#B3261E] px-1 text-[9px] font-bold leading-4 text-white">99+</span>
       </div>
-      <button type="button" className="ml-3 mt-1 flex h-10 items-center gap-2 rounded-[17px] bg-[#c2e7ff] px-4 text-[11px] font-medium text-[#202124] shadow-[0_1px_2px_rgba(60,64,67,0.08)]">
-        <PenLine className="h-4 w-4" strokeWidth={2} />
-        Compose
-      </button>
-      <div className="mt-4 pr-3">
-        {[{ icon: Inbox, label: "Inbox", count: "4,466", active: true }, { icon: Star, label: "Starred" }, { icon: Clock3, label: "Snoozed" }, { icon: Mail, label: "Sent" }, { icon: FileText, label: "Drafts", count: "5" }].map(({ icon: Icon, label, count, active }) => (
-          <div key={label} className={`flex h-8 items-center gap-2.5 rounded-r-full px-3 text-[11px] ${active ? "bg-[#dcebff] font-semibold text-[#202124]" : "text-[#3c4043]"}`}>
-            <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-            <span className="min-w-0 flex-1 truncate">{label}</span>
-            {count ? <span className="text-[10px] text-[#5f6368]">{count}</span> : null}
-          </div>
-        ))}
-        <div className="flex h-8 items-center gap-2.5 rounded-r-full px-3 text-[11px] text-[#3c4043]"><ChevronDown className="h-4 w-4" />More</div>
+      <div className="flex flex-col items-center gap-7 text-[10px]">
+        <div className="flex flex-col items-center gap-1"><span className="text-[18px] leading-none">▣</span><span>Chat</span></div>
+        <div className="flex flex-col items-center gap-1"><Video className="h-[18px] w-[18px]" strokeWidth={1.6} /><span>Meet</span></div>
       </div>
-      <div className="mt-5 border-t border-[#e3e6e9] px-4 pt-4 text-[11px] text-[#3c4043]">Labels <span className="float-right text-[17px] leading-3">+</span></div>
     </aside>
   );
 }
 
-function GmailToolbar({ opened }: { opened: boolean }) {
+function GmailNavigation() {
+  const items = [{ icon: Inbox, label: "Inbox", count: "4,466", active: true }, { icon: Star, label: "Starred" }, { icon: Clock3, label: "Snoozed" }, { icon: Flag, label: "Sent" }, { icon: FileText, label: "Drafts", count: "5" }, { icon: Folder, label: "Purchases", count: "34" }, { icon: ChevronDown, label: "More" }];
   return (
-    <>
-      <header className="flex h-[48px] items-center gap-3 border-b border-[#e5e7ea] px-3 sm:h-[54px] sm:px-4">
-        <Menu className="h-4 w-4 shrink-0 text-[#5f6368] sm:hidden" />
-        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-[#e9eef6] px-3 py-2 text-[#3c4043] sm:max-w-[470px] sm:px-4">
-          <Search className="h-4 w-4 shrink-0" strokeWidth={2} />
-          <span className="min-w-0 flex-1 truncate text-[11px]">seller central</span>
-          <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-        </div>
-        <CircleHelp className="hidden h-4 w-4 shrink-0 text-[#4b5358] sm:block" strokeWidth={1.8} />
-        <Settings className="hidden h-4 w-4 shrink-0 text-[#4b5358] sm:block" strokeWidth={1.8} />
-        <span className="h-7 w-7 shrink-0 rounded-full bg-[#dce9ff]" />
-      </header>
-      <div className="flex h-[42px] items-center gap-3 border-b border-[#e5e7ea] px-3 text-[#4b5358] sm:px-4">
-        <span className="flex h-7 items-center rounded-[5px] border border-[#9aa7b5] bg-white text-[10px]"><span className="bg-[#d8e7ff] px-3 py-1.5 font-medium">Mail</span><span className="hidden border-l border-[#b8bec5] px-3 py-1.5 sm:block">Conversations</span></span>
-        <span className="hidden items-center gap-1 rounded-[6px] border border-[#aab2ba] bg-white px-2.5 py-1.5 text-[10px] sm:flex">From <ChevronDown className="h-3 w-3" /></span>
-        <span className="hidden items-center gap-1 rounded-[6px] border border-[#aab2ba] bg-white px-2.5 py-1.5 text-[10px] sm:flex">Has attachment <ChevronDown className="h-3 w-3" /></span>
-        <span className="ml-auto text-[10px] text-[#6b7378]">{opened ? "1 of 4,466" : "1–20 of 4,466"}</span>
+    <aside className="h-full w-[256px] shrink-0 border-r border-[#E0E3E7] bg-[#F8F9FC] pt-0">
+      <div className="flex h-[62px] items-center gap-2 px-5 text-[23px] font-normal tracking-[-0.04em] text-[#202124]"><img src="/gmailicon.png" alt="" className="h-7 w-7 object-contain" />Gmail</div>
+      <button type="button" className="ml-3 mt-1 flex h-[56px] w-[138px] items-center gap-3 rounded-[18px] bg-[#BFE5FF] px-5 text-[14px] font-medium text-[#202124] shadow-[0_1px_2px_rgba(60,64,67,0.08)]"><PenLine className="h-5 w-5" strokeWidth={2} />Compose</button>
+      <div className="mt-5 pr-3">
+        {items.map(({ icon: Icon, label, count, active }) => <div key={label} className={`flex h-[34px] items-center gap-3 rounded-r-full px-3 text-[14px] tracking-tight ${active ? "bg-[#DCEBFF] font-bold text-[#202124]" : "text-[#3C4043]"}`}><Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} /><span className="min-w-0 flex-1 truncate">{label}</span>{count ? <span className="pr-2 text-[12px] text-[#5F6368]">{count}</span> : null}</div>)}
       </div>
-    </>
+      <div className="mt-7 border-t border-[#E3E6E9] px-5 pt-5"><div className="flex items-center justify-between text-[14px] font-medium text-[#3C4043]"><span>Labels</span><span className="text-[22px] font-light leading-none">+</span></div><div className="mt-5 flex items-center gap-3 text-[14px] text-[#3C4043]"><ChevronDown className="h-4 w-4" />More</div></div>
+    </aside>
   );
+}
+
+function GmailTopBar() {
+  return (
+    <header className="flex h-[62px] items-center gap-6 border-b border-[#E5E7EA] px-5">
+      <div className="flex h-[44px] w-[520px] items-center gap-4 rounded-full bg-[#E9EEF6] px-5 text-[#3C4043] shadow-[inset_0_1px_1px_rgba(60,64,67,0.05)]"><Search className="h-5 w-5 shrink-0" strokeWidth={2} /><span className="flex-1 text-[14px] tracking-tight">seller central</span><X className="h-5 w-5" strokeWidth={2} /><span className="rounded-full bg-[#DCE9FF] px-2 py-1 text-[10px] text-[#45617C]">Search</span></div>
+      <div className="flex h-11 items-center gap-2 rounded-full bg-[#EEF2F8] px-4 text-[13px] text-[#3C4043]"><span className="h-3 w-3 rounded-full bg-[#1E8E3E]" />Active<ChevronDown className="h-4 w-4" strokeWidth={2} /></div>
+      <CircleHelp className="h-5 w-5 shrink-0 text-[#4B5358]" strokeWidth={1.8} /><Settings className="h-5 w-5 shrink-0 text-[#4B5358]" strokeWidth={1.8} />
+    </header>
+  );
+}
+
+function GmailMessageToolbar({ opened }: { opened: boolean }) {
+  return <div className="flex h-[50px] items-center gap-6 border-b border-[#E5E7EA] px-5 text-[#4B5358]">{opened ? <><button type="button" aria-label="Back to inbox" className="rounded-full p-1 hover:bg-[#F1F3F4]"><ArrowLeft className="h-[18px] w-[18px]" strokeWidth={1.8} /></button><Archive className="h-[17px] w-[17px]" strokeWidth={1.8} /><CircleHelp className="h-[17px] w-[17px]" strokeWidth={1.8} /><Trash2 className="h-[17px] w-[17px]" strokeWidth={1.8} /><Mail className="h-[17px] w-[17px]" strokeWidth={1.8} /><Folder className="h-[17px] w-[17px]" strokeWidth={1.8} /><MoreHorizontal className="h-[18px] w-[18px]" strokeWidth={1.8} /></> : <><span className="flex items-center gap-2"><span className="flex h-4 w-4 items-center justify-center rounded-[2px] border border-[#7C858A]"><span className="h-px w-2 bg-[#7C858A]" /></span><ChevronDown className="h-3 w-3" /></span><Archive className="h-[17px] w-[17px]" /><CircleHelp className="h-[17px] w-[17px]" /><Trash2 className="h-[17px] w-[17px]" /><Mail className="h-[17px] w-[17px]" /><Folder className="h-[17px] w-[17px]" /><MoreHorizontal className="h-[18px] w-[18px]" /></>}<span className="ml-auto text-[12px] text-[#7A8389]">{opened ? "1 of 4,466" : "1–20 of 4,466"}</span></div>;
 }
 
 function GmailList({ onOpen }: { onOpen: () => void }) {
-  const rows = [
-    { sender: "Amazon Seller Support", subject: "Amazon reimbursement case response — Case 1842", preview: "Evidence request and approved amount", active: true },
-    { sender: "Finance Operations", subject: "Q1 reimbursement review notes", preview: "Settlement and payout records", active: false },
-    { sender: "Amazon Seller Support", subject: "Re: FBA inventory reimbursement — Q1", preview: "Case history and response received", active: false },
-    { sender: "Margin team", subject: "Evidence boundary confirmed", preview: "Read-only examination started", active: false },
-  ];
-  return (
-    <div className="divide-y divide-[#e1e5e8]">
-      {rows.map((row, index) => (
-        <button key={row.sender + row.subject} type="button" onClick={index === 0 ? onOpen : undefined} className={`flex w-full items-center gap-2 px-3 py-3 text-left transition-colors sm:gap-3 sm:px-4 ${index === 0 ? "bg-[#f6f9fe] hover:bg-[#eaf2ff]" : "bg-white"}`} data-demo-target={index === 0 ? "gmail-open-amazon-case" : undefined}>
-          <span className="h-3.5 w-3.5 shrink-0 rounded-[2px] border border-[#a7afb5]" />
-          <Star className="h-3.5 w-3.5 shrink-0 text-[#9aa2a7]" strokeWidth={1.6} />
-          <span className={`w-[112px] shrink-0 truncate text-[10px] sm:w-[160px] sm:text-[11px] ${row.active ? "font-semibold text-[#202124]" : "text-[#4a5359]"}`}>{row.sender}</span>
-          <span className="min-w-0 flex-1 truncate text-[10px] text-[#4a5359] sm:text-[11px]"><strong className={row.active ? "font-semibold text-[#202124]" : "font-normal"}>{row.subject}</strong> <span className="hidden text-[#7a8389] sm:inline">— {row.preview}</span></span>
-          {index === 0 ? <span className="hidden shrink-0 rounded-full bg-[#e8f0fe] px-2 py-0.5 text-[9px] font-semibold text-[#3568a8] sm:inline">Evidence</span> : null}
-        </button>
-      ))}
-    </div>
-  );
+  return <>
+    <div className="flex h-[50px] items-center gap-5 border-b border-[#E5E7EA] px-5"><div className="flex h-[34px] items-center rounded-[6px] border border-[#9AA7B5] bg-white text-[13px]"><span className="bg-[#D8E7FF] px-4 py-2 font-medium">Mail</span><span className="border-l border-[#B8BEC5] px-4 py-2">Conversations</span><span className="hidden border-l border-[#B8BEC5] px-4 py-2 lg:block">Spaces</span></div>{["From", "Any time", "Has attachment", "To", "Is unread"].map((filter) => <div key={filter} className="hidden h-[34px] shrink-0 items-center gap-2 rounded-[7px] border border-[#AAB2BA] bg-white px-3 text-[13px] text-[#3C4043] xl:flex">{filter}<ChevronDown className="h-3.5 w-3.5" /></div>)}</div>
+    <div className="divide-y divide-[#E4E7EA]">{originalInboxMessages.map((row, index) => <button type="button" key={`${row.sender}-${row.subject}`} onClick={index === 0 ? onOpen : undefined} data-demo-target={index === 0 ? "gmail-open-amazon-case" : undefined} className={`flex h-[40px] w-full items-center gap-4 border-b border-[#E4E7EA] px-5 text-left text-[13px] tracking-tight ${row.bold ? "font-semibold text-[#202124]" : "text-[#4A5359]"}`}><span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border border-[#A7AFB5]" /><Star className="h-[17px] w-[17px] shrink-0 text-[#9AA2A7]" strokeWidth={1.6} /><span className="w-[190px] shrink-0 truncate">{row.sender}</span><span className="shrink-0 rounded-[4px] bg-[#E8EAED] px-2 py-0.5 text-[11px] font-normal text-[#59636A]">Inbox</span><span className="min-w-0 truncate">{row.subject}</span></button>)}</div>
+  </>;
+}
+
+function EvidenceCard() {
+  const facts = [["Case ID", "1842"], ["Review period", "January 1–March 31"], ["Evidence boundary", "Amazon US"], ["Reported recovery", "$42,800"], ["Approved amount", "$8,400"], ["Current state", "Payment not verified"]];
+  return <div className="mt-7 rounded-[6px] border border-[#DDE6F0] bg-[#F7FAFE] p-4"><div className="flex items-center justify-between gap-4"><p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#6A7782]">Amazon reimbursement case · simulated record</p><span className="rounded-full bg-[#FFF1C7] px-2.5 py-1 text-[10px] font-semibold text-[#8A5A00]">Action required</span></div><div className="mt-3 grid grid-cols-3 gap-x-6 gap-y-3">{facts.map(([label, value]) => <div key={label}><p className="text-[10px] text-[#7A858C]">{label}</p><p className="mt-0.5 text-[12px] font-semibold tracking-tight text-[#26333A]">{value}</p></div>)}</div></div>;
+}
+
+function AttachmentCard({ name, detail, tone }: { name: string; detail: string; tone: "red" | "green" }) {
+  return <div className="flex w-[218px] items-center gap-2.5 rounded-[6px] border border-[#DDE2E7] bg-white p-2.5"><span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] ${tone === "green" ? "bg-[#E6F4EA] text-[#188038]" : "bg-[#FCE8E6] text-[#D93025]"}`}><FileText className="h-4 w-4" strokeWidth={2} /></span><span className="min-w-0"><span className="block truncate text-[11px] font-medium text-[#3C4043]">{name}</span><span className="mt-0.5 block truncate text-[10px] text-[#7A8389]">{detail}</span></span></div>;
 }
 
 function GmailOpenedMessage() {
-  return (
-    <article className="mx-auto max-w-[850px] px-4 py-5 sm:px-8 sm:py-7" aria-label="Opened Amazon evidence message">
-      <div className="mb-5 flex items-center gap-3 border-b border-[#e5e7ea] pb-4">
-        <button type="button" className="flex h-7 w-7 items-center justify-center rounded-full border border-[#d8dde2] text-[#5f6368]" aria-label="Back to inbox">←</button>
-        <span className="text-[10px] text-[#6b7378]">Inbox / Amazon correspondence</span>
-        <div className="ml-auto flex items-center gap-2 text-[#6b7378]"><Archive className="h-4 w-4" /><Trash2 className="h-4 w-4" /><MoreHorizontal className="h-4 w-4" /></div>
-      </div>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0"><h2 className="text-[16px] font-semibold tracking-[-0.02em] text-[#202124] sm:text-[20px]">{message.subject}</h2><p className="mt-2 text-[11px] text-[#6b7378]">From <span className="font-semibold text-[#3c4043]">{message.sender}</span> &lt;{message.address}&gt;</p></div>
-        <span className="shrink-0 text-[10px] text-[#6b7378]">{message.date}</span>
-      </div>
-      <div className="mt-5 rounded-[9px] border border-[#d8e3e8] bg-[#f8fafb] p-4 sm:p-5">
-        <div className="flex flex-wrap gap-2 text-[10px]"><span className="rounded-full bg-[#e8f0fe] px-2 py-1 font-semibold text-[#3568a8]">Amazon case record</span><span className="rounded-full bg-[#f1f3f4] px-2 py-1 text-[#5f6368]">Case 1842</span><span className="rounded-full bg-[#f1f3f4] px-2 py-1 text-[#5f6368]">Action required</span></div>
-        <p className="mt-4 text-[12px] leading-5 text-[#4d5b66]">Hello Example Holdings Inc.,</p>
-        <p className="mt-3 text-[12px] leading-5 text-[#4d5b66]">We reviewed the reimbursement request for the Q1 period. The case records show an approved amount of <strong className="font-semibold text-[#202124]">$8,400</strong>. Please provide the supporting receiving and settlement records so the financial treatment can be verified.</p>
-        <div className="mt-4 border-l-2 border-[#8ab4f8] pl-3 text-[11px] leading-5 text-[#4d5b66]">Requested records: receiving evidence, case history, settlement detail, and payout confirmation.</div>
-        <p className="mt-4 text-[12px] leading-5 text-[#4d5b66]">The reported recovery remains subject to evidence review. This message confirms the case response; it does not establish that the amount was paid and reconciled.</p>
-        <p className="mt-4 text-[12px] leading-5 text-[#4d5b66]">Thank you,<br /><strong className="font-semibold text-[#202124]">Amazon Seller Support</strong></p>
-      </div>
-      <div className="mt-4 flex flex-wrap items-center gap-2 rounded-[8px] border border-[#d8e3e8] bg-white px-3 py-2 text-[10px] text-[#5f6d76]"><Paperclip className="h-3.5 w-3.5" /> 4 linked records referenced <span className="ml-auto font-semibold text-[#3568a8]">Ready for evidence chain</span></div>
-    </article>
-  );
+  return <article aria-label="Open Amazon Seller Support email" className="h-[608px] overflow-y-auto px-8 py-7"><div className="flex items-start justify-between gap-5"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h1 className="text-[24px] font-normal leading-tight tracking-[-0.025em] text-[#202124]">Amazon reimbursement case response — Case 1842</h1><span className="rounded-[3px] bg-[#E8F0FE] px-2 py-1 text-[10px] font-medium text-[#1967D2]">Inbox</span></div><div className="mt-5 flex items-start gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#232F3E] text-[12px] font-semibold text-white">a</div><div className="min-w-0 text-[13px] leading-5 text-[#5F6368]"><p><strong className="font-semibold text-[#202124]">Amazon Seller Support</strong> <span className="text-[#7A8389]">&lt;seller-support@amazon.com&gt;</span></p><p>to Example Holdings Inc. · <button type="button" className="text-[#5F6368] underline decoration-dotted underline-offset-2">details</button></p></div></div></div><div className="flex shrink-0 items-center gap-4 text-[#6B7378]"><span className="text-[12px]">May 09, 2026, 11:16 AM</span><Star className="h-5 w-5" strokeWidth={1.6} /><Reply className="h-5 w-5" strokeWidth={1.7} /></div></div><EvidenceCard /><div className="mt-7 max-w-[790px] text-[13px] leading-6 text-[#3C4043]"><p>Hello Example Holdings Inc.,</p><p className="mt-4">We reviewed the reimbursement request for the Q1 period and opened an evidence review under case <strong>1842</strong>.</p><p className="mt-4">The case response records an approved amount of <strong>$8,400</strong> against the provider-reported recovery of <strong>$42,800</strong>. The approved amount is not yet established as paid or reconciled.</p><p className="mt-4">To continue the examination, please provide the following records if they are not already attached:</p><ul className="mt-2 list-disc space-y-1 pl-5"><li>Receiving and inventory movement evidence.</li><li>Amazon case history and response records.</li><li>Settlement detail and payout confirmation.</li></ul><p className="mt-4">The financial treatment remains subject to evidence review. Please do not treat this response as proof of payment or closure.</p><p className="mt-4">Thank you,<br /><strong>Amazon Seller Support</strong><br />Fulfillment by Amazon · Reimbursement review</p></div><div className="mt-8 border-t border-[#E5E7EA] pt-5"><div className="flex items-center justify-between"><p className="text-[11px] font-medium text-[#6B7378]">Attachments · 3</p><button type="button" className="flex items-center gap-1.5 text-[11px] font-medium text-[#1967D2]"><Paperclip className="h-3.5 w-3.5" />Download all</button></div><div className="mt-3 flex flex-wrap gap-3"><AttachmentCard name="Receiving evidence.pdf" detail="428 KB · Seller evidence" tone="red" /><AttachmentCard name="Settlement detail.xlsx" detail="86 KB · Reconciliation schedule" tone="green" /><AttachmentCard name="Payout confirmation.pdf" detail="1.2 MB · Payment record" tone="red" /></div></div><div className="mt-7 flex gap-3 pb-4"><button type="button" className="flex h-10 items-center gap-2 rounded-[5px] border border-[#C7CED5] bg-white px-5 text-[12px] font-medium text-[#3C4043]"><Reply className="h-4 w-4" />Reply</button><button type="button" className="flex h-10 items-center gap-2 rounded-[5px] border border-[#C7CED5] bg-white px-5 text-[12px] font-medium text-[#3C4043]"><MoreHorizontal className="h-4 w-4" />Forward</button></div></article>;
+}
+
+function GmailInterface({ opened, onOpen }: { opened: boolean; onOpen: () => void }) {
+  return <div className="relative flex h-[720px] w-[1136px] shrink-0 overflow-hidden bg-white text-[#202124]"><GmailAppRail /><GmailNavigation /><section className="min-w-0 flex-1 bg-white"><GmailTopBar />{opened ? <><GmailMessageToolbar opened /><GmailOpenedMessage /></> : <><GmailMessageToolbar opened={false} /><GmailList onOpen={onOpen} /></>}</section></div>;
 }
 
 export function GmailHandoffInterlude({ onComplete, playing, duration = 9000 }: { onComplete: () => void; playing: boolean; duration?: number }) {
   const reduceMotion = useReducedMotion();
   const [opened, setOpened] = useState(false);
   const [elapsed, setElapsed] = useState(0);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => { if (playing) setElapsed((value) => value + 100); }, 100);
-    return () => window.clearInterval(timer);
-  }, [playing]);
-
-  useEffect(() => {
-    if (!opened && elapsed >= (reduceMotion ? 800 : 2200)) setOpened(true);
-  }, [elapsed, opened, reduceMotion]);
-
-  useEffect(() => {
-    if (opened && elapsed >= duration + (reduceMotion ? 0 : 2200)) onComplete();
-  }, [duration, elapsed, onComplete, opened, reduceMotion]);
-
+  useEffect(() => { const timer = window.setInterval(() => { if (playing) setElapsed((value) => value + 100); }, 100); return () => window.clearInterval(timer); }, [playing]);
+  useEffect(() => { if (!opened && elapsed >= (reduceMotion ? 800 : 2200)) setOpened(true); }, [elapsed, opened, reduceMotion]);
+  useEffect(() => { if (opened && elapsed >= duration + (reduceMotion ? 0 : 2200)) onComplete(); }, [duration, elapsed, onComplete, opened, reduceMotion]);
   const cursorPhase = reduceMotion || elapsed >= 1400 ? "selected" : elapsed >= 350 ? "moving" : "idle";
-  return (
-    <div className="relative h-full min-h-[520px] bg-white" aria-label="Gmail evidence source handoff">
-      <AnimatePresence mode="wait" initial={false}>
-        {!opened ? (
-          <motion.div key="gmail-list" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: 0.35 }} className="h-full">
-            <div className="flex h-full min-h-[520px] overflow-hidden bg-white font-sans text-[#292530]">
-              <div className="flex w-[48px] shrink-0 flex-col items-center border-r border-[#e0e3e7] bg-[#f7f8fc] pt-4 sm:w-[58px]"><Menu className="mb-5 h-4 w-4 text-[#4b5358]" /><div className="relative mb-5 flex h-8 w-8 items-center justify-center rounded-full bg-[#d6e8ff] text-[#1a73e8]"><Mail className="h-4 w-4" /><span className="absolute -right-1 -top-1 rounded-full bg-[#b3261e] px-1 text-[8px] font-bold leading-3 text-white">99+</span></div><div className="flex flex-col items-center gap-5 text-[9px] text-[#4b5358]"><span><Mail className="h-4 w-4" /></span><span><Video className="h-4 w-4" /></span></div></div>
-              <GmailSidebar />
-              <main className="min-w-0 flex-1"><GmailToolbar opened={false} /><GmailList onOpen={() => setOpened(true)} /></main>
-            </div>
-            <motion.span aria-hidden="true" animate={cursorPhase === "idle" ? { left: "17%", top: "105%" } : cursorPhase === "moving" ? { left: "59%", top: "44%" } : { left: "59%", top: "47%" }} transition={{ duration: reduceMotion ? 0 : 1.05, ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute z-20 text-[#182026] drop-shadow-[0_5px_6px_rgba(24,32,38,0.2)]"><MousePointer2 className="h-7 w-7 fill-white stroke-[1.8] sm:h-9 sm:w-9" /></motion.span>
-          </motion.div>
-        ) : (
-          <motion.div key="gmail-opened" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }} className="h-full overflow-y-auto"><div className="flex min-h-[520px] overflow-hidden bg-white font-sans text-[#292530]"><div className="hidden w-[48px] shrink-0 border-r border-[#e0e3e7] bg-[#f7f8fc] sm:block" /><main className="min-w-0 flex-1"><GmailToolbar opened /><GmailOpenedMessage /></main></div></motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
+  return <div className="h-full min-h-[720px] overflow-x-auto bg-white" aria-label="Gmail evidence source handoff"><AnimatePresence mode="wait" initial={false}>{!opened ? <motion.div key="gmail-list" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: 0.35 }} className="relative h-full"><GmailInterface opened={false} onOpen={() => setOpened(true)} /><motion.span aria-hidden="true" animate={cursorPhase === "idle" ? { left: "17%", top: "104%" } : cursorPhase === "moving" ? { left: "54%", top: "45%" } : { left: "54%", top: "47%" }} transition={{ duration: reduceMotion ? 0 : 1.05, ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute z-20 text-[#182026] drop-shadow-[0_5px_6px_rgba(24,32,38,0.2)]"><MousePointer2 className="h-8 w-8 fill-white stroke-[1.8] sm:h-10 sm:w-10" /></motion.span></motion.div> : <motion.div key="gmail-opened" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}><GmailInterface opened onOpen={() => undefined} /></motion.div>}</AnimatePresence></div>;
 }
