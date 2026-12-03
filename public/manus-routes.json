@@ -325,6 +325,10 @@
       "title": "Slack Interface"
     },
     {
+      "path": "/gmail-interface",
+      "title": "Gmail Interface"
+    },
+    {
       "path": "/consumer-recovery",
       "title": "Consumer Recovery"
     },

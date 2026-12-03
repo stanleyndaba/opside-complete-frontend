@@ -58,9 +58,9 @@ function NavItem({ icon: Icon, label, count, active = false }: { icon: typeof In
   );
 }
 
-export function HeroInboxVisual() {
+export function HeroInboxVisual({ standalone = false }: { standalone?: boolean } = {}) {
   return (
-    <div aria-hidden="true" className="hero-inbox-frame absolute overflow-hidden bg-[#F8F9FA] text-[#202124] shadow-[0_28px_80px_rgba(24,32,38,0.16)]">
+    <div aria-hidden={standalone ? undefined : "true"} className={standalone ? "relative h-[629px] w-[1136px] shrink-0 overflow-hidden rounded-[3px] bg-[#F8F9FA] text-[#202124]" : "hero-inbox-frame absolute overflow-hidden bg-[#F8F9FA] text-[#202124] shadow-[0_28px_80px_rgba(24,32,38,0.16)]"}>
       <div className="flex h-full min-w-0">
         <aside className="flex h-full w-[66px] shrink-0 flex-col items-center border-r border-[#E0E3E7] bg-[#F7F8FC] pt-4 text-[#4B5358]">
           <Menu className="mb-5 h-5 w-5" strokeWidth={1.8} />
