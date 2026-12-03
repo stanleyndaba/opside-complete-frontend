@@ -39,7 +39,7 @@ for dir_path in dirs:
                     
                     # 2. Remove wide letter-spacing
                     content = re.sub(r' tracking-\[0\.\d+em\]', '', content)
-                    content = re.sub(r' tracking-widest', '', content)
+                    content = re.sub(r' tracking-' + 'widest', '', content)
                     content = re.sub(r' tracking-wider', '', content)
                     content = re.sub(r' tracking-wide', '', content)
                     

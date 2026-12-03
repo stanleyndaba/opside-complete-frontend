@@ -23,6 +23,7 @@ import DuplicatePipelinePreviewPage from "./pages/DuplicatePipelinePreview";
 import Routine from "./pages/Routine";
 import SandboxDemo from "./pages/SandboxDemo";
 import DemoSceneOne from "./pages/DemoSceneOne";
+import QuestionScene from "./pages/QuestionScene";
 import DemoSceneTwo from "./pages/DemoSceneTwo";
 import DemoSceneThree from "./pages/DemoSceneThree";
 import DemoSceneFour from "./pages/DemoSceneFour";
@@ -383,6 +384,7 @@ const App = () => (
                         <Route path='/routine' element={<Routine />} />
                         <Route path='/demo-flow' element={<Navigate to='/demo-scene-one' replace />} />
                         <Route path='/sandbox-demo' element={<SandboxDemo />} />
+                        <Route path='/question-scene' element={<QuestionScene />} />
                         <Route path='/demo-scene-one' element={<DemoSceneOne />} />
                         <Route path='/demo-scene-two' element={<DemoSceneTwo />} />
                         <Route path='/demo-scene-three' element={<DemoSceneThree />} />

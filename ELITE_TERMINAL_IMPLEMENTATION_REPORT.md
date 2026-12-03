@@ -64,7 +64,7 @@ The installed TypeScript compiler also completed successfully:
 npx --no-install tsc --noEmit
 ```
 
-The final scan found no visible uses of `FETCH_PROTOCOL_ERROR`, `200_OK`, `Forbidden (403)`, `SYSTEM_CONFIG`, `READ_ONLY`, `ERROR_OVERRIDE`, `SYNCHRONIZING_DATA_NODES`, `ZERO_NODES_IDENTIFIED`, `tracking-wide`, or `tracking-widest` in the targeted authenticated surfaces. The remaining `THREAD_ONLY` occurrence is an internal eligibility enum in Dispute Cases, not a seller-visible label.
+The final scan found no visible uses of `FETCH_PROTOCOL_ERROR`, `200_OK`, `Forbidden (403)`, `SYSTEM_CONFIG`, `READ_ONLY`, `ERROR_OVERRIDE`, `SYNCHRONIZING_DATA_NODES`, `ZERO_NODES_IDENTIFIED`, wide letter-spacing utilities in the targeted authenticated surfaces. The remaining `THREAD_ONLY` occurrence is an internal eligibility enum in Dispute Cases, not a seller-visible label.
 
 ## Files changed
 

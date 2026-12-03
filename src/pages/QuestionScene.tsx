@@ -53,6 +53,7 @@ export default function QuestionScene() {
     <main className="flex min-h-screen items-center justify-center overflow-hidden bg-[#FBFAF7] px-5 py-10 text-[#182026] sm:px-8">
       <div className="relative w-full max-w-[620px]">
         {visible ? (
+          <>
           <motion.section
             aria-label="Financial question notification"
             initial={{ opacity: 0, y: -42, scale: 0.985 }}
@@ -63,9 +64,8 @@ export default function QuestionScene() {
             <div className="flex items-start gap-3 px-4 py-4 sm:px-5 sm:py-5">
               <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] bg-[#EEF1EF] text-[#687779]"><FileText className="h-4 w-4" strokeWidth={1.6} /></span>
               <div className="min-w-0 flex-1 text-left">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#899395]">Unresolved financial question</p>
-                <h1 className="mt-1 text-[15px] font-medium leading-5 tracking-tight text-[#26343A] sm:text-[16px]">Financial question requiring an established position</h1>
-                <p className="mt-1 text-[12px] text-[#778487]">FBA inventory reimbursement — Q1</p>
+                <h1 className="text-[15px] font-medium leading-5 tracking-tight text-[#26343A] sm:text-[16px]">FBA inventory reconciliation</h1>
+                {!expanded ? <p className="mt-1 text-[12px] text-[#778487]">FBA inventory reimbursement — Q1</p> : null}
               </div>
               <div className="flex shrink-0 items-center gap-1 text-[#778487]">
                 <button type="button" aria-label={expanded ? 'Collapse notification details' : 'Open notification details'} onClick={openDetails} className="rounded-full p-2 transition-colors hover:bg-[#F0F3F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FA5A0]">
@@ -77,14 +77,16 @@ export default function QuestionScene() {
 
             <motion.div initial={false} animate={{ height: expanded ? 'auto' : 0, opacity: expanded ? 1 : 0 }} transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
               <div className="border-t border-[#E2E7E6] px-4 pb-4 pt-4 text-left sm:px-5 sm:pb-5">
-                <div className="grid grid-cols-2 gap-x-6 gap-y-3 border-b border-[#E2E7E6] pb-4 sm:grid-cols-4">
-                  <div><p className="text-[10px] uppercase tracking-[0.08em] text-[#929D9E]">Provider reports</p><p className="mt-1 text-[14px] font-medium text-[#27353A]">$42,800 recovered</p></div>
-                  <div><p className="text-[10px] uppercase tracking-[0.08em] text-[#929D9E]">Current state</p><p className="mt-1 text-[14px] font-medium text-[#687779]">Unverified</p></div>
-                  <div><p className="text-[10px] uppercase tracking-[0.08em] text-[#929D9E]">Owner</p><p className="mt-1 text-[14px] font-medium text-[#687779]">Not established</p></div>
-                  <div><p className="text-[10px] uppercase tracking-[0.08em] text-[#929D9E]">Closure</p><p className="mt-1 text-[14px] font-medium text-[#687779]">Not established</p></div>
+                <p className="text-[10px] font-semibold tracking-[0.1em] text-[#929D9E]">Financial question requiring an established position</p>
+                <h2 className="mt-2 text-[15px] font-medium tracking-tight text-[#27353A]">FBA inventory reimbursement — Q1</h2>
+                <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-b border-[#E2E7E6] pb-4 sm:grid-cols-4">
+                  <div><p className="text-[10px] tracking-[0.08em] text-[#929D9E]">Provider reports</p><p className="mt-1 text-[14px] font-medium text-[#27353A]">$42,800 recovered</p></div>
+                  <div><p className="text-[10px] tracking-[0.08em] text-[#929D9E]">Current state</p><p className="mt-1 text-[14px] font-medium text-[#687779]">Unverified</p></div>
+                  <div><p className="text-[10px] tracking-[0.08em] text-[#929D9E]">Owner</p><p className="mt-1 text-[14px] font-medium text-[#687779]">Not established</p></div>
+                  <div><p className="text-[10px] tracking-[0.08em] text-[#929D9E]">Closure</p><p className="mt-1 text-[14px] font-medium text-[#687779]">Not established</p></div>
                 </div>
                 <p className="py-4 font-lora text-[19px] leading-6 tracking-[-0.02em] text-[#354449]">A reported number is not yet a financial position.</p>
-                <div className="border-t border-[#E2E7E6] pt-3"><p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#929D9E]">Source records received · unqualified</p>{sources.map(({ name, icon: Icon }) => <div key={name} className="flex items-center gap-2 border-b border-[#EEF1F0] py-2 last:border-0"><Icon className="h-3.5 w-3.5 shrink-0 text-[#879596]" strokeWidth={1.6} /><span className="text-[12px] text-[#566568]">{name}</span><span className="ml-auto text-[10px] text-[#A1AAAB]">Received</span></div>)}</div>
+                
               </div>
             </motion.div>
 
@@ -92,6 +94,15 @@ export default function QuestionScene() {
 
             <motion.div aria-hidden="true" className="pointer-events-none absolute z-10 text-[#202124] drop-shadow-[0_2px_3px_rgba(0,0,0,0.28)]" initial={{ right: 280, top: 190, opacity: 0 }} animate={{ right: [280, 280, 70], top: [190, 190, 25], opacity: [0, 1, 1] }} transition={{ duration: 1.05, times: [0, 0.18, 1], ease: 'easeOut' }}><MousePointer2 className="h-6 w-6 fill-white" strokeWidth={1.8} /><motion.span className="absolute -left-1 -top-1 h-8 w-8 rounded-full border border-[#6D918D]" initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: [0, 0, 0.8, 0], scale: [0.5, 0.5, 1, 1.2] }} transition={{ delay: 0.98, duration: 0.38, times: [0, 0.35, 0.65, 1] }} /></motion.div>
           </motion.section>
+          <AnimatePresence>
+            {expanded ? (
+              <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.12 }} className="mt-4 rounded-[8px] border border-[#CDD8D9] bg-white px-4 py-4 text-left shadow-[0_10px_28px_rgba(43,56,58,0.06)] sm:px-5">
+                <div className="flex items-center justify-between gap-3 border-b border-[#E2E7E6] pb-3"><div><h2 className="text-[12px] font-semibold tracking-tight text-[#566568]">Source records received · unqualified</h2><p className="mt-1 text-[11px] text-[#929D9E]">Received records are not yet examined or connected.</p></div><span className="rounded-full bg-[#EEF1EF] px-2 py-1 text-[10px] text-[#7C898A]">6 received</span></div>
+                <div className="mt-2">{sources.map(({ name, icon: Icon }) => <div key={name} className="flex items-center gap-2 border-b border-[#EEF1F0] py-2 last:border-0"><Icon className="h-3.5 w-3.5 shrink-0 text-[#879596]" strokeWidth={1.6} /><span className="text-[12px] text-[#566568]">{name}</span><span className="ml-auto rounded-full bg-[#F3F5F4] px-2 py-1 text-[10px] text-[#8B9697]">Received</span></div>)}</div>
+              </motion.section>
+            ) : null}
+          </AnimatePresence>
+          </>
         ) : null}
       </div>
     </main>

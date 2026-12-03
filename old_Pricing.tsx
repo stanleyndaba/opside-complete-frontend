@@ -74,10 +74,10 @@ const Pricing = () => {
                                         </span>
                                         <div className="space-y-4 flex-1">
                                             <div className="flex items-center justify-between">
-                                                <h3 className="text-sm font-bold text-white font-montserrat uppercase tracking-widest">
+                                                <h3 className="text-sm font-bold text-white font-montserrat uppercase tracking-tight">
                                                     {item.title}
                                                 </h3>
-                                                <span className={`text-[10px] font-mono font-bold uppercase tracking-widest ${item.color}`}>
+                                                <span className={`text-[10px] font-mono font-bold uppercase tracking-tight ${item.color}`}>
                                                     {item.cost}
                                                 </span>
                                             </div>
@@ -104,7 +104,7 @@ const Pricing = () => {
                                     Start Platform Audit
                                 </Button>
                             </Link>
-                            <p className="text-[10px] font-bold text-white/20 font-mono tracking-widest uppercase">
+                            <p className="text-[10px] font-bold text-white/20 font-mono tracking-tight uppercase">
                                 No Credit Card Required for Initial Workspace Setup
                             </p>
                         </div>
