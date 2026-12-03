@@ -122,6 +122,7 @@ const Contact = lazy(() => import("./pages/Contact"));
 const ConsumerRecovery = lazy(() => import("./pages/ConsumerRecovery"));
 const SlackInterface = lazy(() => import("./pages/SlackInterface"));
 const GmailInterface = lazy(() => import("./pages/GmailInterface"));
+const OpenGmailInterface = lazy(() => import("./pages/OpenGmailInterface"));
 
 const Sales = lazy(() => import("./pages/Sales"));
 const SalesLeads = lazy(() => import("./pages/SalesLeads"));
@@ -446,6 +447,7 @@ const App = () => (
                         <Route path="/consumer-recovery" element={<ConsumerRecovery />} />
                         <Route path="/slack-interface" element={<SlackInterface />} />
                         <Route path="/gmail-interface" element={<GmailInterface />} />
+                        <Route path="/open-gmail-interface" element={<OpenGmailInterface />} />
                         <Route path="/sales" element={<Sales />} />
                         <Route path="/amazon-fba-reimbursement" element={<AmazonFbaReimbursement />} />
                         <Route path="/amazon-lost-inventory-reimbursement" element={<ReimbursementAcquisitionPage />} />

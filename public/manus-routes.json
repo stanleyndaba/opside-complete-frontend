@@ -329,6 +329,10 @@
       "title": "Gmail Interface"
     },
     {
+      "path": "/open-gmail-interface",
+      "title": "Open Gmail Interface"
+    },
+    {
       "path": "/consumer-recovery",
       "title": "Consumer Recovery"
     },
