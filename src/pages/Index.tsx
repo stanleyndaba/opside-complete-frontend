@@ -625,7 +625,7 @@ function FinancialExceptionDemoSection() {
       <div className={containerClass}>
         <motion.div {...revealProps} className="mx-auto mb-8 max-w-[900px] text-left sm:mb-10 sm:text-center">
           <h2 className="font-lora text-[34px] leading-[1.02] tracking-[-0.045em] text-[#182026] sm:text-[46px] md:text-[58px]" style={{ fontWeight: 400 }}>See how Finance moves from a difficult Amazon financial question to an evidence-backed position.</h2>
-          <p className="mt-4 max-w-[620px] text-[13px] leading-6 text-[#4D5B66] sm:text-[14px] sm:leading-7 md:text-[15px]">Margin connects the relevant records, shows what the evidence supports, separates paid, reversed, reconciled and unresolved outcomes, and gives your team a clear basis for deciding what happens next.</p>
+          <p className="mx-auto mt-4 max-w-[620px] text-[13px] leading-6 text-[#4D5B66] sm:text-[14px] sm:leading-7 md:text-[15px]">Margin connects the relevant records, shows what the evidence supports, separates paid, reversed, reconciled and unresolved outcomes, and gives your team a clear basis for deciding what happens next.</p>
         </motion.div>
         <motion.div
           {...revealProps}
