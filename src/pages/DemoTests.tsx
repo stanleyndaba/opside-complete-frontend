@@ -32,6 +32,7 @@ import DemoSceneSeven from "./DemoSceneSeven";
 import DemoSceneEight from "./DemoSceneEight";
 import DemoSceneNine from "./DemoSceneNine";
 import DemoSceneTen from "./DemoSceneTen";
+import { IntroductionScene } from "./QuestionScene";
 import { DemoFlowProvider, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { demoPlaybackScripts, DemoPlaybackProvider, useDemoPlaybackRegistry } from "@/components/demo/DemoPlaybackContext";
 import { GmailHandoffInterlude } from "@/components/demo/GmailHandoffInterlude";
@@ -375,15 +376,17 @@ function DemoTestsFlow() {
   const flow = useDemoFlow();
   const [completedHandoff, setCompletedHandoff] = useState<"finance" | "approval" | null>(null);
   const [completedEvidenceSource, setCompletedEvidenceSource] = useState(false);
+  const [introductionComplete, setIntroductionComplete] = useState(false);
   const queryScene = Number(new URLSearchParams(location.search).get("scene"));
   const requestedScene = queryScene >= 1 && queryScene <= sceneDefinitions.length ? queryScene : flow.currentScene;
   const presentationActive = flow.playback.mode === "presentation" && flow.playback.status !== "idle";
   const sceneNumber = presentationActive ? flow.currentScene : (flow.canEnterScene(requestedScene) ? requestedScene : flow.currentScene);
   const Scene = sceneByNumber[sceneNumber].component;
+  const showIntroduction = sceneNumber === 1 && !introductionComplete;
   const showGmailEvidence = presentationActive && sceneNumber === 3 && !completedEvidenceSource;
   const showFinanceHandoff = presentationActive && sceneNumber === 7 && completedHandoff !== "finance";
   const showApprovalHandoff = presentationActive && sceneNumber === 8 && completedHandoff !== "approval";
-  const displayMode = showGmailEvidence ? "gmail-evidence" : showFinanceHandoff ? "finance-handoff" : showApprovalHandoff ? "approval-handoff" : `margin-scene-${sceneNumber}`;
+  const displayMode = showIntroduction ? "introduction" : showGmailEvidence ? "gmail-evidence" : showFinanceHandoff ? "finance-handoff" : showApprovalHandoff ? "approval-handoff" : `margin-scene-${sceneNumber}`;
 
   useEffect(() => {
     const expectedSearch = `?scene=${sceneNumber}`;
@@ -399,12 +402,16 @@ function DemoTestsFlow() {
     }
   }, [sceneNumber]);
 
+  useEffect(() => {
+    if (flow.playback.status === "complete") setIntroductionComplete(false);
+  }, [flow.playback.status]);
+
   return (
     <>
-      <PresentationController sceneNumber={sceneNumber} blocked={showGmailEvidence || showFinanceHandoff || showApprovalHandoff} />
+      <PresentationController sceneNumber={sceneNumber} blocked={showIntroduction || showGmailEvidence || showFinanceHandoff || showApprovalHandoff} />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={displayMode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-          {showGmailEvidence ? <ExternalHandoffShell sceneNumber={sceneNumber} label="External evidence source" detail="Margin is reviewing a source record before adding it to the financial position." iconSrc="/gmailicon.png" iconAlt="Gmail" statusLabel="Evidence source"><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => setCompletedEvidenceSource(true)} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell sceneNumber={sceneNumber} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." iconSrc="/slack-icon-2019.png" iconAlt="Slack"><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("finance")} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell sceneNumber={sceneNumber} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." iconSrc="/slack-icon-2019.png" iconAlt="Slack"><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("approval")} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
+          {showIntroduction ? <IntroductionScene onInvestigate={() => setIntroductionComplete(true)} /> : showGmailEvidence ? <ExternalHandoffShell sceneNumber={sceneNumber} label="External evidence source" detail="Margin is reviewing a source record before adding it to the financial position." iconSrc="/gmailicon.png" iconAlt="Gmail" statusLabel="Evidence source"><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => setCompletedEvidenceSource(true)} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell sceneNumber={sceneNumber} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." iconSrc="/slack-icon-2019.png" iconAlt="Slack"><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("finance")} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell sceneNumber={sceneNumber} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." iconSrc="/slack-icon-2019.png" iconAlt="Slack"><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("approval")} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
         </motion.div>
       </AnimatePresence>
     </>

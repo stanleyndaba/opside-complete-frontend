@@ -12,7 +12,7 @@ import {
   ReceiptText,
   X,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePageMeta } from '@/hooks/usePageMeta';
 
 const sources = [
@@ -28,13 +28,21 @@ const introText = 'Q1 close exception: finance sign-off blocked';
 
 type SceneStage = 'intro' | 'notification' | 'sources' | 'resurfaced';
 
-export default function QuestionScene() {
+export type IntroductionSceneProps = {
+  onInvestigate?: () => void;
+};
+
+export function IntroductionScene({ onInvestigate }: IntroductionSceneProps = {}) {
   const [expanded, setExpanded] = useState(false);
   const [investigationRequested, setInvestigationRequested] = useState(false);
+  const [investigateCursorActive, setInvestigateCursorActive] = useState(false);
   const [visible, setVisible] = useState(true);
   const [stage, setStage] = useState<SceneStage>('intro');
   const [visibleSourceCount, setVisibleSourceCount] = useState(0);
   const [typedIntro, setTypedIntro] = useState('');
+  const notificationRef = useRef<HTMLElement | null>(null);
+  const investigateButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [investigateCursorTarget, setInvestigateCursorTarget] = useState({ left: 0, top: 0 });
 
   usePageMeta({
     title: 'The Unresolved Financial Question | Margin',
@@ -111,6 +119,23 @@ export default function QuestionScene() {
     };
   }, [stage]);
 
+  useEffect(() => {
+    if (stage !== 'resurfaced' || !onInvestigate) return;
+
+    const timer = window.setTimeout(() => {
+      const notificationBounds = notificationRef.current?.getBoundingClientRect();
+      const buttonBounds = investigateButtonRef.current?.getBoundingClientRect();
+      if (!notificationBounds || !buttonBounds) return;
+      setInvestigateCursorTarget({
+        left: buttonBounds.left - notificationBounds.left + buttonBounds.width / 2,
+        top: buttonBounds.top - notificationBounds.top + buttonBounds.height / 2,
+      });
+      setInvestigateCursorActive(true);
+    }, 2100);
+
+    return () => window.clearTimeout(timer);
+  }, [onInvestigate, stage]);
+
   const toggleDetails = () => {
     setExpanded((current) => !current);
   };
@@ -118,11 +143,13 @@ export default function QuestionScene() {
   const startInvestigation = () => {
     setExpanded(true);
     setInvestigationRequested(true);
+    onInvestigate?.();
   };
 
   const notification = (
     <motion.section
       key={`notification-${stage}`}
+      ref={notificationRef}
       aria-label="Financial question notification"
       initial={{ opacity: 0, y: -42, scale: 0.985 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -216,6 +243,7 @@ export default function QuestionScene() {
             <motion.button
               type="button"
               onClick={startInvestigation}
+              ref={investigateButtonRef}
               aria-pressed={investigationRequested}
               tabIndex={expanded ? 0 : -1}
               initial={{ opacity: 0, y: 8 }}
@@ -262,6 +290,27 @@ export default function QuestionScene() {
             initial={{ opacity: 0, scale: 0.5 }}
             animate={{ opacity: [0, 0, 0.8, 0], scale: [0.5, 0.5, 1, 1.2] }}
             transition={{ delay: 0.98, duration: 0.38, times: [0, 0.35, 0.65, 1] }}
+          />
+        </motion.div>
+      ) : null}
+      {stage === 'resurfaced' && investigateCursorActive ? (
+        <motion.div
+          aria-hidden="true"
+          initial={{ left: '105%', top: '105%', opacity: 0 }}
+          animate={{ left: investigateCursorTarget.left, top: investigateCursorTarget.top, opacity: 1 }}
+          transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+          onAnimationComplete={() => {
+            setInvestigateCursorActive(false);
+            startInvestigation();
+          }}
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 text-[#202124] drop-shadow-[0_2px_3px_rgba(0,0,0,0.28)]"
+        >
+          <MousePointer2 className="h-6 w-6 fill-white" strokeWidth={1.8} />
+          <motion.span
+            className="absolute -left-1 -top-1 h-8 w-8 rounded-full border border-[#6D918D]"
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: [0, 0.8, 0], scale: [0.5, 1, 1.2] }}
+            transition={{ delay: 0.95, duration: 0.38, times: [0, 0.5, 1] }}
           />
         </motion.div>
       ) : null}
@@ -347,3 +396,5 @@ export default function QuestionScene() {
     </main>
   );
 }
+
+export default IntroductionScene;
