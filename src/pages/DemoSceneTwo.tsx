@@ -9,6 +9,8 @@ const scopeRows = [
   ["Seller account", "Account A"],
   ["Marketplace", "Amazon US"],
   ["Entity", "Example Holdings Inc."],
+  ["ASIN", "B0F7M4Q2L8"],
+  ["Provider case", "1842"],
   ["Period", "January 1–March 31"],
   ["Question", "Validate reported reimbursement position"],
   ["Mode", "Read-only"],

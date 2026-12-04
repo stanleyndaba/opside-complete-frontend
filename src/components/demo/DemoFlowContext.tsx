@@ -31,6 +31,8 @@ export type DemoFlowState = {
     reportedAmount: number;
     marketplace: string;
     entity: string;
+    asin: string;
+    providerCaseId: string;
     period: string;
     requiredRecords: number;
     availableRecords: number;
@@ -76,6 +78,8 @@ const initialState: DemoFlowState = {
     reportedAmount: 42800,
     marketplace: "Amazon US",
     entity: "Example Holdings Inc.",
+    asin: "B0F7M4Q2L8",
+    providerCaseId: "1842",
     period: "January 1–March 31",
     requiredRecords: 6,
     availableRecords: 5,
@@ -88,7 +92,7 @@ const initialState: DemoFlowState = {
       "Payout records",
       "Accounting ledger",
     ],
-    reconciliationNote: "$6,300 is the remaining unresolved position, not an additional category; it is a residual across the classifications above.",
+    reconciliationNote: "$6,300 is the open position within the $42,800 baseline: $4,200 payment not verified plus $2,100 incomplete evidence. It is not an additional category.",
   },
   evidence: { connected: false, selectedItem: "FBA inventory reimbursement — Q1", chainComplete: false },
   classifications: {

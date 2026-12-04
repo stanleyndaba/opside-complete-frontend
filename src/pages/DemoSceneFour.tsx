@@ -11,16 +11,17 @@ type PositionState = {
   amount: string;
   label: string;
   note: string;
+  evidence: string;
   tone: PositionTone;
 };
 
 const positionStates: PositionState[] = [
-  { amount: "$31,400", label: "Paid and reconciled", note: "Payment and ledger treatment agree", tone: "cobalt" },
-  { amount: "$4,200", label: "Approved, payment not verified", note: "Action required before recognition", tone: "orange" },
-  { amount: "$3,600", label: "Reversed or offset", note: "Later movement reduces the supported position", tone: "warning" },
-  { amount: "$2,100", label: "Incomplete evidence", note: "The record set cannot support a conclusion", tone: "neutral" },
-  { amount: "$1,500", label: "No action justified", note: "Under examination with no supported action", tone: "indigo" },
-  { amount: "$6,300", label: "Remaining unresolved", note: "Requires further examination", tone: "warning" },
+  { amount: "$31,400", label: "Paid and reconciled", note: "Payment and ledger treatment agree", evidence: "Payout + settlement + ledger", tone: "cobalt" },
+  { amount: "$4,200", label: "Approved, payment not verified", note: "Action required before recognition", evidence: "Approval record + payout gap", tone: "orange" },
+  { amount: "$3,600", label: "Reversed or offset", note: "Later movement reduces the supported position", evidence: "Settlement + reversal check", tone: "warning" },
+  { amount: "$2,100", label: "Incomplete evidence", note: "The record set cannot support a conclusion", evidence: "Missing payout detail", tone: "neutral" },
+  { amount: "$1,500", label: "No action justified", note: "Under examination with no supported action", evidence: "Evidence review", tone: "indigo" },
+  { amount: "$6,300", label: "Open position requiring further evidence", note: "$4,200 payment not verified + $2,100 incomplete evidence", evidence: "Included within the $42,800 baseline", tone: "warning" },
 ];
 
 const toneStyles: Record<PositionTone, { border: string; background: string; dot: string; amount: string; label: string }> = {
@@ -108,6 +109,7 @@ function StateCard({ state, index, visibleCount, reducedMotion }: { state: Posit
                 <span style={{ color: styles.amount }} className="text-[17px] font-semibold tracking-tight">{state.amount}</span>
               </div>
               <p style={{ color: styles.label }} className="mt-1 text-[11px] leading-4">{state.note}</p>
+              <p className="mt-2 text-[10px] font-medium tracking-tight text-[#77797A]">Evidence basis: {state.evidence}</p>
             </div>
           </div>
         </motion.article>
@@ -187,7 +189,7 @@ function ClassificationControl({ committed }: { committed: boolean }) {
     ["Evidence basis", "Connected evidence chain"],
     ["Reported baseline", "$42,800"],
     ["Action boundary", "Not yet approved"],
-    ["Residual treatment", "Non-additive unresolved position"],
+    ["Open-position treatment", "$4,200 + $2,100 = $6,300 within baseline"],
   ];
 
   return (
@@ -278,8 +280,8 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
               </div>
               {visibleCount < 5 ? <button type="button" data-demo-target="classification-state-next" onClick={() => setVisibleCount((count) => Math.min(count + 1, 5))} className="mt-4 inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Classify next state</button> : null}
               <div className="mt-3 rounded-[8px] border border-[#E5CACA] bg-[#FFF9F9] px-4 py-3">
-                <div className="flex items-center justify-between gap-3"><span className="text-[12px] font-semibold tracking-tight text-[#874A4A]">Residual unresolved position</span><span className="text-[17px] font-semibold tracking-tight text-[#944A4A]">$6,300</span></div>
-                <p className="mt-1 text-[10px] leading-4 text-[#905F5F]">Non-additive residual across the classifications above.</p>
+                <div className="flex items-center justify-between gap-3"><span className="text-[12px] font-semibold tracking-tight text-[#874A4A]">Open position requiring further evidence</span><span className="text-[17px] font-semibold tracking-tight text-[#944A4A]">$6,300</span></div>
+                <p className="mt-1 text-[10px] leading-4 text-[#905F5F]">$4,200 payment not verified + $2,100 incomplete evidence. Included within the $42,800 baseline; do not add it again.</p>
               </div>
             </section>
             <ClassificationControl committed={committed} />

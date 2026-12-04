@@ -163,7 +163,7 @@ export function IntroductionScene({ onInvestigate }: IntroductionSceneProps = {}
         </span>
         <div className="min-w-0 flex-1 text-left">
           <h1 className="text-[15px] font-medium leading-5 tracking-tight text-[#26343A] sm:text-[16px]">
-            Q1 close exception: Amazon EU reimbursement for ASIN B0F7M4Q2L8 cannot be matched to payout
+            Q1 close exception: Example Holdings Inc. Amazon US reimbursement for ASIN B0F7M4Q2L8 cannot be matched to payout
           </h1>
           <p className="mt-1 text-[12px] text-[#778487]">Finance sign-off requested · 12 days open · 6 follow-ups · 3 owners</p>
         </div>
@@ -200,8 +200,8 @@ export function IntroductionScene({ onInvestigate }: IntroductionSceneProps = {}
         className="overflow-hidden"
       >
         <div className="border-t border-[#E2E7E6] px-4 pb-4 pt-4 text-left sm:px-5 sm:pb-5">
-          <p className="mb-5 text-[12px] font-medium text-[#566568]">
-            ASIN B0F7M4Q2L8 · 38 units · provider case 1842
+            <p className="mb-5 text-[12px] font-medium text-[#566568]">
+            Example Holdings Inc. · Amazon US · ASIN B0F7M4Q2L8 · 38 units · provider case 1842
           </p>
           <div className="space-y-4 border-b border-[#E2E7E6] pb-5">
             <motion.div

@@ -18,7 +18,7 @@ const positionStatements: PositionStatement[] = [
   { amount: "$4,200", text: "was approved, but payment is not yet verified.", tone: "orange" },
   { amount: "$2,100", text: "remains incomplete because required evidence is missing.", tone: "neutral" },
   { amount: "$1,500", text: "does not currently support further action.", tone: "warning" },
-  { text: "The remaining unresolved position is $6,300.", tone: "warning" },
+  { text: "The open position is $6,300: $4,200 payment not verified plus $2,100 incomplete evidence, included within the $42,800 baseline.", tone: "warning" },
 ];
 
 const statementStyles = {
@@ -234,7 +234,7 @@ function DecisionReadySummary() {
       <div className="divide-y divide-[#EEEEEE]">
         {rows.map(([label, amount]) => <div key={label} className="flex items-center justify-between gap-4 py-2.5"><span className="text-[11px] text-[#666869]">{label}</span><span className="text-[12px] font-semibold tracking-tight text-[#315F89]">{amount}</span></div>)}
       </div>
-      <div className="mt-3 rounded-[6px] border border-[#E5CACA] bg-[#FFF9F9] px-3 py-3"><div className="flex items-center justify-between gap-3"><span className="text-[11px] font-semibold text-[#874A4A]">Residual unresolved position</span><span className="text-[14px] font-semibold tracking-tight text-[#944A4A]">$6,300</span></div><p className="mt-1 text-[10px] leading-4 text-[#905F5F]">The residual is non-additive and represents the remaining unresolved position across the classifications above.</p></div>
+      <div className="mt-3 rounded-[6px] border border-[#E5CACA] bg-[#FFF9F9] px-3 py-3"><div className="flex items-center justify-between gap-3"><span className="text-[11px] font-semibold text-[#874A4A]">Open position within baseline</span><span className="text-[14px] font-semibold tracking-tight text-[#944A4A]">$6,300</span></div><p className="mt-1 text-[10px] leading-4 text-[#905F5F]">$4,200 payment not verified + $2,100 incomplete evidence = $6,300. This is included within the $42,800 baseline, not added to it.</p></div>
     </section>
   );
 }
