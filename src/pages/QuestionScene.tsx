@@ -44,6 +44,8 @@ export default function QuestionScene() {
   });
 
   useEffect(() => {
+    if (stage !== 'intro') return;
+
     let index = 0;
     let transitionTimer: number | undefined;
     const typingTimer = window.setInterval(() => {
@@ -60,7 +62,17 @@ export default function QuestionScene() {
       window.clearInterval(typingTimer);
       if (transitionTimer) window.clearTimeout(transitionTimer);
     };
-  }, []);
+  }, [stage]);
+
+  useEffect(() => {
+    if (stage !== 'notification') return;
+
+    const timer = window.setTimeout(() => {
+      setExpanded(true);
+    }, 1350);
+
+    return () => window.clearTimeout(timer);
+  }, [stage]);
 
   useEffect(() => {
     if (stage !== 'notification' || !expanded) return;
@@ -68,7 +80,7 @@ export default function QuestionScene() {
     const timer = window.setTimeout(() => {
       setStage('sources');
       setExpanded(false);
-    }, 1400);
+    }, 2400);
 
     return () => window.clearTimeout(timer);
   }, [expanded, stage]);
@@ -161,37 +173,55 @@ export default function QuestionScene() {
         className="overflow-hidden"
       >
         <div className="border-t border-[#E2E7E6] px-4 pb-4 pt-4 text-left sm:px-5 sm:pb-5">
-          <p className="mb-4 text-[12px] font-medium text-[#566568]">
+          <p className="mb-5 text-[12px] font-medium text-[#566568]">
             Amazon EU · ASIN B0F7M4Q2L8
           </p>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-3 border-b border-[#E2E7E6] pb-4 sm:grid-cols-4">
-            <div>
-              <p className="text-[10px] text-[#929D9E]">Provider reports</p>
-              <p className="mt-1 text-[14px] font-medium text-[#27353A]">$42,800 recovered</p>
-            </div>
-            <div>
-              <p className="text-[10px] text-[#929D9E]">Current state</p>
-              <p className="mt-1 text-[14px] font-medium text-[#687779]">Unverified</p>
-            </div>
-            <div>
-              <p className="text-[10px] text-[#929D9E]">Owner</p>
-              <p className="mt-1 text-[14px] font-medium text-[#687779]">Not established</p>
-            </div>
-            <div>
-              <p className="text-[10px] text-[#929D9E]">Closure</p>
-              <p className="mt-1 text-[14px] font-medium text-[#687779]">Not established</p>
-            </div>
+          <div className="space-y-4 border-b border-[#E2E7E6] pb-5">
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: expanded ? 1 : 0, y: expanded ? 0 : 8 }}
+              transition={{ duration: 0.4, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              className="flex items-center gap-3"
+            >
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2F80ED] text-white">
+                <Check className="h-3 w-3" strokeWidth={2.5} />
+              </span>
+              <div>
+                <p className="text-[10px] text-[#929D9E]">Provider reports</p>
+                <p className="mt-1 text-[14px] font-medium text-[#27353A]">$42,800 recovered</p>
+              </div>
+            </motion.div>
+            {[
+              ['Current state', 'Unverified'],
+              ['Owner', 'Not established'],
+              ['Closure', 'Not established'],
+            ].map(([label, value], index) => (
+              <motion.div
+                key={label}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: expanded ? 1 : 0, y: expanded ? 0 : 8 }}
+                transition={{ duration: 0.4, delay: 0.58 + index * 0.28, ease: [0.22, 1, 0.36, 1] }}
+                className="pl-8"
+              >
+                <p className="text-[10px] text-[#929D9E]">{label}</p>
+                <p className="mt-1 text-[14px] font-medium text-[#27353A]">{value}</p>
+              </motion.div>
+            ))}
           </div>
           <div className="mt-5 flex justify-end">
-            <button
+            <motion.button
               type="button"
               onClick={startInvestigation}
               aria-pressed={investigationRequested}
+              tabIndex={expanded ? 0 : -1}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: expanded ? 1 : 0, y: expanded ? 0 : 8 }}
+              transition={{ duration: 0.4, delay: 1.55, ease: [0.22, 1, 0.36, 1] }}
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[5px] border border-[#182026] bg-[#182026] px-3.5 py-2 text-[12px] font-medium text-white shadow-[0_5px_12px_rgba(24,32,38,0.18)] transition-colors hover:border-black hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FA5A0] focus-visible:ring-offset-2"
             >
               {investigationRequested ? 'Investigation ready' : 'Investigate'}
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
-            </button>
+            </motion.button>
           </div>
           {investigationRequested ? (
             <p className="mt-2 text-right text-[10px] text-[#6D918D]" role="status">
@@ -242,9 +272,9 @@ export default function QuestionScene() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-[8px] border border-[#D8E2F2] bg-white px-5 py-6 text-left shadow-[0_18px_48px_rgba(43,56,58,0.09)] sm:px-7 sm:py-7"
+      className="px-2 py-6 text-left sm:px-5 sm:py-8"
     >
-      <h2 className="text-[17px] font-medium tracking-tight text-[#263F63]">Source records received</h2>
+      <h2 className="text-[17px] font-medium tracking-tight text-[#182026]">Source records received</h2>
       <div className="mt-7 ml-3 border-l border-[#B8C1C5] pl-9">
         {sources.slice(0, visibleSourceCount).map(({ name }) => (
           <motion.div
@@ -257,7 +287,7 @@ export default function QuestionScene() {
             <span className="absolute -left-[46px] flex h-5 w-5 items-center justify-center rounded-full bg-[#2F80ED] text-white shadow-[0_3px_8px_rgba(47,128,237,0.24)]">
               <Check className="h-3 w-3" strokeWidth={2.5} />
             </span>
-            <span className="text-[13px] text-[#4B6380]">{name}</span>
+            <span className="text-[13px] text-[#182026]">{name}</span>
           </motion.div>
         ))}
       </div>
@@ -295,7 +325,7 @@ export default function QuestionScene() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="px-1 text-left font-lora text-[22px] leading-8 tracking-[-0.02em] text-[#354449] sm:text-[25px]"
+      className="px-1 text-left text-[22px] leading-8 tracking-[-0.02em] text-[#354449] sm:text-[25px]"
       aria-label={introText}
     >
       {typedIntro}
@@ -304,7 +334,7 @@ export default function QuestionScene() {
   );
 
   return (
-    <main className="flex min-h-screen items-center justify-center overflow-hidden bg-[#FBFAF7] px-5 py-10 text-[#182026] sm:px-8">
+    <main className="flex min-h-screen items-center justify-center overflow-hidden bg-[#FBFAF7] px-5 py-10 font-google-sans text-[#182026] sm:px-8">
       <div className="relative w-full max-w-[700px]">
         <AnimatePresence mode="wait">
           {stage === 'intro' ? intro : stage === 'sources' ? receivedTimeline : visible ? notification : dismissed}
