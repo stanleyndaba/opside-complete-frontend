@@ -24,14 +24,17 @@ const sources = [
   { name: 'Accounting ledger', icon: BookOpen },
 ];
 
-type SceneStage = 'notification' | 'sources' | 'resurfaced';
+const introText = 'Financial question requiring an established position';
+
+type SceneStage = 'intro' | 'notification' | 'sources' | 'resurfaced';
 
 export default function QuestionScene() {
   const [expanded, setExpanded] = useState(false);
   const [investigationRequested, setInvestigationRequested] = useState(false);
   const [visible, setVisible] = useState(true);
-  const [stage, setStage] = useState<SceneStage>('notification');
+  const [stage, setStage] = useState<SceneStage>('intro');
   const [visibleSourceCount, setVisibleSourceCount] = useState(0);
+  const [typedIntro, setTypedIntro] = useState('');
 
   usePageMeta({
     title: 'The Unresolved Financial Question | Margin',
@@ -41,11 +44,22 @@ export default function QuestionScene() {
   });
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setExpanded(true);
-    }, 1350);
+    let index = 0;
+    let transitionTimer: number | undefined;
+    const typingTimer = window.setInterval(() => {
+      index += 1;
+      setTypedIntro(introText.slice(0, index));
 
-    return () => window.clearTimeout(timer);
+      if (index === introText.length) {
+        window.clearInterval(typingTimer);
+        transitionTimer = window.setTimeout(() => setStage('notification'), 420);
+      }
+    }, 42);
+
+    return () => {
+      window.clearInterval(typingTimer);
+      if (transitionTimer) window.clearTimeout(transitionTimer);
+    };
   }, []);
 
   useEffect(() => {
@@ -77,7 +91,7 @@ export default function QuestionScene() {
           setStage('resurfaced');
         }, 700);
       }
-    }, 420);
+    }, 700);
 
     return () => {
       window.clearInterval(sourceTimer);
@@ -110,9 +124,9 @@ export default function QuestionScene() {
         </span>
         <div className="min-w-0 flex-1 text-left">
           <h1 className="text-[15px] font-medium leading-5 tracking-tight text-[#26343A] sm:text-[16px]">
-            Financial question requiring an established position
+            Amazon EU · ASIN B0F7M4Q2L8 — 38 units marked reimbursed, payout not found
           </h1>
-          <p className="mt-1 text-[12px] text-[#778487]">FBA inventory reimbursement — Q1</p>
+          <p className="mt-1 text-[12px] text-[#778487]">FBA inventory reimbursement · Q1 exception</p>
         </div>
         <div className="flex shrink-0 items-center gap-1 text-[#778487]">
           <button
@@ -147,11 +161,8 @@ export default function QuestionScene() {
         className="overflow-hidden"
       >
         <div className="border-t border-[#E2E7E6] px-4 pb-4 pt-4 text-left sm:px-5 sm:pb-5">
-          <p className="mb-2 text-[11px] leading-4 text-[#929D9E]">
-            The reported recovery still needs to be established against the underlying records.
-          </p>
           <p className="mb-4 text-[12px] font-medium text-[#566568]">
-            FBA inventory reimbursement — Q1
+            Amazon EU · ASIN B0F7M4Q2L8
           </p>
           <div className="grid grid-cols-2 gap-x-6 gap-y-3 border-b border-[#E2E7E6] pb-4 sm:grid-cols-4">
             <div>
@@ -171,15 +182,12 @@ export default function QuestionScene() {
               <p className="mt-1 text-[14px] font-medium text-[#687779]">Not established</p>
             </div>
           </div>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="max-w-[300px] text-[11px] leading-4 text-[#929D9E]">
-              Establish what the records support before deciding what work is justified.
-            </p>
+          <div className="mt-5 flex justify-end">
             <button
               type="button"
               onClick={startInvestigation}
               aria-pressed={investigationRequested}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[5px] border border-[#6D918D] bg-[#6D918D] px-3.5 py-2 text-[12px] font-medium text-white shadow-[0_5px_12px_rgba(68,104,100,0.14)] transition-colors hover:border-[#587C78] hover:bg-[#587C78] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FA5A0] focus-visible:ring-offset-2"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[5px] border border-[#182026] bg-[#182026] px-3.5 py-2 text-[12px] font-medium text-white shadow-[0_5px_12px_rgba(24,32,38,0.18)] transition-colors hover:border-black hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FA5A0] focus-visible:ring-offset-2"
             >
               {investigationRequested ? 'Investigation ready' : 'Investigate'}
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
@@ -237,16 +245,16 @@ export default function QuestionScene() {
       className="rounded-[8px] border border-[#D8E2F2] bg-white px-5 py-6 text-left shadow-[0_18px_48px_rgba(43,56,58,0.09)] sm:px-7 sm:py-7"
     >
       <h2 className="text-[17px] font-medium tracking-tight text-[#263F63]">Source records received</h2>
-      <div className="mt-6 ml-3 border-l-2 border-[#CFE0FF] pl-7">
+      <div className="mt-7 ml-3 border-l border-[#B8C1C5] pl-9">
         {sources.slice(0, visibleSourceCount).map(({ name }) => (
           <motion.div
             key={name}
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex min-h-[42px] items-center pb-3 last:pb-0"
+            transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+            className="relative flex min-h-[54px] items-center pb-4 last:pb-0"
           >
-            <span className="absolute -left-[39px] flex h-5 w-5 items-center justify-center rounded-full bg-[#2F80ED] text-white shadow-[0_3px_8px_rgba(47,128,237,0.24)]">
+            <span className="absolute -left-[46px] flex h-5 w-5 items-center justify-center rounded-full bg-[#2F80ED] text-white shadow-[0_3px_8px_rgba(47,128,237,0.24)]">
               <Check className="h-3 w-3" strokeWidth={2.5} />
             </span>
             <span className="text-[13px] text-[#4B6380]">{name}</span>
@@ -280,11 +288,26 @@ export default function QuestionScene() {
     </motion.section>
   );
 
+  const intro = (
+    <motion.div
+      key="intro"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className="px-1 text-left font-lora text-[22px] leading-8 tracking-[-0.02em] text-[#354449] sm:text-[25px]"
+      aria-label={introText}
+    >
+      {typedIntro}
+      <span aria-hidden="true" className="ml-1 inline-block h-6 w-px translate-y-1 bg-[#6D918D] sm:h-7" />
+    </motion.div>
+  );
+
   return (
     <main className="flex min-h-screen items-center justify-center overflow-hidden bg-[#FBFAF7] px-5 py-10 text-[#182026] sm:px-8">
-      <div className="relative w-full max-w-[620px]">
+      <div className="relative w-full max-w-[700px]">
         <AnimatePresence mode="wait">
-          {stage === 'sources' ? receivedTimeline : visible ? notification : dismissed}
+          {stage === 'intro' ? intro : stage === 'sources' ? receivedTimeline : visible ? notification : dismissed}
         </AnimatePresence>
       </div>
     </main>
