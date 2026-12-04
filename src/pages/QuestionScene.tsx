@@ -25,6 +25,7 @@ const sources = [
 ];
 
 const introText = 'Q1 close exception: finance sign-off blocked';
+const sourceTitleText = 'Source records received';
 
 type SceneStage = 'intro' | 'notification' | 'sources' | 'resurfaced';
 
@@ -40,6 +41,7 @@ export function IntroductionScene({ onInvestigate }: IntroductionSceneProps = {}
   const [stage, setStage] = useState<SceneStage>('intro');
   const [visibleSourceCount, setVisibleSourceCount] = useState(0);
   const [typedIntro, setTypedIntro] = useState('');
+  const [typedSourceTitle, setTypedSourceTitle] = useState('');
   const notificationRef = useRef<HTMLElement | null>(null);
   const investigateButtonRef = useRef<HTMLButtonElement | null>(null);
   const [investigateCursorTarget, setInvestigateCursorTarget] = useState({ left: 0, top: 0 });
@@ -97,24 +99,37 @@ export function IntroductionScene({ onInvestigate }: IntroductionSceneProps = {}
     if (stage !== 'sources') return;
 
     setVisibleSourceCount(0);
+    setTypedSourceTitle('');
     let count = 0;
+    let titleIndex = 0;
+    let titleTimer: number | undefined;
+    let sourceTimer: number | undefined;
     let resurfacingTimer: number | undefined;
 
-    const sourceTimer = window.setInterval(() => {
-      count += 1;
-      setVisibleSourceCount(count);
+    titleTimer = window.setInterval(() => {
+      titleIndex += 1;
+      setTypedSourceTitle(sourceTitleText.slice(0, titleIndex));
 
-      if (count === sources.length) {
-        window.clearInterval(sourceTimer);
-        resurfacingTimer = window.setTimeout(() => {
-          setExpanded(true);
-          setStage('resurfaced');
+      if (titleIndex === sourceTitleText.length) {
+        window.clearInterval(titleTimer);
+        sourceTimer = window.setInterval(() => {
+          count += 1;
+          setVisibleSourceCount(count);
+
+          if (count === sources.length) {
+            window.clearInterval(sourceTimer);
+            resurfacingTimer = window.setTimeout(() => {
+              setExpanded(true);
+              setStage('resurfaced');
+            }, 700);
+          }
         }, 700);
       }
-    }, 700);
+    }, 48);
 
     return () => {
-      window.clearInterval(sourceTimer);
+      if (titleTimer) window.clearInterval(titleTimer);
+      if (sourceTimer) window.clearInterval(sourceTimer);
       if (resurfacingTimer) window.clearTimeout(resurfacingTimer);
     };
   }, [stage]);
@@ -327,8 +342,11 @@ export function IntroductionScene({ onInvestigate }: IntroductionSceneProps = {}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       className="px-2 py-6 text-left sm:px-5 sm:py-8"
     >
-      <h2 className="text-[17px] font-medium tracking-tight text-[#182026]">Source records received</h2>
-      <div className="mt-7 ml-3 border-l border-[#B8C1C5] pl-9">
+      <h2 className="text-[17px] font-medium tracking-tight text-[#182026]" aria-label={sourceTitleText}>
+        {typedSourceTitle}
+        {typedSourceTitle.length < sourceTitleText.length ? <span aria-hidden="true" className="ml-1 inline-block h-5 w-px translate-y-1 bg-[#6D918D]" /> : null}
+      </h2>
+      <div className="mt-7 ml-3 pl-9">
         {sources.slice(0, visibleSourceCount).map(({ name }) => (
           <motion.div
             key={name}
@@ -337,8 +355,8 @@ export function IntroductionScene({ onInvestigate }: IntroductionSceneProps = {}
             transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
             className="relative flex min-h-[54px] items-center pb-4 last:pb-0"
           >
-            <span className="absolute -left-[46px] flex h-5 w-5 items-center justify-center rounded-full bg-[#2F80ED] text-white shadow-[0_3px_8px_rgba(47,128,237,0.24)]">
-              <Check className="h-3 w-3" strokeWidth={2.5} />
+            <span className="absolute -left-[39px] flex h-4 w-4 items-center justify-center rounded-full bg-[#2F855A] text-white shadow-[0_3px_8px_rgba(47,133,90,0.24)]">
+              <Check className="h-2.5 w-2.5" strokeWidth={2.4} />
             </span>
             <span className="text-[13px] text-[#182026]">{name}</span>
           </motion.div>
