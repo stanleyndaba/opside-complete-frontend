@@ -1,0 +1,36 @@
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { MousePointer2 } from "lucide-react";
+
+export function GmailHandoffTransition({ onComplete, playing }: { onComplete: () => void; playing: boolean }) {
+  const reduceMotion = useReducedMotion();
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (playing) setElapsed((value) => value + 100);
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [playing]);
+
+  useEffect(() => {
+    if (elapsed >= (reduceMotion ? 900 : 2350)) onComplete();
+  }, [elapsed, onComplete, reduceMotion]);
+
+  const phase = reduceMotion || elapsed >= 1500 ? "selected" : elapsed >= 450 ? "moving" : "idle";
+  const platforms = [
+    { name: "Gmail", src: "/gmailicon.png", tone: "bg-[#FFF6F4]" },
+    { name: "Amazon", src: "/amazon-logo-transparent-circle.png", tone: "bg-[#FFF9EE]" },
+    { name: "Slack", src: "/slack-icon-2019.png", tone: "bg-[#F3F0FF]" },
+    { name: "QuickBooks", src: "/quickbooks.png", tone: "bg-[#F0FAF4]" },
+  ];
+
+  return (
+    <main className="flex min-h-[520px] items-center justify-center bg-white px-5 py-12 font-google-sans sm:px-10">
+      <div className="relative flex w-full max-w-[560px] items-center justify-center gap-4 sm:gap-8" aria-label="Select Gmail evidence handoff">
+        {platforms.map((platform) => <motion.span key={platform.name} animate={phase === "selected" && platform.name === "Gmail" ? { y: -7, scale: 1.14, boxShadow: "0 14px 28px rgba(196,66,47,0.2)" } : { y: 0, scale: 1, boxShadow: "0 5px 14px rgba(24,32,38,0.06)" }} transition={{ duration: reduceMotion ? 0 : 0.38 }} className={`flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-[16px] p-3 sm:h-[86px] sm:w-[86px] sm:rounded-[19px] sm:p-4 ${platform.tone}`}><img src={platform.src} alt={`${platform.name} app`} className="h-full w-full object-contain" /></motion.span>)}
+        <motion.span aria-hidden="true" animate={phase === "idle" ? { left: "8%", top: "125%" } : phase === "moving" ? { left: "8%", top: "108%" } : { left: "8%", top: "45%" }} transition={{ duration: reduceMotion ? 0 : 1.05, ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute z-20 text-[#182026] drop-shadow-[0_5px_6px_rgba(24,32,38,0.2)]"><MousePointer2 className="h-8 w-8 fill-white stroke-[1.8] sm:h-10 sm:w-10" /></motion.span>
+      </div>
+    </main>
+  );
+}
