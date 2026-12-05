@@ -78,7 +78,7 @@ const initialState: DemoFlowState = {
     reportedAmount: 42800,
     marketplace: "Amazon US",
     entity: "Example Holdings Inc.",
-    asin: "B0F7M4Q2L8",
+    asin: "B0MARGIN42",
     providerCaseId: "1842",
     period: "January 1–March 31",
     requiredRecords: 6,
