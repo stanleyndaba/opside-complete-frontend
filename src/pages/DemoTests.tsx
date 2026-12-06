@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Activity,
   Bell,
@@ -365,11 +365,31 @@ const demoStatements: Record<number, string> = {
 };
 
 function DemoStatementScreen({ statement, opening = false, closing = false, autoAdvance, onContinue }: { statement: string; opening?: boolean; closing?: boolean; autoAdvance: boolean; onContinue: () => void }) {
+  const reduceMotion = useReducedMotion();
+  const [typedStatement, setTypedStatement] = useState(reduceMotion ? statement : "");
+
   useEffect(() => {
-    if (!autoAdvance) return;
-    const timer = window.setTimeout(onContinue, 2200);
+    if (reduceMotion) {
+      setTypedStatement(statement);
+      return;
+    }
+
+    let index = 0;
+    setTypedStatement("");
+    const typingTimer = window.setInterval(() => {
+      index += 1;
+      setTypedStatement(statement.slice(0, index));
+      if (index >= statement.length) window.clearInterval(typingTimer);
+    }, 34);
+
+    return () => window.clearInterval(typingTimer);
+  }, [reduceMotion, statement]);
+
+  useEffect(() => {
+    if (!autoAdvance || typedStatement.length < statement.length) return;
+    const timer = window.setTimeout(onContinue, 900);
     return () => window.clearTimeout(timer);
-  }, [autoAdvance, onContinue]);
+  }, [autoAdvance, onContinue, statement.length, typedStatement.length]);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-white px-6 py-10 font-google-sans text-[#182026] sm:px-10">
@@ -381,14 +401,11 @@ function DemoStatementScreen({ statement, opening = false, closing = false, auto
         className="w-full max-w-[820px] text-left"
         aria-label={closing ? "Demo closing statement" : opening ? "Demo opening statement" : "Demo scene statement"}
       >
-        <div className="h-px w-12 bg-[#B9C8C9]" aria-hidden="true" />
-        <p className="mt-5 text-[10px] font-medium uppercase tracking-[0.16em] text-[#8A989A]">
-          {closing ? "Margin · position established" : opening ? "Margin · financial position review" : "Margin · next movement"}
-        </p>
-        <h1 className="mt-5 max-w-[760px] text-[30px] font-normal leading-[1.08] tracking-[-0.045em] text-[#182026] sm:text-[48px] md:text-[58px]">
-          {statement}
+        <h1 className="max-w-[760px] text-[30px] font-normal leading-[1.08] tracking-[-0.045em] text-[#182026] sm:text-[48px] md:text-[58px]">
+          {typedStatement}
+          {typedStatement.length < statement.length ? <span aria-hidden="true" className="ml-1 inline-block h-[1.05em] w-px translate-y-[0.12em] bg-[#182026]" /> : null}
         </h1>
-        {!autoAdvance && !closing ? (
+        {!autoAdvance && !closing && typedStatement.length >= statement.length ? (
           <button type="button" onClick={onContinue} className="mt-9 inline-flex items-center rounded-[7px] bg-[#182026] px-4 py-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#303A42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#182026]/30 focus-visible:ring-offset-2">
             Continue to scene
           </button>
