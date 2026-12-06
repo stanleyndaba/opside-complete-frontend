@@ -7,7 +7,6 @@ import {
   CheckSquare,
   ChevronDown,
   CircleHelp,
-  ClipboardCheck,
   ClipboardList,
   FileCheck2,
   FileOutput,
@@ -274,7 +273,7 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
               <p className="mt-1 truncate text-[10px] text-[#969797] [@media(max-width:639px)]:hidden">Financial position workspace</p>
             </div>
             <button type="button" onClick={selectStartReview} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#25292a] text-white transition hover:bg-[#3b4142]" aria-label="Start financial review">
-              <ClipboardCheck className="h-4 w-4" />
+              <img src="/logoimagetwo.png" alt="" className="h-4 w-auto object-contain" />
             </button>
           </div>
 
