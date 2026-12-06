@@ -91,9 +91,9 @@ export function PersonalRecoverySupportVisual({ progressive = false, onComplete 
   const visibleBranches = progressive ? Math.max(0, progress - 2) : responseBranches.length;
 
   return (
-    <div className="relative h-full overflow-hidden rounded-[12px] border border-[#E7E7E7] bg-white">
+    <div className="relative h-full overflow-hidden bg-white">
       <div className="relative z-10 h-full min-h-[390px] bg-white px-4 py-5 sm:min-h-[470px] sm:px-8 sm:py-8">
-        <div className="mx-auto mt-5 w-full max-w-[860px] border-l-2 border-[#DCE5EA] pl-4 sm:mt-6 sm:pl-5">
+        <div className="mx-auto mt-5 w-full max-w-[860px] sm:mt-6">
           {showResponse ? <motion.div initial={progressive ? { opacity: 0, y: 5 } : false} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 text-[11px] font-medium text-[#667780]"><span className="financial-position-indicator is-settled h-2.5 w-2.5 shrink-0" />Financial position established</motion.div> : null}
           {showResponse ? <div className="mt-1 flex items-center gap-1 text-[10px] text-[#8A99A4]">Finished in 6 steps • 21s <ChevronDown className="h-3 w-3" strokeWidth={1.8} /></div> : null}
 
