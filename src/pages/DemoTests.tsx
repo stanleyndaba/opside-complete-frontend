@@ -7,6 +7,7 @@ import {
   CheckSquare,
   ChevronDown,
   CircleHelp,
+  ClipboardCheck,
   ClipboardList,
   FileCheck2,
   FileOutput,
