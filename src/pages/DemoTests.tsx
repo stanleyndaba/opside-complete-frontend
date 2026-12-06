@@ -273,7 +273,7 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
               <p className="truncate text-[13px] font-semibold tracking-[-0.03em] text-[#18191a]">Margin</p>
               <p className="mt-1 truncate text-[10px] text-[#969797] [@media(max-width:639px)]:hidden">Financial position workspace</p>
             </div>
-            <button type="button" onClick={selectStartReview} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[#dedede] bg-white text-[#25292a] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-[#f4f4f4]" aria-label="Start financial review">
+            <button type="button" onClick={selectStartReview} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-white text-[#25292a] transition hover:bg-[#f4f4f4]" aria-label="Start financial review">
               <img src="/logoimagetwo.png" alt="" className="h-4 w-auto object-contain" />
             </button>
           </div>

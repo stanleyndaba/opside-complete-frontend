@@ -170,91 +170,93 @@ export function IntroductionScene({ onInvestigate }: IntroductionSceneProps = {}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 18, scale: 0.985 }}
       transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-      className="relative overflow-hidden rounded-[8px] border border-[#CDD8D9] bg-white shadow-[0_18px_48px_rgba(43,56,58,0.12)]"
+      className="relative w-full bg-white px-3 py-3 font-google-sans text-[#182026] sm:px-8 sm:py-5"
     >
-      <div className="flex items-start gap-3 px-4 py-4 sm:px-5 sm:py-5">
-        <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] bg-[#EEF1EF] text-[#687779]">
-          <FileText className="h-4 w-4" strokeWidth={1.6} />
-        </span>
-        <div className="min-w-0 flex-1 text-left">
-          <h1 className="text-[15px] font-medium leading-5 tracking-tight text-[#26343A] sm:text-[16px]">
-            Q1 close exception: Example Holdings Inc. Amazon US reimbursement for ASIN B0MARGIN42 cannot be matched to payout
-          </h1>
-          <p className="mt-1 text-[12px] text-[#778487]">Finance sign-off requested · 12 days open · 6 follow-ups · 3 owners</p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1 text-[#778487]">
-          <button
-            type="button"
-            aria-label={expanded ? 'Collapse notification details' : 'Open notification details'}
-            onClick={toggleDetails}
-            className="rounded-full p-2 transition-colors hover:bg-[#F0F3F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FA5A0]"
-          >
-            <motion.span
-              animate={{ rotate: expanded ? 180 : 0 }}
-              transition={{ duration: 0.25 }}
-              className="block"
+      <header className="px-1 pb-2 text-left text-[#6D7478] sm:px-2 sm:pb-3">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#929D9E]">Close exception · Provider case 1842</p>
+            <h1 className="mt-1 text-[17px] font-normal leading-tight tracking-[-0.025em] text-[#26343A] sm:text-[20px]">Q1 reimbursement cannot be matched to payout</h1>
+            <p className="mt-1 text-[11px] text-[#778487] sm:text-[12px]">Example Holdings Inc. · Amazon US · ASIN B0MARGIN42 · 12 days open · 6 follow-ups · 3 owners</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-1 text-[#778487]">
+            <button
+              type="button"
+              aria-label={expanded ? 'Collapse notification details' : 'Open notification details'}
+              onClick={toggleDetails}
+              className="rounded-full p-2 transition-colors hover:bg-[#F0F3F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FA5A0]"
             >
-              <ChevronDown className="h-5 w-5" strokeWidth={1.7} />
-            </motion.span>
-          </button>
-          <button
-            type="button"
-            aria-label="Dismiss notification"
-            onClick={() => setVisible(false)}
-            className="rounded-full p-2 transition-colors hover:bg-[#F0F3F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FA5A0]"
-          >
-            <X className="h-4 w-4" strokeWidth={1.8} />
-          </button>
+              <motion.span animate={{ rotate: expanded ? 180 : 0 }} transition={{ duration: 0.25 }} className="block">
+                <ChevronDown className="h-5 w-5" strokeWidth={1.7} />
+              </motion.span>
+            </button>
+            <button
+              type="button"
+              aria-label="Dismiss notification"
+              onClick={() => setVisible(false)}
+              className="rounded-full p-2 transition-colors hover:bg-[#F0F3F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FA5A0]"
+            >
+              <X className="h-4 w-4" strokeWidth={1.8} />
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <motion.div
-        initial={false}
-        animate={{ height: expanded ? 'auto' : 0, opacity: expanded ? 1 : 0 }}
-        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-        className="overflow-hidden"
-      >
-        <div className="border-t border-[#E2E7E6] px-4 pb-4 pt-4 text-left sm:px-5 sm:pb-5">
-            <p className="mb-5 text-[12px] font-medium text-[#566568]">
-            Example Holdings Inc. · Amazon US · ASIN B0MARGIN42 · 38 units · provider case 1842
-          </p>
-          <div className="space-y-4 border-b border-[#E2E7E6] pb-5">
+      <section aria-label="Resolution workflow steps" className="mt-2 bg-white px-2 py-4 text-left sm:mt-3 sm:px-5 sm:py-6 lg:px-8 lg:py-7">
+        <div className="relative pl-8 sm:pl-10 lg:pl-12">
+          <AnimatePresence initial={false} mode="sync">
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: expanded ? 1 : 0, y: expanded ? 0 : 8 }}
-              transition={{ duration: 0.4, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="flex items-center gap-3"
+              key="reported-recovery"
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="relative flex items-center gap-2 pb-5 sm:pb-6"
             >
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2F80ED] text-white">
-                <Check className="h-3 w-3" strokeWidth={2.5} />
+              <span className="relative z-10 flex h-[10px] w-[10px] shrink-0 items-center justify-center rounded-full bg-[#4B5358] text-white">
+                <Check className="h-[5px] w-[5px]" strokeWidth={3} />
               </span>
               <div>
-                <p className="text-[10px] text-[#929D9E]">Provider reports</p>
-                <p className="mt-1 text-[14px] font-medium text-[#27353A]">$42,800 recovered</p>
+                <h2 className="text-[14px] font-medium leading-tight tracking-[-0.02em] sm:text-[16px]">Provider-reported recovery</h2>
+                <p className="mt-1 text-[11px] text-[#7E8589] sm:text-[13px]">$42,800 reported recovered</p>
               </div>
             </motion.div>
-            {[
-              ['Amazon case', 'Approved'],
-              ['Settlement', 'Partially matched'],
-              ['Payout', 'Not found'],
-              ['Ledger', 'No clear receipt'],
-              ['Current state', 'Finance sign-off blocked'],
-              ['Owner', 'Controller review requested'],
-              ['Closure', 'Not established'],
-            ].map(([label, value], index) => (
-              <motion.div
-                key={label}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: expanded ? 1 : 0, y: expanded ? 0 : 8 }}
-                transition={{ duration: 0.4, delay: 0.58 + index * 0.28, ease: [0.22, 1, 0.36, 1] }}
-                className="pl-8"
-              >
-                <p className="text-[10px] text-[#929D9E]">{label}</p>
-                <p className="mt-1 text-[14px] font-medium text-[#27353A]">{value}</p>
-              </motion.div>
-            ))}
-          </div>
-          <div className="mt-5 flex justify-end">
+
+            {expanded ? <motion.div key="reconcile" initial={{ opacity: 0, y: -3 }} animate={{ opacity: 1, y: 0 }} className="relative ml-1 border-l border-[#E4E8E9] pb-5 pl-5 sm:ml-2 sm:pb-6 sm:pl-7">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <span className="relative z-10 flex h-[10px] w-[10px] shrink-0 items-center justify-center rounded-full bg-[#4B5358] text-white"><Check className="h-[5px] w-[5px]" strokeWidth={3} /></span>
+                <h2 className="text-[14px] font-medium leading-tight tracking-[-0.02em] sm:text-[16px]">Reconciling source records</h2>
+                <span className="text-[11px] text-[#7E8589] sm:text-[13px]">Amazon case · Settlement · Payout · Ledger</span>
+              </div>
+              <p className="mt-2.5 max-w-[620px] text-[12px] leading-5 text-[#747C80] sm:text-[14px] sm:leading-6">The approved case cannot yet be matched to a payout or clear ledger receipt.</p>
+            </motion.div> : null}
+
+            {expanded ? <motion.div key="testing" initial={{ opacity: 0, y: -3 }} animate={{ opacity: 1, y: 0 }} className="relative ml-7 border-l border-[#E4E8E9] pb-5 pl-6 sm:ml-12 sm:pb-6 sm:pl-10">
+              <div className="flex items-center gap-2">
+                <span className="relative z-10 flex h-[10px] w-[10px] shrink-0 items-center justify-center rounded-full bg-[#4169D7] text-white"><Check className="h-[5px] w-[5px]" strokeWidth={3} /></span>
+                <h2 className="text-[14px] font-medium leading-tight tracking-[-0.02em] sm:text-[16px]">Testing the supported position</h2>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {['Case approved', 'Settlement partial', 'Payout not found'].map((item) => <span key={item} className="inline-flex items-center rounded-[7px] border border-[#E6E9EA] bg-[#F4F6F7] px-2.5 py-1.5 text-[10px] text-[#6D7478] sm:px-3 sm:py-2 sm:text-[12px]">{item}</span>)}
+              </div>
+            </motion.div> : null}
+
+            {expanded ? <motion.div key="open-position" initial={{ opacity: 0, y: -3 }} animate={{ opacity: 1, y: 0 }} className="relative ml-7 border-l border-[#E4E8E9] pb-5 pl-6 text-[#A4AAAC] sm:ml-12 sm:pb-6 sm:pl-10">
+              <div className="flex items-center gap-2">
+                <span className="relative z-10 flex h-[10px] w-[10px] shrink-0 items-center justify-center rounded-full bg-[#4169D7] text-white"><Check className="h-[5px] w-[5px]" strokeWidth={3} /></span>
+                <h2 className="text-[14px] font-medium leading-tight tracking-[-0.02em] sm:text-[16px]">Financial position remains open</h2>
+              </div>
+              <p className="mt-2 text-[11px] leading-4 text-[#747C80] sm:text-[14px] sm:leading-5">Finance sign-off blocked · Controller review requested · Closure not established.</p>
+            </motion.div> : null}
+
+            {expanded ? <motion.div key="approval-boundary" initial={{ opacity: 0, y: -3 }} animate={{ opacity: 1, y: 0 }} className="relative ml-3 flex items-start gap-2 text-[#A4AAAC] sm:ml-7">
+              <span className="relative z-10 mt-0.5 flex h-[10px] w-[10px] shrink-0 items-center justify-center rounded-full border border-[#B9BFC1] bg-[#FBFCFC]" />
+              <div>
+                <h2 className="text-[14px] font-medium leading-tight tracking-[-0.02em] sm:text-[16px]">Approval boundary</h2>
+                <p className="mt-2 text-[11px] leading-4 sm:text-[14px] sm:leading-5">Finance review required before consequential action.</p>
+              </div>
+            </motion.div> : null}
+          </AnimatePresence>
+
+          <div className="mt-6 flex justify-end">
             <motion.button
               type="button"
               onClick={startInvestigation}
@@ -263,70 +265,29 @@ export function IntroductionScene({ onInvestigate }: IntroductionSceneProps = {}
               tabIndex={expanded ? 0 : -1}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: expanded ? 1 : 0, y: expanded ? 0 : 8 }}
-              transition={{ duration: 0.4, delay: 1.55, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.4, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[5px] border border-[#182026] bg-[#182026] px-3.5 py-2 text-[12px] font-medium text-white shadow-[0_5px_12px_rgba(24,32,38,0.18)] transition-colors hover:border-black hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7FA5A0] focus-visible:ring-offset-2"
             >
               {investigationRequested ? 'Investigation ready' : 'Investigate'}
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
             </motion.button>
           </div>
-          {investigationRequested ? (
-            <p className="mt-2 text-right text-[10px] text-[#6D918D]" role="status">
-              The investigation workspace will open from this entry point when the flow is connected.
-            </p>
-          ) : null}
+          {investigationRequested ? <p className="mt-2 text-right text-[10px] text-[#6D918D]" role="status">The investigation workspace will open from this entry point when the flow is connected.</p> : null}
         </div>
-      </motion.div>
+      </section>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: expanded ? 0 : 1 }}
-        transition={{ duration: 0.2 }}
-        className="border-t border-[#EEF1F0] px-4 py-2 text-[11px] text-[#929D9E] sm:px-5"
-      >
-        Open to inspect the records behind the number
-      </motion.div>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: expanded ? 0 : 1 }} transition={{ duration: 0.2 }} className="border-t border-[#EEF1F0] px-4 py-2 text-[11px] text-[#929D9E] sm:px-5">Open to inspect the records behind the number</motion.div>
 
       {stage === 'notification' && !expanded ? (
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute z-10 text-[#202124] drop-shadow-[0_2px_3px_rgba(0,0,0,0.28)]"
-          initial={{ right: 280, top: 190, opacity: 0 }}
-          animate={{
-            right: [280, 280, 70],
-            top: [190, 190, 25],
-            opacity: [0, 1, 1],
-          }}
-          transition={{ duration: 1.05, times: [0, 0.18, 1], ease: 'easeOut' }}
-        >
+        <motion.div aria-hidden="true" className="pointer-events-none absolute z-10 text-[#202124] drop-shadow-[0_2px_3px_rgba(0,0,0,0.28)]" initial={{ right: 280, top: 190, opacity: 0 }} animate={{ right: [280, 280, 70], top: [190, 190, 25], opacity: [0, 1, 1] }} transition={{ duration: 1.05, times: [0, 0.18, 1], ease: 'easeOut' }}>
           <MousePointer2 className="h-6 w-6 fill-white" strokeWidth={1.8} />
-          <motion.span
-            className="absolute -left-1 -top-1 h-8 w-8 rounded-full border border-[#6D918D]"
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: [0, 0, 0.8, 0], scale: [0.5, 0.5, 1, 1.2] }}
-            transition={{ delay: 0.98, duration: 0.38, times: [0, 0.35, 0.65, 1] }}
-          />
+          <motion.span className="absolute -left-1 -top-1 h-8 w-8 rounded-full border border-[#6D918D]" initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: [0, 0, 0.8, 0], scale: [0.5, 0.5, 1, 1.2] }} transition={{ delay: 0.98, duration: 0.38, times: [0, 0.35, 0.65, 1] }} />
         </motion.div>
       ) : null}
       {stage === 'resurfaced' && investigateCursorActive ? (
-        <motion.div
-          aria-hidden="true"
-          initial={{ left: '105%', top: '105%', opacity: 0 }}
-          animate={{ left: investigateCursorTarget.left, top: investigateCursorTarget.top, opacity: 1 }}
-          transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
-          onAnimationComplete={() => {
-            setInvestigateCursorActive(false);
-            startInvestigation();
-          }}
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 text-[#202124] drop-shadow-[0_2px_3px_rgba(0,0,0,0.28)]"
-        >
+        <motion.div aria-hidden="true" initial={{ left: '105%', top: '105%', opacity: 0 }} animate={{ left: investigateCursorTarget.left, top: investigateCursorTarget.top, opacity: 1 }} transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }} onAnimationComplete={() => { setInvestigateCursorActive(false); startInvestigation(); }} className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 text-[#202124] drop-shadow-[0_2px_3px_rgba(24,32,38,0.28)]">
           <MousePointer2 className="h-6 w-6 fill-white" strokeWidth={1.8} />
-          <motion.span
-            className="absolute -left-1 -top-1 h-8 w-8 rounded-full border border-[#6D918D]"
-            initial={{ opacity: 0, scale: 0.5 }}
-            animate={{ opacity: [0, 0.8, 0], scale: [0.5, 1, 1.2] }}
-            transition={{ delay: 0.95, duration: 0.38, times: [0, 0.5, 1] }}
-          />
+          <motion.span className="absolute -left-1 -top-1 h-8 w-8 rounded-full border border-[#6D918D]" initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: [0, 0.8, 0], scale: [0.5, 1, 1.2] }} transition={{ delay: 0.95, duration: 0.38, times: [0, 0.5, 1] }} />
         </motion.div>
       ) : null}
     </motion.section>
