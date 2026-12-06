@@ -27,8 +27,10 @@ export function GmailHandoffTransition({ onComplete, playing }: { onComplete: ()
 
   return (
     <main className="flex min-h-[520px] items-center justify-center bg-white px-5 py-12 font-google-sans sm:px-10">
-      <div className="relative flex w-full max-w-[560px] items-center justify-center gap-4 sm:gap-8" aria-label="Select Gmail evidence handoff">
-        {platforms.map((platform) => <motion.span key={platform.name} initial={false} animate={phase === "selected" && platform.name === "Gmail" ? { y: -7, scale: 1.14, boxShadow: "0 14px 28px rgba(196,66,47,0.2)" } : { y: 0, scale: 1, boxShadow: "0 5px 14px rgba(24,32,38,0.06)" }} transition={{ duration: reduceMotion ? 0 : 0.38 }} className={`flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-[16px] p-3 sm:h-[86px] sm:w-[86px] sm:rounded-[19px] sm:p-4 ${platform.tone}`}><img src={platform.src} alt={`${platform.name} app`} loading="eager" decoding="sync" fetchPriority="high" width="86" height="86" className="h-full w-full object-contain" /></motion.span>)}
+      <div className="relative rounded-[22px] bg-[#F1F2F3] p-4 shadow-[0_14px_32px_rgba(24,32,38,0.1)] sm:p-5" aria-label="Select Gmail evidence handoff">
+        <div className="relative flex w-full max-w-[440px] flex-nowrap items-center justify-center gap-3 sm:gap-5">
+          {platforms.map((platform) => <motion.span key={platform.name} initial={false} animate={phase === "selected" && platform.name === "Gmail" ? { y: -5, scale: 1.1 } : { y: 0, scale: 1 }} transition={{ duration: reduceMotion ? 0 : 0.38 }} className="flex h-12 w-12 shrink-0 items-center justify-center p-2 sm:h-14 sm:w-14 sm:p-2.5"><img src={platform.src} alt={`${platform.name} app`} loading="eager" decoding="sync" fetchPriority="high" width="56" height="56" className="h-full w-full object-contain" /></motion.span>)}
+        </div>
         <motion.span aria-hidden="true" animate={phase === "idle" ? { left: "8%", top: "125%" } : phase === "moving" ? { left: "8%", top: "108%" } : { left: "8%", top: "45%" }} transition={{ duration: reduceMotion ? 0 : 1.05, ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute z-20 text-[#182026] drop-shadow-[0_5px_6px_rgba(24,32,38,0.2)]"><MousePointer2 className="h-8 w-8 fill-white stroke-[1.8] sm:h-10 sm:w-10" /></motion.span>
       </div>
     </main>
