@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Activity,
@@ -351,6 +351,55 @@ function ExternalHandoffShell({ children }: { children: ReactNode }) {
   return <main className="min-h-screen overflow-auto bg-white text-[#18191a]"><div className="flex min-h-screen items-center justify-center overflow-auto">{children}</div></main>;
 }
 
+const canonicalSceneCanvas = { width: 1120, height: 760 };
+
+function ResponsiveSceneCanvas({ children }: { children: ReactNode }) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [mobileScale, setMobileScale] = useState(1);
+
+  useLayoutEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+
+    const updateScale = () => {
+      const isMobile = window.matchMedia("(max-width: 767px)").matches;
+      setMobileScale(isMobile ? Math.min(1, frame.clientWidth / canonicalSceneCanvas.width) : 1);
+    };
+
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(frame);
+    window.addEventListener("resize", updateScale);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateScale);
+    };
+  }, []);
+
+  const isScaled = mobileScale < 1;
+
+  return (
+    <div
+      ref={frameRef}
+      className="w-full overflow-hidden"
+      style={isScaled ? { height: canonicalSceneCanvas.height * mobileScale } : undefined}
+    >
+      <div
+        style={isScaled
+          ? {
+              width: canonicalSceneCanvas.width,
+              height: canonicalSceneCanvas.height,
+              transform: `scale(${mobileScale})`,
+              transformOrigin: "left top",
+            }
+          : undefined}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
 const demoStatements: Record<number, string> = {
   1: "Margin turns the exception into a question Finance can answer.",
   2: "Bounding the review before the work expands.",
@@ -474,7 +523,7 @@ function DemoTestsFlow() {
       <PresentationController sceneNumber={sceneNumber} blocked={showOpeningStatement || showStatement || showClosingStatement || showIntroduction || showAccountQuery || showGmailHandoff || showGmailEvidence || showFinanceHandoff || showApprovalHandoff} />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={displayMode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-          {showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance onContinue={() => undefined} /> : showOpeningStatement ? <DemoStatementScreen opening statement="A reported recovery is not yet a financial position." autoAdvance={presentationActive} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={demoStatements[sceneNumber]} autoAdvance={presentationActive} onContinue={() => setStatementComplete(true)} /> : showIntroduction ? <IntroductionScene onInvestigate={() => setIntroductionComplete(true)} /> : showAccountQuery ? <DemoTestsShell sceneNumber={sceneNumber}><QueryStage onComplete={() => setAccountQueryComplete(true)} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => setCompletedGmailHandoff(true)} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => setCompletedEvidenceSource(true)} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("finance")} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("approval")} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
+          {showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance onContinue={() => undefined} /> : showOpeningStatement ? <DemoStatementScreen opening statement="A reported recovery is not yet a financial position." autoAdvance={presentationActive} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={demoStatements[sceneNumber]} autoAdvance={presentationActive} onContinue={() => setStatementComplete(true)} /> : showIntroduction ? <IntroductionScene onInvestigate={() => setIntroductionComplete(true)} /> : showAccountQuery ? <DemoTestsShell sceneNumber={sceneNumber}><QueryStage onComplete={() => setAccountQueryComplete(true)} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => setCompletedGmailHandoff(true)} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => setCompletedEvidenceSource(true)} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("finance")} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("approval")} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><ResponsiveSceneCanvas><Scene embedded /></ResponsiveSceneCanvas></DemoTestsShell>}
         </motion.div>
       </AnimatePresence>
     </>
