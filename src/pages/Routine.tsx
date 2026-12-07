@@ -263,7 +263,7 @@ export function FinancialResolutionWorkflow({ sceneZero = false }: { sceneZero?:
     ? ["Reported vs Settled Recovery Bridge", "Payout Reversal and Offset Schedule", "ASIN B0MARGIN42 Ledger Impact", "Entity and Marketplace Allocation", "Unresolved Amount Roll-up", "Closure Evidence Index"]
     : ["Settlement Valuation Summary", "Expected vs Approved Credit Schedule", "Fee and Cost-Basis Reconciliation", "Payout and Clearing Ledger", "Recovery Economics Worksheet", "Entity Allocation Register", "Financial Determination Evidence Index"];
   const reconciliationDescription = sceneZero
-    ? "Margin traces Case 1842 from the provider’s reported recovery through the Q1 settlement period, matches the expected payout, checks for reversals or offsets, and locates the corresponding ledger treatment for ASIN B0MARGIN42."
+    ? "Tracing Case 1842 across the Q1 settlement and payout records to determine what happened to the reported recovery, whether reversals or offsets remain, and how it should be treated in the ledger for ASIN B0MARGIN42."
     : "The shipment, receiving, inventory, case, and settlement records resolve to one governed financial event.";
   const additionalRecordLabel = sceneZero ? "Unresolved matching exceptions" : "3 additional source records";
   const workflowTitle = sceneZero ? "FBA inventory reimbursement — Q1 financial position" : "Resolution Workflow";
