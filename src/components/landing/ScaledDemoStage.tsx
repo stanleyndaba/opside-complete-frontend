@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 export function ScaledDemoStage({
   children,
@@ -14,36 +14,36 @@ export function ScaledDemoStage({
   const [scale, setScale] = useState(1);
   const [height, setHeight] = useState(designHeight);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const frame = frameRef.current;
     const scene = sceneRef.current;
     if (!frame || !scene) return;
 
     const update = () => {
-      const availableWidth = frame.clientWidth || designWidth;
+      const availableWidth = frame.getBoundingClientRect().width || frame.clientWidth || designWidth;
       const nextScale = Math.min(1, availableWidth / designWidth);
-      const nextHeight = Math.max(1, scene.scrollHeight * nextScale);
+      const nextHeight = Math.max(1, Math.ceil(scene.scrollHeight * nextScale));
       setScale((current) => (current === nextScale ? current : nextScale));
       setHeight((current) => (Math.abs(current - nextHeight) < 0.5 ? current : nextHeight));
     };
 
     update();
     const scheduleUpdate = () => window.requestAnimationFrame(update);
-    const resizeObserver = new ResizeObserver(update);
+    const resizeObserver = new ResizeObserver(scheduleUpdate);
     resizeObserver.observe(frame);
     resizeObserver.observe(scene);
     const mutationObserver = new MutationObserver(scheduleUpdate);
     mutationObserver.observe(scene, { childList: true, subtree: true, attributes: true });
-    window.addEventListener("resize", update);
+    window.addEventListener("resize", scheduleUpdate);
     return () => {
       resizeObserver.disconnect();
       mutationObserver.disconnect();
-      window.removeEventListener("resize", update);
+      window.removeEventListener("resize", scheduleUpdate);
     };
   }, [designWidth]);
 
   return (
-    <div ref={frameRef} className="relative w-full overflow-hidden" style={{ height }}>
+    <div ref={frameRef} className="relative w-full min-w-0 overflow-hidden" style={{ height, width: "100%" }}>
       <div
         ref={sceneRef}
         className="demo-visual-isolation absolute left-0 top-0 w-[900px]"
