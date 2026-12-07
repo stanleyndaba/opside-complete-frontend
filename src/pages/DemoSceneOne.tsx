@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState, type ReactNode } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
+import { ProofRequiredVisual } from "@/components/landing/ProofRequiredVisual";
 import { FinancialResolutionWorkflow } from "./Routine";
 
 const sourceLabels = [
@@ -118,10 +119,12 @@ function NotificationPanel({ onOpenCase }: { onOpenCase?: () => void }) {
 }
 
 function SceneZeroReadView({ onInvestigate }: { onInvestigate: () => void }) {
+  const [showProofRequired, setShowProofRequired] = useState(false);
+
   return (
     <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} className="min-h-full overflow-y-auto bg-white">
-      <FinancialResolutionWorkflow sceneZero />
-      <div className="flex items-center justify-between gap-4 border-t border-[#E8E7E1] bg-white px-5 py-4 font-google-sans sm:px-12 lg:px-24"><p className="text-[12px] leading-5 text-[#666869]">Open the case to determine whether the reported recovery reached the payout and ledger.</p><button type="button" onClick={onInvestigate} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Investigate <ArrowRight className="h-3.5 w-3.5" /></button></div>
+      {showProofRequired ? <ProofRequiredVisual /> : <FinancialResolutionWorkflow sceneZero />}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E8E7E1] bg-white px-5 py-4 font-google-sans sm:px-12 lg:px-24"><p className="max-w-[640px] text-[12px] leading-5 text-[#666869]">{showProofRequired ? "Proof scope is visible before Margin asks for anything further." : "Open the case to determine whether the reported recovery reached the payout and ledger."}</p><div className="flex flex-wrap items-center gap-2"><button type="button" data-demo-target="proof-required" onClick={() => setShowProofRequired((visible) => !visible)} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] border border-[#D7D7D7] bg-white px-4 py-2.5 text-[12px] font-semibold text-[#18191A] transition hover:border-[#18191A]">{showProofRequired ? "Back to financial position" : "Proof required"}</button><button type="button" onClick={onInvestigate} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Investigate <ArrowRight className="h-3.5 w-3.5" /></button></div></div>
     </motion.div>
   );
 }
