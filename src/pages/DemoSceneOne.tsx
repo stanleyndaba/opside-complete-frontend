@@ -80,7 +80,7 @@ function Navbar({ badge }: { badge: "4" | "5+" }) {
   );
 }
 
-function NotificationPanel() {
+function NotificationPanel({ onOpenCase }: { onOpenCase?: () => void }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: -8, scale: 0.98 }}
@@ -92,21 +92,25 @@ function NotificationPanel() {
       <div className="border-b border-[#E7E7E7] px-4 py-3">
         <div className="flex items-center justify-between">
           <span className="text-[12px] font-semibold tracking-tight text-[#18191A]">Notifications</span>
-          <span className="text-[10px] text-[#969797]">5 new</span>
+          <span className="rounded-full bg-[#F1F5FA] px-2 py-0.5 text-[10px] font-semibold text-[#315F89]">6 new</span>
         </div>
       </div>
       <div className="space-y-1 p-2">
-        <div className="flex h-11 items-center gap-3 rounded-[6px] px-3 opacity-45"><span className="h-2 w-2 rounded-full bg-[#B4B5B5]" /><span className="h-2 w-32 rounded-full bg-[#E2E2E2]" /></div>
-        <div className="flex h-11 items-center gap-3 rounded-[6px] px-3 opacity-45"><span className="h-2 w-2 rounded-full bg-[#B4B5B5]" /><span className="h-2 w-40 rounded-full bg-[#E2E2E2]" /></div>
-        <motion.div
+        <div className="flex min-h-[48px] items-center gap-3 rounded-[6px] px-3 opacity-70"><span className="h-2 w-2 shrink-0 rounded-full bg-[#B4B5B5]" /><p className="text-[11px] leading-4 text-[#6F7476]">Settlement exception needs review</p></div>
+        <div className="flex min-h-[48px] items-center gap-3 rounded-[6px] px-3 opacity-70"><span className="h-2 w-2 shrink-0 rounded-full bg-[#B4B5B5]" /><p className="text-[11px] leading-4 text-[#6F7476]">Amazon case response awaiting owner</p></div>
+        <motion.button
+          type="button"
+          data-demo-target="reported-case"
+          onClick={onOpenCase}
           animate={{ backgroundColor: ["#FFFFFF", "#F2F7FF", "#FFFFFF"] }}
           transition={{ duration: 1.1, repeat: Infinity, repeatDelay: 0.45 }}
-          className="flex min-h-[60px] items-center gap-3 rounded-[6px] border border-[#D8E5F2] px-3"
+          className="flex min-h-[76px] w-full items-center gap-3 rounded-[7px] border-2 border-[#8DB7E2] bg-white px-3 text-left shadow-[0_6px_18px_rgba(11,116,222,0.14)] transition hover:border-[#0B74DE]"
         >
-          <span className="h-2 w-2 shrink-0 rounded-full bg-[#0B74DE]" />
-          <p className="text-[12px] leading-5 tracking-tight text-[#242627]">Provider reported a recovery $42,800</p>
-        </motion.div>
-        <div className="flex h-11 items-center gap-3 rounded-[6px] px-3 opacity-45"><span className="h-2 w-2 rounded-full bg-[#B4B5B5]" /><span className="h-2 w-28 rounded-full bg-[#E2E2E2]" /></div>
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0B74DE] shadow-[0_0_0_4px_rgba(11,116,222,0.12)]" />
+          <span><span className="block text-[12px] font-semibold leading-5 tracking-tight text-[#242627]">Provider reported a recovery</span><span className="block text-[12px] font-semibold leading-5 tracking-tight text-[#0B5FAF]">$42,800 · open financial question</span></span>
+        </motion.button>
+        <div className="flex min-h-[48px] items-center gap-3 rounded-[6px] px-3 opacity-70"><span className="h-2 w-2 shrink-0 rounded-full bg-[#B4B5B5]" /><p className="text-[11px] leading-4 text-[#6F7476]">Payout record missing from close</p></div>
+        <div className="flex min-h-[48px] items-center gap-3 rounded-[6px] px-3 opacity-70"><span className="h-2 w-2 shrink-0 rounded-full bg-[#B4B5B5]" /><p className="text-[11px] leading-4 text-[#6F7476]">Ledger receipt not matched</p></div>
       </div>
     </motion.div>
   );
@@ -134,17 +138,17 @@ export function SceneZeroIntroduction({ onInvestigate }: { onInvestigate: () => 
     const timers = timeline.map(([delay, nextPhase]) => window.setTimeout(() => setPhase(nextPhase), delay));
     return () => timers.forEach(window.clearTimeout);
   }, [reducedMotion]);
-  return <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]"><AnimatePresence mode="wait">{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} /> : <motion.div key="inbox" initial={reducedMotion ? false : { opacity: 1 }} exit={{ opacity: 0, scale: 1.012 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded onOpenCase={() => setPhase("detail")} /></motion.div>}</AnimatePresence></main>;
+  return <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]"><AnimatePresence mode="wait">{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} /> : <motion.div key="inbox" initial={reducedMotion ? false : { opacity: 1 }} exit={{ opacity: 0, scale: 1.012 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} /></motion.div>}</AnimatePresence></main>;
 }
 
-function InboxView({ phase, reducedMotion, embedded, onOpenCase }: { phase: ScenePhase; reducedMotion: boolean; embedded: boolean; onOpenCase: () => void }) {
+function InboxView({ phase, reducedMotion, embedded, onOpenCase, sceneZero = false }: { phase: ScenePhase; reducedMotion: boolean; embedded: boolean; onOpenCase: () => void; sceneZero?: boolean }) {
   return (
     <div className="relative flex min-h-[calc(100vh-68px)] flex-1 items-center justify-center bg-[#FBFBFB] px-5 py-10 sm:px-8 lg:px-10">
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(#f0f0f0_1px,transparent_1px)] bg-[size:100%_56px] opacity-35" />
       <div className="relative flex min-h-[270px] w-full max-w-[930px] flex-col justify-end rounded-[9px] border border-[#E5E5E5] bg-white/70 p-5 shadow-[0_1px_1px_rgba(0,0,0,0.02)] sm:p-7">
-        {embedded ? <SceneCursorTarget scene={1} label="Open reported case" targetId="reported-case" completeLabel="Case opened" onCommit={onOpenCase} /> : null}
+        {embedded && !sceneZero ? <SceneCursorTarget scene={1} label="Open reported case" targetId="reported-case" completeLabel="Case opened" onCommit={onOpenCase} /> : null}
       </div>
-      <AnimatePresence>{phase === "notification-open" || phase === "notification-click" ? <NotificationPanel /> : null}</AnimatePresence>
+      <AnimatePresence>{phase === "notification-open" || phase === "notification-click" ? <NotificationPanel onOpenCase={sceneZero ? onOpenCase : undefined} /> : null}</AnimatePresence>
     </div>
   );
 }
