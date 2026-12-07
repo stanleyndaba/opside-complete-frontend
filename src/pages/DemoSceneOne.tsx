@@ -4,9 +4,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 import { ProofRequiredVisual } from "@/components/landing/ProofRequiredVisual";
-import { AllRoutines, FinancialResolutionWorkflow } from "./Routine";
-import { PlatformSimulationStage } from "./DuplicatePipelinePreview";
-import { RoutinePlanAddOn, SlackHandoffAddOn } from "@/components/demo/SandboxProofAddOns";
+import { AllRoutines, FinancialResolutionWorkflow, ImplementingRoutine } from "./Routine";
+import { CreateRoutineAddOn, RoutinePlanAddOn } from "@/components/demo/SandboxProofAddOns";
 
 const sourceLabels = [
   "Provider recovery report",
@@ -142,13 +141,13 @@ function SceneZeroReadView({ onInvestigate }: { onInvestigate: () => void }) {
   }, [proofRequiredComplete, showProofRequired]);
 
   useEffect(() => {
-    if (addOnStage !== 1 && addOnStage !== 2) return;
-    const timer = window.setTimeout(() => setAddOnStage((current) => current === 1 ? 2 : 3), reducedMotion ? 900 : 9000);
+    if (addOnStage !== 1 && addOnStage !== 2 && addOnStage !== 3) return;
+    const timer = window.setTimeout(() => setAddOnStage((current) => current + 1 as 1 | 2 | 3 | 4), reducedMotion ? 900 : addOnStage === 1 ? 7000 : 9000);
     return () => window.clearTimeout(timer);
   }, [addOnStage, reducedMotion]);
 
   const showingAddOn = proofRequiredComplete && addOnStage > 0;
-  const addOnContent = addOnStage === 1 ? <RoutinePlanAddOn /> : addOnStage === 2 ? <AllRoutines reduceMotion={reducedMotion} /> : addOnStage === 3 ? <SlackHandoffAddOn onComplete={() => setAddOnStage(4)} /> : addOnStage === 4 ? <PlatformSimulationStage onComplete={() => undefined} /> : null;
+  const addOnContent = addOnStage === 1 ? <CreateRoutineAddOn /> : addOnStage === 2 ? <RoutinePlanAddOn /> : addOnStage === 3 ? <AllRoutines reduceMotion={reducedMotion} /> : addOnStage === 4 ? <ImplementingRoutine reduceMotion={reducedMotion} /> : null;
 
   return (
     <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} className="min-h-full overflow-y-auto bg-white">
