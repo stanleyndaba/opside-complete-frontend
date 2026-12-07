@@ -128,7 +128,7 @@ export function ProofRequiredVisual({ onComplete }: { onComplete?: () => void })
       <div className="w-full overflow-hidden text-[#182026]">
         <div className="px-4 pb-2.5 pt-3 sm:px-6">
           <p className="text-[10px] text-[#8A99A5]">Proof required</p>
-          <h2 className="mt-1 text-[17px] font-normal tracking-[-0.025em] sm:text-[20px]">Evidence Margin will Assemble</h2>
+          <h2 className="mt-1 text-[17px] font-normal tracking-[-0.025em] sm:text-[20px]">Record evidence to collect</h2>
           <p className="mt-1 max-w-[610px] text-[10px] leading-4 tracking-tight text-[#6B7280]"><TypewriterText text="Margin will test the connected operating record across the defined marketplace and entity scope before requesting any additional evidence." /></p>
         </div>
         <div className="bg-white px-4 py-2 sm:px-6"><p className="text-[10px] leading-4 tracking-tight text-[#66737F]">Review basis: <strong className="font-semibold text-[#182026]">Cross-marketplace entitlement and settlement reconciliation</strong> · Scope: <strong className="font-semibold text-[#182026]">US · CA · UK · DE · 3 entities · 8 reporting periods</strong></p></div>
