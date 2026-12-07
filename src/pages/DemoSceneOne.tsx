@@ -112,6 +112,31 @@ function NotificationPanel() {
   );
 }
 
+function SceneZeroReadView({ onInvestigate }: { onInvestigate: () => void }) {
+  return (
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} className="min-h-full overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
+      <div className="mx-auto w-full max-w-[1120px]">
+        <div className="flex flex-wrap items-start justify-between gap-5 border-b border-[#E4E4E4] pb-5"><div><p className="text-[11px] text-[#969797]">Notifications / Financial question</p><h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Q1 reimbursement cannot be matched to payout</h1><p className="mt-2 text-[12px] text-[#77797A]">Example Holdings Inc. · Amazon US · ASIN B0MARGIN42 · Provider case 1842</p></div><span className="rounded-full bg-[#F0F0F0] px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#686A6B]">Unverified</span></div>
+        <section className="mt-5 rounded-[9px] border border-[#DCE8F5] bg-[#F5F9FE] px-5 py-5 sm:px-7 sm:py-6"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#648094]">Provider reported a recovery</p><p className="mt-2 text-[28px] font-semibold tracking-tight text-[#0B5FAF] sm:text-[34px]">$42,800</p></div><span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-[#315F89]"><span className="h-1.5 w-1.5 rounded-full bg-[#0B74DE]" />Reported, not established</span></div><p className="mt-4 max-w-[760px] text-[13px] leading-5 text-[#2B4B68]">The notification has opened the question Finance needs answered: was the reported recovery paid, reversed, offset, or left unresolved?</p></section>
+        <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(270px,0.8fr)]"><section className="rounded-[9px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-7 sm:py-6"><div className="border-b border-[#EEEEEE] pb-4"><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">What is open</h2><p className="mt-2 text-[13px] leading-5 text-[#555758]">The provider’s number is visible. The financial position is not.</p></div><div className="mt-5 grid gap-4 sm:grid-cols-3">{[['Current state', 'Unverified'], ['Owner', 'Not established'], ['Closure', 'Not established']].map(([label, value]) => <div key={label}><p className="text-[10px] uppercase tracking-[0.12em] text-[#9A9B9B]">{label}</p><p className="mt-1 text-[13px] font-semibold text-[#454748]">{value}</p></div>)}</div></section><section className="rounded-[9px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6 sm:py-6"><div className="flex items-center justify-between border-b border-[#EEEEEE] pb-4"><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Source records</h2><span className="text-[11px] text-[#969797]">6 expected</span></div><div className="mt-4 space-y-2">{sourceLabels.map((label) => <div key={label} className="flex items-center gap-2.5 rounded-[6px] border border-[#E7E7E7] bg-[#FCFCFC] px-3 py-2.5"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#9C9D9D]" /><span className="text-[11px] leading-4 tracking-tight text-[#4D4F50]">{label}</span></div>)}</div></section></div>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-[9px] border border-[#E4E4E4] bg-[#F7F7F7] px-5 py-4 sm:px-6"><p className="max-w-[720px] text-[12px] leading-5 text-[#666869]">Open the investigation to establish what the records support before Finance carries the question into close.</p><button type="button" onClick={onInvestigate} className="inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Investigate <ArrowRight className="h-3.5 w-3.5" /></button></div>
+      </div>
+    </motion.div>
+  );
+}
+
+export function SceneZeroIntroduction({ onInvestigate }: { onInvestigate: () => void }) {
+  const reducedMotion = useReducedMotion() ?? false;
+  const [phase, setPhase] = useState<ScenePhase>(reducedMotion ? "detail" : "inbox");
+  useEffect(() => {
+    if (reducedMotion) return;
+    const timeline: Array<[number, ScenePhase]> = [[850, "mail-click"], [2450, "notification-open"], [3350, "notification-click"], [4450, "detail"]];
+    const timers = timeline.map(([delay, nextPhase]) => window.setTimeout(() => setPhase(nextPhase), delay));
+    return () => timers.forEach(window.clearTimeout);
+  }, [reducedMotion]);
+  return <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]"><AnimatePresence mode="wait">{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} /> : <motion.div key="inbox" initial={reducedMotion ? false : { opacity: 1 }} exit={{ opacity: 0, scale: 1.012 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded onOpenCase={() => setPhase("detail")} /></motion.div>}</AnimatePresence></main>;
+}
+
 function InboxView({ phase, reducedMotion, embedded, onOpenCase }: { phase: ScenePhase; reducedMotion: boolean; embedded: boolean; onOpenCase: () => void }) {
   return (
     <div className="relative flex min-h-[calc(100vh-68px)] flex-1 items-center justify-center bg-[#FBFBFB] px-5 py-10 sm:px-8 lg:px-10">
