@@ -485,7 +485,9 @@ function DemoTestsFlow() {
 export default function DemoTests() {
   return (
       <ScaledDemoStage designWidth={1420} designHeight={900}>
-        <DemoFlowProvider><DemoPlaybackProvider><DemoTestsFlow /></DemoPlaybackProvider></DemoFlowProvider>
+        <div className="demo-tests-google-sans h-full w-full">
+          <DemoFlowProvider><DemoPlaybackProvider><DemoTestsFlow /></DemoPlaybackProvider></DemoFlowProvider>
+        </div>
       </ScaledDemoStage>
   );
 }

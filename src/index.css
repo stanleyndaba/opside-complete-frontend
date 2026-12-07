@@ -2340,3 +2340,11 @@ html, body, #root {
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;
 }
+
+
+/* /demo-tests is one coherent product demonstration: Google Sans applies to every
+   shell, statement, scene, handoff, add-on, and nested visual in its fixed canvas. */
+.demo-tests-google-sans,
+.demo-tests-google-sans * {
+  font-family: var(--font-google-sans) !important;
+}
