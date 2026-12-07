@@ -120,8 +120,8 @@ function NotificationPanel({ onOpenCase }: { onOpenCase?: () => void }) {
 function SceneZeroReadView({ onInvestigate }: { onInvestigate: () => void }) {
   return (
     <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} className="min-h-full overflow-y-auto bg-white">
-      <FinancialResolutionWorkflow />
-      <div className="flex items-center justify-between gap-4 border-t border-[#E8E7E1] bg-white px-5 py-4 font-google-sans sm:px-12 lg:px-24"><p className="text-[12px] leading-5 text-[#666869]">The resolution workflow establishes the evidence boundary before the investigation continues.</p><button type="button" onClick={onInvestigate} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Investigate <ArrowRight className="h-3.5 w-3.5" /></button></div>
+      <FinancialResolutionWorkflow sceneZero />
+      <div className="flex items-center justify-between gap-4 border-t border-[#E8E7E1] bg-white px-5 py-4 font-google-sans sm:px-12 lg:px-24"><p className="text-[12px] leading-5 text-[#666869]">Open the case to determine whether the reported recovery reached the payout and ledger.</p><button type="button" onClick={onInvestigate} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Investigate <ArrowRight className="h-3.5 w-3.5" /></button></div>
     </motion.div>
   );
 }
