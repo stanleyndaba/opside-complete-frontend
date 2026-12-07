@@ -83,7 +83,7 @@ function ProofStep({ label, text, highlights, index, status, demoMode, onComplet
       </div>
       <div className="min-w-0 flex-1">
         <p className={cn("text-[10px] font-medium tracking-tight", demoMode ? "text-[#182026]" : "text-[#66737F]")}>{label}</p>
-        <p className="mt-1 text-[11px] leading-5 text-[#4D5B66]">{demoMode ? (isVisible ? text : null) : isActive ? <TypewriterText text={text} onComplete={onComplete} /> : status === "done" ? <HighlightedProofText text={text} highlights={highlights} /> : null}</p>
+        <p className="mt-1 text-[11px] leading-5 text-[#4D5B66]">{demoMode ? (isVisible ? <HighlightedProofText text={text} highlights={highlights} /> : null) : isActive ? <TypewriterText text={text} onComplete={onComplete} /> : status === "done" ? <HighlightedProofText text={text} highlights={highlights} /> : null}</p>
       </div>
     </motion.div>
   );
