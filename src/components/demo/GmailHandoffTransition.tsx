@@ -23,8 +23,8 @@ export function GmailHandoffTransition({ onComplete, playing }: { onComplete: ()
     { name: "Amazon", src: "/amazon-logo-transparent-circle.png", tone: "bg-[#FFF9EE]" },
     { name: "Slack", src: "/slack-icon-2019.png", tone: "bg-[#F3F0FF]" },
     { name: "QuickBooks", src: "/quickbooks.png", tone: "bg-[#F0FAF4]" },
-    { name: "ChatGPT", mark: "✳", markClass: "text-[#10A37F]" },
-    { name: "Claude (Anthropic)", mark: "✦", markClass: "text-[#C46A3A]" },
+    { name: "ChatGPT", src: "/ai-logos/chatgpt.svg" },
+    { name: "Claude (Anthropic)", src: "/ai-logos/claude.svg" },
   ];
 
   return (
