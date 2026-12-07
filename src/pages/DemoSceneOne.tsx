@@ -4,7 +4,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 import { ProofRequiredVisual } from "@/components/landing/ProofRequiredVisual";
-import { FinancialResolutionWorkflow } from "./Routine";
+import { AllRoutines, FinancialResolutionWorkflow } from "./Routine";
+import { PlatformSimulationStage } from "./DuplicatePipelinePreview";
+import { RoutinePlanAddOn, SlackHandoffAddOn } from "@/components/demo/SandboxProofAddOns";
 
 const sourceLabels = [
   "Provider recovery report",
@@ -122,6 +124,7 @@ function SceneZeroReadView({ onInvestigate }: { onInvestigate: () => void }) {
   const [showProofRequired, setShowProofRequired] = useState(false);
   const [financialPositionComplete, setFinancialPositionComplete] = useState(false);
   const [proofRequiredComplete, setProofRequiredComplete] = useState(false);
+  const [addOnStage, setAddOnStage] = useState<0 | 1 | 2 | 3 | 4>(0);
   const [actionCursor, setActionCursor] = useState<"hidden" | "proof" | "investigate">("hidden");
   const reducedMotion = useReducedMotion() ?? false;
 
@@ -134,15 +137,23 @@ function SceneZeroReadView({ onInvestigate }: { onInvestigate: () => void }) {
 
   useEffect(() => {
     if (!proofRequiredComplete || !showProofRequired) return;
-    setActionCursor("investigate");
-    const timer = window.setTimeout(onInvestigate, reducedMotion ? 180 : 1100);
+    setActionCursor("hidden");
+    setAddOnStage(1);
+  }, [proofRequiredComplete, showProofRequired]);
+
+  useEffect(() => {
+    if (addOnStage !== 1 && addOnStage !== 2) return;
+    const timer = window.setTimeout(() => setAddOnStage((current) => current === 1 ? 2 : 3), reducedMotion ? 900 : 9000);
     return () => window.clearTimeout(timer);
-  }, [onInvestigate, proofRequiredComplete, reducedMotion, showProofRequired]);
+  }, [addOnStage, reducedMotion]);
+
+  const showingAddOn = proofRequiredComplete && addOnStage > 0;
+  const addOnContent = addOnStage === 1 ? <RoutinePlanAddOn /> : addOnStage === 2 ? <AllRoutines reduceMotion={reducedMotion} /> : addOnStage === 3 ? <SlackHandoffAddOn onComplete={() => setAddOnStage(4)} /> : addOnStage === 4 ? <PlatformSimulationStage onComplete={() => undefined} /> : null;
 
   return (
     <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} className="min-h-full overflow-y-auto bg-white">
-      {showProofRequired ? <ProofRequiredVisual demoMode onComplete={() => setProofRequiredComplete(true)} /> : <FinancialResolutionWorkflow sceneZero onComplete={() => setFinancialPositionComplete(true)} />}
-      <div className="relative flex flex-wrap items-center justify-between gap-4 border-t border-[#E8E7E1] bg-white px-5 py-4 font-google-sans sm:px-12 lg:px-24"><p className="max-w-[640px] text-[12px] leading-5 text-[#666869]">{showProofRequired ? "Proof scope is visible before Margin asks for anything further." : "Open the case to determine whether the reported recovery reached the payout and ledger."}</p><div className="flex flex-wrap items-center gap-2"><button type="button" data-demo-target="proof-required" disabled={!showProofRequired && !financialPositionComplete} onClick={() => setShowProofRequired((visible) => !visible)} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] border border-[#D7D7D7] bg-white px-4 py-2.5 text-[12px] font-semibold text-[#18191A] transition hover:border-[#18191A] disabled:cursor-not-allowed disabled:opacity-50">{showProofRequired ? "Back to financial position" : "Proof required"}</button>{showProofRequired ? <button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Investigate <ArrowRight className="h-3.5 w-3.5" /></button> : null}</div>{actionCursor !== "hidden" ? <motion.div aria-hidden="true" className="pointer-events-none absolute bottom-5 z-20" initial={{ opacity: 0, scale: 0.75 }} animate={{ right: actionCursor === "proof" ? "142px" : "18px", opacity: 1, scale: 1 }} transition={{ duration: reducedMotion ? 0 : 0.75, ease: [0.22, 1, 0.36, 1] }}><MousePointer2 className="h-7 w-7 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} /><motion.span initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: [0, 0.85, 0], scale: [0.4, 1.35, 1.8] }} transition={{ delay: reducedMotion ? 0 : 0.72, duration: 0.6, ease: "easeOut" }} className="absolute -left-2 -top-2 h-9 w-9 rounded-full border border-[#0B74DE]/55" /></motion.div> : null}</div>
+      {showingAddOn ? addOnContent : showProofRequired ? <ProofRequiredVisual demoMode onComplete={() => setProofRequiredComplete(true)} /> : <FinancialResolutionWorkflow sceneZero onComplete={() => setFinancialPositionComplete(true)} />}
+      {!showingAddOn ? <div className="relative flex flex-wrap items-center justify-between gap-4 border-t border-[#E8E7E1] bg-white px-5 py-4 font-google-sans sm:px-12 lg:px-24"><p className="max-w-[640px] text-[12px] leading-5 text-[#666869]">{showProofRequired ? "Proof scope is visible before Margin asks for anything further." : "Open the case to determine whether the reported recovery reached the payout and ledger."}</p><div className="flex flex-wrap items-center gap-2"><button type="button" data-demo-target="proof-required" disabled={!showProofRequired && !financialPositionComplete} onClick={() => setShowProofRequired((visible) => !visible)} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] border border-[#D7D7D7] bg-white px-4 py-2.5 text-[12px] font-semibold text-[#18191A] transition hover:border-[#18191A] disabled:cursor-not-allowed disabled:opacity-50">{showProofRequired ? "Back to financial position" : "Proof required"}</button></div>{actionCursor !== "hidden" ? <motion.div aria-hidden="true" className="pointer-events-none absolute bottom-5 z-20" initial={{ opacity: 0, scale: 0.75 }} animate={{ right: "142px", opacity: 1, scale: 1 }} transition={{ duration: reducedMotion ? 0 : 0.75, ease: [0.22, 1, 0.36, 1] }}><MousePointer2 className="h-7 w-7 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} /><motion.span initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: [0, 0.85, 0], scale: [0.4, 1.35, 1.8] }} transition={{ delay: reducedMotion ? 0 : 0.72, duration: 0.6, ease: "easeOut" }} className="absolute -left-2 -top-2 h-9 w-9 rounded-full border border-[#0B74DE]/55" /></motion.div> : null}</div> : null}
     </motion.div>
   );
 }
