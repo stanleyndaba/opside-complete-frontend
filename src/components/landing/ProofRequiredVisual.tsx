@@ -87,7 +87,7 @@ function ProofStep({ label, text, highlights, index, status, onComplete }: { lab
         {index < proofSteps.length - 1 ? <span className={cn("absolute left-1/2 top-3 h-[calc(100%+6px)] w-px -translate-x-1/2 bg-[#C9D6DE]", status === "done" ? "opacity-100" : "opacity-0")} aria-hidden="true" /> : null}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-medium uppercase tracking-tight text-[#66737F]">{label}</p>
+        <p className="text-[10px] font-medium tracking-tight text-[#66737F]">{label}</p>
         <p className="mt-1 text-[11px] leading-5 text-[#4D5B66]">{isActive ? <TypewriterText text={text} onComplete={onComplete} /> : status === "done" ? <HighlightedProofText text={text} highlights={highlights} /> : null}</p>
       </div>
     </motion.div>
@@ -128,18 +128,18 @@ export function ProofRequiredVisual({ onComplete }: { onComplete?: () => void })
       <div className="w-full overflow-hidden text-[#182026]">
         <div className="px-4 pb-2.5 pt-3 sm:px-6">
           <p className="text-[10px] text-[#8A99A5]">Proof required</p>
-          <h2 className="mt-1 font-normal leading-tight tracking-tight text-[18px] sm:text-[20px]">Evidence Margin will Assemble</h2>
+          <h2 className="mt-1 text-[17px] font-normal tracking-[-0.025em] sm:text-[20px]">Evidence Margin will Assemble</h2>
           <p className="mt-1 max-w-[610px] text-[10px] leading-4 tracking-tight text-[#6B7280]"><TypewriterText text="Margin will test the connected operating record across the defined marketplace and entity scope before requesting any additional evidence." /></p>
         </div>
         <div className="bg-white px-4 py-2 sm:px-6"><p className="text-[10px] leading-4 tracking-tight text-[#66737F]">Review basis: <strong className="font-semibold text-[#182026]">Cross-marketplace entitlement and settlement reconciliation</strong> · Scope: <strong className="font-semibold text-[#182026]">US · CA · UK · DE · 3 entities · 8 reporting periods</strong></p></div>
         <div className="grid gap-0 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="px-4 py-3 sm:px-6">
             <div className="mb-3"><p className="mb-2 max-w-[560px] text-[10px] leading-4 tracking-tight text-[#98A5AE]">Settlement and entitlement review · 4 marketplaces · 3 entities · 8 reporting periods · REC-2026-0147 · Cross-marketplace recovery exposure</p><div className="flex flex-wrap gap-2"><span className="rounded-[10px] border-0 bg-[#EEF1F2] px-2 py-1 text-[10px] text-[#182026]">Cross-marketplace exposure</span><span className="rounded-[10px] border-0 bg-[#EEF1F2] px-2 py-1 text-[10px] font-medium text-[#182026]">Evidence under review</span></div></div>
-            <p className="text-[10px] font-medium uppercase tracking-tight text-[#66737F]">Required documentation</p>
+            <p className="text-[10px] font-medium tracking-tight text-[#66737F]">Required documentation</p>
             <div className="mt-2 border-y border-[#E9E9EC] py-1">{proofSteps.map(({ label, text, highlights }, index) => <ProofStep key={label} label={label} text={text} highlights={highlights} index={index} status={reduceMotion ? "done" : index < activeStep ? "done" : index === activeStep ? "active" : "pending"} onComplete={index === activeStep ? advanceStep : undefined} />)}</div>
-            {supportStage >= 1 ? <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24 }} className="mt-3 pt-3"><p className="text-[10px] font-medium uppercase tracking-tight text-[#66737F]">What Margin already found</p><p className="mt-1 text-[11px] leading-5 text-[#4D5B66]"><TypewriterText text="Margin connected the exposure across US, CA, UK, and DE marketplace activity, three operating entities, settlement periods, fulfillment records, and finance data." onComplete={completeWhatMarginFound} /></p></motion.div> : null}
+            {supportStage >= 1 ? <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24 }} className="mt-3 pt-3"><p className="text-[10px] font-medium tracking-tight text-[#66737F]">What Margin already found</p><p className="mt-1 text-[11px] leading-5 text-[#4D5B66]"><TypewriterText text="Margin connected the exposure across US, CA, UK, and DE marketplace activity, three operating entities, settlement periods, fulfillment records, and finance data." onComplete={completeWhatMarginFound} /></p></motion.div> : null}
           </div>
-          <div className="px-4 py-3 sm:px-6">{supportStage >= 2 ? <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24 }}><p className="text-[10px] font-medium uppercase tracking-tight text-[#66737F]">Evidence context</p><p className="mt-2 text-[11px] leading-5 text-[#4D5B66]"><TypewriterText text="The evidence record preserves source lineage, operating scope, policy basis, and financial responsibility across the recovery position." onComplete={completeEvidenceContext} /></p></motion.div> : null}</div>
+          <div className="px-4 py-3 sm:px-6">{supportStage >= 2 ? <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24 }}><p className="text-[10px] font-medium tracking-tight text-[#66737F]">Evidence context</p><p className="mt-2 text-[11px] leading-5 text-[#4D5B66]"><TypewriterText text="The evidence record preserves source lineage, operating scope, policy basis, and financial responsibility across the recovery position." onComplete={completeEvidenceContext} /></p></motion.div> : null}</div>
         </div>
       </div>
     </motion.section>
