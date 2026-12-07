@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Archive, CalendarDays, Check, ChevronDown, Database, Files, Layers3, ListChecks, MousePointer2, Search, SlidersHorizontal } from "lucide-react";
 import EvidenceRequired from "./EvidenceRequired";
@@ -252,7 +252,7 @@ export function FinancialAnalysisWorkspace({ reduceMotion }: { reduceMotion: boo
   </div>;
 }
 
-export function FinancialResolutionWorkflow({ sceneZero = false }: { sceneZero?: boolean }) {
+export function FinancialResolutionWorkflow({ sceneZero = false, onComplete }: { sceneZero?: boolean; onComplete?: () => void }) {
   const searches = sceneZero
     ? ["Amazon case 1842 recovery", "Payout and settlement matching", "ASIN B0MARGIN42 ledger impact"]
     : ["Inbound quantity variance", "Settlement credit attribution", "Receiving and custody trail"];
@@ -282,6 +282,7 @@ export function FinancialResolutionWorkflow({ sceneZero = false }: { sceneZero?:
   const approvalDescription = sceneZero ? "Payout must be matched to the ledger before the quarter-close position can be signed off." : "Finance review required before consequential action.";
   const reduceMotion = useReducedMotion();
   const [workflowStep, setWorkflowStep] = useState(0);
+  const completionSent = useRef(false);
   useEffect(() => {
     if (reduceMotion) {
       setWorkflowStep(7);
@@ -291,6 +292,11 @@ export function FinancialResolutionWorkflow({ sceneZero = false }: { sceneZero?:
     const timers = [1250, 1250, 1350, 1250, 1400, 1350, 1250].map((delay, index) => window.setTimeout(() => setWorkflowStep(index + 1), delay + index * 180));
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [reduceMotion]);
+  useEffect(() => {
+    if (workflowStep < 7 || completionSent.current) return;
+    completionSent.current = true;
+    onComplete?.();
+  }, [onComplete, workflowStep]);
   const completedNode = "relative z-10 flex h-[10px] w-[10px] shrink-0 items-center justify-center rounded-full bg-[#4B5358] text-white";
   const heading = "text-[14px] font-medium leading-tight tracking-[-0.02em] sm:text-[16px]";
   const reveal = { initial: { opacity: 0, y: 5 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -5 }, transition: { duration: reduceMotion ? 0 : 0.48 } };
