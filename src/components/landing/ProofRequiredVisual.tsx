@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const proofSteps = [
@@ -63,7 +64,7 @@ function HighlightedProofText({ text, highlights }: { text: string; highlights: 
   return <>{parts.map((part, index) => part.highlighted ? <mark key={`${part.text}-${index}`} className="rounded-[2px] bg-[#DDEBFF] px-0.5 text-[#30343B] [box-decoration-break:clone]">{part.text}</mark> : <span key={`${part.text}-${index}`}>{part.text}</span>)}</>;
 }
 
-function ProofStep({ label, text, highlights, index, status, onComplete }: { label: string; text: string; highlights: readonly string[]; index: number; status: "done" | "active" | "pending"; onComplete?: () => void }) {
+function ProofStep({ label, text, highlights, index, status, demoMode, onComplete }: { label: string; text: string; highlights: readonly string[]; index: number; status: "done" | "active" | "pending"; demoMode: boolean; onComplete?: () => void }) {
   const reduceMotion = useReducedMotion();
   const isVisible = reduceMotion || status !== "pending";
   const isActive = reduceMotion || status === "active";
@@ -75,30 +76,57 @@ function ProofStep({ label, text, highlights, index, status, onComplete }: { lab
       className="relative flex gap-3 py-2.5"
       aria-hidden={!isVisible}
     >
-      <div className="relative flex w-3 shrink-0 justify-center">
-        <motion.span
-          initial={false}
-          animate={{ scale: isVisible ? 1 : 0, opacity: isVisible ? 1 : 0 }}
-          transition={reduceMotion ? { duration: 0 } : { duration: 0.18 }}
-          className="relative z-10 mt-1.5 h-[5px] w-[5px] rounded-full bg-[#6A8795] ring-2 ring-white"
-          aria-hidden="true"
-        />
+      <div className={cn("relative flex shrink-0 justify-center", demoMode ? "w-4" : "w-3")}>
+        {demoMode ? <motion.span initial={false} animate={{ scale: isVisible ? 1 : 0, opacity: isVisible ? 1 : 0 }} transition={reduceMotion ? { duration: 0 } : { duration: 0.18 }} className="relative z-10 mt-1 flex h-3 w-3 items-center justify-center rounded-full bg-[#4169D7] text-white ring-2 ring-white" aria-hidden="true"><Check className="h-2 w-2" strokeWidth={3} /></motion.span> : <motion.span initial={false} animate={{ scale: isVisible ? 1 : 0, opacity: isVisible ? 1 : 0 }} transition={reduceMotion ? { duration: 0 } : { duration: 0.18 }} className="relative z-10 mt-1.5 h-[5px] w-[5px] rounded-full bg-[#6A8795] ring-2 ring-white" aria-hidden="true" />}
         {index > 0 ? <span className={cn("absolute bottom-1/2 left-1/2 w-px -translate-x-1/2 bg-[#C9D6DE]", status === "pending" ? "h-0" : "h-1/2")} aria-hidden="true" /> : null}
         {index < proofSteps.length - 1 ? <span className={cn("absolute left-1/2 top-3 h-[calc(100%+6px)] w-px -translate-x-1/2 bg-[#C9D6DE]", status === "done" ? "opacity-100" : "opacity-0")} aria-hidden="true" /> : null}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-medium tracking-tight text-[#66737F]">{label}</p>
-        <p className="mt-1 text-[11px] leading-5 text-[#4D5B66]">{isActive ? <TypewriterText text={text} onComplete={onComplete} /> : status === "done" ? <HighlightedProofText text={text} highlights={highlights} /> : null}</p>
+        <p className={cn("text-[10px] font-medium tracking-tight", demoMode ? "text-[#182026]" : "text-[#66737F]")}>{label}</p>
+        <p className="mt-1 text-[11px] leading-5 text-[#4D5B66]">{demoMode ? (isVisible ? text : null) : isActive ? <TypewriterText text={text} onComplete={onComplete} /> : status === "done" ? <HighlightedProofText text={text} highlights={highlights} /> : null}</p>
       </div>
     </motion.div>
   );
 }
 
-export function ProofRequiredVisual({ onComplete }: { onComplete?: () => void }) {
+export function ProofRequiredVisual({ onComplete, demoMode = false }: { onComplete?: () => void; demoMode?: boolean }) {
   const reduceMotion = useReducedMotion();
   const [activeStep, setActiveStep] = useState(0);
   const [supportStage, setSupportStage] = useState<0 | 1 | 2>(0);
   const completedRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+
+  useEffect(() => {
+    if (!demoMode || completedRef.current) return;
+    if (reduceMotion) {
+      setActiveStep(proofSteps.length);
+      setSupportStage(2);
+      completedRef.current = true;
+      onCompleteRef.current?.();
+      return;
+    }
+    setActiveStep(0);
+    setSupportStage(0);
+    const stepTimer = window.setInterval(() => {
+      setActiveStep((current) => {
+        if (current >= proofSteps.length) return current;
+        return current + 1;
+      });
+    }, 720);
+    const supportTimer = window.setTimeout(() => setSupportStage(1), proofSteps.length * 720 + 420);
+    const contextTimer = window.setTimeout(() => setSupportStage(2), proofSteps.length * 720 + 1120);
+    const completeTimer = window.setTimeout(() => {
+      completedRef.current = true;
+      onCompleteRef.current?.();
+    }, proofSteps.length * 720 + 1680);
+    return () => {
+      window.clearInterval(stepTimer);
+      window.clearTimeout(supportTimer);
+      window.clearTimeout(contextTimer);
+      window.clearTimeout(completeTimer);
+    };
+  }, [demoMode, reduceMotion]);
 
   useEffect(() => {
     if (!reduceMotion || !onComplete || completedRef.current) return;
@@ -129,17 +157,17 @@ export function ProofRequiredVisual({ onComplete }: { onComplete?: () => void })
         <div className="px-4 pb-2.5 pt-3 sm:px-6">
           <p className="text-[10px] text-[#8A99A5]">Proof required</p>
           <h2 className="mt-1 text-[17px] font-normal tracking-[-0.025em] sm:text-[20px]">Record evidence to collect</h2>
-          <p className="mt-1 max-w-[610px] text-[10px] leading-4 tracking-tight text-[#6B7280]"><TypewriterText text="Margin will test the connected operating record across the defined marketplace and entity scope before requesting any additional evidence." /></p>
+          <p className="mt-1 max-w-[610px] text-[10px] leading-4 tracking-tight text-[#6B7280]">{demoMode ? "Margin will test the connected operating record across the defined marketplace and entity scope before requesting any additional evidence." : <TypewriterText text="Margin will test the connected operating record across the defined marketplace and entity scope before requesting any additional evidence." />}</p>
         </div>
         <div className="bg-white px-4 py-2 sm:px-6"><p className="text-[10px] leading-4 tracking-tight text-[#66737F]">Review basis: <strong className="font-semibold text-[#182026]">Cross-marketplace entitlement and settlement reconciliation</strong> · Scope: <strong className="font-semibold text-[#182026]">US · CA · UK · DE · 3 entities · 8 reporting periods</strong></p></div>
         <div className="grid gap-0 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="px-4 py-3 sm:px-6">
             <div className="mb-3"><p className="mb-2 max-w-[560px] text-[10px] leading-4 tracking-tight text-[#98A5AE]">Settlement and entitlement review · 4 marketplaces · 3 entities · 8 reporting periods · REC-2026-0147 · Cross-marketplace recovery exposure</p><div className="flex flex-wrap gap-2"><span className="rounded-[10px] border-0 bg-[#EEF1F2] px-2 py-1 text-[10px] text-[#182026]">Cross-marketplace exposure</span><span className="rounded-[10px] border-0 bg-[#EEF1F2] px-2 py-1 text-[10px] font-medium text-[#182026]">Evidence under review</span></div></div>
             <p className="text-[10px] font-medium tracking-tight text-[#66737F]">Required documentation</p>
-            <div className="mt-2 border-y border-[#E9E9EC] py-1">{proofSteps.map(({ label, text, highlights }, index) => <ProofStep key={label} label={label} text={text} highlights={highlights} index={index} status={reduceMotion ? "done" : index < activeStep ? "done" : index === activeStep ? "active" : "pending"} onComplete={index === activeStep ? advanceStep : undefined} />)}</div>
-            {supportStage >= 1 ? <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24 }} className="mt-3 pt-3"><p className="text-[10px] font-medium tracking-tight text-[#66737F]">What Margin already found</p><p className="mt-1 text-[11px] leading-5 text-[#4D5B66]"><TypewriterText text="Margin connected the exposure across US, CA, UK, and DE marketplace activity, three operating entities, settlement periods, fulfillment records, and finance data." onComplete={completeWhatMarginFound} /></p></motion.div> : null}
+            <div className="mt-2 border-y border-[#E9E9EC] py-1">{proofSteps.map(({ label, text, highlights }, index) => <ProofStep key={label} label={label} text={text} highlights={highlights} index={index} demoMode={demoMode} status={reduceMotion || (demoMode && activeStep >= proofSteps.length) ? "done" : index < activeStep ? "done" : index === activeStep ? "active" : "pending"} onComplete={index === activeStep ? advanceStep : undefined} />)}</div>
+            {supportStage >= 1 ? <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24 }} className="mt-3 pt-3"><p className="text-[10px] font-medium tracking-tight text-[#66737F]">What Margin already found</p><p className="mt-1 text-[11px] leading-5 text-[#4D5B66]">{demoMode ? "Margin connected the exposure across US, CA, UK, and DE marketplace activity, three operating entities, settlement periods, fulfillment records, and finance data." : <TypewriterText text="Margin connected the exposure across US, CA, UK, and DE marketplace activity, three operating entities, settlement periods, fulfillment records, and finance data." onComplete={completeWhatMarginFound} />}</p></motion.div> : null}
           </div>
-          <div className="px-4 py-3 sm:px-6">{supportStage >= 2 ? <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24 }}><p className="text-[10px] font-medium tracking-tight text-[#66737F]">Evidence context</p><p className="mt-2 text-[11px] leading-5 text-[#4D5B66]"><TypewriterText text="The evidence record preserves source lineage, operating scope, policy basis, and financial responsibility across the recovery position." onComplete={completeEvidenceContext} /></p></motion.div> : null}</div>
+          <div className="px-4 py-3 sm:px-6">{supportStage >= 2 ? <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24 }}><p className="text-[10px] font-medium tracking-tight text-[#66737F]">Evidence context</p><p className="mt-2 text-[11px] leading-5 text-[#4D5B66]">{demoMode ? "The evidence record preserves source lineage, operating scope, policy basis, and financial responsibility across the recovery position." : <TypewriterText text="The evidence record preserves source lineage, operating scope, policy basis, and financial responsibility across the recovery position." onComplete={completeEvidenceContext} />}</p></motion.div> : null}</div>
         </div>
       </div>
     </motion.section>
