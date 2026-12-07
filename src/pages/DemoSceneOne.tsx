@@ -1,4 +1,4 @@
-import { ArrowLeft, Building2, CalendarDays, CheckCircle2, CircleAlert, FileText, LockKeyhole, Mail, MousePointer2, Search, Store } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, CalendarDays, CheckCircle2, CircleAlert, FileText, LockKeyhole, Mail, MousePointer2, Search, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState, type ReactNode } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
