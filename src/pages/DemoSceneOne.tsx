@@ -156,7 +156,7 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
   );
 }
 
-export function SceneZeroIntroduction({ onInvestigate }: { onInvestigate: () => void }) {
+export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onInvestigate: () => void; registerProgress: (handler: () => void) => void }) {
   const reducedMotion = useReducedMotion() ?? false;
   const [phase, setPhase] = useState<ScenePhase>(reducedMotion ? "detail" : "notification-open");
   const readViewProgress = useRef<() => void>(() => undefined);
@@ -167,7 +167,11 @@ export function SceneZeroIntroduction({ onInvestigate }: { onInvestigate: () => 
     else readViewProgress.current();
   };
 
-  return <main className="relative h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]"><AnimatePresence mode="wait">{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key="inbox" initial={reducedMotion ? false : { opacity: 1 }} exit={{ opacity: 0, scale: 1.012 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} /></motion.div>}</AnimatePresence></main>;
+  useEffect(() => {
+    registerProgress(advance);
+  });
+
+  return <main className="relative h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]"><AnimatePresence mode="wait"><>{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key="inbox" initial={reducedMotion ? false : { opacity: 1 }} exit={{ opacity: 0, scale: 1.012 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} /></motion.div>}</></AnimatePresence></main>;
 }
 
 function NotificationWorkspace({ phase, onOpenCase }: { phase: ScenePhase; onOpenCase: () => void }) {
