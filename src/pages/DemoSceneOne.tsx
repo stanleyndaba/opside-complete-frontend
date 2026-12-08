@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
-import { ProofRequiredVisual } from "@/components/landing/ProofRequiredVisual";
 import { FinancialResolutionWorkflow } from "./Routine";
 
 const sourceLabels = [
@@ -119,27 +118,11 @@ function NotificationPanel({ onOpenCase }: { onOpenCase?: () => void }) {
 }
 
 function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate: () => void; registerProgress: (handler: () => void) => void }) {
-  const [showProofRequired, setShowProofRequired] = useState(false);
   const [financialPositionComplete, setFinancialPositionComplete] = useState(false);
-  const [proofRequiredComplete, setProofRequiredComplete] = useState(false);
-  const [actionCursor, setActionCursor] = useState<"hidden" | "proof" | "investigate">("hidden");
-  const reducedMotion = useReducedMotion() ?? false;
-
-  useEffect(() => {
-    if (!financialPositionComplete || showProofRequired) return;
-    setActionCursor("proof");
-    const timer = window.setTimeout(() => setShowProofRequired(true), reducedMotion ? 180 : 1100);
-    return () => window.clearTimeout(timer);
-  }, [financialPositionComplete, reducedMotion, showProofRequired]);
 
   const progressReadView = () => {
-    if (showProofRequired) {
-      if (!proofRequiredComplete) setProofRequiredComplete(true);
-      else onInvestigate();
-      return;
-    }
     if (financialPositionComplete) {
-      setShowProofRequired(true);
+      onInvestigate();
       return;
     }
     setFinancialPositionComplete(true);
@@ -151,8 +134,8 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
 
   return (
     <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="min-h-full overflow-y-auto bg-[#FBFBFB]">
-      {showProofRequired ? <ProofRequiredVisual demoMode workspaceNative onComplete={() => setProofRequiredComplete(true)} /> : <FinancialResolutionWorkflow sceneZero workspaceNative onComplete={() => setFinancialPositionComplete(true)} />}
-      {showProofRequired && proofRequiredComplete ? <div className="flex w-full items-center justify-between gap-4 border-t border-[#E4E8E9] bg-transparent px-5 py-4 font-google-sans sm:px-12 lg:px-24"><p className="max-w-[640px] text-[12px] leading-5 text-[#666869]">The defined evidence boundary is ready for the financial-position investigation.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Investigate <ArrowRight className="h-3.5 w-3.5" /></button></div> : <div className="relative flex flex-wrap items-center justify-between gap-4 border-t border-[#E8E7E1] bg-white px-5 py-4 font-google-sans sm:px-12 lg:px-24"><p className="max-w-[640px] text-[12px] leading-5 text-[#666869]">{showProofRequired ? "Proof scope is visible before Margin asks for anything further." : "Open the case to determine whether the reported recovery reached the payout and ledger."}</p><div className="flex flex-wrap items-center gap-2"><button type="button" data-demo-target="proof-required" disabled={!showProofRequired && !financialPositionComplete} onClick={() => setShowProofRequired((visible) => !visible)} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] border border-[#D7D7D7] bg-white px-4 py-2.5 text-[12px] font-semibold text-[#18191A] transition hover:border-[#18191A] disabled:cursor-not-allowed disabled:opacity-50">{showProofRequired ? "Back to financial position" : "Proof required"}</button></div>{actionCursor !== "hidden" ? <motion.div aria-hidden="true" className="pointer-events-none absolute bottom-5 z-20" initial={{ opacity: 0, scale: 0.75 }} animate={{ right: "142px", opacity: 1, scale: 1 }} transition={{ duration: reducedMotion ? 0 : 0.75, ease: [0.22, 1, 0.36, 1] }}><MousePointer2 className="h-7 w-7 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} /><motion.span initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: [0, 0.85, 0], scale: [0.4, 1.35, 1.8] }} transition={{ delay: reducedMotion ? 0 : 0.72, duration: 0.6, ease: "easeOut" }} className="absolute -left-2 -top-2 h-9 w-9 rounded-full border border-[#0B74DE]/55" /></motion.div> : null}</div>}
+      <FinancialResolutionWorkflow sceneZero workspaceNative onComplete={() => setFinancialPositionComplete(true)} />
+      {financialPositionComplete ? <div className="flex w-full items-center justify-between gap-4 border-t border-[#E4E8E9] bg-transparent px-5 py-4 font-google-sans sm:px-12 lg:px-24"><p className="max-w-[640px] text-[12px] leading-5 text-[#666869]">The financial position is ready for the evidence-chain review.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Investigate <ArrowRight className="h-3.5 w-3.5" /></button></div> : <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E8E7E1] bg-white px-5 py-4 font-google-sans sm:px-12 lg:px-24"><p className="max-w-[640px] text-[12px] leading-5 text-[#666869]">Open the case to determine whether the reported recovery reached the payout and ledger.</p></div>}
     </motion.div>
   );
 }
