@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Activity,
   CheckSquare,
+  ChevronLeft,
   ChevronDown,
   ClipboardList,
   FileCheck2,
