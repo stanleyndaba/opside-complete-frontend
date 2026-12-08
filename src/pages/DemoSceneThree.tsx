@@ -87,18 +87,11 @@ function ReconciliationNarrative({ visible, reducedMotion }: { visible: boolean;
 
 function EvidenceNodeCard({ node, index, revealedCount, reducedMotion }: { node: EvidenceNode; index: number; revealedCount: number; reducedMotion: boolean }) {
   const visible = index < revealedCount;
-  const active = index === revealedCount - 1;
-  const settled = revealedCount >= evidenceChain.length;
 
   return (
-    <div className="relative pl-8 sm:pl-10">
-      <div className="absolute left-[8px] top-0 flex h-4 w-4 items-center justify-center rounded-full border bg-white sm:left-[11px]">
-        <motion.span
-          animate={{ backgroundColor: visible ? active && !settled ? "#0B74DE" : "#3F6B4E" : "#D9D9D9", scale: visible ? 1 : 0.75 }}
-          transition={{ duration: reducedMotion ? 0 : 0.25 }}
-          className="h-1.5 w-1.5 rounded-full"
-        />
-      </div>
+    <div className="relative pl-5 sm:pl-6">
+      {index < evidenceChain.length - 1 ? <div className="absolute bottom-0 left-[1px] top-0 w-px bg-[#C9D6DE]" aria-hidden="true" /> : null}
+      <span className="absolute left-0 top-[22px] z-10 h-[2px] w-[2px] rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" />
       <AnimatePresence initial={!reducedMotion}>
         {visible ? (
           <motion.div
@@ -106,14 +99,20 @@ function EvidenceNodeCard({ node, index, revealedCount, reducedMotion }: { node:
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: reducedMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
-            className={`rounded-[7px] border px-4 py-3 ${active && !settled ? "border-[#BBD8F2] bg-[#F8FBFE]" : "border-[#E2E2E2] bg-white"}`}
+            className="relative"
           >
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <h3 className="text-[12px] font-semibold tracking-tight text-[#222425]"><span className="mr-1.5 text-[#969797]">{String(index + 1).padStart(2, "0")}</span>{node.title}</h3>
-              <span className="text-[10px] text-[#969797]">{node.source}</span>
+            <p className="pb-2 pt-1 text-[10px] leading-4 tracking-tight text-[#66737F]">{index === 0 ? "Opening record establishes the operational event under review." : `Linked after ${evidenceChain[index - 1].title} · ${evidenceChain[index - 1].source}`}</p>
+            <div className="flex items-start gap-3 px-3 py-3 sm:px-4">
+              <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] bg-[#EEF3F5] text-[#4F8067]"><Check className="h-3.5 w-3.5" strokeWidth={2.6} /></div>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <h3 className="min-w-0 text-[11px] font-semibold tracking-tight text-[#36404A]"><span className="mr-1.5 text-[#9AA7B0]">{String(index + 1).padStart(2, "0")}</span>{node.title}</h3>
+                  <span className={`shrink-0 text-[10px] font-semibold tracking-tight ${index >= 7 ? "text-[#A06B3E]" : "text-[#4F8067]"}`}>State: {index >= 7 ? "Requires interpretation" : "Connected"}</span>
+                </div>
+                <p className="mt-1 text-[11px] leading-4 tracking-tight text-[#66737F]">{node.detail}</p>
+                <p className="mt-1 text-[10px] tracking-tight text-[#9AA7B0]">{node.source}</p>
+              </div>
             </div>
-            <p className="mt-1 text-[12px] leading-5 text-[#595B5C]">{node.detail}</p>
-            <p className={`mt-2 text-[10px] font-semibold tracking-tight ${index >= 7 ? "text-[#A06B3E]" : "text-[#3F6B4E]"}`}>State: {index >= 7 ? "Requires interpretation" : "Connected"}</p>
           </motion.div>
         ) : null}
       </AnimatePresence>
@@ -123,16 +122,17 @@ function EvidenceNodeCard({ node, index, revealedCount, reducedMotion }: { node:
 
 function EvidenceChain({ revealedCount, reducedMotion }: { revealedCount: number; reducedMotion: boolean }) {
   return (
-    <section className="rounded-[8px] border border-[#DEDEDE] bg-[#FCFCFC] px-5 py-5 sm:px-6">
-      <div className="mb-5 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
+    <section className="overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
+      <div className="px-5 pb-4 pt-5 sm:px-6">
+        <div className="mb-4 flex items-center gap-2">
         <div>
           <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Connected evidence</h2>
           <p className="mt-1 text-[11px] text-[#969797]">Each record is linked to the next before a result is stated.</p>
         </div>
-        <span className="text-[11px] text-[#969797]">9 records</span>
+        <span className="text-[11px] font-medium text-[#9AA7B0]">{evidenceChain.length} records linked</span><div className="h-px flex-1 bg-[#DCE8EE]" />
+        </div>
       </div>
-      <div className="relative space-y-3">
-        <div className="absolute bottom-4 left-[15px] top-1 w-px bg-[#D9E1E7] sm:left-[18px]" />
+      <div className="relative px-5 pb-5 sm:px-6">
         {evidenceChain.map((node, index) => (
           <EvidenceNodeCard key={node.title} node={node} index={index} revealedCount={revealedCount} reducedMotion={reducedMotion} />
         ))}
@@ -188,10 +188,8 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
             <CaseHeader revealedCount={revealedCount} reducedMotion={reducedMotion} title={caseFile.title} reportedAmount={caseFile.reportedAmount} embedded={embedded} proofVisible={proofVisible} postProofStage={postProofStage} onProofRequired={() => { setProofVisible(true); setProofComplete(false); }} />
-            {postProofStage !== "idle" ? <>{postProofStage === "intake" ? <EvidenceIntakeStage stage="documents" /> : postProofStage === "register" ? <EvidenceRegisterStage /> : postProofStage === "reconciliation" ? <EvidenceMatchStage /> : <><ArtifactAnalysisStage onComplete={() => setDeterminationComplete(true)} />{determinationComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="evidence-continue" onClick={() => { setDeterminationComplete(false); setProofVisible(false); setProofComplete(false); setPostProofStage("idle"); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Continue</button></div> : null}</>}</> : proofVisible ? <><ProofRequiredVisual demoMode workspaceNative onComplete={() => setProofComplete(true)} />{proofComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="proof-collect" onClick={() => { setProofVisible(false); setProofComplete(false); setDeterminationComplete(false); setPostProofStage("intake"); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Collect</button></div> : null}</> : <><div className="mt-5 grid gap-5 lg:grid-cols-[minmax(240px,0.72fr)_minmax(0,1.45fr)]">
-              <div className="space-y-5">
-                <ReconciliationNarrative visible={embedded || resultVisible} reducedMotion={reducedMotion} />
-              </div>
+            {postProofStage !== "idle" ? <>{postProofStage === "intake" ? <EvidenceIntakeStage stage="documents" /> : postProofStage === "register" ? <EvidenceRegisterStage /> : postProofStage === "reconciliation" ? <EvidenceMatchStage /> : <><ArtifactAnalysisStage onComplete={() => setDeterminationComplete(true)} />{determinationComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="evidence-continue" onClick={() => { setDeterminationComplete(false); setProofVisible(false); setProofComplete(false); setPostProofStage("idle"); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Continue</button></div> : null}</>}</> : proofVisible ? <><ProofRequiredVisual demoMode workspaceNative onComplete={() => setProofComplete(true)} />{proofComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="proof-collect" onClick={() => { setProofVisible(false); setProofComplete(false); setDeterminationComplete(false); setPostProofStage("intake"); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Collect</button></div> : null}</> : <><div className="mt-5 space-y-5">
+              <ReconciliationNarrative visible={embedded || resultVisible} reducedMotion={reducedMotion} />
               <EvidenceChain revealedCount={revealedCount} reducedMotion={reducedMotion} />
             </div>
             {embedded ? (
