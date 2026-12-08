@@ -3,17 +3,15 @@ import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Activity,
-  Bell,
   CheckSquare,
   ChevronDown,
-  CircleHelp,
-  ClipboardCheck,
   ClipboardList,
   FileCheck2,
   FileOutput,
   FolderSearch,
   LayoutDashboard,
   ListChecks,
+  Mail,
   Search,
   Settings2,
   ShieldCheck,
@@ -261,22 +259,18 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
     navigate(nextRoute);
   };
 
-  const selectStartReview = () => {
-    if (!embedded) navigate("/demo-tests?scene=1");
-  };
-
   return (
     <main className={`${contentOnly ? "h-full min-h-0 w-full p-0" : embedded ? "h-full min-h-0 w-full p-0" : "min-h-screen px-3 py-3 sm:px-6 sm:py-6 lg:px-10 lg:py-10"} overflow-x-hidden bg-white text-[#18191a]`}>
       <section className={`${contentOnly ? "h-full min-h-0 max-w-none rounded-none border-0 shadow-none" : embedded ? "h-full min-h-0 max-w-none rounded-[14px] border border-[#e1e1e1] shadow-[0_12px_36px_rgba(15,34,39,0.08)]" : "min-h-[calc(100vh-0.75rem)] max-w-[1420px] rounded-[16px] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-1.5rem)] lg:min-h-[calc(100vh-2.5rem)]"} mx-auto flex w-full overflow-hidden bg-[#fafafa]`}>
         {!contentOnly && <aside className={`${embedded ? "flex w-[72px] min-w-[72px] px-1.5 py-3 sm:w-[184px] sm:min-w-[184px] sm:px-3 sm:py-4" : "flex w-[210px] min-w-[210px] px-3 py-5 sm:w-[240px] sm:min-w-[240px] sm:px-4 sm:py-6 [@media(max-width:639px)]:w-[72px] [@media(max-width:639px)]:min-w-[72px] [@media(max-width:639px)]:px-1.5 [@media(max-width:639px)]:py-3"} max-h-full shrink-0 flex-col overflow-y-auto border-r border-[#e1e1e1] bg-white`}>
-          <div className="mb-7 flex items-center justify-between gap-2 px-2">
+          <div className="mb-7 flex items-center gap-2.5 px-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-white">
+              <img src="/logoimagetwo.png" alt="Margin" className="h-5 w-auto object-contain" />
+            </div>
             <div className="min-w-0">
-              <p className="truncate text-[13px] font-semibold tracking-[-0.03em] text-[#18191a]">Margin</p>
+              <p className="brand-wordmark truncate text-[16px] text-[#18191a]">Margin</p>
               <p className="mt-1 truncate text-[10px] text-[#969797] [@media(max-width:639px)]:hidden">Financial position workspace</p>
             </div>
-            <button type="button" onClick={selectStartReview} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-white text-[#25292a] transition hover:bg-[#f4f4f4]" aria-label="Start financial review">
-              <img src="/logoimagetwo.png" alt="" className="h-4 w-auto object-contain" />
-            </button>
           </div>
 
           <div className="space-y-6">
@@ -323,15 +317,10 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={selectStartReview} className="hidden h-8 items-center gap-1.5 rounded-[8px] bg-[#25292a] px-3 text-[11px] font-semibold text-white transition hover:bg-[#3b4142] sm:flex" aria-label="Start financial review">
-                <ClipboardCheck className="h-3.5 w-3.5" />
-                Start review
-              </button>
-              <button type="button" onClick={() => selectItem({ label: "Approvals", icon: ShieldCheck, scene: 7 })} className="relative flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#dedede] bg-white text-[#25292a] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#f4f4f4]" aria-label="Approvals">
-                <Bell className="h-4 w-4" strokeWidth={1.9} />
+              <button type="button" onClick={() => selectItem({ label: "Approvals", icon: ShieldCheck, scene: 7 })} className="relative flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#dedede] bg-white text-[#25292a] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#f4f4f4]" aria-label="Notifications">
+                <Mail className="h-4 w-4" strokeWidth={1.9} />
                 <span className="absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[#245BFF] px-1 text-[8px] font-semibold text-white">3</span>
               </button>
-              <button type="button" aria-label="Evidence standard" className="hidden h-8 w-8 items-center justify-center rounded-[8px] border border-[#dedede] bg-white text-[#25292a] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#f4f4f4] sm:flex"><CircleHelp className="h-4 w-4" strokeWidth={1.9} /></button>
               <button type="button" aria-label="Workspace menu" className="hidden h-8 items-center gap-1.5 rounded-full bg-[#25292a] px-2 text-white sm:flex"><UserRound className="h-4 w-4" /><ChevronDown className="h-3 w-3" /></button>
               {!embedded && <div className="hidden items-center gap-2 rounded-[8px] border border-[#dedede] bg-white px-2.5 py-1.5 text-[10px] text-[#686a6b] sm:flex"><span className={`h-1.5 w-1.5 rounded-full ${handoffLabel ? "bg-[#7B4B86]" : stageLabel ? "bg-[#0B74DE]" : flow.playback.status === "playing" ? "bg-[#4A7D5A]" : "bg-[#A0A1A1]"}`} />{handoffLabel ?? stageLabel ?? `Scene ${flow.playback.activeScene} of 10`}<button type="button" onClick={() => flow.playback.status === "complete" ? window.location.assign("/demo-tests?scene=1") : flow.playback.status === "paused" ? flow.resumePresentation() : flow.pausePresentation()} className="font-semibold text-[#315F89]">{flow.playback.status === "paused" ? "Resume" : flow.playback.status === "complete" ? "Replay" : "Pause"}</button></div>}
             </div>
