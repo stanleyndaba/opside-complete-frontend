@@ -338,7 +338,7 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
 }
 
 function ExternalHandoffShell({ children }: { children: ReactNode }) {
-  return <main className="min-h-screen overflow-auto bg-white text-[#18191a]"><div className="flex min-h-screen items-center justify-center overflow-auto">{children}</div></main>;
+  return <main className="min-h-screen w-full overflow-auto bg-white text-[#18191a]"><div className="flex min-h-screen w-full items-center justify-center overflow-auto">{children}</div></main>;
 }
 
 const demoStatements: Record<number, string> = {
