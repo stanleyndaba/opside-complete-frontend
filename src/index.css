@@ -2348,3 +2348,14 @@ html, body, #root {
 .demo-tests-google-sans * {
   font-family: var(--font-google-sans) !important;
 }
+
+/* Scene 0 follow-on add-ons live on the shell workspace surface rather than
+   presenting their standalone-page white canvas inside the product shell. */
+.demo-scene-addon-workspace > main {
+  min-height: 100% !important;
+  background: transparent !important;
+}
+.demo-scene-addon-workspace > main > div {
+  margin-left: auto;
+  margin-right: auto;
+}
