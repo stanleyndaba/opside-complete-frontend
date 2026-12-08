@@ -4,8 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 import { ProofRequiredVisual } from "@/components/landing/ProofRequiredVisual";
-import { AllRoutines, FinancialResolutionWorkflow, ImplementingRoutine } from "./Routine";
-import { CreateRoutineAddOn, RoutinePlanAddOn } from "@/components/demo/SandboxProofAddOns";
+import { FinancialResolutionWorkflow } from "./Routine";
 
 const sourceLabels = [
   "Provider recovery report",
@@ -123,7 +122,6 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
   const [showProofRequired, setShowProofRequired] = useState(false);
   const [financialPositionComplete, setFinancialPositionComplete] = useState(false);
   const [proofRequiredComplete, setProofRequiredComplete] = useState(false);
-  const [addOnStage, setAddOnStage] = useState<0 | 1 | 2 | 3 | 4>(0);
   const [actionCursor, setActionCursor] = useState<"hidden" | "proof" | "investigate">("hidden");
   const reducedMotion = useReducedMotion() ?? false;
 
@@ -134,23 +132,10 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
     return () => window.clearTimeout(timer);
   }, [financialPositionComplete, reducedMotion, showProofRequired]);
 
-  useEffect(() => {
-    if (!proofRequiredComplete || !showProofRequired) return;
-    setActionCursor("hidden");
-    setAddOnStage(1);
-  }, [proofRequiredComplete, showProofRequired]);
-
-  const showingAddOn = proofRequiredComplete && addOnStage > 0;
-  const addOnContent = addOnStage === 1 ? <CreateRoutineAddOn /> : addOnStage === 2 ? <RoutinePlanAddOn /> : addOnStage === 3 ? <AllRoutines reduceMotion={reducedMotion} /> : addOnStage === 4 ? <ImplementingRoutine reduceMotion={reducedMotion} /> : null;
-
   const progressReadView = () => {
-    if (showingAddOn) {
-      if (addOnStage < 4) setAddOnStage((current) => (current + 1) as 1 | 2 | 3 | 4);
-      else onInvestigate();
-      return;
-    }
     if (showProofRequired) {
-      setProofRequiredComplete(true);
+      if (!proofRequiredComplete) setProofRequiredComplete(true);
+      else onInvestigate();
       return;
     }
     if (financialPositionComplete) {
@@ -166,16 +151,14 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
 
   return (
     <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="min-h-full overflow-y-auto bg-[#FBFBFB]">
-      {showingAddOn ? <div className="demo-scene-addon-workspace flex w-full justify-center">{addOnContent}</div> : showProofRequired ? <ProofRequiredVisual demoMode workspaceNative onComplete={() => setProofRequiredComplete(true)} /> : <FinancialResolutionWorkflow sceneZero workspaceNative onComplete={() => setFinancialPositionComplete(true)} />}
-      {addOnStage === 4 ? <div className="flex w-full items-center justify-between gap-4 border-t border-[#E4E8E9] bg-transparent px-5 py-4 font-google-sans sm:px-12 lg:px-24"><p className="max-w-[640px] text-[12px] leading-5 text-[#666869]">The routine is ready to move the established position into the next investigation phase.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Investigate <ArrowRight className="h-3.5 w-3.5" /></button></div> : null}
-      {!showingAddOn ? <div className="relative flex flex-wrap items-center justify-between gap-4 border-t border-[#E8E7E1] bg-white px-5 py-4 font-google-sans sm:px-12 lg:px-24"><p className="max-w-[640px] text-[12px] leading-5 text-[#666869]">{showProofRequired ? "Proof scope is visible before Margin asks for anything further." : "Open the case to determine whether the reported recovery reached the payout and ledger."}</p><div className="flex flex-wrap items-center gap-2"><button type="button" data-demo-target="proof-required" disabled={!showProofRequired && !financialPositionComplete} onClick={() => setShowProofRequired((visible) => !visible)} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] border border-[#D7D7D7] bg-white px-4 py-2.5 text-[12px] font-semibold text-[#18191A] transition hover:border-[#18191A] disabled:cursor-not-allowed disabled:opacity-50">{showProofRequired ? "Back to financial position" : "Proof required"}</button></div>{actionCursor !== "hidden" ? <motion.div aria-hidden="true" className="pointer-events-none absolute bottom-5 z-20" initial={{ opacity: 0, scale: 0.75 }} animate={{ right: "142px", opacity: 1, scale: 1 }} transition={{ duration: reducedMotion ? 0 : 0.75, ease: [0.22, 1, 0.36, 1] }}><MousePointer2 className="h-7 w-7 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} /><motion.span initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: [0, 0.85, 0], scale: [0.4, 1.35, 1.8] }} transition={{ delay: reducedMotion ? 0 : 0.72, duration: 0.6, ease: "easeOut" }} className="absolute -left-2 -top-2 h-9 w-9 rounded-full border border-[#0B74DE]/55" /></motion.div> : null}</div> : null}
+      {showProofRequired && proofRequiredComplete ? <div className="flex w-full items-center justify-between gap-4 border-t border-[#E4E8E9] bg-transparent px-5 py-4 font-google-sans sm:px-12 lg:px-24"><p className="max-w-[640px] text-[12px] leading-5 text-[#666869]">The defined evidence boundary is ready for the financial-position investigation.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Investigate <ArrowRight className="h-3.5 w-3.5" /></button></div> : <div className="relative flex flex-wrap items-center justify-between gap-4 border-t border-[#E8E7E1] bg-white px-5 py-4 font-google-sans sm:px-12 lg:px-24"><p className="max-w-[640px] text-[12px] leading-5 text-[#666869]">{showProofRequired ? "Proof scope is visible before Margin asks for anything further." : "Open the case to determine whether the reported recovery reached the payout and ledger."}</p><div className="flex flex-wrap items-center gap-2"><button type="button" data-demo-target="proof-required" disabled={!showProofRequired && !financialPositionComplete} onClick={() => setShowProofRequired((visible) => !visible)} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] border border-[#D7D7D7] bg-white px-4 py-2.5 text-[12px] font-semibold text-[#18191A] transition hover:border-[#18191A] disabled:cursor-not-allowed disabled:opacity-50">{showProofRequired ? "Back to financial position" : "Proof required"}</button></div>{actionCursor !== "hidden" ? <motion.div aria-hidden="true" className="pointer-events-none absolute bottom-5 z-20" initial={{ opacity: 0, scale: 0.75 }} animate={{ right: "142px", opacity: 1, scale: 1 }} transition={{ duration: reducedMotion ? 0 : 0.75, ease: [0.22, 1, 0.36, 1] }}><MousePointer2 className="h-7 w-7 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} /><motion.span initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: [0, 0.85, 0], scale: [0.4, 1.35, 1.8] }} transition={{ delay: reducedMotion ? 0 : 0.72, duration: 0.6, ease: "easeOut" }} className="absolute -left-2 -top-2 h-9 w-9 rounded-full border border-[#0B74DE]/55" /></motion.div> : null}</div>}
     </motion.div>
   );
 }
 
 export function SceneZeroIntroduction({ onInvestigate }: { onInvestigate: () => void }) {
   const reducedMotion = useReducedMotion() ?? false;
-  const [phase, setPhase] = useState<ScenePhase>(reducedMotion ? "detail" : "inbox");
+  const [phase, setPhase] = useState<ScenePhase>(reducedMotion ? "detail" : "notification-open");
   const readViewProgress = useRef<() => void>(() => undefined);
 
   const advance = () => {
@@ -189,6 +172,13 @@ export function SceneZeroIntroduction({ onInvestigate }: { onInvestigate: () => 
 
 function NotificationWorkspace({ phase, onOpenCase }: { phase: ScenePhase; onOpenCase: () => void }) {
   const caseActive = phase === "notification-open" || phase === "notification-click";
+  const [cursorReady, setCursorReady] = useState(false);
+  useEffect(() => {
+    if (phase !== "notification-open") return;
+    const moveTimer = window.setTimeout(() => setCursorReady(true), 520);
+    const tapTimer = window.setTimeout(onOpenCase, 1480);
+    return () => { window.clearTimeout(moveTimer); window.clearTimeout(tapTimer); };
+  }, [onOpenCase, phase]);
   const rows = [
     { title: "Amazon case response awaiting owner", meta: "Cases & recoveries · 18 minutes ago", message: "Case 1842 remains open in the ACME CORP close review.", read: true },
     { title: "Settlement exception needs review", meta: "Evidence & sync · 42 minutes ago", message: "A settlement period still needs to be matched to the payout record.", read: true },
@@ -208,7 +198,7 @@ function NotificationWorkspace({ phase, onOpenCase }: { phase: ScenePhase; onOpe
     <div className="border-b border-[#DCE8EE] bg-white px-5 py-4 sm:px-7 lg:px-9">
       <div className="mx-auto flex max-w-[1180px] flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div className="flex flex-wrap items-center gap-x-5 gap-y-2"><div className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#0B74DE]" /><span className="text-[12px] text-[#66737F]">Unread</span><span className="text-[12px] font-semibold text-[#182026]">{caseActive ? "1" : "0"}</span></div><div className="flex items-center gap-2"><Clock3 className="h-3.5 w-3.5 text-[#66737F]" /><span className="text-[12px] text-[#66737F]">Inbox status</span><span className="text-[12px] font-semibold text-[#182026]">Live</span></div><div className="flex items-center gap-3"><button type="button" className="text-[12px] font-medium text-[#0B74DE]">Mark all read</button><span className="h-3 w-px bg-[#DCE8EE]" /><button type="button" className="text-[12px] font-medium text-[#4D5B66]">Refresh</button></div></div><div className="flex flex-wrap items-center gap-2"><div className="flex h-9 min-w-[190px] items-center gap-2 rounded-md border border-[#DCE8EE] bg-[#FAFAF7] px-3 text-[12px] text-[#8A97A2]"><Search className="h-3.5 w-3.5" />Search notifications</div><span className="rounded-md border border-[#DCE8EE] bg-white px-3 py-2 text-[12px] font-medium text-[#4D5B66]">All types</span><span className="rounded-md border border-[#DCE8EE] bg-white px-3 py-2 text-[12px] font-medium text-[#4D5B66]">All time</span></div></div>
     </div>
-    <main className="mx-auto max-w-[1180px] px-5 py-6 sm:px-7 lg:px-9 lg:py-7"><h2 className="mb-3 text-[12px] font-medium tracking-tight text-[#66737F]">Today</h2><div className="overflow-hidden rounded-[10px] border border-[#DCE8EE] bg-white shadow-[0_1px_2px_rgba(24,32,38,0.03)]">{rows.map((row) => row.action ? <button key={row.title} type="button" data-demo-target="reported-case" onClick={onOpenCase} className={`group flex w-full items-start gap-3 border-b border-[#E7EEF2] px-4 py-4 text-left transition-colors last:border-0 sm:px-5 ${caseActive ? "bg-[#F4F9FE]" : "bg-[#FBFDFF] hover:bg-[#F4F9FE]"}`}><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0B74DE]" /><div className="min-w-0 flex-1"><p className="text-[13px] font-semibold leading-5 tracking-tight text-[#182026]">{row.title}</p><div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] leading-5 text-[#66737F]"><span>{row.meta}</span></div><p className="mt-2 max-w-2xl text-[12px] leading-5 text-[#4D5B66]">{row.message}</p></div><span className="hidden shrink-0 rounded-md border border-[#DCE8EE] bg-white px-3 py-1.5 text-[11px] font-medium text-[#0B74DE] sm:inline-flex">Open</span></button> : <div key={row.title} className="group flex items-start gap-3 border-b border-[#E7EEF2] bg-white px-4 py-4 transition-colors last:border-0 hover:bg-[#F7FAFC] sm:px-5"><span className="mt-2 h-1.5 w-1.5 shrink-0" /><div className="min-w-0 flex-1"><p className="text-[13px] font-semibold leading-5 tracking-tight text-[#182026]">{row.title}</p><div className="mt-1 text-[11px] leading-5 text-[#66737F]">{row.meta}</div><p className="mt-2 max-w-2xl text-[12px] leading-5 text-[#4D5B66]">{row.message}</p></div><span className="hidden shrink-0 rounded-md border border-[#DCE8EE] bg-white px-3 py-1.5 text-[11px] font-medium text-[#4D5B66] sm:inline-flex">View</span></div>)}</div><div className="mt-5 flex items-start gap-3 rounded-[9px] border border-[#DCE8EE] bg-white px-4 py-4 sm:px-5"><Bell className="mt-0.5 h-4 w-4 shrink-0 text-[#66737F]" /><div><p className="text-[12px] font-semibold text-[#182026]">ACME CORP workspace activity</p><p className="mt-1 text-[12px] leading-5 text-[#66737F]">Margin surfaces operational signals here before a financial position is established.</p></div></div></main>
+    <main className="mx-auto max-w-[1180px] px-5 py-6 sm:px-7 lg:px-9 lg:py-7"><h2 className="mb-3 text-[12px] font-medium tracking-tight text-[#66737F]">Today</h2><div className="overflow-hidden rounded-[10px] border border-[#DCE8EE] bg-white shadow-[0_1px_2px_rgba(24,32,38,0.03)]">{rows.map((row) => row.action ? <button key={row.title} type="button" data-demo-target="reported-case" onClick={onOpenCase} className={`group relative flex w-full items-start gap-3 border-b border-[#E7EEF2] px-4 py-4 text-left transition-colors last:border-0 sm:px-5 ${caseActive ? "bg-[#F4F9FE]" : "bg-[#FBFDFF] hover:bg-[#F4F9FE]"}`}><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0B74DE]" /><div className="min-w-0 flex-1"><p className="text-[13px] font-semibold leading-5 tracking-tight text-[#182026]">{row.title}</p><div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] leading-5 text-[#66737F]"><span>{row.meta}</span></div><p className="mt-2 max-w-2xl text-[12px] leading-5 text-[#4D5B66]">{row.message}</p></div><span className="hidden shrink-0 rounded-md border border-[#DCE8EE] bg-white px-3 py-1.5 text-[11px] font-medium text-[#0B74DE] sm:inline-flex">Open</span>{cursorReady ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 28, y: 12 }} animate={{ opacity: [0, 1, 1, 0], x: [28, 0, 0, 0], y: [12, 0, 0, 0], scale: [0.8, 1, 1, 0.86] }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute right-5 top-1/2 z-10"><MousePointer2 className="h-6 w-6 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} /></motion.span> : null}</button> : <div key={row.title} className="group flex items-start gap-3 border-b border-[#E7EEF2] bg-white px-4 py-4 transition-colors last:border-0 hover:bg-[#F7FAFC] sm:px-5"><span className="mt-2 h-1.5 w-1.5 shrink-0" /><div className="min-w-0 flex-1"><p className="text-[13px] font-semibold leading-5 tracking-tight text-[#182026]">{row.title}</p><div className="mt-1 text-[11px] leading-5 text-[#66737F]">{row.meta}</div><p className="mt-2 max-w-2xl text-[12px] leading-5 text-[#4D5B66]">{row.message}</p></div><span className="hidden shrink-0 rounded-md border border-[#DCE8EE] bg-white px-3 py-1.5 text-[11px] font-medium text-[#4D5B66] sm:inline-flex">View</span></div>)}</div><div className="mt-5 flex items-start gap-3 rounded-[9px] border border-[#DCE8EE] bg-white px-4 py-4 sm:px-5"><Bell className="mt-0.5 h-4 w-4 shrink-0 text-[#66737F]" /><div><p className="text-[12px] font-semibold text-[#182026]">ACME CORP workspace activity</p><p className="mt-1 text-[12px] leading-5 text-[#66737F]">Margin surfaces operational signals here before a financial position is established.</p></div></div></main>
   </div>;
 }
 
