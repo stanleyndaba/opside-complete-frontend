@@ -399,7 +399,7 @@ function DemoStatementScreen({ statement, opening = false, closing = false, auto
         animate={{ opacity: 1, x: 0 }}
         exit={{ opacity: 0, x: -28 }}
         transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-[820px] text-left"
+        className="w-full max-w-[820px] text-center"
         aria-label={closing ? "Demo closing statement" : opening ? "Demo opening statement" : "Demo scene statement"}
       >
         <h1 className="max-w-[760px] text-[30px] font-normal leading-[1.08] tracking-[-0.045em] text-[#182026] sm:text-[48px] md:text-[58px]">
