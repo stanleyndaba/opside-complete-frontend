@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   ListChecks,
   Mail,
+  Pause,
   Play,
   RotateCcw,
   Search,
@@ -271,13 +272,14 @@ function ExternalHandoffShell({ children }: { children: ReactNode }) {
   return <main className="min-h-screen w-full overflow-auto bg-white text-[#18191a]"><div className="flex min-h-screen w-full items-center justify-center overflow-auto">{children}</div></main>;
 }
 
-function DemoControlBar({ sceneNumber, label, canProgress, onProgress, onReplay, onPrevious }: { sceneNumber: number; label: string; canProgress: boolean; onProgress: () => void; onReplay: () => void; onPrevious: () => void }) {
+function DemoControlBar({ sceneNumber, label, canProgress, paused, onProgress, onReplay, onPrevious, onPauseToggle }: { sceneNumber: number; label: string; canProgress: boolean; paused: boolean; onProgress: () => void; onReplay: () => void; onPrevious: () => void; onPauseToggle: () => void }) {
   return <div className="pointer-events-none absolute inset-x-0 top-0 z-[100] flex justify-center px-3 pt-2 font-google-sans">
     <div className="pointer-events-auto flex w-full max-w-[720px] items-center justify-between gap-3 rounded-[9px] border border-[#D9DDDF] bg-white/95 px-3 py-2 shadow-[0_5px_18px_rgba(24,32,38,0.1)] backdrop-blur-sm sm:px-4">
       <div className="min-w-0"><p className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8A9296]">Scene {sceneNumber} of 10</p><p className="truncate text-[11px] font-medium text-[#313638]">{label}</p></div>
       <div className="flex shrink-0 items-center gap-1.5">
         <button type="button" onClick={onPrevious} disabled={sceneNumber <= 1} className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-[#D9DDDF] bg-white px-2.5 text-[10px] font-semibold text-[#596164] transition hover:border-[#9DA5A8] disabled:cursor-not-allowed disabled:opacity-35" aria-label="Previous scene"><ChevronLeft className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Prev scene</span></button>
         <button type="button" onClick={onReplay} className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-[#D9DDDF] bg-white px-2.5 text-[10px] font-semibold text-[#596164] transition hover:border-[#9DA5A8]" aria-label="Replay scene"><RotateCcw className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Replay scene</span></button>
+        <button type="button" onClick={onPauseToggle} className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-[#D9DDDF] bg-white px-2.5 text-[10px] font-semibold text-[#596164] transition hover:border-[#9DA5A8]" aria-label={paused ? "Resume demo" : "Pause demo"}>{paused ? <Play className="h-3.5 w-3.5 fill-current" /> : <Pause className="h-3.5 w-3.5" />} <span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span></button>
         <button type="button" onClick={onProgress} disabled={!canProgress} className="inline-flex h-8 items-center gap-1 rounded-[6px] bg-[#18191A] px-3 text-[10px] font-semibold text-white transition hover:bg-[#303233] disabled:cursor-not-allowed disabled:opacity-40" aria-label="Progress demo"><span>Progress</span><Play className="h-3.5 w-3.5 fill-current" /></button>
       </div>
     </div>
@@ -419,6 +421,10 @@ function DemoTestsFlow() {
   };
 
   const replay = () => window.location.reload();
+  const pauseToggle = () => {
+    if (flow.playback.status === "paused") flow.resumePresentation();
+    else if (flow.playback.status === "playing") flow.pausePresentation();
+  };
   const previous = () => {
     if (sceneNumber > 1) navigate(`/demo-tests?scene=${sceneNumber - 1}`);
   };
@@ -453,7 +459,7 @@ function DemoTestsFlow() {
   return (
     <div className="relative min-h-screen w-full">
       <PresentationController sceneNumber={sceneNumber} blocked={showOpeningStatement || showStatement || showClosingStatement || showIntroduction || showAccountQuery || showGmailHandoff || showGmailEvidence || showFinanceHandoff || showApprovalHandoff} />
-      <DemoControlBar sceneNumber={sceneNumber} label={controlLabel} canProgress={!showClosingStatement} onProgress={progress} onReplay={replay} onPrevious={previous} />
+      <DemoControlBar sceneNumber={sceneNumber} label={controlLabel} canProgress={!showClosingStatement} paused={flow.playback.status === "paused"} onProgress={progress} onReplay={replay} onPrevious={previous} onPauseToggle={pauseToggle} />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={displayMode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
           {showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance={false} onContinue={() => undefined} /> : showOpeningStatement ? <DemoStatementScreen opening statement="A reported recovery is not yet a financial position." autoAdvance={false} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={demoStatements[sceneNumber]} autoAdvance={false} onContinue={() => setStatementComplete(true)} /> : showIntroduction ? <DemoTestsShell sceneNumber={sceneNumber} stageLabel="Scene 0 · Introduction"><SceneZeroIntroduction onInvestigate={() => setIntroductionComplete(true)} /></DemoTestsShell> : showAccountQuery ? <DemoTestsShell sceneNumber={sceneNumber}><QueryStage workspaceNative onComplete={() => undefined} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
