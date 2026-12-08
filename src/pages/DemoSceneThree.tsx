@@ -12,6 +12,14 @@ type EvidenceNode = {
   source: string;
 };
 
+function activateSceneTarget(targetId: string) {
+  const target = document.querySelector<HTMLButtonElement>(`[data-demo-target="${targetId}"]`);
+  if (!target || target.disabled) return false;
+  target.scrollIntoView?.({ behavior: "smooth", block: "center" });
+  target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
+  return true;
+}
+
 const evidenceChain: EvidenceNode[] = [
   { title: "Inventory event", detail: "18 units not reflected in receiving", source: "Inventory movement record" },
   { title: "Shipment / receiving record", detail: "Inbound shipment receiving gap", source: "Shipment receiving record" },
@@ -144,11 +152,12 @@ function EvidenceChain({ revealedCount, reducedMotion }: { revealedCount: number
 export default function DemoSceneThree({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
   const { caseFile } = useDemoFlow();
-  const [revealedCount, setRevealedCount] = useState(embedded ? 1 : reducedMotion ? evidenceChain.length : 0);
+  const [revealedCount, setRevealedCount] = useState(embedded ? 0 : reducedMotion ? evidenceChain.length : 0);
   const [proofVisible, setProofVisible] = useState(false);
   const [proofComplete, setProofComplete] = useState(false);
   const [determinationComplete, setDeterminationComplete] = useState(false);
   const [postProofStage, setPostProofStage] = useState<"idle" | "intake" | "register" | "reconciliation" | "determination">("idle");
+  const [autonomousPhase, setAutonomousPhase] = useState<"proof" | "evidence">("proof");
 
   useEffect(() => {
     if (embedded) return;
@@ -180,6 +189,42 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
     return undefined;
   }, [postProofStage]);
 
+  useEffect(() => {
+    if (!embedded || flow.playback.status !== "playing") return;
+
+    if (autonomousPhase === "proof" && postProofStage === "idle" && !proofVisible && !proofComplete) {
+      const timer = window.setTimeout(() => activateSceneTarget("proof-required"), 900);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (autonomousPhase === "proof" && proofVisible && !proofComplete) {
+      const timer = window.setTimeout(() => activateSceneTarget("proof-collect"), 7600);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (autonomousPhase === "proof" && proofVisible && proofComplete && postProofStage === "idle") {
+      const timer = window.setTimeout(() => activateSceneTarget("proof-collect"), 450);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (autonomousPhase === "proof" && postProofStage === "determination" && determinationComplete) {
+      const timer = window.setTimeout(() => activateSceneTarget("evidence-continue"), 500);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (autonomousPhase === "evidence" && postProofStage === "idle" && revealedCount < evidenceChain.length) {
+      const timer = window.setTimeout(() => activateSceneTarget("evidence-record-next"), 650);
+      return () => window.clearTimeout(timer);
+    }
+
+    if (autonomousPhase === "evidence" && postProofStage === "idle" && revealedCount >= evidenceChain.length) {
+      const timer = window.setTimeout(() => activateSceneTarget("evidence-chain"), 850);
+      return () => window.clearTimeout(timer);
+    }
+
+    return undefined;
+  }, [autonomousPhase, determinationComplete, embedded, flow.playback.status, postProofStage, proofComplete, proofVisible, revealedCount]);
+
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
       <section className={embedded ? "relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#FAFAFA]" : "relative mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#FAFAFA] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-5rem)]"}>
@@ -188,7 +233,7 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
             <CaseHeader revealedCount={revealedCount} reducedMotion={reducedMotion} title={caseFile.title} reportedAmount={caseFile.reportedAmount} embedded={embedded} proofVisible={proofVisible} postProofStage={postProofStage} onProofRequired={() => { setProofVisible(true); setProofComplete(false); }} />
-            {postProofStage !== "idle" ? <>{postProofStage === "intake" ? <EvidenceIntakeStage stage="documents" /> : postProofStage === "register" ? <EvidenceRegisterStage /> : postProofStage === "reconciliation" ? <EvidenceMatchStage /> : <><ArtifactAnalysisStage onComplete={() => setDeterminationComplete(true)} />{determinationComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="evidence-continue" onClick={() => { setDeterminationComplete(false); setProofVisible(false); setProofComplete(false); setPostProofStage("idle"); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Continue</button></div> : null}</>}</> : proofVisible ? <><ProofRequiredVisual demoMode workspaceNative onComplete={() => setProofComplete(true)} />{proofComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="proof-collect" onClick={() => { setProofVisible(false); setProofComplete(false); setDeterminationComplete(false); setPostProofStage("intake"); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Collect</button></div> : null}</> : <><div className="mt-5 space-y-5">
+            {postProofStage !== "idle" ? <>{postProofStage === "intake" ? <EvidenceIntakeStage stage="documents" /> : postProofStage === "register" ? <EvidenceRegisterStage /> : postProofStage === "reconciliation" ? <EvidenceMatchStage /> : <><ArtifactAnalysisStage onComplete={() => setDeterminationComplete(true)} />{determinationComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="evidence-continue" onClick={() => { setDeterminationComplete(false); setProofVisible(false); setProofComplete(false); setPostProofStage("idle"); setAutonomousPhase("evidence"); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Continue</button></div> : null}</>}</> : proofVisible ? <><ProofRequiredVisual demoMode workspaceNative onComplete={() => setProofComplete(true)} />{proofComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="proof-collect" onClick={() => { setProofVisible(false); setProofComplete(false); setDeterminationComplete(false); setPostProofStage("intake"); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Collect</button></div> : null}</> : <><div className="mt-5 space-y-5">
               <ReconciliationNarrative visible={embedded || resultVisible} reducedMotion={reducedMotion} />
               <EvidenceChain revealedCount={revealedCount} reducedMotion={reducedMotion} />
             </div>

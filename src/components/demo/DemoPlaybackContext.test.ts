@@ -70,7 +70,8 @@ describe("demo scene playback adapters", () => {
 
     expect(targets(1)?.map((target) => target.id)).toEqual(["reported-case", "review-boundary"]);
     expect(targets(2)?.map((target) => target.id)).toEqual(["begin-examination"]);
-    expect(targets(3)?.[0]).toMatchObject({ id: "evidence-record-next", repeat: 8 });
+    expect(targets(3)?.map((target) => target.id)).toEqual(["proof-required", "proof-collect", "evidence-continue", "evidence-record-next", "evidence-chain"]);
+    expect(targets(3)?.[3]).toMatchObject({ id: "evidence-record-next", repeat: 9 });
     expect(targets(4)?.[0]).toMatchObject({ id: "classification-state-next", repeat: 4 });
     expect(targets(5)?.[0]).toMatchObject({ id: "position-statement-next", repeat: 6 });
     expect(targets(6)?.[0]).toMatchObject({ id: "action-owner-next", repeat: 3 });

@@ -14,7 +14,7 @@ export type DemoScenePlaybackScript = {
 export const demoPlaybackScripts: DemoScenePlaybackScript[] = [
   { scene: 1, targets: [{ id: "reported-case", settle: 700 }, { id: "review-boundary", settle: 900 }] },
   { scene: 2, targets: [{ id: "begin-examination", settle: 1100 }] },
-  { scene: 3, targets: [{ id: "evidence-record-next", repeat: 8, settle: 500 }, { id: "evidence-chain", settle: 1200 }] },
+  { scene: 3, targets: [{ id: "proof-required", settle: 900 }, { id: "proof-collect", settle: 7600 }, { id: "evidence-continue", settle: 500 }, { id: "evidence-record-next", repeat: 9, settle: 650 }, { id: "evidence-chain", settle: 850 }] },
   { scene: 4, targets: [{ id: "classification-state-next", repeat: 4, settle: 500 }, { id: "classification-commit", settle: 1200 }] },
   { scene: 5, targets: [{ id: "position-statement-next", repeat: 6, settle: 500 }, { id: "financial-position", settle: 1200 }] },
   { scene: 6, targets: [{ id: "action-owner-next", repeat: 3, settle: 500 }, { id: "action-register", settle: 1200 }] },
