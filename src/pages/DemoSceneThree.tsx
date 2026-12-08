@@ -77,43 +77,12 @@ function CaseHeader({ revealedCount, reducedMotion, title, reportedAmount, embed
   );
 }
 
-function SelectedItem() {
-  return (
-    <section className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
-      <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
-        <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-[#0B74DE]" />
-          <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Selected reimbursement item</h2>
-        </div>
-        <span className="text-[11px] text-[#969797]">Case 1842</span>
-      </div>
-      <div className="space-y-3">
-        <div>
-          <p className="text-[11px] text-[#969797]">Subject</p>
-          <p className="mt-1 text-[13px] font-medium tracking-tight text-[#222425]">FBA inventory reimbursement — Q1</p>
-        </div>
-        <div className="grid grid-cols-2 gap-3 border-t border-[#EEEEEE] pt-3">
-          <div>
-            <p className="text-[11px] text-[#969797]">Provider status</p>
-            <p className="mt-1 text-[12px] font-medium tracking-tight text-[#3F6B4E]">Recovered</p>
-          </div>
-          <div>
-            <p className="text-[11px] text-[#969797]">Approved amount</p>
-            <p className="mt-1 text-[12px] font-medium tracking-tight text-[#222425]">$8,400</p>
-          </div>
-          <div className="col-span-2 border-t border-[#EEEEEE] pt-3">
-            <p className="text-[11px] text-[#969797]">Item state</p>
-            <p className="mt-1 text-[12px] font-medium tracking-tight text-[#315F89]">Under examination</p>
-          </div>
-        </div>
-        <div className="border-t border-[#EEEEEE] pt-3">
-          <p className="text-[11px] text-[#969797]">Case-level reported recovery</p>
-          <p className="mt-1 text-[12px] font-medium tracking-tight text-[#222425]">$42,800</p>
-        </div>
-        <p className="border-t border-[#EEEEEE] pt-3 text-[11px] leading-4 text-[#77797A]">One item selected from the reported recovery.</p>
-      </div>
-    </section>
-  );
+function ReconciliationNarrative({ visible, reducedMotion }: { visible: boolean; reducedMotion: boolean }) {
+  return <AnimatePresence>
+    {visible ? <motion.section initial={reducedMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reducedMotion ? 0 : 0.5 }} className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
+      <p className="text-[12px] leading-6 tracking-tight text-[#595B5C] sm:text-[13px] sm:leading-7"><span className="font-semibold text-[#18191A]">Selected reimbursement item</span> — Case 1842. <span className="font-medium text-[#77797A]">Subject:</span> FBA inventory reimbursement — Q1. <span className="font-medium text-[#77797A]">Provider status:</span> Recovered. <span className="font-medium text-[#77797A]">Approved amount:</span> $8,400. <span className="font-medium text-[#77797A]">Item state:</span> Under examination. <span className="font-medium text-[#77797A]">Case-level reported recovery:</span> $42,800. One item selected from the reported recovery. <span className="font-semibold text-[#2F553C]">Reconciliation signal</span> — Connected evidence: the approved amount is $8,400, the settlement amount is $6,900, the later offset is $1,500, and the ledger posting is $8,400. <span className="font-medium text-[#587361]">Conclusion:</span> Approval, settlement, payout, reversal check, and ledger treatment are connected; classification is still required before the case can be closed. The $8,400 approved amount resolves to $6,900 in settlement plus a later $1,500 offset. This is evidence for the state decision—not proof that the full provider-reported $42,800 was paid.</p>
+    </motion.section> : null}
+  </AnimatePresence>;
 }
 
 function EvidenceNodeCard({ node, index, revealedCount, reducedMotion }: { node: EvidenceNode; index: number; revealedCount: number; reducedMotion: boolean }) {
@@ -172,37 +141,6 @@ function EvidenceChain({ revealedCount, reducedMotion }: { revealedCount: number
   );
 }
 
-function ResultPanel({ visible, reducedMotion }: { visible: boolean; reducedMotion: boolean }) {
-  return (
-    <AnimatePresence>
-      {visible ? (
-        <motion.section
-          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: reducedMotion ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-[8px] border border-[#CFE3D5] bg-[#F8FBF8] px-5 py-5 sm:px-6"
-        >
-          <div className="mb-4 flex items-center justify-between border-b border-[#DCEBDF] pb-4">
-            <div className="flex items-center gap-2">
-              <Check className="h-4 w-4 text-[#3F6B4E]" strokeWidth={2} />
-              <h2 className="text-[14px] font-semibold tracking-tight text-[#2F553C]">Reconciliation signal</h2>
-            </div>
-            <span className="text-[11px] text-[#587361]">Connected evidence</span>
-          </div>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between border-b border-[#DCEBDF] pb-3"><span className="text-[12px] text-[#587361]">Approved amount</span><span className="text-[15px] font-semibold tracking-tight text-[#2F553C]">$8,400</span></div>
-            <div className="flex items-center justify-between border-b border-[#DCEBDF] pb-3"><span className="text-[12px] text-[#587361]">Settlement amount</span><span className="text-[15px] font-semibold tracking-tight text-[#2F553C]">$6,900</span></div>
-            <div className="flex items-center justify-between border-b border-[#DCEBDF] pb-3"><span className="text-[12px] text-[#587361]">Later offset</span><span className="text-[15px] font-semibold tracking-tight text-[#9A5B5B]">$1,500</span></div>
-            <div className="flex items-center justify-between border-b border-[#DCEBDF] pb-3"><span className="text-[12px] text-[#587361]">Ledger posting</span><span className="text-[15px] font-semibold tracking-tight text-[#2F553C]">$8,400</span></div>
-            <div className="pt-1"><p className="text-[11px] text-[#587361]">Conclusion</p><p className="mt-1 text-[12px] leading-5 font-semibold tracking-tight text-[#2F553C]">Approval, settlement, payout, reversal check, and ledger treatment are connected; classification is still required before the case can be closed.</p><p className="mt-2 text-[11px] leading-5 text-[#587361]">The $8,400 approved amount resolves to $6,900 in settlement plus a later $1,500 offset. This is evidence for the state decision—not proof that the full provider-reported $42,800 was paid.</p></div>
-          </div>
-        </motion.section>
-      ) : null}
-    </AnimatePresence>
-  );
-}
-
 export default function DemoSceneThree({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
   const { caseFile } = useDemoFlow();
@@ -252,8 +190,7 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
             <CaseHeader revealedCount={revealedCount} reducedMotion={reducedMotion} title={caseFile.title} reportedAmount={caseFile.reportedAmount} embedded={embedded} proofVisible={proofVisible} postProofStage={postProofStage} onProofRequired={() => { setProofVisible(true); setProofComplete(false); }} />
             {postProofStage !== "idle" ? <>{postProofStage === "intake" ? <EvidenceIntakeStage stage="documents" /> : postProofStage === "register" ? <EvidenceRegisterStage /> : postProofStage === "reconciliation" ? <EvidenceMatchStage /> : <><ArtifactAnalysisStage onComplete={() => setDeterminationComplete(true)} />{determinationComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="evidence-continue" onClick={() => { setDeterminationComplete(false); setProofVisible(false); setProofComplete(false); setPostProofStage("idle"); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Continue</button></div> : null}</>}</> : proofVisible ? <><ProofRequiredVisual demoMode workspaceNative onComplete={() => setProofComplete(true)} />{proofComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="proof-collect" onClick={() => { setProofVisible(false); setProofComplete(false); setDeterminationComplete(false); setPostProofStage("intake"); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Collect</button></div> : null}</> : <><div className="mt-5 grid gap-5 lg:grid-cols-[minmax(240px,0.72fr)_minmax(0,1.45fr)]">
               <div className="space-y-5">
-                <SelectedItem />
-                <ResultPanel visible={embedded || resultVisible} reducedMotion={reducedMotion} />
+                <ReconciliationNarrative visible={embedded || resultVisible} reducedMotion={reducedMotion} />
               </div>
               <EvidenceChain revealedCount={revealedCount} reducedMotion={reducedMotion} />
             </div>
