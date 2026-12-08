@@ -89,7 +89,7 @@ function ProofStep({ label, text, highlights, index, status, demoMode, onComplet
   );
 }
 
-function DemoProofWorkflow({ activeStep, supportStage, reduceMotion }: { activeStep: number; supportStage: 0 | 1 | 2; reduceMotion: boolean }) {
+function DemoProofWorkflow({ activeStep, supportStage, reduceMotion, workspaceNative }: { activeStep: number; supportStage: 0 | 1 | 2; reduceMotion: boolean; workspaceNative: boolean }) {
   const visible = (index: number) => reduceMotion || activeStep > index;
   const active = (index: number) => reduceMotion || activeStep === index;
   const reveal = (index: number) => ({
@@ -105,7 +105,7 @@ function DemoProofWorkflow({ activeStep, supportStage, reduceMotion }: { activeS
       <div className="flex items-start gap-2"><span className={`${completedNode} mt-1`}><Check className="h-[5px] w-[5px]" strokeWidth={3} /></span><div className="min-w-0"><h4 className={heading}>{step.label}</h4><div className="mt-2 flex items-start gap-3"><img src="/red-pdf-document-icon-optimized.png" alt={`${step.label} source record`} className="h-[30px] w-[30px] shrink-0 object-contain" /><p className="max-w-[1120px] text-[12px] leading-5 text-[#747C80] sm:text-[15px] sm:leading-6">{step.text}</p></div></div></div>
     </motion.div>;
   };
-  return <motion.div key="proof-required-workflow" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="relative w-full bg-white px-3 py-3 font-google-sans text-[#182026] sm:px-8 sm:py-5 lg:px-16 lg:py-7">
+  return <motion.div key="proof-required-workflow" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className={`relative w-full ${workspaceNative ? "bg-transparent" : "bg-white"} px-3 py-3 font-google-sans text-[#182026] sm:px-8 sm:py-5 lg:px-16 lg:py-7`}>
     <div className="mx-auto max-w-[1500px]">
       <header className="px-1 pb-2 text-[#6D7478] sm:px-2 sm:pb-3">
         <p className="text-[10px] text-[#8A99A5]">Proof required</p>
@@ -115,7 +115,7 @@ function DemoProofWorkflow({ activeStep, supportStage, reduceMotion }: { activeS
         <p className="mt-2 max-w-[560px] text-[10px] leading-4 tracking-tight text-[#98A5AE]">Settlement and entitlement review · 4 marketplaces · 3 entities · 8 reporting periods · REC-2026-0147 · Cross-marketplace recovery exposure</p>
         <div className="mt-2 flex flex-wrap gap-2"><span className="rounded-[10px] border-0 bg-[#EEF1F2] px-2 py-1 text-[10px] text-[#182026]">Cross-marketplace exposure</span><span className="rounded-[10px] border-0 bg-[#EEF1F2] px-2 py-1 text-[10px] font-medium text-[#182026]">Evidence under review</span></div>
       </header>
-      <section aria-label="Proof required evidence workflow" className="mt-2 bg-white px-2 py-4 sm:mt-3 sm:px-5 sm:py-6 lg:px-8 lg:py-7">
+      <section aria-label="Proof required evidence workflow" className={`mt-2 ${workspaceNative ? "bg-transparent" : "bg-white"} px-2 py-4 sm:mt-3 sm:px-5 sm:py-6 lg:px-8 lg:py-7`}>
         <div className="relative pl-8 sm:pl-10 lg:pl-12">
           <p className="mb-4 text-[10px] font-medium tracking-tight text-[#66737F]">Required documentation</p>
           {activeStep >= 0 ? item(0, "pb-5 sm:pb-6") : null}
@@ -133,7 +133,7 @@ function DemoProofWorkflow({ activeStep, supportStage, reduceMotion }: { activeS
   </motion.div>;
 }
 
-export function ProofRequiredVisual({ onComplete, demoMode = false }: { onComplete?: () => void; demoMode?: boolean }) {
+export function ProofRequiredVisual({ onComplete, demoMode = false, workspaceNative = false }: { onComplete?: () => void; demoMode?: boolean; workspaceNative?: boolean }) {
   const reduceMotion = useReducedMotion();
   const [activeStep, setActiveStep] = useState(0);
   const [supportStage, setSupportStage] = useState<0 | 1 | 2>(0);
@@ -195,7 +195,7 @@ export function ProofRequiredVisual({ onComplete, demoMode = false }: { onComple
     onComplete?.();
   };
 
-  if (demoMode) return <DemoProofWorkflow activeStep={activeStep} supportStage={supportStage} reduceMotion={Boolean(reduceMotion)} />;
+  if (demoMode) return <DemoProofWorkflow activeStep={activeStep} supportStage={supportStage} reduceMotion={Boolean(reduceMotion)} workspaceNative={workspaceNative} />;
 
   return (
     <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} aria-label="Proof required and evidence Margin will assemble" className="w-full px-0 py-5 sm:py-6">

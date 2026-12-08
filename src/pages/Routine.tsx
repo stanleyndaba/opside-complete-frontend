@@ -252,7 +252,7 @@ export function FinancialAnalysisWorkspace({ reduceMotion }: { reduceMotion: boo
   </div>;
 }
 
-export function FinancialResolutionWorkflow({ sceneZero = false, onComplete }: { sceneZero?: boolean; onComplete?: () => void }) {
+export function FinancialResolutionWorkflow({ sceneZero = false, onComplete, workspaceNative = false }: { sceneZero?: boolean; onComplete?: () => void; workspaceNative?: boolean }) {
   const searches = sceneZero
     ? ["Amazon case 1842 recovery", "Payout and settlement matching", "ASIN B0MARGIN42 ledger impact"]
     : ["Inbound quantity variance", "Settlement credit attribution", "Receiving and custody trail"];
@@ -301,12 +301,12 @@ export function FinancialResolutionWorkflow({ sceneZero = false, onComplete }: {
   const heading = "text-[14px] font-medium leading-tight tracking-[-0.02em] sm:text-[16px]";
   const reveal = { initial: { opacity: 0, y: 5 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -5 }, transition: { duration: reduceMotion ? 0 : 0.48 } };
   const focusReveal = (focused: boolean) => ({ ...reveal, animate: { ...reveal.animate, scale: focused ? 1.08 : 1 }, transition: { duration: reduceMotion ? 0 : 0.65, ease: [0.22, 1, 0.36, 1] } });
-  return <motion.div key="financial-resolution-workflow" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="relative w-full bg-white px-3 py-3 font-google-sans text-[#182026] sm:px-8 sm:py-5 lg:px-16 lg:py-7">
+  return <motion.div key="financial-resolution-workflow" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className={`relative w-full ${workspaceNative ? "bg-transparent" : "bg-white"} px-3 py-3 font-google-sans text-[#182026] sm:px-8 sm:py-5 lg:px-16 lg:py-7`}>
     <div className="mx-auto max-w-[1500px]">
       <header className="px-1 pb-2 text-[#6D7478] sm:px-2 sm:pb-3">
         <h3 className="text-[17px] font-normal tracking-[-0.025em] sm:text-[20px]">{workflowTitle}</h3>{sceneZero ? <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[#777F84] sm:text-[13px]"><span className="rounded-full bg-[#F15A29] px-2.5 py-1 text-white">Unverified</span><span>Provider reports: $42,800 recovered</span></div> : null}{sceneZero ? <p className="mt-2 text-[11px] text-[#858D91] sm:text-[13px]">Example Holdings Inc. · Amazon US · Q1 2026 · ASIN B0MARGIN42 · Provider case 1842</p> : null}{sceneZero ? <p className="mt-1 text-[11px] text-[#858D91] sm:text-[13px]">Finance sign-off requested: payout not matched to the ledger</p> : null}
       </header>
-      <section aria-label={workflowAriaLabel} className="mt-2 bg-white px-2 py-4 sm:mt-3 sm:px-5 sm:py-6 lg:px-8 lg:py-7">
+      <section aria-label={workflowAriaLabel} className={`mt-2 ${workspaceNative ? "bg-transparent" : "bg-white"} px-2 py-4 sm:mt-3 sm:px-5 sm:py-6 lg:px-8 lg:py-7`}>
         <div className="relative pl-8 sm:pl-10 lg:pl-12">
           <AnimatePresence initial={false} mode="sync">
           {workflowStep >= 0 ? <motion.div key="position" {...focusReveal(sceneZero && workflowStep === 0)} className="relative origin-left flex items-start gap-2 pb-5 sm:pb-6"><span className={`${completedNode} mt-1`}><Check className="h-[5px] w-[5px]" strokeWidth={3} /></span><div className="min-w-0"><h4 className={heading}>{firstStep}</h4>{sceneZero ? <p className="mt-2 max-w-[760px] text-[12px] leading-5 text-[#747C80] sm:text-[15px] sm:leading-6">{firstStepDescription}</p> : null}</div></motion.div> : null}

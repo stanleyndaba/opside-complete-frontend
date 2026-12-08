@@ -840,10 +840,10 @@ export function RecoveryPipelineSequence({ workspaceMode = false }: { workspaceM
   </section>;
 }
 
-export function QueryStage({ onComplete }: { onComplete: () => void }) {
+export function QueryStage({ onComplete, workspaceNative = false }: { onComplete: () => void; workspaceNative?: boolean }) {
   return (
     <section aria-label="Query explanation event" className="px-5 py-5 sm:px-6">
-      <PersonalRecoverySupportVisual progressive onComplete={onComplete} />
+      <PersonalRecoverySupportVisual progressive workspaceNative={workspaceNative} onComplete={onComplete} />
     </section>
   );
 }
