@@ -389,7 +389,7 @@ function DemoTestsFlow() {
       return;
     }
     if (showIntroduction) {
-      document.querySelector<HTMLButtonElement>('[data-demo-target="scene-zero-investigate"]')?.click();
+      document.querySelector<HTMLButtonElement>('[data-demo-target="reported-case"]')?.click();
       return;
     }
     if (showAccountQuery) {

@@ -1,6 +1,6 @@
-import { ArrowLeft, ArrowRight, Building2, CalendarDays, CheckCircle2, CircleAlert, FileText, LockKeyhole, Mail, MousePointer2, Search, Store } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bell, Building2, CalendarDays, CheckCircle2, CircleAlert, Clock3, FileText, LockKeyhole, Mail, MousePointer2, Search, Settings2, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 import { ProofRequiredVisual } from "@/components/landing/ProofRequiredVisual";
@@ -119,7 +119,7 @@ function NotificationPanel({ onOpenCase }: { onOpenCase?: () => void }) {
   );
 }
 
-function SceneZeroReadView({ onInvestigate }: { onInvestigate: () => void }) {
+function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate: () => void; registerProgress: (handler: () => void) => void }) {
   const [showProofRequired, setShowProofRequired] = useState(false);
   const [financialPositionComplete, setFinancialPositionComplete] = useState(false);
   const [proofRequiredComplete, setProofRequiredComplete] = useState(false);
@@ -140,14 +140,29 @@ function SceneZeroReadView({ onInvestigate }: { onInvestigate: () => void }) {
     setAddOnStage(1);
   }, [proofRequiredComplete, showProofRequired]);
 
-  useEffect(() => {
-    if (addOnStage !== 1 && addOnStage !== 2 && addOnStage !== 3) return;
-    const timer = window.setTimeout(() => setAddOnStage((current) => current + 1 as 1 | 2 | 3 | 4), reducedMotion ? 900 : addOnStage === 1 ? 7000 : 9000);
-    return () => window.clearTimeout(timer);
-  }, [addOnStage, reducedMotion]);
-
   const showingAddOn = proofRequiredComplete && addOnStage > 0;
   const addOnContent = addOnStage === 1 ? <CreateRoutineAddOn /> : addOnStage === 2 ? <RoutinePlanAddOn /> : addOnStage === 3 ? <AllRoutines reduceMotion={reducedMotion} /> : addOnStage === 4 ? <ImplementingRoutine reduceMotion={reducedMotion} /> : null;
+
+  const progressReadView = () => {
+    if (showingAddOn) {
+      if (addOnStage < 4) setAddOnStage((current) => (current + 1) as 1 | 2 | 3 | 4);
+      else onInvestigate();
+      return;
+    }
+    if (showProofRequired) {
+      setProofRequiredComplete(true);
+      return;
+    }
+    if (financialPositionComplete) {
+      setShowProofRequired(true);
+      return;
+    }
+    setFinancialPositionComplete(true);
+  };
+
+  useEffect(() => {
+    registerProgress(progressReadView);
+  });
 
   return (
     <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="min-h-full overflow-y-auto bg-[#FBFBFB]">
@@ -161,22 +176,46 @@ function SceneZeroReadView({ onInvestigate }: { onInvestigate: () => void }) {
 export function SceneZeroIntroduction({ onInvestigate }: { onInvestigate: () => void }) {
   const reducedMotion = useReducedMotion() ?? false;
   const [phase, setPhase] = useState<ScenePhase>(reducedMotion ? "detail" : "inbox");
-  useEffect(() => {
-    if (reducedMotion) return;
-    const timeline: Array<[number, ScenePhase]> = [[850, "mail-click"], [2450, "notification-open"], [3350, "notification-click"], [4450, "detail"]];
-    const timers = timeline.map(([delay, nextPhase]) => window.setTimeout(() => setPhase(nextPhase), delay));
-    return () => timers.forEach(window.clearTimeout);
-  }, [reducedMotion]);
-  return <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]"><AnimatePresence mode="wait">{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} /> : <motion.div key="inbox" initial={reducedMotion ? false : { opacity: 1 }} exit={{ opacity: 0, scale: 1.012 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} /></motion.div>}</AnimatePresence></main>;
+  const readViewProgress = useRef<() => void>(() => undefined);
+
+  const advance = () => {
+    if (phase === "inbox" || phase === "mail-click") setPhase("notification-open");
+    else if (phase === "notification-open" || phase === "notification-click") setPhase("detail");
+    else readViewProgress.current();
+  };
+
+  return <main className="relative h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]"><AnimatePresence mode="wait">{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key="inbox" initial={reducedMotion ? false : { opacity: 1 }} exit={{ opacity: 0, scale: 1.012 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} /></motion.div>}</AnimatePresence></main>;
+}
+
+function NotificationWorkspace({ phase, onOpenCase }: { phase: ScenePhase; onOpenCase: () => void }) {
+  const caseActive = phase === "notification-open" || phase === "notification-click";
+  const rows = [
+    { title: "Amazon case response awaiting owner", meta: "Cases & recoveries · 18 minutes ago", message: "Case 1842 remains open in the ACME CORP close review.", read: true },
+    { title: "Settlement exception needs review", meta: "Evidence & sync · 42 minutes ago", message: "A settlement period still needs to be matched to the payout record.", read: true },
+    { title: "Provider reported a recovery", meta: "Financial question · Just now", message: "ACME CORP · Amazon US · Q1 — $42,800 recovered, but the cash and ledger path is not yet established.", read: false, action: true },
+    { title: "Payout record missing from close", meta: "Evidence & sync · Yesterday", message: "One payout detail remains outside the connected close evidence.", read: true },
+  ];
+
+  return <div className="min-h-full overflow-y-auto bg-[#FAFAF7] font-google-sans text-[#111827]">
+    <div className="border-b border-[#DCE8EE] bg-[#FAFAF7] px-5 py-7 sm:px-7 lg:px-9 lg:py-8">
+      <div className="mx-auto max-w-[1180px]">
+        <div className="flex items-start justify-between gap-4">
+          <div><p className="text-[11px] font-medium tracking-tight text-[#66737F]">Workspace activity · ACME CORP</p><h1 className="mt-1.5 text-[30px] font-normal leading-tight tracking-[-0.04em] text-[#182026] sm:text-[36px]">Notifications</h1><p className="mt-2.5 max-w-xl text-[13px] leading-6 text-[#66737F]">Review system events, recovery activity, and actions that need your attention.</p></div>
+          <button type="button" className="hidden h-9 items-center gap-2 rounded-md border border-[#DCE8EE] bg-white px-3 text-[12px] font-medium tracking-tight text-[#4D5B66] sm:inline-flex"><Settings2 className="h-3.5 w-3.5" /> Preferences</button>
+        </div>
+      </div>
+    </div>
+    <div className="border-b border-[#DCE8EE] bg-white px-5 py-4 sm:px-7 lg:px-9">
+      <div className="mx-auto flex max-w-[1180px] flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div className="flex flex-wrap items-center gap-x-5 gap-y-2"><div className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#0B74DE]" /><span className="text-[12px] text-[#66737F]">Unread</span><span className="text-[12px] font-semibold text-[#182026]">{caseActive ? "1" : "0"}</span></div><div className="flex items-center gap-2"><Clock3 className="h-3.5 w-3.5 text-[#66737F]" /><span className="text-[12px] text-[#66737F]">Inbox status</span><span className="text-[12px] font-semibold text-[#182026]">Live</span></div><div className="flex items-center gap-3"><button type="button" className="text-[12px] font-medium text-[#0B74DE]">Mark all read</button><span className="h-3 w-px bg-[#DCE8EE]" /><button type="button" className="text-[12px] font-medium text-[#4D5B66]">Refresh</button></div></div><div className="flex flex-wrap items-center gap-2"><div className="flex h-9 min-w-[190px] items-center gap-2 rounded-md border border-[#DCE8EE] bg-[#FAFAF7] px-3 text-[12px] text-[#8A97A2]"><Search className="h-3.5 w-3.5" />Search notifications</div><span className="rounded-md border border-[#DCE8EE] bg-white px-3 py-2 text-[12px] font-medium text-[#4D5B66]">All types</span><span className="rounded-md border border-[#DCE8EE] bg-white px-3 py-2 text-[12px] font-medium text-[#4D5B66]">All time</span></div></div>
+    </div>
+    <main className="mx-auto max-w-[1180px] px-5 py-6 sm:px-7 lg:px-9 lg:py-7"><h2 className="mb-3 text-[12px] font-medium tracking-tight text-[#66737F]">Today</h2><div className="overflow-hidden rounded-[10px] border border-[#DCE8EE] bg-white shadow-[0_1px_2px_rgba(24,32,38,0.03)]">{rows.map((row) => row.action ? <button key={row.title} type="button" data-demo-target="reported-case" onClick={onOpenCase} className={`group flex w-full items-start gap-3 border-b border-[#E7EEF2] px-4 py-4 text-left transition-colors last:border-0 sm:px-5 ${caseActive ? "bg-[#F4F9FE]" : "bg-[#FBFDFF] hover:bg-[#F4F9FE]"}`}><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0B74DE]" /><div className="min-w-0 flex-1"><p className="text-[13px] font-semibold leading-5 tracking-tight text-[#182026]">{row.title}</p><div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] leading-5 text-[#66737F]"><span>{row.meta}</span></div><p className="mt-2 max-w-2xl text-[12px] leading-5 text-[#4D5B66]">{row.message}</p></div><span className="hidden shrink-0 rounded-md border border-[#DCE8EE] bg-white px-3 py-1.5 text-[11px] font-medium text-[#0B74DE] sm:inline-flex">Open</span></button> : <div key={row.title} className="group flex items-start gap-3 border-b border-[#E7EEF2] bg-white px-4 py-4 transition-colors last:border-0 hover:bg-[#F7FAFC] sm:px-5"><span className="mt-2 h-1.5 w-1.5 shrink-0" /><div className="min-w-0 flex-1"><p className="text-[13px] font-semibold leading-5 tracking-tight text-[#182026]">{row.title}</p><div className="mt-1 text-[11px] leading-5 text-[#66737F]">{row.meta}</div><p className="mt-2 max-w-2xl text-[12px] leading-5 text-[#4D5B66]">{row.message}</p></div><span className="hidden shrink-0 rounded-md border border-[#DCE8EE] bg-white px-3 py-1.5 text-[11px] font-medium text-[#4D5B66] sm:inline-flex">View</span></div>)}</div><div className="mt-5 flex items-start gap-3 rounded-[9px] border border-[#DCE8EE] bg-white px-4 py-4 sm:px-5"><Bell className="mt-0.5 h-4 w-4 shrink-0 text-[#66737F]" /><div><p className="text-[12px] font-semibold text-[#182026]">ACME CORP workspace activity</p><p className="mt-1 text-[12px] leading-5 text-[#66737F]">Margin surfaces operational signals here before a financial position is established.</p></div></div></main>
+  </div>;
 }
 
 function InboxView({ phase, reducedMotion, embedded, onOpenCase, sceneZero = false }: { phase: ScenePhase; reducedMotion: boolean; embedded: boolean; onOpenCase: () => void; sceneZero?: boolean }) {
   return (
-    <div className="relative flex min-h-[calc(100vh-68px)] flex-1 items-center justify-center bg-[#FBFBFB] px-5 py-10 sm:px-8 lg:px-10">
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(#f0f0f0_1px,transparent_1px)] bg-[size:100%_56px] opacity-35" />
-      <div className="relative flex min-h-[270px] w-full max-w-[930px] flex-col justify-end rounded-[9px] border border-[#E5E5E5] bg-white/70 p-5 shadow-[0_1px_1px_rgba(0,0,0,0.02)] sm:p-7">
-        {embedded && !sceneZero ? <SceneCursorTarget scene={1} label="Open reported case" targetId="reported-case" completeLabel="Case opened" onCommit={onOpenCase} /> : null}
-      </div>
+    <div className="relative min-h-[calc(100vh-68px)] flex-1">
+      <NotificationWorkspace phase={phase} onOpenCase={onOpenCase} />
       <AnimatePresence>{phase === "notification-open" || phase === "notification-click" ? <NotificationPanel onOpenCase={sceneZero ? onOpenCase : undefined} /> : null}</AnimatePresence>
     </div>
   );
