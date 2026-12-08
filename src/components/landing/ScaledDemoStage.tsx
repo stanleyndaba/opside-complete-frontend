@@ -13,6 +13,7 @@ export function ScaledDemoStage({
   const sceneRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const [height, setHeight] = useState(designHeight);
+  const [availableWidth, setAvailableWidth] = useState(designWidth);
 
   useLayoutEffect(() => {
     const frame = frameRef.current;
@@ -23,6 +24,7 @@ export function ScaledDemoStage({
       const availableWidth = frame.getBoundingClientRect().width || frame.clientWidth || designWidth;
       const nextScale = Math.min(1, availableWidth / designWidth);
       const nextHeight = Math.max(1, Math.ceil(scene.scrollHeight * nextScale));
+      setAvailableWidth((current) => (current === availableWidth ? current : availableWidth));
       setScale((current) => (current === nextScale ? current : nextScale));
       setHeight((current) => (Math.abs(current - nextHeight) < 0.5 ? current : nextHeight));
     };
@@ -49,6 +51,7 @@ export function ScaledDemoStage({
         className="demo-visual-isolation absolute left-0 top-0 w-[900px]"
         style={{
           width: designWidth,
+          left: Math.max(0, (availableWidth - designWidth * scale) / 2),
           transform: `scale(${scale})`,
           transformOrigin: "top left",
         }}
