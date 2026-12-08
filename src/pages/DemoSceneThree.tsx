@@ -5,6 +5,7 @@ import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContex
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 import { SceneThreeSandboxEvents } from "@/components/demo/SandboxEventInsertions";
 import { ProofRequiredVisual } from "@/components/landing/ProofRequiredVisual";
+import { ArtifactAnalysisStage, EvidenceIntakeStage, EvidenceRegisterStage } from "@/pages/DuplicatePipelinePreview";
 
 type EvidenceNode = {
   title: string;
@@ -45,7 +46,7 @@ function Navbar() {
   );
 }
 
-function CaseHeader({ revealedCount, reducedMotion, title, reportedAmount, embedded, onProofRequired, proofVisible }: { revealedCount: number; reducedMotion: boolean; title: string; reportedAmount: number; embedded: boolean; onProofRequired: () => void; proofVisible: boolean }) {
+function CaseHeader({ revealedCount, reducedMotion, title, reportedAmount, embedded, onProofRequired, proofVisible, postProofStage }: { revealedCount: number; reducedMotion: boolean; title: string; reportedAmount: number; embedded: boolean; onProofRequired: () => void; proofVisible: boolean; postProofStage: "idle" | "intake" | "register" | "determination" }) {
   const complete = revealedCount >= evidenceChain.length;
 
   return (
@@ -67,7 +68,7 @@ function CaseHeader({ revealedCount, reducedMotion, title, reportedAmount, embed
         >
           {embedded ? "9 records mapped" : complete ? "Chain reconstructed" : `Reconstructing ${revealedCount} of ${evidenceChain.length}`}
         </motion.div>
-        {embedded && !proofVisible ? <button type="button" data-demo-target="proof-required" onClick={onProofRequired} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-[#303233]">Proof required</button> : null}
+        {embedded && !proofVisible && postProofStage === "idle" ? <button type="button" data-demo-target="proof-required" onClick={onProofRequired} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-[#303233]">Proof required</button> : null}
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-[700px] text-[12px] leading-5 text-[#77797A]">Margin is connecting one reimbursement item from the original operational event through its financial treatment.</p>
@@ -209,6 +210,7 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
   const [revealedCount, setRevealedCount] = useState(embedded ? 1 : reducedMotion ? evidenceChain.length : 0);
   const [proofVisible, setProofVisible] = useState(false);
   const [proofComplete, setProofComplete] = useState(false);
+  const [postProofStage, setPostProofStage] = useState<"idle" | "intake" | "register" | "determination">("idle");
 
   useEffect(() => {
     if (embedded) return;
@@ -224,6 +226,18 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
 
   const resultVisible = revealedCount >= evidenceChain.length;
 
+  useEffect(() => {
+    if (postProofStage === "intake") {
+      const timer = window.setTimeout(() => setPostProofStage("register"), 6800);
+      return () => window.clearTimeout(timer);
+    }
+    if (postProofStage === "register") {
+      const timer = window.setTimeout(() => setPostProofStage("determination"), 4200);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
+  }, [postProofStage]);
+
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
       <section className={embedded ? "relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#FAFAFA]" : "relative mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#FAFAFA] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-5rem)]"}>
@@ -231,8 +245,8 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
         {!embedded && <SceneFlowControls current={3} />}
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
-            <CaseHeader revealedCount={revealedCount} reducedMotion={reducedMotion} title={caseFile.title} reportedAmount={caseFile.reportedAmount} embedded={embedded} proofVisible={proofVisible} onProofRequired={() => { setProofVisible(true); setProofComplete(false); }} />
-            {proofVisible ? <><ProofRequiredVisual demoMode workspaceNative onComplete={() => setProofComplete(true)} />{proofComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" onClick={() => { setProofVisible(false); setProofComplete(false); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">See more</button></div> : null}</> : <><div className="mt-5 grid gap-5 lg:grid-cols-[minmax(240px,0.72fr)_minmax(0,1.45fr)]">
+            <CaseHeader revealedCount={revealedCount} reducedMotion={reducedMotion} title={caseFile.title} reportedAmount={caseFile.reportedAmount} embedded={embedded} proofVisible={proofVisible} postProofStage={postProofStage} onProofRequired={() => { setProofVisible(true); setProofComplete(false); }} />
+            {postProofStage !== "idle" ? <>{postProofStage === "intake" ? <EvidenceIntakeStage stage="documents" /> : postProofStage === "register" ? <EvidenceRegisterStage /> : <ArtifactAnalysisStage onComplete={() => undefined} />}</> : proofVisible ? <><ProofRequiredVisual demoMode workspaceNative onComplete={() => setProofComplete(true)} />{proofComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="proof-collect" onClick={() => { setProofVisible(false); setProofComplete(false); setPostProofStage("intake"); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Collect</button></div> : null}</> : <><div className="mt-5 grid gap-5 lg:grid-cols-[minmax(240px,0.72fr)_minmax(0,1.45fr)]">
               <div className="space-y-5">
                 <SelectedItem />
                 <ResultPanel visible={embedded || resultVisible} reducedMotion={reducedMotion} />
