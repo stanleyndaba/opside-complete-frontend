@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 interface MatchHighlight {
   id: string;
@@ -111,6 +111,45 @@ function MatchAnalysisViz({ embedded = false }: { embedded?: boolean }) {
     </div>
   );
 }
+
+function NestedEvidenceMatchFlow() {
+  const reduceMotion = useReducedMotion() ?? false;
+  const [visibleCount, setVisibleCount] = useState(0);
+  const matchParagraphs = [
+    <>Inbound shipment record for the Q1 receiving population shows <MetadataHighlight active={visibleCount > 1} tone="purple">18,420 units dispatched</MetadataHighlight> to <MetadataHighlight active={visibleCount > 1} tone="purple">ONT8</MetadataHighlight>. Amazon receiving records show a material difference against the shipment population. <DocumentReference source="Amazon" name="Shipment Receiving Register" icon="/amazon-logo-transparent-circle.png" /></>,
+    <>Within the reviewed enterprise account, the inbound population does not reconcile across Amazon receiving, custody, inventory, and settlement records. <MetadataHighlight active={visibleCount > 1} tone="purple">18,420 dispatched, 17,968 received</MetadataHighlight> leaves a <MetadataHighlight active={visibleCount > 1} tone="purple">452-unit variance at ONT8</MetadataHighlight> with an indicated exposure of $184,600 requiring financial attribution before closure. <DocumentReference source="Amazon" name="Receiving Event Register" icon="/amazon-logo-transparent-circle.png" /></>,
+    <><MetadataHighlight active={visibleCount > 2} tone="purple">Amazon received 17,968 units</MetadataHighlight>, leaving a <MetadataHighlight active={visibleCount > 2} tone="purple">452-unit variance / $184,600 indicated exposure</MetadataHighlight> that must be attributed across the evidence trail and settlement population. <DocumentReference source="Excel" name="Receiving Variance Schedule" icon="/excel-icon-margin.png" /> <DocumentReference source="PDF" name="Carrier Custody Record" icon="/pdf-file-icon.webp" /></>,
+    <>This is not an isolated warehouse exception. <MetadataHighlight active={visibleCount > 3} tone="purple">Margin has established a material control position</MetadataHighlight> across the shipment cohort, legal entity, settlement period, and related reimbursement activity, separating supported exposure from credits already accounted for and unresolved positions requiring executive review. <DocumentReference source="Excel" name="Inbound Variance Schedule" icon="/excel-icon-margin.png" /></>,
+    <>Amazon policy and reimbursement basis for <MetadataHighlight active={visibleCount > 4} tone="green">FBA inventory reimbursement review</MetadataHighlight> is applied only when affected products, unit movement, custody, settlement, and reimbursement outcomes reconcile. <DocumentReference source="Outlook" name="Policy and Case Correspondence" icon="/outlookicon.webp" /></>,
+    <>The operating position is ready for governed filing once evidence sufficiency, policy-window, materiality, and seller-approval controls are satisfied. <MetadataHighlight active={visibleCount > 5} tone="green">Next action: prepare the controlled recovery case</MetadataHighlight>. <DocumentReference source="Outlook" name="Evidence Request Correspondence" icon="/outlookicon.webp" /></>,
+    <>Evidence fields include <MetadataHighlight active={visibleCount > 6} tone="green">Shipment FBA26ONT8-004817</MetadataHighlight>, entity <MetadataHighlight active={visibleCount > 6} tone="green">NTH-US-01</MetadataHighlight>, portfolio <MetadataHighlight active={visibleCount > 6} tone="green">1,842 active SKUs</MetadataHighlight>, and a <MetadataHighlight active={visibleCount > 6} tone="green">$184,600 supported exposure</MetadataHighlight>. <DocumentReference source="Google Drive" name="Shipment Evidence Pack" icon="/gd.png" /> <DocumentReference source="QuickBooks" name="Entity Ledger Extract" icon="/quickbooks.png" /></>,
+    <>Margin is reconciling shipment, receipt, inventory, reimbursement, general-ledger, and settlement records so the claim basis remains attributable, non-duplicative, and reviewable by Finance across the account population. <DocumentReference source="Google Drive" name="Settlement Control Workbook" icon="/gd.png" /></>,
+    <>Backend control record <MetadataHighlight active={visibleCount > 8} tone="purple">EVT-FBA-2026-0001847</MetadataHighlight> from <MetadataHighlight active={visibleCount > 8} tone="purple">Amazon SP-API</MetadataHighlight> sync <MetadataHighlight active={visibleCount > 8} tone="purple">NTH-US-Q1-2026-0904</MetadataHighlight>. Case <MetadataHighlight active={visibleCount > 8} tone="green">RFD-2026-004817</MetadataHighlight> is a <MetadataHighlight active={visibleCount > 8} tone="green">supported recovery position</MetadataHighlight> before <MetadataHighlight active={visibleCount > 8} tone="green">seller approval and controlled submission</MetadataHighlight>. <DocumentReference source="Gmail" name="Amazon Reimbursement Thread" icon="/gmailicon.png" /> <DocumentReference source="OneDrive" name="Settlement Ledger Extract" icon="/onedriive.png" /> <DocumentReference source="Dropbox" name="Executive Evidence Pack" icon="/Dropbox_Icon.svg.png" /></>,
+  ];
+
+  useEffect(() => {
+    if (reduceMotion) {
+      setVisibleCount(matchParagraphs.length);
+      return;
+    }
+    setVisibleCount(0);
+    const timers = matchParagraphs.map((_, index) => window.setTimeout(() => setVisibleCount(index + 1), 850 + index * 720));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [reduceMotion, matchParagraphs.length]);
+
+  return <section aria-label="Evidence reconciliation nested workflow" className="w-full bg-white px-4 py-5 font-google-sans text-[#182026] sm:px-8 sm:py-7 lg:px-14 lg:py-9">
+    <div className="mx-auto max-w-[1180px]">
+      <div className="mb-5 flex items-center gap-2 text-[14px] font-medium tracking-[-0.02em] text-[#182026] sm:text-[16px]"><span className="relative z-10 flex h-[10px] w-[10px] shrink-0 items-center justify-center rounded-full bg-[#4B5358] text-white">✓</span>Inbound shipment shortage <span className="ml-2 text-[11px] font-normal uppercase tracking-tight text-[#7E8589] sm:text-[13px]">Ready</span></div>
+      <div className="relative pl-5 sm:pl-8">
+        <div className="absolute bottom-4 left-[4px] top-0 w-px bg-[#E4E8E9] sm:left-[8px]" aria-hidden="true" />
+        <div className="space-y-0">
+          {matchParagraphs.slice(0, reduceMotion ? matchParagraphs.length : visibleCount).map((paragraph, index) => <motion.div key={index} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.45 }} className={`relative pb-5 pl-5 sm:pb-6 sm:pl-7 ${index > 0 ? "ml-5 border-l border-[#E4E8E9] sm:ml-8" : ""}`}><span className="absolute left-[-5px] top-1 flex h-[10px] w-[10px] items-center justify-center rounded-full bg-[#4B5358] text-[7px] text-white sm:left-[-5px]">✓</span><p className="max-w-[1120px] text-[12px] leading-5 text-[#747C80] sm:text-[15px] sm:leading-6">{paragraph}</p></motion.div>)}
+        </div>
+      </div>
+    </div>
+  </section>;
+}
+
 type EvidenceMatchContentProps = { embedded?: boolean };
 
 export function EvidenceMatchContent({ embedded = false }: EvidenceMatchContentProps) {
@@ -163,7 +202,7 @@ export function EvidenceMatchContent({ embedded = false }: EvidenceMatchContentP
   return (
     <main className={`${embedded ? 'w-full bg-white p-0' : 'min-h-screen overflow-x-auto bg-[#FAFAF7] p-4 sm:p-6 lg:overflow-x-hidden lg:p-8'} font-google-sans text-[#182026] selection:bg-[#0B74DE]/16`}>
       <div className={`mx-auto flex ${embedded ? 'min-h-0 w-full' : 'min-h-[calc(100vh-4rem)] min-w-[760px]'} max-w-[1180px] items-center lg:min-w-0`}>
-      <section className="grid min-h-[620px] w-full grid-cols-2 gap-0 overflow-hidden rounded-none border-0 bg-white shadow-none">
+      {embedded ? <NestedEvidenceMatchFlow /> : <section className="grid min-h-[620px] w-full grid-cols-2 gap-0 overflow-hidden rounded-none border-0 bg-white shadow-none">
         <div className="relative flex min-h-0 flex-col overflow-hidden border-0 bg-white lg:border-r lg:border-[#DDE3E8]">
           <div className="relative min-h-0 flex-1 overflow-hidden p-5 sm:p-6">
             <div className="space-y-3 select-none text-[12.5px] leading-6 text-[#8A99A4]">
@@ -240,7 +279,7 @@ export function EvidenceMatchContent({ embedded = false }: EvidenceMatchContentP
             <MatchAnalysisViz embedded={embedded} />
           </div>
         </div>
-      </section>
+      </section>}
       </div>
 
       <div className="hidden">
