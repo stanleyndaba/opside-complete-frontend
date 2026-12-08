@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
-import { SceneThreeSandboxEvents } from "@/components/demo/SandboxEventInsertions";
 import { ProofRequiredVisual } from "@/components/landing/ProofRequiredVisual";
 import { ArtifactAnalysisStage, EvidenceIntakeStage, EvidenceMatchStage, EvidenceRegisterStage } from "@/pages/DuplicatePipelinePreview";
 
@@ -260,7 +259,6 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
             {embedded ? (
               <><div className="mt-5 flex flex-wrap items-center justify-end gap-2">{revealedCount < evidenceChain.length ? <button type="button" data-demo-target="evidence-record-next" onClick={() => setRevealedCount((count) => Math.min(count + 1, evidenceChain.length))} className="inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Connect next evidence record</button> : null}</div><SceneCursorTarget scene={3} targetId="evidence-chain" label="Connect nine evidence records" completeLabel="Evidence chain connected" onCommit={() => setRevealedCount(evidenceChain.length)} /></>
             ) : null}
-            <SceneThreeSandboxEvents />
             <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">A number becomes useful when its trail is connected.</p></>}
           </div>
         </div>
