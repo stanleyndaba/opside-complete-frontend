@@ -70,7 +70,7 @@ function DocumentReference({ name, source, icon }: { name: string; source: strin
   return <span className="mx-1 inline-flex max-w-full translate-y-[0.12em] items-center gap-1.5 rounded-[3px] bg-[#F1F3F4] px-1.5 py-0.5 align-baseline text-[10px] font-semibold leading-4 text-[#3B4650]" title={`${source}: ${name}`}><img src={icon} alt={source} className="h-3.5 w-3.5 shrink-0 object-contain" />{name}</span>;
 }
 
-function MatchAnalysisViz() {
+function MatchAnalysisViz({ embedded = false }: { embedded?: boolean }) {
   const [activeMatches, setActiveMatches] = useState<Set<string>>(new Set());
   const [buttonReady, setButtonReady] = useState(false);
 
@@ -89,13 +89,12 @@ function MatchAnalysisViz() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="space-y-3 text-[12px] leading-6 text-[#4D5B66] sm:text-[13px]">
+      <div className={embedded ? "ml-2 border-l-2 border-[#DCE5EA] pl-4 text-[12px] leading-6 text-[#4D5B66] sm:ml-4 sm:pl-5 sm:text-[13px]" : "space-y-3 text-[12px] leading-6 text-[#4D5B66] sm:text-[13px]"}>
         <p>Within the reviewed enterprise account, the inbound population does not reconcile across Amazon receiving, custody, inventory, and settlement records. <MetadataHighlight active={isActive('r-summary')} tone="purple">18,420 dispatched, 17,968 received</MetadataHighlight> leaves a <MetadataHighlight active={isActive('r-gap')} tone="purple">452-unit variance at ONT8</MetadataHighlight> with an indicated exposure of $184,600 requiring financial attribution before closure. <DocumentReference source="Amazon" name="Receiving Event Register" icon="/amazon-logo-transparent-circle.png" /></p>
-        <p>This is not an isolated warehouse exception. <MetadataHighlight active={isActive('r-found')} tone="purple">Margin has established a material control position</MetadataHighlight> across the shipment cohort, legal entity, settlement period, and related reimbursement activity, separating supported exposure from credits already accounted for and unresolved positions requiring executive review. <DocumentReference source="Excel" name="Inbound Variance Schedule" icon="/excel-icon-margin.png" /></p>
-        <p>The operating position is ready for governed filing once evidence sufficiency, policy-window, materiality, and seller-approval controls are satisfied. <MetadataHighlight active={isActive('r-action')} tone="green">Next action: prepare the controlled recovery case</MetadataHighlight>. <DocumentReference source="Outlook" name="Evidence Request Correspondence" icon="/outlookicon.webp" /></p>
-        <p>Margin is reconciling shipment, receipt, inventory, reimbursement, general-ledger, and settlement records so the claim basis remains attributable, non-duplicative, and reviewable by Finance across the account population. <DocumentReference source="Google Drive" name="Settlement Control Workbook" icon="/gd.png" /></p>
+        {!embedded ? <p>This is not an isolated warehouse exception. <MetadataHighlight active={isActive('r-found')} tone="purple">Margin has established a material control position</MetadataHighlight> across the shipment cohort, legal entity, settlement period, and related reimbursement activity, separating supported exposure from credits already accounted for and unresolved positions requiring executive review. <DocumentReference source="Excel" name="Inbound Variance Schedule" icon="/excel-icon-margin.png" /></p> : null}
+        {!embedded ? <><p>The operating position is ready for governed filing once evidence sufficiency, policy-window, materiality, and seller-approval controls are satisfied. <MetadataHighlight active={isActive('r-action')} tone="green">Next action: prepare the controlled recovery case</MetadataHighlight>. <DocumentReference source="Outlook" name="Evidence Request Correspondence" icon="/outlookicon.webp" /></p><p>Margin is reconciling shipment, receipt, inventory, reimbursement, general-ledger, and settlement records so the claim basis remains attributable, non-duplicative, and reviewable by Finance across the account population. <DocumentReference source="Google Drive" name="Settlement Control Workbook" icon="/gd.png" /></p></> : null}
       </div>
-      <div className="mt-4 pt-3">
+      {!embedded ? <div className="mt-4 pt-3">
         <div className="space-y-2 font-google-sans text-[11px] leading-5 text-[#25313A]">
           <p><span className="font-medium uppercase tracking-tight text-[#66737F]">Shipment population</span> Shipment <MetadataHighlight active={isActive('r-ship-id')} tone="purple">FBA26ONT8-004817</MetadataHighlight> · <MetadataHighlight active={isActive('r-shipped')} tone="purple">18,420 dispatched units</MetadataHighlight> · 1,842 SKUs across the Q1 control population.</p>
           <p><span className="font-medium uppercase tracking-tight text-[#66737F]">Receiving outcome</span> Amazon received <MetadataHighlight active={isActive('r-received')} tone="purple">17,968 units</MetadataHighlight> at <MetadataHighlight active={isActive('r-ont8')} tone="purple">ONT8</MetadataHighlight>; the unsupported balance is <MetadataHighlight active={isActive('r-gap')} tone="purple">452 units / $184,600</MetadataHighlight>.</p>
@@ -108,7 +107,7 @@ function MatchAnalysisViz() {
         <div className="mt-2 flex flex-col gap-2 pt-3">
           {buttonReady && <motion.button initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="h-8 w-full rounded-[4px] bg-black font-google-sans text-[11px] font-medium tracking-tight text-white hover:bg-[#182026]" type="button">Evidence Match Confirmed</motion.button>}
         </div>
-      </div>
+      </div> : <div className="mt-5 border-t border-[#E7ECEF] pt-4"><motion.button initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="h-8 w-full rounded-[4px] bg-black font-google-sans text-[11px] font-medium tracking-tight text-white hover:bg-[#182026]" type="button">Evidence Match Confirmed</motion.button></div>}
     </div>
   );
 }
@@ -238,7 +237,7 @@ export function EvidenceMatchContent({ embedded = false }: EvidenceMatchContentP
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-hidden p-4">
-            <MatchAnalysisViz />
+            <MatchAnalysisViz embedded={embedded} />
           </div>
         </div>
       </section>
