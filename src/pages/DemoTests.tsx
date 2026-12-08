@@ -12,6 +12,8 @@ import {
   LayoutDashboard,
   ListChecks,
   Mail,
+  Play,
+  RotateCcw,
   Search,
   Settings2,
   ShieldCheck,
@@ -32,7 +34,7 @@ import DemoSceneNine from "./DemoSceneNine";
 import DemoSceneTen from "./DemoSceneTen";
 import { IntroductionScene } from "./QuestionScene";
 import { DemoFlowProvider, useDemoFlow } from "@/components/demo/DemoFlowContext";
-import { demoPlaybackScripts, DemoPlaybackProvider, useDemoPlaybackRegistry } from "@/components/demo/DemoPlaybackContext";
+import { DemoPlaybackProvider } from "@/components/demo/DemoPlaybackContext";
 import { GmailHandoffInterlude } from "@/components/demo/GmailHandoffInterlude";
 import { GmailHandoffTransition } from "@/components/demo/GmailHandoffTransition";
 import { SlackHandoffInterlude } from "@/components/demo/SlackHandoffInterlude";
@@ -156,14 +158,7 @@ function SidebarGroup({ group, currentActive, onSelect }: { group: NavGroup; cur
 
 function PresentationController({ sceneNumber, blocked = false }: { sceneNumber: number; blocked?: boolean }) {
   const flow = useDemoFlow();
-  const registry = useDemoPlaybackRegistry();
-  const navigate = useNavigate();
-  const playbackRef = useRef(flow.playback);
-  const runningScene = useRef(0);
-  const generationRef = useRef(0);
   const started = useRef(false);
-  const loopTimer = useRef<number | null>(null);
-  playbackRef.current = flow.playback;
 
   useEffect(() => {
     if (started.current) return;
@@ -171,71 +166,6 @@ function PresentationController({ sceneNumber, blocked = false }: { sceneNumber:
     const timer = window.setTimeout(flow.startPresentation, 900);
     return () => window.clearTimeout(timer);
   }, []);
-
-  useEffect(() => () => {
-    if (loopTimer.current !== null) window.clearTimeout(loopTimer.current);
-    generationRef.current += 1;
-    runningScene.current = 0;
-  }, []);
-
-  useEffect(() => {
-    if (sceneNumber !== 10 || flow.playback.status !== "complete") return;
-    loopTimer.current = window.setTimeout(() => {
-      flow.resetPresentation();
-      runningScene.current = 0;
-      navigate("/demo-tests?scene=1");
-      loopTimer.current = window.setTimeout(flow.startPresentation, 300);
-    }, 2400);
-    return () => {
-      if (loopTimer.current !== null) window.clearTimeout(loopTimer.current);
-    };
-  }, [flow.playback.status, navigate, sceneNumber]);
-
-  useEffect(() => {
-    const generation = ++generationRef.current;
-    let cancelled = false;
-    const isAlive = () => !cancelled && generationRef.current === generation && sceneNumber === flow.currentScene;
-
-    if (blocked) {
-      runningScene.current = 0;
-      return () => { cancelled = true; runningScene.current = 0; };
-    }
-    if (flow.playback.status !== "playing" || flow.playback.mode !== "presentation" || runningScene.current === sceneNumber) return () => { cancelled = true; };
-    const script = demoPlaybackScripts.find((candidate) => candidate.scene === sceneNumber);
-    if (!script || script.targets.length === 0) {
-      if (sceneNumber === 10) {
-        flow.completePresentation();
-      }
-      return () => { cancelled = true; runningScene.current = 0; };
-    }
-    runningScene.current = sceneNumber;
-    const delay = async (duration: number) => { let elapsed = 0; while (elapsed < duration && isAlive()) { await new Promise((resolve) => window.setTimeout(resolve, 100)); if (playbackRef.current.status === "playing") elapsed += 100; } };
-    const activateMilestone = async (targetId: string) => {
-      for (let attempt = 0; attempt < 180 && isAlive(); attempt += 1) {
-        if (playbackRef.current.status === "paused") { await new Promise((resolve) => window.setTimeout(resolve, 200)); continue; }
-        if (playbackRef.current.status !== "playing") return false;
-        if (!registry.hasTarget(targetId)) {
-          await new Promise((resolve) => window.setTimeout(resolve, 100));
-          continue;
-        }
-        await delay(650);
-        if (!isAlive() || playbackRef.current.status !== "playing") return false;
-        if (registry.activateTarget(targetId)) { await delay(500); return isAlive(); }
-        await new Promise((resolve) => window.setTimeout(resolve, 100));
-      }
-      return false;
-    };
-    const run = async () => {
-      for (let index = 0; index < script.targets.length && isAlive(); index += 1) {
-        flow.setPlaybackStep(sceneNumber, index + 1);
-        const target = script.targets[index];
-        for (let repetition = 0; repetition < (target.repeat ?? 1) && isAlive(); repetition += 1) if (!(await activateMilestone(target.id))) return;
-        await delay(target.settle ?? 700);
-      }
-    };
-    void run();
-    return () => { cancelled = true; runningScene.current = 0; };
-  }, [blocked, flow.currentScene, flow.playback.mode, flow.playback.status, sceneNumber]);
 
   return null;
 }
@@ -341,6 +271,19 @@ function ExternalHandoffShell({ children }: { children: ReactNode }) {
   return <main className="min-h-screen w-full overflow-auto bg-white text-[#18191a]"><div className="flex min-h-screen w-full items-center justify-center overflow-auto">{children}</div></main>;
 }
 
+function DemoControlBar({ sceneNumber, label, canProgress, onProgress, onReplay, onPrevious }: { sceneNumber: number; label: string; canProgress: boolean; onProgress: () => void; onReplay: () => void; onPrevious: () => void }) {
+  return <div className="pointer-events-none absolute inset-x-0 top-0 z-[100] flex justify-center px-3 pt-2 font-google-sans">
+    <div className="pointer-events-auto flex w-full max-w-[720px] items-center justify-between gap-3 rounded-[9px] border border-[#D9DDDF] bg-white/95 px-3 py-2 shadow-[0_5px_18px_rgba(24,32,38,0.1)] backdrop-blur-sm sm:px-4">
+      <div className="min-w-0"><p className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8A9296]">Scene {sceneNumber} of 10</p><p className="truncate text-[11px] font-medium text-[#313638]">{label}</p></div>
+      <div className="flex shrink-0 items-center gap-1.5">
+        <button type="button" onClick={onPrevious} disabled={sceneNumber <= 1} className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-[#D9DDDF] bg-white px-2.5 text-[10px] font-semibold text-[#596164] transition hover:border-[#9DA5A8] disabled:cursor-not-allowed disabled:opacity-35" aria-label="Previous scene"><ChevronLeft className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Prev scene</span></button>
+        <button type="button" onClick={onReplay} className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-[#D9DDDF] bg-white px-2.5 text-[10px] font-semibold text-[#596164] transition hover:border-[#9DA5A8]" aria-label="Replay scene"><RotateCcw className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Replay scene</span></button>
+        <button type="button" onClick={onProgress} disabled={!canProgress} className="inline-flex h-8 items-center gap-1 rounded-[6px] bg-[#18191A] px-3 text-[10px] font-semibold text-white transition hover:bg-[#303233] disabled:cursor-not-allowed disabled:opacity-40" aria-label="Progress demo"><span>Progress</span><Play className="h-3.5 w-3.5 fill-current" /></button>
+      </div>
+    </div>
+  </div>;
+}
+
 const demoStatements: Record<number, string> = {
   1: "Margin turns the exception into a question Finance can answer.",
   2: "Bounding the review before the work expands.",
@@ -431,6 +374,54 @@ function DemoTestsFlow() {
   const showFinanceHandoff = presentationActive && sceneNumber === 7 && completedHandoff !== "finance";
   const showApprovalHandoff = presentationActive && sceneNumber === 8 && completedHandoff !== "approval";
   const displayMode = showClosingStatement ? "closing-statement" : showStatement ? `statement-${sceneNumber}` : showIntroduction ? "introduction" : showAccountQuery ? "account-query" : showGmailHandoff ? "gmail-handoff" : showGmailEvidence ? "gmail-evidence" : showFinanceHandoff ? "finance-handoff" : showApprovalHandoff ? "approval-handoff" : `margin-scene-${sceneNumber}`;
+  const controlLabel = showClosingStatement ? "Closing statement" : showOpeningStatement ? "Opening statement" : showStatement ? "Between-scene statement" : showIntroduction ? "Introduction · Scene 0" : showAccountQuery ? "Account Query" : showGmailHandoff ? "Gmail handoff" : showGmailEvidence ? "Gmail evidence" : showFinanceHandoff ? "Slack handoff" : showApprovalHandoff ? "Slack approval" : `Scene ${sceneNumber} workspace`;
+
+  const progress = () => {
+    if (showOpeningStatement) {
+      setOpeningStatementComplete(true);
+      return;
+    }
+    if (showStatement) {
+      setStatementComplete(true);
+      return;
+    }
+    if (showIntroduction) {
+      document.querySelector<HTMLButtonElement>('[data-demo-target="scene-zero-investigate"]')?.click();
+      return;
+    }
+    if (showAccountQuery) {
+      setAccountQueryComplete(true);
+      return;
+    }
+    if (showGmailHandoff) {
+      setCompletedGmailHandoff(true);
+      return;
+    }
+    if (showGmailEvidence) {
+      setCompletedEvidenceSource(true);
+      return;
+    }
+    if (showFinanceHandoff) {
+      setCompletedHandoff("finance");
+      return;
+    }
+    if (showApprovalHandoff) {
+      setCompletedHandoff("approval");
+      return;
+    }
+    if (showClosingStatement) return;
+    if (sceneNumber >= 10) {
+      flow.completePresentation();
+      return;
+    }
+    flow.commitScene(sceneNumber);
+    navigate(`/demo-tests?scene=${sceneNumber + 1}`);
+  };
+
+  const replay = () => window.location.reload();
+  const previous = () => {
+    if (sceneNumber > 1) navigate(`/demo-tests?scene=${sceneNumber - 1}`);
+  };
 
   useEffect(() => {
     const expectedSearch = `?scene=${sceneNumber}`;
@@ -460,14 +451,15 @@ function DemoTestsFlow() {
   }, [flow.playback.status]);
 
   return (
-    <>
+    <div className="relative min-h-screen w-full">
       <PresentationController sceneNumber={sceneNumber} blocked={showOpeningStatement || showStatement || showClosingStatement || showIntroduction || showAccountQuery || showGmailHandoff || showGmailEvidence || showFinanceHandoff || showApprovalHandoff} />
+      <DemoControlBar sceneNumber={sceneNumber} label={controlLabel} canProgress={!showClosingStatement} onProgress={progress} onReplay={replay} onPrevious={previous} />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={displayMode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-          {showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance onContinue={() => undefined} /> : showOpeningStatement ? <DemoStatementScreen opening statement="A reported recovery is not yet a financial position." autoAdvance={presentationActive} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={demoStatements[sceneNumber]} autoAdvance={presentationActive} onContinue={() => setStatementComplete(true)} /> : showIntroduction ? <DemoTestsShell sceneNumber={sceneNumber} stageLabel="Scene 0 · Introduction"><SceneZeroIntroduction onInvestigate={() => setIntroductionComplete(true)} /></DemoTestsShell> : showAccountQuery ? <DemoTestsShell sceneNumber={sceneNumber}><QueryStage workspaceNative onComplete={() => setAccountQueryComplete(true)} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => setCompletedGmailHandoff(true)} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => setCompletedEvidenceSource(true)} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("finance")} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => setCompletedHandoff("approval")} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
+          {showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance={false} onContinue={() => undefined} /> : showOpeningStatement ? <DemoStatementScreen opening statement="A reported recovery is not yet a financial position." autoAdvance={false} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={demoStatements[sceneNumber]} autoAdvance={false} onContinue={() => setStatementComplete(true)} /> : showIntroduction ? <DemoTestsShell sceneNumber={sceneNumber} stageLabel="Scene 0 · Introduction"><SceneZeroIntroduction onInvestigate={() => setIntroductionComplete(true)} /></DemoTestsShell> : showAccountQuery ? <DemoTestsShell sceneNumber={sceneNumber}><QueryStage workspaceNative onComplete={() => undefined} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
         </motion.div>
       </AnimatePresence>
-    </>
+    </div>
   );
 }
 
