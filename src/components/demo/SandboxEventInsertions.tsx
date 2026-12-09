@@ -3,11 +3,9 @@ import EvidenceRequired from "@/pages/EvidenceRequired";
 import {
   AmazonCorrespondenceStage,
   ArtifactAnalysisStage,
-  AuditFindingsStage,
   EvidenceIntakeStage,
   EvidenceMatchStage,
   EvidenceRegisterStage,
-  IssuesFoundStage,
   ReconciledAnomalies,
   __previewRecords,
 } from "@/pages/DuplicatePipelinePreview";
@@ -36,15 +34,6 @@ export function SceneThreeSandboxEvents() {
       <EvidenceRegisterStage />
       <EvidenceMatchStage />
       <ArtifactAnalysisStage onComplete={() => undefined} />
-    </DirectSandboxEvent>
-  );
-}
-
-export function SceneFourSandboxEvents() {
-  return (
-    <DirectSandboxEvent>
-      <AuditFindingsStage onComplete={() => undefined} />
-      <IssuesFoundStage onComplete={() => undefined} />
     </DirectSandboxEvent>
   );
 }
