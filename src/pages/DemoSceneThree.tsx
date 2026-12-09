@@ -151,7 +151,8 @@ function EvidenceChain({ revealedCount, reducedMotion }: { revealedCount: number
 
 export default function DemoSceneThree({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
-  const { caseFile } = useDemoFlow();
+  const flow = useDemoFlow();
+  const { caseFile } = flow;
   const [revealedCount, setRevealedCount] = useState(embedded ? 0 : reducedMotion ? evidenceChain.length : 0);
   const [proofVisible, setProofVisible] = useState(false);
   const [proofComplete, setProofComplete] = useState(false);
