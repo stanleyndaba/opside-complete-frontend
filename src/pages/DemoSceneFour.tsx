@@ -101,8 +101,7 @@ function StateCard({ state, index, visibleCount, reducedMotion }: { state: Posit
             <div style={{ backgroundColor: styles.background, color: styles.dot }} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px]"><Check className="h-3.5 w-3.5" strokeWidth={2.6} /></div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="min-w-0 text-[11px] font-semibold tracking-tight text-[#36404A]"><span className="mr-1.5 text-[#9AA7B0]">{String(index + 1).padStart(2, "0")}</span>{state.label}</h3>
-                <span style={{ color: styles.amount }} className="shrink-0 text-[16px] font-semibold tracking-tight">{state.amount}</span>
+                <h3 className="min-w-0 text-[11px] font-semibold tracking-tight text-[#36404A]"><span className="mr-1.5 text-[#9AA7B0]">{String(index + 1).padStart(2, "0")}</span><span style={{ color: styles.amount }} className="mr-2 text-[13px] font-semibold tracking-tight">{state.amount}</span>{state.label}</h3>
               </div>
               <p style={{ color: styles.label }} className="mt-1 text-[11px] leading-4">{state.note}</p>
               <p className="mt-1 text-[10px] tracking-tight text-[#9AA7B0]">Evidence basis: {state.evidence}</p>
@@ -239,8 +238,7 @@ function ClassificationRegister() {
               <p className="pb-2 pt-1 text-[10px] leading-4 tracking-tight text-[#66737F]">{index === 0 ? "The classified states become the durable register." : `Next state follows ${rows[index - 1][0]} · ${rows[index - 1][4]}.`}</p>
               <div className="rounded-[6px] border border-[#E7EEF2] bg-[#FCFDFE] px-3 py-3 sm:px-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h3 className="text-[11px] font-semibold tracking-tight text-[#36404A]"><span className="mr-1.5 text-[#9AA7B0]">{String(index + 1).padStart(2, "0")}</span>{state}</h3>
-                  <span style={{ color: styles.amount }} className="text-[16px] font-semibold tracking-tight">{amount}</span>
+                  <h3 className="text-[11px] font-semibold tracking-tight text-[#36404A]"><span className="mr-1.5 text-[#9AA7B0]">{String(index + 1).padStart(2, "0")}</span><span style={{ color: styles.amount }} className="mr-2 text-[13px] font-semibold tracking-tight">{amount}</span>{state}</h3>
                 </div>
                 <div className="mt-2 grid gap-2 text-[10px] leading-4 sm:grid-cols-3 sm:gap-4">
                   <div><span className="block text-[#9AA7B0]">Evidence basis</span><span className="font-medium text-[#58656D]">{basis}</span></div>
@@ -355,6 +353,7 @@ export default function DemoSceneFour({ embedded = false }: { embedded?: boolean
             {embedded ? (
               <SceneCursorTarget
                 scene={4}
+                targetId="classification-commit"
                 label="Commit classified position"
                 completeLabel="Position classification committed"
                 onCommit={() => setVisibleCount(positionStates.length)}
