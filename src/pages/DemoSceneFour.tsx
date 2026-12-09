@@ -219,26 +219,39 @@ function ClassificationRegister() {
   ];
 
   return (
-    <section className="mt-5 overflow-hidden rounded-[8px] border border-[#DEDEDE] bg-white">
-      <div className="border-b border-[#EEEEEE] px-5 py-5 sm:px-6">
-        <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Classification register</h2>
-        <p className="mt-1 text-[11px] text-[#969797]">Each state carries its own evidence basis and next state.</p>
-      </div>
-      <div className="overflow-x-auto">
-        <div className="min-w-[720px]">
-          <div className="grid grid-cols-[1.15fr_0.55fr_0.9fr_1.35fr_0.9fr] gap-3 border-b border-[#EEEEEE] bg-[#FAFAFA] px-5 py-3 text-[10px] font-semibold text-[#858787] sm:px-6">
-            <span>State</span><span>Amount</span><span>Evidence basis</span><span>Financial meaning</span><span>Next state</span>
+    <section className="mt-5 overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
+      <div className="px-5 pb-4 pt-5 sm:px-6">
+        <div className="flex items-center gap-2">
+          <div>
+            <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Classification register</h2>
+            <p className="mt-1 text-[11px] text-[#969797]">Each state carries its own evidence basis and next state.</p>
           </div>
-          {rows.map(([state, amount, basis, meaning, next]) => (
-            <div key={state} className="grid grid-cols-[1.15fr_0.55fr_0.9fr_1.35fr_0.9fr] gap-3 border-b border-[#EEEEEE] px-5 py-3 text-[10px] last:border-0 sm:px-6">
-              <span className="font-semibold tracking-tight text-[#3F464A]">{state}</span>
-              <span className="font-semibold tracking-tight text-[#315F89]">{amount}</span>
-              <span className="text-[#77797A]">{basis}</span>
-              <span className="text-[#666869]">{meaning}</span>
-              <span className="font-semibold text-[#515AA7]">{next}</span>
-            </div>
-          ))}
+          <span className="text-[11px] font-medium text-[#9AA7B0]">5 states linked</span>
+          <div className="h-px flex-1 bg-[#DCE8EE]" />
         </div>
+      </div>
+      <div className="relative px-5 pb-5 sm:px-6">
+        {rows.map(([state, amount, basis, meaning, next], index) => {
+          const styles = toneStyles[positionStates[index].tone];
+          return (
+            <article key={state} className="relative pl-5 sm:pl-6">
+              {index < rows.length - 1 ? <div className="absolute bottom-0 left-[1px] top-0 w-px bg-[#C9D6DE]" aria-hidden="true" /> : null}
+              <span className="absolute left-0 top-[22px] z-10 h-[2px] w-[2px] rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" />
+              <p className="pb-2 pt-1 text-[10px] leading-4 tracking-tight text-[#66737F]">{index === 0 ? "The classified states become the durable register." : `Next state follows ${rows[index - 1][0]} · ${rows[index - 1][4]}.`}</p>
+              <div className="rounded-[6px] border border-[#E7EEF2] bg-[#FCFDFE] px-3 py-3 sm:px-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="text-[11px] font-semibold tracking-tight text-[#36404A]"><span className="mr-1.5 text-[#9AA7B0]">{String(index + 1).padStart(2, "0")}</span>{state}</h3>
+                  <span style={{ color: styles.amount }} className="text-[16px] font-semibold tracking-tight">{amount}</span>
+                </div>
+                <div className="mt-2 grid gap-2 text-[10px] leading-4 sm:grid-cols-3 sm:gap-4">
+                  <div><span className="block text-[#9AA7B0]">Evidence basis</span><span className="font-medium text-[#58656D]">{basis}</span></div>
+                  <div><span className="block text-[#9AA7B0]">Financial meaning</span><span className="text-[#666869]">{meaning}</span></div>
+                  <div><span className="block text-[#9AA7B0]">Next state</span><span className="font-semibold text-[#515AA7]">{next}</span></div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
