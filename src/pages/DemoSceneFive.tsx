@@ -90,7 +90,6 @@ function ConclusionHeader({ complete, reducedMotion, title, reportedAmount }: { 
 
 function StatementRow({ statement, index, visibleCount, reducedMotion }: { statement: PositionStatement; index: number; visibleCount: number; reducedMotion: boolean }) {
   const visible = index < visibleCount;
-  const focused = index === visibleCount - 1 && visibleCount < positionStatements.length;
   const styles = statementStyles[statement.tone];
 
   return (
@@ -106,8 +105,9 @@ function StatementRow({ statement, index, visibleCount, reducedMotion }: { state
           {index < positionStatements.length - 1 ? <div className="absolute bottom-0 left-[1px] top-0 w-px bg-[#C9D6DE]" aria-hidden="true" /> : null}
           <span style={{ backgroundColor: styles.dot }} className="absolute left-0 top-[23px] z-10 h-1.5 w-1.5 rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" />
           <p className="pb-2 pt-1 text-[10px] leading-4 tracking-tight text-[#66737F]">{index === 0 ? "The reported recovery is tested before it becomes a financial position." : "The next statement narrows what the records support."}</p>
-          <div style={{ borderColor: focused ? "#AFC9DE" : styles.border, backgroundColor: focused ? "#FFFFFF" : styles.background }} className="rounded-[6px] border px-3 py-3 sm:px-4">
-            <p style={{ color: styles.text }} className="text-[12px] leading-5 tracking-tight sm:text-[13px]">
+          <div className="flex items-center gap-3 px-3 py-3 sm:px-4">
+            <div style={{ color: styles.dot }} className="flex h-6 w-6 shrink-0 items-center justify-center"><Check className="h-3.5 w-3.5" strokeWidth={2.2} /></div>
+            <p style={{ color: styles.text }} className="min-w-0 text-[12px] leading-5 tracking-tight sm:text-[13px]">
               {statement.amount ? <span className="font-semibold">{statement.amount} </span> : null}{statement.text}
             </p>
           </div>
@@ -200,15 +200,14 @@ function EmbeddedPositionStatus() {
   ];
 
   return (
-    <aside className="overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
-      <div className="px-5 pb-4 pt-5 sm:px-6"><div className="flex items-center gap-2"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position status</h2><p className="mt-1 text-[11px] text-[#969797]">The position is carried forward with its limits visible.</p></div><span className="text-[10px] text-[#969797]">No score assigned</span><div className="h-px flex-1 bg-[#DCE8EE]" /></div></div>
-      <div className="relative px-5 pb-5 sm:px-6">
-        {rows.map(([label, value, color, background, border], index) => (
-          <div key={label} className="relative pl-5 sm:pl-6">
-            {index < rows.length - 1 ? <div className="absolute bottom-0 left-[1px] top-0 w-px bg-[#C9D6DE]" aria-hidden="true" /> : null}
-            <span className="absolute left-0 top-[22px] z-10 h-1.5 w-1.5 rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" />
-            <p className="pb-2 pt-1 text-[10px] leading-4 text-[#66737F]">{index === 0 ? "The evidence position is stated before action is assigned." : "The next control boundary remains explicit."}</p>
-            <div className="rounded-[6px] border px-3 py-2.5" style={{ color, backgroundColor: background, borderColor: border }}><p className="text-[10px] opacity-80">{label}</p><p className="mt-1 text-[11px] font-semibold tracking-tight">{value}</p></div>
+    <aside className="overflow-hidden bg-white">
+      <div className="mb-4 flex items-center gap-2 border-b border-[#E7EEF2] px-1 pb-4"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position status</h2><p className="mt-1 text-[11px] text-[#969797]">The position is carried forward with its limits visible.</p></div><span className="text-[10px] text-[#969797]">No score assigned</span><div className="h-px flex-1 bg-[#DCE8EE]" /></div>
+      <div className="relative pl-5 sm:pl-7">
+        <div className="absolute bottom-4 left-[3px] top-3 w-px bg-[#E4E8E9]" aria-hidden="true" />
+        {rows.map(([label, value, color], index) => (
+          <div key={label} className={`relative pb-4 pl-5 ${index > 1 ? "ml-8" : index === 1 ? "ml-4" : ""}`}>
+            <span className="absolute -left-[1px] top-1 z-10 h-[10px] w-[10px] rounded-full bg-[#4169D7] ring-2 ring-white" aria-hidden="true" />
+            <p className="text-[10px] text-[#7E8589]">{label}</p><p style={{ color }} className="mt-1 text-[12px] font-medium tracking-tight">{value}</p>
           </div>
         ))}
       </div>
@@ -226,18 +225,17 @@ function DecisionReadySummary() {
   ];
 
   return (
-    <section className="mt-5 overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
-      <div className="px-5 pb-4 pt-5 sm:px-6"><div className="flex items-center gap-2"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Decision-ready summary</h2><p className="mt-1 text-[11px] text-[#969797]">A concise position that can move into the next conversation.</p></div><span className="text-[10px] text-[#969797]">5 outcomes linked</span><div className="h-px flex-1 bg-[#DCE8EE]" /></div></div>
-      <div className="relative px-5 pb-5 sm:px-6">
+    <section className="mt-5 bg-white px-1 sm:px-2">
+      <div className="mb-4 flex items-center gap-2 border-b border-[#E7EEF2] pb-4"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Decision-ready summary</h2><p className="mt-1 text-[11px] text-[#969797]">A concise position that can move into the next conversation.</p></div><span className="text-[10px] text-[#969797]">5 outcomes linked</span><div className="h-px flex-1 bg-[#DCE8EE]" /></div>
+      <div className="relative pl-7 sm:pl-10">
+        <div className="absolute bottom-6 left-[8px] top-2 w-px bg-[#E4E8E9]" aria-hidden="true" />
         {rows.map(([label, amount], index) => (
-          <div key={label} className="relative pl-5 sm:pl-6">
-            {index < rows.length - 1 ? <div className="absolute bottom-0 left-[1px] top-0 w-px bg-[#C9D6DE]" aria-hidden="true" /> : null}
-            <span className="absolute left-0 top-[22px] z-10 h-1.5 w-1.5 rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" />
-            <p className="pb-2 pt-1 text-[10px] leading-4 text-[#66737F]">{index === 0 ? "The supported amount leads the decision-ready position." : "The next outcome stays separate rather than being absorbed into one total."}</p>
-            <div className="flex items-center justify-between gap-4 rounded-[6px] border border-[#E7EEF2] bg-[#FCFDFE] px-3 py-2.5"><span className="text-[11px] text-[#666869]">{label}</span><span className="text-[12px] font-semibold tracking-tight text-[#315F89]">{amount}</span></div>
+          <div key={label} className={`relative pb-5 pl-6 ${index > 1 ? "ml-12" : index === 1 ? "ml-7" : ""}`}>
+            <span className="absolute -left-[1px] top-1 z-10 h-[10px] w-[10px] rounded-full bg-[#4169D7] ring-2 ring-white" aria-hidden="true" />
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><p className="text-[12px] font-medium leading-tight tracking-tight text-[#182026]">{label}</p><span className="text-[13px] font-semibold tracking-tight text-[#315F89]">{amount}</span></div>
           </div>
         ))}
-        <div className="mt-3 rounded-[6px] border border-[#E5CACA] bg-[#FFF9F9] px-3 py-3"><div className="flex items-center justify-between gap-3"><span className="text-[11px] font-semibold text-[#874A4A]">Open position within baseline</span><span className="text-[14px] font-semibold tracking-tight text-[#944A4A]">$6,300</span></div><p className="mt-1 text-[10px] leading-4 text-[#905F5F]">$4,200 payment not verified + $2,100 incomplete evidence = $6,300. This is included within the $42,800 baseline, not added to it.</p></div>
+        <div className="relative ml-12 border-l border-[#E4E8E9] pl-6"><span className="absolute -left-[5px] top-1 h-[10px] w-[10px] rounded-full border border-[#B9BFC1] bg-white" aria-hidden="true" /><p className="text-[12px] font-medium text-[#182026]">Open position within baseline <span className="ml-2 font-semibold text-[#944A4A]">$6,300</span></p><p className="mt-2 text-[11px] leading-5 text-[#747C80]">$4,200 payment not verified + $2,100 incomplete evidence = $6,300. This is included within the $42,800 baseline, not added to it.</p></div>
       </div>
     </section>
   );
@@ -249,20 +247,18 @@ function SceneFiveFinancialAnalysis({ reducedMotion }: { reducedMotion: boolean 
     "The supported paid amount is $31,400. The remaining $6,300 stays visible as an unresolved position rather than being presented as recovered cash.",
     "The $3,600 offset, $2,100 incomplete evidence boundary, and $4,200 payment-verification gap each retain their own consequence for the next decision.",
   ];
-  const nodes = [
-    ["Financial position established", "The conclusion can move into finance and leadership."],
-    ["Supported paid · $31,400", "Payout, settlement, and ledger treatment agree."],
-    ["Open position · $6,300", "$4,200 payment not verified + $2,100 incomplete evidence."],
-    ["Offset identified · $3,600", "Later movement reduces the supported position."],
-    ["Action boundary", "Defined items justify follow-through; the full baseline does not."],
-  ];
-
   return (
     <section className="mt-7 border-t border-[#E4E4E4] pt-6" aria-label="Financial Analysis">
-      <div className="rounded-[8px] border border-[#DCE8EE] bg-white px-5 py-5 sm:px-7 sm:py-6">
-        <header className="border-b border-[#E7EEF2] pb-4"><p className="text-[10px] font-medium tracking-[0.08em] text-[#7C8A92]">Financial Analysis</p><h2 className="mt-1 text-[20px] font-normal tracking-[-0.025em] text-[#182026] sm:text-[25px]">Financial analysis</h2><p className="mt-2 max-w-[780px] text-[12px] leading-5 text-[#6D7880]">The position is deconstructed paragraph by paragraph so each conclusion remains connected to the evidence boundary that produced it.</p></header>
-        <div className="relative mt-5 pl-5 sm:pl-8"><div className="absolute bottom-3 left-[3px] top-3 w-px bg-[#D8E0E4]" aria-hidden="true" /><div className="space-y-4">{paragraphs.map((paragraph, index) => <motion.p key={paragraph} initial={reducedMotion ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.35, delay: reducedMotion ? 0 : index * 0.12 }} className="relative text-[12px] leading-5 text-[#59666E] sm:text-[13px] sm:leading-6"><span className="absolute -left-[20px] top-[8px] h-1.5 w-1.5 rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" />{paragraph}</motion.p>)}</div></div>
-        <div className="mt-6 border-t border-[#E7EEF2] pt-5"><div className="grid gap-3 sm:grid-cols-2">{nodes.map(([label, detail], index) => <motion.div key={label} initial={reducedMotion ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.35, delay: reducedMotion ? 0 : 0.35 + index * 0.1 }} className={`relative rounded-[7px] border border-[#E2E8EB] bg-[#F7F9FA] px-3 py-3 ${index % 2 === 1 ? "sm:translate-y-3" : ""}`}><span className="absolute -left-[5px] top-4 h-2 w-2 rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" /><p className="text-[11px] font-semibold tracking-tight text-[#364852]">{label}</p><p className="mt-1 text-[10px] leading-4 text-[#71808A]">{detail}</p></motion.div>)}</div></div>
+      <div className="bg-white px-1 py-2 sm:px-2">
+        <header className="px-1 pb-4 sm:px-2"><p className="text-[10px] font-medium tracking-[0.08em] text-[#7C8A92]">Financial Analysis</p><h2 className="mt-1 text-[20px] font-normal tracking-[-0.025em] text-[#182026] sm:text-[25px]">Financial analysis</h2><p className="mt-2 max-w-[780px] text-[12px] leading-5 text-[#6D7880]">The position is deconstructed paragraph by paragraph so each conclusion remains connected to the evidence boundary that produced it.</p></header>
+        <div className="relative pl-8 sm:pl-12"><div className="absolute bottom-8 left-[11px] top-2 w-px bg-[#E4E8E9]" aria-hidden="true" />
+          <div className="space-y-0">
+            {paragraphs.map((paragraph, index) => <motion.div key={paragraph} initial={reducedMotion ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.35, delay: reducedMotion ? 0 : index * 0.12 }} className={`relative pb-5 pl-6 ${index === 1 ? "ml-7" : index === 2 ? "ml-14" : ""}`}><span className="absolute -left-[1px] top-1 z-10 h-[10px] w-[10px] rounded-full bg-[#4169D7] ring-2 ring-white" aria-hidden="true" /><p className="text-[13px] leading-6 text-[#59666E]">{paragraph}</p></motion.div>)}
+            <div className="ml-14 border-l border-[#E4E8E9] pb-2 pl-6"><div className="flex items-center gap-2"><span className="relative z-10 -ml-[31px] flex h-[10px] w-[10px] shrink-0 rounded-full bg-[#4169D7] ring-2 ring-white" aria-hidden="true" /><h3 className="text-[14px] font-medium leading-tight tracking-[-0.02em] text-[#182026]">Financial position established</h3></div><p className="mt-2 text-[12px] leading-5 text-[#747C80]">The conclusion can move into finance, leadership, operations, or a provider conversation.</p></div>
+            <div className="ml-14 border-l border-[#E4E8E9] pl-6 pt-4"><div className="flex items-center gap-2"><span className="relative z-10 -ml-[31px] flex h-[10px] w-[10px] shrink-0 rounded-full bg-[#4169D7] ring-2 ring-white" aria-hidden="true" /><h3 className="text-[14px] font-medium leading-tight tracking-[-0.02em] text-[#182026]">Supported paid · $31,400</h3></div><p className="mt-2 text-[12px] leading-5 text-[#747C80]">Payout, settlement, and ledger treatment agree.</p><p className="mt-3 text-[11px] leading-5 text-[#7E8589]">Open position · $6,300 — $4,200 payment not verified plus $2,100 incomplete evidence.</p></div>
+            <div className="ml-14 border-l border-[#E4E8E9] pl-6 pt-4"><div className="flex items-center gap-2"><span className="relative z-10 -ml-[31px] flex h-[10px] w-[10px] shrink-0 rounded-full border border-[#B9BFC1] bg-white" aria-hidden="true" /><h3 className="text-[14px] font-medium leading-tight tracking-[-0.02em] text-[#182026]">Action boundary</h3></div><p className="mt-2 text-[12px] leading-5 text-[#747C80]">Defined items justify follow-through; the full provider-reported baseline does not.</p></div>
+          </div>
+        </div>
       </div>
     </section>
   );
