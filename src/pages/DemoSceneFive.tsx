@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
+import { PersonalRecoverySupportVisual } from "@/components/landing/PersonalRecoverySupportVisual";
 
 type PositionStatement = {
   amount?: string;
@@ -241,7 +242,7 @@ function DecisionReadySummary() {
   );
 }
 
-function SceneFiveFinancialAnalysis({ reducedMotion }: { reducedMotion: boolean }) {
+function SceneFiveFinancialAnalysis({ reducedMotion, onAskMargin }: { reducedMotion: boolean; onAskMargin: () => void }) {
   const paragraphs = [
     "Margin starts with the provider-reported recovery, then separates what the connected records can actually carry into the financial position.",
     "The supported paid amount is $31,400. The remaining $6,300 stays visible as an unresolved position rather than being presented as recovered cash.",
@@ -257,6 +258,7 @@ function SceneFiveFinancialAnalysis({ reducedMotion }: { reducedMotion: boolean 
             <div className="ml-14 border-l border-[#E4E8E9] pb-2 pl-6"><div className="flex items-center gap-2"><span className="relative z-10 -ml-[31px] flex h-[10px] w-[10px] shrink-0 rounded-full bg-[#4169D7] ring-2 ring-white" aria-hidden="true" /><h3 className="text-[14px] font-medium leading-tight tracking-[-0.02em] text-[#182026]">Financial position established</h3></div><p className="mt-2 text-[12px] leading-5 text-[#747C80]">The conclusion can move into finance, leadership, operations, or a provider conversation.</p></div>
             <div className="ml-14 border-l border-[#E4E8E9] pl-6 pt-4"><div className="flex items-center gap-2"><span className="relative z-10 -ml-[31px] flex h-[10px] w-[10px] shrink-0 rounded-full bg-[#4169D7] ring-2 ring-white" aria-hidden="true" /><h3 className="text-[14px] font-medium leading-tight tracking-[-0.02em] text-[#182026]">Supported paid · $31,400</h3></div><p className="mt-2 text-[12px] leading-5 text-[#747C80]">Payout, settlement, and ledger treatment agree.</p><p className="mt-3 text-[11px] leading-5 text-[#7E8589]">Open position · $6,300 — $4,200 payment not verified plus $2,100 incomplete evidence.</p></div>
             <div className="ml-14 border-l border-[#E4E8E9] pl-6 pt-4"><div className="flex items-center gap-2"><span className="relative z-10 -ml-[31px] flex h-[10px] w-[10px] shrink-0 rounded-full border border-[#B9BFC1] bg-white" aria-hidden="true" /><h3 className="text-[14px] font-medium leading-tight tracking-[-0.02em] text-[#182026]">Action boundary</h3></div><p className="mt-2 text-[12px] leading-5 text-[#747C80]">Defined items justify follow-through; the full provider-reported baseline does not.</p></div>
+            <div className="mt-5 flex justify-end border-t border-[#E4E8E9] pt-4"><button type="button" onClick={onAskMargin} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18191A]/30 focus-visible:ring-offset-2">Ask Margin</button></div>
           </div>
         </div>
       </div>
@@ -268,6 +270,20 @@ function EmbeddedPositionWorkspace({ reducedMotion }: { reducedMotion: boolean }
   const flow = useDemoFlow();
   const established = flow.position.established;
   const [visibleCount, setVisibleCount] = useState(1);
+  const [askMarginOpen, setAskMarginOpen] = useState(false);
+
+  if (askMarginOpen) {
+    return (
+      <main className="h-full min-h-0 w-full overflow-hidden bg-white text-[#18191A]">
+        <div className="h-full min-h-0 overflow-y-auto bg-white px-5 py-7 sm:px-8 lg:px-10">
+          <div className="mx-auto flex min-h-full w-full max-w-[1120px] flex-col">
+            <div className="min-h-0 flex-1"><PersonalRecoverySupportVisual progressive workspaceNative /></div>
+            <div className="flex justify-end border-t border-[#E4E8E9] pt-4"><button type="button" onClick={() => setAskMarginOpen(false)} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18191A]/30 focus-visible:ring-offset-2">Done</button></div>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]">
@@ -294,7 +310,7 @@ function EmbeddedPositionWorkspace({ reducedMotion }: { reducedMotion: boolean }
 
           <DecisionReadySummary />
 
-          <SceneFiveFinancialAnalysis reducedMotion={reducedMotion} />
+          <SceneFiveFinancialAnalysis reducedMotion={reducedMotion} onAskMargin={() => setAskMarginOpen(true)} />
 
           <section className="mt-5 rounded-[8px] border border-[#D4D8F0] bg-[#FAFAFF] px-5 py-5 sm:px-6"><h2 className="text-[14px] font-semibold tracking-tight text-[#424A92]">What this means</h2><p className="mt-2 text-[12px] leading-5 text-[#777A9B]">The reported recovery cannot be carried forward as one clean recovered amount. The supported, unresolved, offset, incomplete, and closed states must remain separate for the next action.</p><p className="mt-3 text-[11px] font-semibold tracking-tight text-[#5159A1]">Margin has established the position. The next step is to assign ownership to the defined unresolved items.</p></section>
           <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The conclusion is written so the next decision does not require another dashboard.</p>
