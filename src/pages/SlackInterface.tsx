@@ -13,11 +13,11 @@ const channels = [
 ];
 
 const directMessages = [
-  { name: 'Finance Operations', initials: 'FO', color: '#e8a34b', status: 'online', unread: 2 },
-  { name: 'Fulfilment Operations', initials: 'FO', color: '#5da5cf', status: 'away' },
+  { name: 'Customer finance', initials: 'FO', color: '#e8a34b', avatar: '/demo-headshot-finance.png', status: 'online', unread: 2 },
+  { name: 'Customer operations', initials: 'CO', color: '#5da5cf', avatar: '/demo-headshot-operations.png', status: 'away' },
   { name: 'Controller · Financial Control', initials: 'FC', color: '#b56bc1', status: 'online' },
   { name: 'Recovery Owner', initials: 'RO', color: '#77a86e', status: 'offline' },
-  { name: 'Margin', initials: 'M', color: '#d47767', status: 'online' },
+  { name: 'Margin', initials: 'M', color: '#d47767', avatar: '/demo-headshot-margin.png', status: 'online' },
   { name: 'Marginbot', initials: 'M', color: '#7b5a8f', status: 'online' },
 ];
 
@@ -60,7 +60,7 @@ export type SlackDemoContext = {
   workspaceName: string;
   activeChannel: string;
   channelDescription: string;
-  messages: Array<{ author: string; initials: string; color: string; text: string }>;
+  messages: Array<{ author: string; initials: string; color: string; text: string; avatar?: string; time?: string; documents?: string[] }>;
 };
 
 export function SlackInterface({ embedded = false, context }: { embedded?: boolean; context?: SlackDemoContext }) {
@@ -136,8 +136,8 @@ export function SlackInterface({ embedded = false, context }: { embedded?: boole
                 <nav className="space-y-0.5" aria-label="Direct messages">
                   {directMessages.map((person) => (
                     <button key={person.name} type="button" className="flex h-5 w-full items-center gap-1.5 rounded-[2px] px-1.5 text-left text-white/75 transition hover:bg-white/10 hover:text-white">
-                      <span className="relative flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] text-[7px] font-bold text-white" style={{ backgroundColor: person.color }}>
-                        {person.initials}
+                      <span className="relative flex h-3.5 w-3.5 shrink-0 items-center justify-center overflow-hidden rounded-[3px] text-[7px] font-bold text-white" style={{ backgroundColor: person.color }}>
+                        {person.avatar ? <img src={person.avatar} alt="" className="h-full w-full object-cover" /> : person.initials}
                         <span className={`absolute -bottom-0.5 -right-0.5 h-1.5 w-1.5 rounded-full border border-[#4a0c4f] ${person.status === 'online' ? 'bg-[#54c48b]' : person.status === 'away' ? 'bg-[#f2b84b]' : 'bg-[#8b8590]'}`} />
                       </span>
                       <span className="truncate">{person.name}</span>
@@ -151,7 +151,7 @@ export function SlackInterface({ embedded = false, context }: { embedded?: boole
                 <p className="mb-2 px-1.5 font-medium text-white/75">Apps</p>
                 <button type="button" className="flex items-center gap-1.5 px-1.5 text-white/75 transition hover:text-white">
                   <span className="flex h-3.5 w-3.5 items-center justify-center rounded-[2px] bg-white/90 text-[8px] font-bold text-[#4a0c4f]">E</span>
-                  <span>Enjamb</span>
+                  <span>Margin</span>
                 </button>
               </div>
             </div>
@@ -176,13 +176,13 @@ export function SlackInterface({ embedded = false, context }: { embedded?: boole
                   <span className="h-px flex-1 bg-[#eee9ed]" />
                 </div>
                 <div className="space-y-4">
-                  {visibleMessages.map((message) => (
-                    <article key={`${message.author}-${message.time}`} className="flex gap-2.5">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] text-[9px] font-bold text-white" style={{ backgroundColor: message.color }}>{message.initials}</div>
+                  {visibleMessages.map((message, index) => (
+                    <article key={`${message.author}-${index}`} className="flex gap-2.5">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[5px] text-[9px] font-bold text-white" style={{ backgroundColor: message.color }}>{message.avatar ? <img src={message.avatar} alt={`${message.author} avatar`} className="h-full w-full object-cover" /> : message.initials}</div>
                       <div className="min-w-0 pt-0.5">
                         <div className="flex items-baseline gap-2">
                           <h2 className="text-[10px] font-bold text-[#292530] sm:text-[11px]">{message.author}</h2>
-                          <time className="text-[8px] text-[#aaa5ac] sm:text-[9px]">{message.time}</time>
+                          <time className="text-[8px] text-[#aaa5ac] sm:text-[9px]">{message.time ?? 'Today'}</time>
                         </div>
                           <p className="mt-0.5 max-w-[690px] text-[10px] leading-[1.55] text-[#4e4a52] sm:text-[11px]">{message.text}</p>
                           {message.documents?.length ? <div className="mt-1.5 flex flex-wrap gap-1.5">{message.documents.map((document) => <span key={document} className="rounded-[3px] bg-[#f6f2f7] px-1.5 py-1 text-[8px] font-medium text-[#6b4671] sm:text-[9px]">{document}</span>)}</div> : null}
