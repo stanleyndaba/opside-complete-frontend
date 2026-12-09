@@ -83,7 +83,6 @@ function PositionHeader({ complete, reducedMotion, title }: { complete: boolean;
 
 function StateCard({ state, index, visibleCount, reducedMotion }: { state: PositionState; index: number; visibleCount: number; reducedMotion: boolean }) {
   const visible = index < visibleCount;
-  const focused = index === visibleCount - 1 && visibleCount < positionStates.length;
   const styles = toneStyles[state.tone];
 
   return (
@@ -94,22 +93,20 @@ function StateCard({ state, index, visibleCount, reducedMotion }: { state: Posit
           animate={{ opacity: 1, x: 0, scale: 1 }}
           exit={{ opacity: 0, x: 8 }}
           transition={{ duration: reducedMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
-          style={{ borderColor: styles.border, backgroundColor: focused ? "#FFFFFF" : styles.background }}
-          className="relative rounded-[8px] border px-4 py-3.5"
+          className="relative pl-5 sm:pl-6"
         >
-          <div className="flex items-start gap-3">
-            <motion.span
-              animate={{ scale: focused ? [1, 1.25, 1] : 1, backgroundColor: styles.dot }}
-              transition={{ duration: focused && !reducedMotion ? 0.7 : 0.2 }}
-              className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
-            />
+          {index < positionStates.length - 2 ? <div className="absolute bottom-0 left-[1px] top-0 w-px bg-[#C9D6DE]" aria-hidden="true" /> : null}
+          <span className="absolute left-0 top-[22px] z-10 h-[2px] w-[2px] rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" />
+          <p className="pb-2 pt-1 text-[10px] leading-4 tracking-tight text-[#66737F]">{index === 0 ? "Opening state establishes the supported financial position." : `Independent state follows ${positionStates[index - 1].label} · ${positionStates[index - 1].evidence}.`}</p>
+          <div className="flex items-start gap-3 px-3 py-3 sm:px-4">
+            <div style={{ backgroundColor: styles.background, color: styles.dot }} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px]"><Check className="h-3.5 w-3.5" strokeWidth={2.6} /></div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="text-[13px] font-semibold tracking-tight text-[#222425]">{state.label}</h3>
-                <span style={{ color: styles.amount }} className="text-[17px] font-semibold tracking-tight">{state.amount}</span>
+                <h3 className="min-w-0 text-[11px] font-semibold tracking-tight text-[#36404A]"><span className="mr-1.5 text-[#9AA7B0]">{String(index + 1).padStart(2, "0")}</span>{state.label}</h3>
+                <span style={{ color: styles.amount }} className="shrink-0 text-[16px] font-semibold tracking-tight">{state.amount}</span>
               </div>
               <p style={{ color: styles.label }} className="mt-1 text-[11px] leading-4">{state.note}</p>
-              <p className="mt-2 text-[10px] font-medium tracking-tight text-[#77797A]">Evidence basis: {state.evidence}</p>
+              <p className="mt-1 text-[10px] tracking-tight text-[#9AA7B0]">Evidence basis: {state.evidence}</p>
             </div>
           </div>
         </motion.article>
@@ -120,15 +117,17 @@ function StateCard({ state, index, visibleCount, reducedMotion }: { state: Posit
 
 function Breakdown({ visibleCount, reducedMotion }: { visibleCount: number; reducedMotion: boolean }) {
   return (
-    <section className="rounded-[8px] border border-[#DEDEDE] bg-[#FCFCFC] px-5 py-5 sm:px-6">
-      <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
+    <section className="overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
+      <div className="px-5 pb-4 pt-5 sm:px-6">
+        <div className="mb-4 flex items-center gap-2">
         <div>
           <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position breakdown</h2>
           <p className="mt-1 text-[11px] text-[#969797]">States are classified independently instead of rolled into one outcome.</p>
         </div>
-        <span className="text-[11px] text-[#969797]">{visibleCount} of {positionStates.length}</span>
+        <span className="text-[11px] font-medium text-[#9AA7B0]">{visibleCount} of {positionStates.length} states linked</span><div className="h-px flex-1 bg-[#DCE8EE]" />
+        </div>
       </div>
-      <div className="space-y-2.5">
+      <div className="relative px-5 pb-5 sm:px-6">
         {positionStates.map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}
       </div>
     </section>
@@ -270,12 +269,11 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
           </header>
 
           <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.78fr)]">
-            <section className="rounded-[8px] border border-[#DEDEDE] bg-[#FCFCFC] px-5 py-5 sm:px-6">
-              <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
-                <div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position breakdown</h2><p className="mt-1 text-[11px] text-[#969797]">States are classified independently instead of rolled into one outcome.</p></div>
-                <span className="text-[11px] text-[#969797]">5 states</span>
+            <section className="overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
+              <div className="px-5 pb-4 pt-5 sm:px-6">
+                <div className="mb-4 flex items-center gap-2"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position breakdown</h2><p className="mt-1 text-[11px] text-[#969797]">States are classified independently instead of rolled into one outcome.</p></div><span className="text-[11px] font-medium text-[#9AA7B0]">{visibleCount} of 5 states linked</span><div className="h-px flex-1 bg-[#DCE8EE]" /></div>
               </div>
-              <div className="space-y-2.5">
+              <div className="relative px-5 pb-5 sm:px-6">
                 {positionStates.slice(0, 5).map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}
               </div>
               {visibleCount < 5 ? <button type="button" data-demo-target="classification-state-next" onClick={() => setVisibleCount((count) => Math.min(count + 1, 5))} className="mt-4 inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Classify next state</button> : null}
