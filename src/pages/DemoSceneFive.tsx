@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
-import { SceneFiveSandboxEvents } from "@/components/demo/SandboxEventInsertions";
 
 type PositionStatement = {
   amount?: string;
@@ -102,16 +101,13 @@ function StatementRow({ statement, index, visibleCount, reducedMotion }: { state
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -5 }}
           transition={{ duration: reducedMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
-          style={{ borderColor: focused ? "#AFC9DE" : styles.border, backgroundColor: focused ? "#FFFFFF" : styles.background }}
-          className="rounded-[7px] border px-4 py-3"
+          className="relative pl-5 sm:pl-6"
         >
-          <div className="flex items-start gap-3">
-            <motion.span
-              animate={{ scale: focused ? [1, 1.25, 1] : 1, backgroundColor: styles.dot }}
-              transition={{ duration: focused && !reducedMotion ? 0.65 : 0.2 }}
-              className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
-            />
-            <p style={{ color: styles.text }} className="text-[13px] leading-5 tracking-tight">
+          {index < positionStatements.length - 1 ? <div className="absolute bottom-0 left-[1px] top-0 w-px bg-[#C9D6DE]" aria-hidden="true" /> : null}
+          <span style={{ backgroundColor: styles.dot }} className="absolute left-0 top-[23px] z-10 h-1.5 w-1.5 rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" />
+          <p className="pb-2 pt-1 text-[10px] leading-4 tracking-tight text-[#66737F]">{index === 0 ? "The reported recovery is tested before it becomes a financial position." : "The next statement narrows what the records support."}</p>
+          <div style={{ borderColor: focused ? "#AFC9DE" : styles.border, backgroundColor: focused ? "#FFFFFF" : styles.background }} className="rounded-[6px] border px-3 py-3 sm:px-4">
+            <p style={{ color: styles.text }} className="text-[12px] leading-5 tracking-tight sm:text-[13px]">
               {statement.amount ? <span className="font-semibold">{statement.amount} </span> : null}{statement.text}
             </p>
           </div>
@@ -123,12 +119,14 @@ function StatementRow({ statement, index, visibleCount, reducedMotion }: { state
 
 function PositionPanel({ visibleCount, reducedMotion }: { visibleCount: number; reducedMotion: boolean }) {
   return (
-    <section className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
-      <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
+    <section className="overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
+      <div className="px-5 pb-4 pt-5 sm:px-6">
+        <div className="mb-4 flex items-center gap-2">
         <div className="flex items-center gap-2"><FileText className="h-4 w-4 text-[#5E6061]" strokeWidth={1.7} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position established</h2></div>
-        <span className="text-[11px] text-[#969797]">{visibleCount} of {positionStatements.length} statements</span>
+        <span className="text-[10px] text-[#969797]">{visibleCount} of {positionStatements.length} statements linked</span><div className="h-px flex-1 bg-[#DCE8EE]" />
+        </div>
       </div>
-      <div className="space-y-2.5">
+      <div className="relative px-5 pb-5 sm:px-6">
         {positionStatements.map((statement, index) => <StatementRow key={`${statement.amount ?? "opening"}-${statement.text}`} statement={statement} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}
       </div>
     </section>
@@ -202,16 +200,15 @@ function EmbeddedPositionStatus() {
   ];
 
   return (
-    <aside className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
-      <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
-        <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position status</h2>
-        <span className="text-[10px] text-[#969797]">No score assigned</span>
-      </div>
-      <div className="space-y-2">
-        {rows.map(([label, value, color, background, border]) => (
-          <div key={label} className="rounded-[6px] border px-3 py-2.5" style={{ color, backgroundColor: background, borderColor: border }}>
-            <p className="text-[10px] opacity-80">{label}</p>
-            <p className="mt-1 text-[11px] font-semibold tracking-tight">{value}</p>
+    <aside className="overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
+      <div className="px-5 pb-4 pt-5 sm:px-6"><div className="flex items-center gap-2"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position status</h2><p className="mt-1 text-[11px] text-[#969797]">The position is carried forward with its limits visible.</p></div><span className="text-[10px] text-[#969797]">No score assigned</span><div className="h-px flex-1 bg-[#DCE8EE]" /></div></div>
+      <div className="relative px-5 pb-5 sm:px-6">
+        {rows.map(([label, value, color, background, border], index) => (
+          <div key={label} className="relative pl-5 sm:pl-6">
+            {index < rows.length - 1 ? <div className="absolute bottom-0 left-[1px] top-0 w-px bg-[#C9D6DE]" aria-hidden="true" /> : null}
+            <span className="absolute left-0 top-[22px] z-10 h-1.5 w-1.5 rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" />
+            <p className="pb-2 pt-1 text-[10px] leading-4 text-[#66737F]">{index === 0 ? "The evidence position is stated before action is assigned." : "The next control boundary remains explicit."}</p>
+            <div className="rounded-[6px] border px-3 py-2.5" style={{ color, backgroundColor: background, borderColor: border }}><p className="text-[10px] opacity-80">{label}</p><p className="mt-1 text-[11px] font-semibold tracking-tight">{value}</p></div>
           </div>
         ))}
       </div>
@@ -229,12 +226,44 @@ function DecisionReadySummary() {
   ];
 
   return (
-    <section className="mt-5 rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
-      <div className="mb-3 border-b border-[#EEEEEE] pb-4"><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Decision-ready summary</h2><p className="mt-1 text-[11px] text-[#969797]">A concise position that can move into the next conversation.</p></div>
-      <div className="divide-y divide-[#EEEEEE]">
-        {rows.map(([label, amount]) => <div key={label} className="flex items-center justify-between gap-4 py-2.5"><span className="text-[11px] text-[#666869]">{label}</span><span className="text-[12px] font-semibold tracking-tight text-[#315F89]">{amount}</span></div>)}
+    <section className="mt-5 overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
+      <div className="px-5 pb-4 pt-5 sm:px-6"><div className="flex items-center gap-2"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Decision-ready summary</h2><p className="mt-1 text-[11px] text-[#969797]">A concise position that can move into the next conversation.</p></div><span className="text-[10px] text-[#969797]">5 outcomes linked</span><div className="h-px flex-1 bg-[#DCE8EE]" /></div></div>
+      <div className="relative px-5 pb-5 sm:px-6">
+        {rows.map(([label, amount], index) => (
+          <div key={label} className="relative pl-5 sm:pl-6">
+            {index < rows.length - 1 ? <div className="absolute bottom-0 left-[1px] top-0 w-px bg-[#C9D6DE]" aria-hidden="true" /> : null}
+            <span className="absolute left-0 top-[22px] z-10 h-1.5 w-1.5 rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" />
+            <p className="pb-2 pt-1 text-[10px] leading-4 text-[#66737F]">{index === 0 ? "The supported amount leads the decision-ready position." : "The next outcome stays separate rather than being absorbed into one total."}</p>
+            <div className="flex items-center justify-between gap-4 rounded-[6px] border border-[#E7EEF2] bg-[#FCFDFE] px-3 py-2.5"><span className="text-[11px] text-[#666869]">{label}</span><span className="text-[12px] font-semibold tracking-tight text-[#315F89]">{amount}</span></div>
+          </div>
+        ))}
+        <div className="mt-3 rounded-[6px] border border-[#E5CACA] bg-[#FFF9F9] px-3 py-3"><div className="flex items-center justify-between gap-3"><span className="text-[11px] font-semibold text-[#874A4A]">Open position within baseline</span><span className="text-[14px] font-semibold tracking-tight text-[#944A4A]">$6,300</span></div><p className="mt-1 text-[10px] leading-4 text-[#905F5F]">$4,200 payment not verified + $2,100 incomplete evidence = $6,300. This is included within the $42,800 baseline, not added to it.</p></div>
       </div>
-      <div className="mt-3 rounded-[6px] border border-[#E5CACA] bg-[#FFF9F9] px-3 py-3"><div className="flex items-center justify-between gap-3"><span className="text-[11px] font-semibold text-[#874A4A]">Open position within baseline</span><span className="text-[14px] font-semibold tracking-tight text-[#944A4A]">$6,300</span></div><p className="mt-1 text-[10px] leading-4 text-[#905F5F]">$4,200 payment not verified + $2,100 incomplete evidence = $6,300. This is included within the $42,800 baseline, not added to it.</p></div>
+    </section>
+  );
+}
+
+function SceneFiveFinancialAnalysis({ reducedMotion }: { reducedMotion: boolean }) {
+  const paragraphs = [
+    "Margin starts with the provider-reported recovery, then separates what the connected records can actually carry into the financial position.",
+    "The supported paid amount is $31,400. The remaining $6,300 stays visible as an unresolved position rather than being presented as recovered cash.",
+    "The $3,600 offset, $2,100 incomplete evidence boundary, and $4,200 payment-verification gap each retain their own consequence for the next decision.",
+  ];
+  const nodes = [
+    ["Financial position established", "The conclusion can move into finance and leadership."],
+    ["Supported paid · $31,400", "Payout, settlement, and ledger treatment agree."],
+    ["Open position · $6,300", "$4,200 payment not verified + $2,100 incomplete evidence."],
+    ["Offset identified · $3,600", "Later movement reduces the supported position."],
+    ["Action boundary", "Defined items justify follow-through; the full baseline does not."],
+  ];
+
+  return (
+    <section className="mt-7 border-t border-[#E4E4E4] pt-6" aria-label="Financial Analysis">
+      <div className="rounded-[8px] border border-[#DCE8EE] bg-white px-5 py-5 sm:px-7 sm:py-6">
+        <header className="border-b border-[#E7EEF2] pb-4"><p className="text-[10px] font-medium tracking-[0.08em] text-[#7C8A92]">Financial Analysis</p><h2 className="mt-1 text-[20px] font-normal tracking-[-0.025em] text-[#182026] sm:text-[25px]">Financial analysis</h2><p className="mt-2 max-w-[780px] text-[12px] leading-5 text-[#6D7880]">The position is deconstructed paragraph by paragraph so each conclusion remains connected to the evidence boundary that produced it.</p></header>
+        <div className="relative mt-5 pl-5 sm:pl-8"><div className="absolute bottom-3 left-[3px] top-3 w-px bg-[#D8E0E4]" aria-hidden="true" /><div className="space-y-4">{paragraphs.map((paragraph, index) => <motion.p key={paragraph} initial={reducedMotion ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.35, delay: reducedMotion ? 0 : index * 0.12 }} className="relative text-[12px] leading-5 text-[#59666E] sm:text-[13px] sm:leading-6"><span className="absolute -left-[20px] top-[8px] h-1.5 w-1.5 rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" />{paragraph}</motion.p>)}</div></div>
+        <div className="mt-6 border-t border-[#E7EEF2] pt-5"><div className="grid gap-3 sm:grid-cols-2">{nodes.map(([label, detail], index) => <motion.div key={label} initial={reducedMotion ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.35, delay: reducedMotion ? 0 : 0.35 + index * 0.1 }} className={`relative rounded-[7px] border border-[#E2E8EB] bg-[#F7F9FA] px-3 py-3 ${index % 2 === 1 ? "sm:translate-y-3" : ""}`}><span className="absolute -left-[5px] top-4 h-2 w-2 rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" /><p className="text-[11px] font-semibold tracking-tight text-[#364852]">{label}</p><p className="mt-1 text-[10px] leading-4 text-[#71808A]">{detail}</p></motion.div>)}</div></div>
+      </div>
     </section>
   );
 }
@@ -269,7 +298,7 @@ function EmbeddedPositionWorkspace({ reducedMotion }: { reducedMotion: boolean }
 
           <DecisionReadySummary />
 
-          <SceneFiveSandboxEvents />
+          <SceneFiveFinancialAnalysis reducedMotion={reducedMotion} />
 
           <section className="mt-5 rounded-[8px] border border-[#D4D8F0] bg-[#FAFAFF] px-5 py-5 sm:px-6"><h2 className="text-[14px] font-semibold tracking-tight text-[#424A92]">What this means</h2><p className="mt-2 text-[12px] leading-5 text-[#777A9B]">The reported recovery cannot be carried forward as one clean recovered amount. The supported, unresolved, offset, incomplete, and closed states must remain separate for the next action.</p><p className="mt-3 text-[11px] font-semibold tracking-tight text-[#5159A1]">Margin has established the position. The next step is to assign ownership to the defined unresolved items.</p></section>
           <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The conclusion is written so the next decision does not require another dashboard.</p>
