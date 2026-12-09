@@ -74,6 +74,7 @@ describe("demo scene playback adapters", () => {
     expect(targets(3)?.[3]).toMatchObject({ id: "evidence-record-next", repeat: 9 });
     expect(targets(4)?.[0]).toMatchObject({ id: "classification-state-next", repeat: 4 });
     expect(targets(5)?.[0]).toMatchObject({ id: "position-statement-next", repeat: 6 });
+    expect(targets(5)?.map((target) => target.id)).toEqual(["position-statement-next", "financial-position"]);
     expect(targets(6)?.[0]).toMatchObject({ id: "action-owner-next", repeat: 3 });
     expect(targets(7)?.map((target) => target.id)).toEqual(["approval-boundary", "approval-commit"]);
     expect(targets(8)?.[0]).toMatchObject({ id: "evidence-change-next", repeat: 5 });
