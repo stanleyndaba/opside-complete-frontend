@@ -158,15 +158,15 @@ export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onI
   return <main className="relative h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]"><AnimatePresence mode="wait"><>{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key="inbox" initial={reducedMotion ? false : { opacity: 1 }} exit={{ opacity: 0, scale: 1.012 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} /></motion.div>}</></AnimatePresence></main>;
 }
 
-function NotificationWorkspace({ phase, onOpenCase }: { phase: ScenePhase; onOpenCase: () => void }) {
+function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase: ScenePhase; onOpenCase: () => void; sceneZero?: boolean }) {
   const caseActive = phase === "notification-open" || phase === "notification-click";
   const [cursorReady, setCursorReady] = useState(false);
   useEffect(() => {
-    if (phase !== "notification-open") return;
+    if (sceneZero || phase !== "notification-open") return;
     const moveTimer = window.setTimeout(() => setCursorReady(true), 520);
     const tapTimer = window.setTimeout(onOpenCase, 1480);
     return () => { window.clearTimeout(moveTimer); window.clearTimeout(tapTimer); };
-  }, [onOpenCase, phase]);
+  }, [onOpenCase, phase, sceneZero]);
   const rows = [
     { title: "Amazon case response awaiting owner", meta: "Cases & recoveries · 18 minutes ago", message: "Case 1842 remains open in the ACME CORP close review.", read: true },
     { title: "Settlement exception needs review", meta: "Evidence & sync · 42 minutes ago", message: "A settlement period still needs to be matched to the payout record.", read: true },
@@ -193,8 +193,9 @@ function NotificationWorkspace({ phase, onOpenCase }: { phase: ScenePhase; onOpe
 function InboxView({ phase, reducedMotion, embedded, onOpenCase, sceneZero = false }: { phase: ScenePhase; reducedMotion: boolean; embedded: boolean; onOpenCase: () => void; sceneZero?: boolean }) {
   return (
     <div className="relative min-h-[calc(100vh-68px)] flex-1">
-      <NotificationWorkspace phase={phase} onOpenCase={onOpenCase} />
+      <NotificationWorkspace phase={phase} onOpenCase={onOpenCase} sceneZero={sceneZero} />
       <AnimatePresence>{phase === "notification-open" || phase === "notification-click" ? <NotificationPanel onOpenCase={sceneZero ? onOpenCase : undefined} /> : null}</AnimatePresence>
+      {sceneZero && (phase === "notification-open" || phase === "notification-click") ? <motion.button type="button" data-demo-target="scene-zero-continue" onClick={onOpenCase} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.3 }} className="absolute bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white shadow-[0_8px_24px_rgba(15,34,39,0.18)] transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18191A]/30 focus-visible:ring-offset-2 sm:bottom-7 sm:right-7">Continue <ArrowRight className="h-3.5 w-3.5" /></motion.button> : null}
     </div>
   );
 }
