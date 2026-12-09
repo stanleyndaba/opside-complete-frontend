@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
-import { SceneSixSandboxEvents } from "@/components/demo/SandboxEventInsertions";
 
 type ActionItem = {
   amount: string;
@@ -77,6 +76,12 @@ const toneStyles = {
   indigo: { border: "#D4D6F0", background: "#FAFAFF", dot: "#5A61B9", value: "#5159A1" },
 };
 
+const ownerAvatars: Record<string, string> = {
+  Margin: "/demo-headshot-margin.png",
+  "Customer finance": "/demo-headshot-finance.png",
+  "Customer operations": "/demo-headshot-operations.png",
+};
+
 function Navbar() {
   return (
     <header className="flex h-[68px] items-center justify-between border-b border-[#E1E1E1] bg-white px-5 sm:px-7 lg:px-9">
@@ -131,7 +136,6 @@ function Field({ label, value, tone }: { label: string; value: string; tone?: Ac
 
 function ActionRow({ item, index, visibleCount, reducedMotion }: { item: ActionItem; index: number; visibleCount: number; reducedMotion: boolean }) {
   const visible = index < visibleCount;
-  const focused = index === visibleCount - 1 && visibleCount < actionItems.length;
   const styles = toneStyles[item.tone];
 
   return (
@@ -142,32 +146,18 @@ function ActionRow({ item, index, visibleCount, reducedMotion }: { item: ActionI
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: reducedMotion ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
-          style={{ borderColor: focused ? "#AFC9DE" : styles.border, backgroundColor: focused ? "#FFFFFF" : styles.background }}
-          className="rounded-[8px] border px-4 py-4 sm:px-5"
+          className="relative pl-5 sm:pl-7"
         >
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EEEEEE] pb-3">
-            <div className="flex items-start gap-3">
-              <motion.span
-                animate={{ scale: focused ? [1, 1.25, 1] : 1, backgroundColor: styles.dot }}
-                transition={{ duration: focused && !reducedMotion ? 0.7 : 0.2 }}
-                className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
-              />
-              <div>
-                <p style={{ color: styles.value }} className="text-[17px] font-semibold tracking-tight">{item.amount}</p>
-                <p className="mt-1 text-[12px] font-medium tracking-tight text-[#222425]">{item.state}</p>
-              </div>
+          {index < actionItems.length - 1 ? <div className="absolute bottom-0 left-[3px] top-0 w-px bg-[#C9D6DE]" aria-hidden="true" /> : null}
+          <span style={{ backgroundColor: styles.dot }} className="absolute left-0 top-[24px] z-10 h-1.5 w-1.5 rounded-full ring-2 ring-white" aria-hidden="true" />
+          <p className="pb-2 pt-1 text-[10px] leading-4 tracking-tight text-[#66737F]">{index === 0 ? "Margin takes the defined payout trace first." : `The next owned action follows ${actionItems[index - 1].owner} · ${actionItems[index - 1].action}.`}</p>
+          <div className="flex items-start gap-3 py-3 sm:gap-4">
+            {ownerAvatars[item.owner] ? <img src={ownerAvatars[item.owner]} alt={`${item.owner} owner`} className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-white" /> : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#C9D6DE] bg-white text-[10px] text-[#7E8589]">—</span>}
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><p style={{ color: styles.value }} className="text-[16px] font-semibold tracking-tight">{item.amount}</p><p className="text-[12px] font-medium tracking-tight text-[#222425]">{item.state}</p><span className="text-[10px] text-[#7E8589]">{item.owner}</span></div>
+              <p className="mt-1 text-[11px] font-medium tracking-tight text-[#364852]">{item.action}</p>
+              <div className="mt-2 grid gap-x-4 gap-y-2 text-[10px] leading-4 sm:grid-cols-2 lg:grid-cols-4"><Field label="Dependency" value={item.dependency} /><Field label="Due state" value={item.dueDate} /><Field label="Escalation path" value={item.escalation} /><Field label="Closure test" value={item.closureTest} /></div>
             </div>
-            <div className="rounded-full border border-[#E2E2E2] bg-white px-2.5 py-1 text-[10px] text-[#77797A]">{item.owner}</div>
-          </div>
-          <div className="mt-4 grid gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Field label="Owner" value={item.owner} tone={item.tone} />
-            <Field label="Next action" value={item.action} tone={item.tone} />
-            <Field label="Dependency" value={item.dependency} />
-            <Field label="Due state" value={item.dueDate} />
-            <Field label="Escalation path" value={item.escalation} />
-            <Field label="Current state" value={item.state} tone={item.tone} />
-            <Field label="Customer approval" value={item.approval} />
-            <Field label="Closure test" value={item.closureTest} />
           </div>
         </motion.article>
       ) : null}
@@ -177,12 +167,12 @@ function ActionRow({ item, index, visibleCount, reducedMotion }: { item: ActionI
 
 function ActionRegister({ visibleCount, reducedMotion }: { visibleCount: number; reducedMotion: boolean }) {
   return (
-    <section className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
-      <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
+    <section className="overflow-hidden bg-white px-1 py-1 sm:px-2">
+      <div className="mb-4 flex items-center justify-between border-b border-[#E7EEF2] pb-4">
         <div className="flex items-center gap-2"><ClipboardCheck className="h-4 w-4 text-[#5E6061]" strokeWidth={1.7} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Action register</h2></div>
         <span className="text-[11px] text-[#969797]">{visibleCount} of {actionItems.length} assigned</span>
       </div>
-      <div className="space-y-3">
+      <div className="relative">
         {actionItems.map((item, index) => <ActionRow key={item.amount} item={item} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}
       </div>
     </section>
@@ -267,14 +257,13 @@ function EmbeddedActionWorkspace({ reducedMotion }: { reducedMotion: boolean }) 
             <p className="mt-3 max-w-[760px] text-[12px] leading-5 text-[#77797A]">Every justified next action has an owner, a dependency, and a defined path forward.</p><p className="mt-2 text-[11px] font-semibold tracking-tight text-[#315F89]">Ownership begins with the defined item; customer-controlled work remains visible.</p>
           </header>
 
-          <section className="mt-5 rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
-            <div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4"><div className="flex items-center gap-2"><ClipboardCheck className="h-4 w-4 text-[#5E6061]" strokeWidth={1.7} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Action register</h2></div><span className="text-[11px] text-[#969797]">{assigned ? "4 of 4 assigned" : "0 of 4 assigned"}</span></div>
-            <div className="space-y-3">{actionItems.map((item, index) => <ActionRow key={item.amount} item={item} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}</div>
+          <section className="mt-5 overflow-hidden bg-white px-1 py-1 sm:px-2">
+            <div className="mb-4 flex items-center justify-between border-b border-[#E7EEF2] pb-4"><div className="flex items-center gap-2"><ClipboardCheck className="h-4 w-4 text-[#5E6061]" strokeWidth={1.7} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Action register</h2></div><span className="text-[11px] text-[#969797]">{assigned ? "4 of 4 assigned" : "0 of 4 assigned"}</span></div>
+            <div className="relative">{actionItems.map((item, index) => <ActionRow key={item.amount} item={item} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}</div>
             {visibleCount < actionItems.length ? <button type="button" data-demo-target="action-owner-next" onClick={() => setVisibleCount((count) => Math.min(count + 1, actionItems.length))} className="mt-4 inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Review next assigned action</button> : null}
           </section>
 
           <div className="mt-5 grid gap-5 lg:grid-cols-2"><EmbeddedOwnershipControl /><EmbeddedAuthorityHandoff /></div>
-          <SceneSixSandboxEvents />
           <SceneCursorTarget scene={6} targetId="action-register" label="Assign ownership and continue" completeLabel="Ownership assigned" />
           <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The next action is not left between finance, operations, Amazon, and the provider. Margin owns the defined follow-through; customer-controlled work remains with the customer.</p>
         </div>
