@@ -292,85 +292,72 @@ function IntakeWorkspace({ onOpenCase }: { onOpenCase: () => void }) {
 
 function EmbeddedIntakeWorkspace() {
   const flow = useDemoFlow();
-  const [opened, setOpened] = useState(false);
+  const [query, setQuery] = useState("");
+  const [activeFilter, setActiveFilter] = useState<"all" | "available" | "attention">("all");
+  const [showProcessed, setShowProcessed] = useState(false);
   const records = [
-    { label: "Provider recovery report", available: true, note: "Reported value received" },
-    { label: "Amazon settlement records", available: true, note: "Settlement period connected" },
-    { label: "Inventory movement records", available: true, note: "Underlying units identified" },
-    { label: "Amazon case history", available: true, note: "Case 1842 located" },
-    { label: "Payout records", available: false, note: "One settlement period is still missing" },
-    { label: "Accounting ledger", available: true, note: "Ledger trail available for review" },
+    { reference: "Q1-FBA-0001", title: "Provider recovery report", summary: "The provider reports $42,800 recovered, but the amount remains a reported position until the payout and ledger path is established.", source: "Provider report", scope: "Example Holdings Inc. · Amazon US · Q1", state: "Reported", status: "Open", tone: "blue", movement: "Reported position", readiness: "Financial basis pending", detail: "Provider-reported recovery" },
+    { reference: "Q1-FBA-0002", title: "Amazon settlement records", summary: "Settlement activity is available for the review period and is being matched to the reported reimbursement event.", source: "Amazon settlement records", scope: "January 1–March 31 · Amazon US", state: "Available", status: "In review", tone: "green", movement: "Source connected", readiness: "Settlement relationship under review", detail: "Settlement source" },
+    { reference: "Q1-FBA-0003", title: "Inventory movement records", summary: "The underlying units and inventory movement are available to test whether the reported event belongs to this reimbursement position.", source: "Inventory movement records", scope: "ASIN B0MARGIN42 · Account A", state: "Available", status: "In review", tone: "green", movement: "Source connected", readiness: "Event identity under review", detail: "Operational source" },
+    { reference: "Q1-FBA-0004", title: "Amazon case history", summary: "Provider case 1842 is connected as correspondence evidence. Case activity explains the claim but does not prove that cash was paid.", source: "Amazon case history", scope: "Provider case 1842 · Q1 close", state: "Available", status: "In review", tone: "blue", movement: "Evidence linked", readiness: "Approval fact requires payout test", detail: "Correspondence source" },
+    { reference: "Q1-FBA-0005", title: "Payout records", summary: "One settlement-period payout detail is missing. This is the first break in the evidence chain and keeps the reported amount unverified.", source: "Payout records", scope: "One settlement period · Amazon US", state: "Missing", status: "Open", tone: "red", movement: "Evidence blocker", readiness: "Payout-to-ledger match required", detail: "Missing financial source" },
+    { reference: "Q1-FBA-0006", title: "Accounting ledger", summary: "The ledger trail is available for comparison, but it cannot establish receipt of the reimbursement without the missing payout detail.", source: "Accounting ledger", scope: "Example Holdings Inc. · Account A", state: "Available", status: "In review", tone: "green", movement: "Source connected", readiness: "Ledger treatment pending match", detail: "Accounting source" },
   ];
+  const visibleRecords = records.filter((record) => {
+    const matchesQuery = !query.trim() || Object.values(record).join(" ").toLowerCase().includes(query.toLowerCase());
+    const matchesFilter = activeFilter === "all" || (activeFilter === "available" ? record.state === "Available" : record.state === "Missing" || record.status === "Open");
+    return matchesQuery && matchesFilter && (showProcessed || record.movement !== "Evidence linked");
+  });
+  const availableCount = records.filter((record) => record.state === "Available").length;
+  const missingCount = records.filter((record) => record.state === "Missing").length;
+
+  const toneClass = (tone: string) => tone === "red" ? "bg-[#FFF1F2] text-[#A23A3A]" : tone === "blue" ? "bg-[#EFF6FF] text-[#1769AA]" : "bg-[#EEF9F3] text-[#26704E]";
+  const markerClass = (tone: string) => tone === "red" ? "bg-[#A23A3A]" : tone === "blue" ? "bg-[#0B74DE]" : "bg-[#4F8067]";
 
   return (
-    <main className="h-full min-h-0 w-full overflow-hidden bg-[#F7F8F8] text-[#18191A]">
-      <div className="h-full min-h-0 overflow-y-auto bg-[#F7F8F8] px-5 py-7 sm:px-9 lg:px-14 lg:py-9">
-        <div className="mx-auto w-full max-w-[1040px]">
-          <header className="border-b border-[#DDE2E3] pb-6">
-            <div className="flex flex-wrap items-start justify-between gap-5">
-              <div className="min-w-0">
-                <div className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8C969A]">
-                  <span>Financial questions</span><span className="text-[#C0C7C9]">/</span><span>Open questions</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <h1 className="text-[23px] font-semibold leading-[1.12] tracking-[-0.035em] text-[#18191A] sm:text-[31px]">Q1 FBA Reimbursement Investigation</h1>
-                  <StatusPill>Unverified</StatusPill>
-                </div>
-                <p className="mt-3 text-[12px] leading-5 text-[#687276]">Example Holdings Inc. · Amazon US · ASIN B0MARGIN42 · January 1–March 31</p>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <button type="button" className="rounded-[7px] border border-[#D7DEDF] bg-white px-3 py-2 text-[11px] font-semibold text-[#4E585C] shadow-[0_1px_1px_rgba(24,32,38,0.03)] sm:inline-flex">Assign owner</button>
-                <button type="button" className="rounded-[7px] border border-[#D7DEDF] bg-white px-3 py-2 text-[11px] font-semibold text-[#4E585C] shadow-[0_1px_1px_rgba(24,32,38,0.03)]">Case menu</button>
-              </div>
-            </div>
+    <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAF7] text-[#182026]">
+      <div className="mx-auto min-w-[760px] max-w-[1280px] px-4 py-4 sm:min-w-0 sm:px-6 sm:py-6">
+        <section aria-label="Q1 FBA reimbursement investigation register" className="overflow-hidden rounded-[10px] border border-[#DCE8EE] bg-white p-4 shadow-[0_1px_2px_rgba(24,32,38,0.03)] sm:p-5">
+          <header className="mb-4 border-b border-[#E5ECEF] pb-4">
+            <p className="text-[11px] font-medium tracking-tight text-[#66737F]">Financial questions · Open questions</p>
+            <h1 className="mt-0.5 font-google-sans text-[20px] font-normal leading-tight tracking-tight text-[#182026] sm:text-[23px]">Q1 FBA Reimbursement Investigation</h1>
+            <p className="mt-1 max-w-4xl text-[11px] leading-5 tracking-tight text-[#66737F]">Margin is testing the provider-reported recovery against the underlying Amazon event, settlement, payout, and ledger evidence.</p>
           </header>
 
-          {!opened ? (
-            <section className="mt-7 rounded-[10px] border border-[#D7E2EA] bg-white px-5 py-6 shadow-[0_5px_18px_rgba(24,32,38,0.04)] sm:px-8 sm:py-8">
-              <div className="flex flex-wrap items-start justify-between gap-6">
-                <div className="max-w-[600px]"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8C969A]">Opening question</p><h2 className="mt-2 text-[19px] font-semibold tracking-[-0.025em] text-[#182026]">A reported recovery has reached the close review.</h2><p className="mt-2 text-[13px] leading-6 text-[#687276]">Margin is starting with the provider’s claim. The financial path from approval to payout and ledger treatment has not yet been established.</p></div>
-                <div className="shrink-0 border-l-2 border-[#0B74DE] pl-4"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8C969A]">Reported position</p><p className="mt-1 text-[30px] font-semibold tracking-[-0.04em] text-[#0B5FAF]">$42,800</p><p className="text-[11px] text-[#687276]">Provider-reported recovery</p></div>
+          <div className="space-y-1">
+            <div className="text-[12px] font-medium tracking-tight text-[#182026]">Example Holdings Inc. · Amazon US · ASIN B0MARGIN42 · January 1–March 31</div>
+            <div className="text-[11px] font-medium leading-5 text-[#0B74DE]">The reported recovery is recorded as a controlled investigation, not as settled cash. Each source is being tested against the same reimbursement question.</div>
+            <div className="text-[10px] font-medium text-[#4B5563]">Provider case 1842 · Account A · Read-only review · {availableCount} available source records · {missingCount} missing</div>
+          </div>
+
+          <div className="mt-4 border-y border-[#E2E9EC] py-4 text-[10px] leading-5 tracking-tight text-[#66737F] sm:py-5 sm:text-[11px] sm:leading-6">The current question is whether the provider-reported <span className="font-semibold text-[#36404A]">$42,800</span> can be supported as paid, reconciled, reversed, or unresolved. The missing payout detail prevents the investigation from establishing that position.</div>
+
+          <div className="mt-4 flex max-w-[260px] items-center gap-2 rounded-[8px] border border-[#D8E3E8] bg-[#FBFCFD] px-3 h-9"><Search className="h-3.5 w-3.5 text-[#8A99A3]" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search investigation records" className="w-full bg-transparent text-[11px] tracking-tight outline-none placeholder:text-[#9AA7B0]" /></div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {(["all", "available", "attention"] as const).map((filter) => <button key={filter} type="button" onClick={() => setActiveFilter(filter)} className={`rounded-[5px] border px-3 py-1.5 text-[10px] font-medium tracking-tight transition-colors ${activeFilter === filter ? "border-[#0B74DE] bg-[#EFF6FF] text-[#1769AA]" : "border-[#E9E9EC] bg-white text-[#66737F] hover:bg-[#FAFAFB]"}`}>{filter === "all" ? "All records" : filter === "available" ? "Available evidence" : "Needs attention"}</button>)}
+            <button type="button" onClick={() => setShowProcessed((current) => !current)} className="rounded-[5px] border border-[#E9E9EC] bg-white px-3 py-1.5 text-[10px] font-medium tracking-tight text-[#66737F]">{showProcessed ? "Hide processed" : "Show processed"}</button>
+            <button type="button" className="inline-flex items-center rounded-[5px] border border-[#E9E9EC] bg-white px-3 py-1.5 text-[10px] font-medium tracking-tight text-[#66737F] hover:bg-[#FAFAFB]"><Download className="mr-2 h-3 w-3" />Export investigation</button>
+          </div>
+
+          <div className="mt-5">
+            {visibleRecords.map((record, index) => <article key={record.reference} className="relative grid grid-cols-[24px_minmax(0,1fr)] gap-4 py-4 text-[12px] sm:grid-cols-[26px_minmax(0,1fr)]">
+              {index < visibleRecords.length - 1 ? <span className="absolute bottom-[-1px] left-[11px] top-[54px] w-px bg-[#C9D6DE] sm:left-[12px]" aria-hidden="true" /> : null}
+              <span className={`relative z-10 ml-[9px] mt-2 h-1 w-1 rounded-full ${markerClass(record.tone)}`} aria-label={`${record.state} record`} />
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1"><p className="font-semibold tracking-tight text-[#182026]">{record.reference} · {record.title}</p><span className={`inline-flex rounded-full px-2 py-0.5 text-[8px] font-bold tracking-tight ${toneClass(record.tone)}`}>{record.state}</span></div>
+                <p className="mt-1 text-[10px] tracking-tight text-[#9CA3AF]">{record.source} · {record.scope}</p>
+                <p className="mt-2 text-[11px] font-semibold tracking-tight text-[#36404A]">{record.detail}: {record.summary}</p>
+                <p className="mt-2 text-[11px] font-bold leading-4 tracking-tight text-[#111827]">{record.movement} · {record.readiness}</p>
+                <p className="mt-1 text-[11px] leading-4 text-[#66737F]">Evidence lineage: <span className="font-semibold text-[#36404A]">{record.source}</span> — this record remains attached to the investigation and its financial question.</p>
+                <p className="mt-1 text-[11px] leading-4 text-[#66737F]">Control decision: {record.state === "Missing" ? "Hold the position until the payout source is supplied and matched." : record.state === "Reported" ? "Keep the provider amount visible without treating it as reconciled cash." : "Keep the source connected while Margin tests the reimbursement relationship."}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-3"><span className="text-[11px] font-semibold tracking-tight text-[#36404A]">Next controlled step: {record.state === "Missing" ? "Resolve payout evidence gap" : record.state === "Reported" ? "Open review boundary" : "Test evidence relationship"}</span></div>
               </div>
-              <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[#E7ECEE] pt-5"><p className="max-w-[580px] text-[11px] leading-5 text-[#687276]">Open the reported case to see the question, evidence boundary, and first unresolved break.</p><button type="button" data-demo-target="reported-case" onClick={() => setOpened(true)} className="inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]"><MousePointer2 className="h-3.5 w-3.5" />Open reported case</button></div>
-            </section>
-          ) : (
-            <>
-              <section className="mt-7 rounded-[10px] border border-[#D7E2EA] bg-white px-5 py-6 shadow-[0_5px_18px_rgba(24,32,38,0.04)] sm:px-8 sm:py-7">
-                <div className="flex flex-wrap items-end justify-between gap-6">
-                  <div><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8C969A]">Agent intake · first finding</p><h2 className="mt-2 text-[18px] font-semibold tracking-[-0.025em] text-[#182026]">The provider reports recovery. The records must establish what it means.</h2><p className="mt-2 max-w-[650px] text-[12px] leading-5 text-[#687276]">The starting amount is preserved as reported value, not treated as settled cash.</p></div>
-                  <div className="border-l-2 border-[#0B74DE] pl-4"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8C969A]">Reported position</p><p className="mt-1 text-[30px] font-semibold tracking-[-0.04em] text-[#0B5FAF]">$42,800</p><p className="text-[11px] text-[#687276]">Unverified</p></div>
-                </div>
-              </section>
+            </article>)}
+            {visibleRecords.length === 0 ? <div className="px-6 py-20 text-center text-[12px] tracking-tight text-[#7B8A97]">No investigation records match this search.</div> : null}
+          </div>
 
-              <div className="relative mt-8 pl-7 sm:pl-10">
-                <div className="absolute bottom-8 left-[9px] top-2 w-px bg-[#C9D4D8] sm:left-[13px]" />
-                <section className="relative pb-8">
-                  <span className="absolute -left-[27px] top-1 flex h-[19px] w-[19px] items-center justify-center rounded-full bg-[#18191A] text-white ring-4 ring-[#F7F8F8]"><CheckCircle2 className="h-3 w-3" /></span>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8C969A]">01 · Question opened</p>
-                  <div className="mt-2 rounded-[9px] border border-[#DDE3E5] bg-white px-5 py-5 shadow-[0_3px_12px_rgba(24,32,38,0.03)] sm:px-6"><h3 className="text-[15px] font-semibold tracking-[-0.02em] text-[#18191A]">What happened to the reported reimbursement, and what does the available evidence actually support?</h3><div className="mt-4 flex flex-wrap gap-x-7 gap-y-3 border-t border-[#E9EDEE] pt-4"><div><p className="text-[10px] uppercase tracking-[0.1em] text-[#9AA3A6]">Current state</p><p className="mt-1 text-[12px] font-semibold text-[#454D50]">Unverified</p></div><div><p className="text-[10px] uppercase tracking-[0.1em] text-[#9AA3A6]">Owner</p><p className="mt-1 text-[12px] font-semibold text-[#454D50]">Not established</p></div><div><p className="text-[10px] uppercase tracking-[0.1em] text-[#9AA3A6]">Closure</p><p className="mt-1 text-[12px] font-semibold text-[#454D50]">Not established</p></div><div><p className="text-[10px] uppercase tracking-[0.1em] text-[#9AA3A6]">Review mode</p><p className="mt-1 text-[12px] font-semibold text-[#454D50]">Read-only</p></div></div></div>
-                </section>
-
-                <section className="relative pb-8">
-                  <span className="absolute -left-[27px] top-1 flex h-[19px] w-[19px] items-center justify-center rounded-full border border-[#9DB4C0] bg-[#F7FBFD] text-[#315F89] ring-4 ring-[#F7F8F8]"><Building2 className="h-3 w-3" /></span>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8C969A]">02 · Case identity established</p>
-                  <div className="mt-2 grid gap-0 overflow-hidden rounded-[9px] border border-[#DDE3E5] bg-white sm:grid-cols-2"><MetaRow icon={Building2} label="Entity" value="Example Holdings Inc." /><MetaRow icon={Store} label="Marketplace" value="Amazon US" /><MetaRow icon={CalendarDays} label="Period" value="January 1–March 31" /><MetaRow icon={FileText} label="Seller account" value="Account A" /><MetaRow icon={FileText} label="ASIN" value="B0MARGIN42" /><MetaRow icon={FileText} label="Provider case" value="1842" /><MetaRow icon={FileText} label="Question type" value="Reimbursement position" /><MetaRow icon={LockKeyhole} label="Review mode" value="Read-only" /></div>
-                </section>
-
-                <section className="relative pb-8">
-                  <span className="absolute -left-[27px] top-1 flex h-[19px] w-[19px] items-center justify-center rounded-full border border-[#9DB4C0] bg-[#F7FBFD] text-[#315F89] ring-4 ring-[#F7F8F8]"><FileText className="h-3 w-3" /></span>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8C969A]">03 · Evidence chain tested</p>
-                  <div className="mt-2 rounded-[9px] border border-[#DDE3E5] bg-white px-5 py-5 sm:px-6"><div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#E9EDEE] pb-4"><div><h3 className="text-[15px] font-semibold tracking-[-0.02em] text-[#18191A]">Source records</h3><p className="mt-1 text-[11px] text-[#687276]">6 expected · 5 available · 1 missing</p></div><span className="rounded-full bg-[#FFF3EF] px-2.5 py-1 text-[10px] font-semibold text-[#B85443]">Payout path incomplete</span></div><div className="mt-5 space-y-3">{records.map((record, index) => <div key={record.label} className="flex items-start gap-3"><div className="flex w-5 shrink-0 justify-center pt-1.5"><span className={`h-2.5 w-2.5 rounded-full ${record.available ? "bg-[#5E896B]" : "border-2 border-[#C66755] bg-white"}`} /></div><div className={`min-w-0 flex-1 border-b pb-3 ${record.available ? "border-[#EEF1F2]" : "border-[#F0D8D1]"}`}><div className="flex flex-wrap items-center justify-between gap-2"><p className={`text-[12px] font-semibold ${record.available ? "text-[#343B3E]" : "text-[#B85443]"}`}>{record.label}</p><span className={`text-[10px] font-semibold ${record.available ? "text-[#5E896B]" : "text-[#C66755]"}`}>{record.available ? "Available" : "Missing"}</span></div><p className="mt-1 text-[11px] leading-4 text-[#7A8589]">{record.note}</p></div></div>)}</div></div>
-                </section>
-
-                <section className="relative">
-                  <span className="absolute -left-[27px] top-1 flex h-[19px] w-[19px] items-center justify-center rounded-full border-2 border-[#C66755] bg-[#FFF8F5] text-[#C66755] ring-4 ring-[#F7F8F8]"><CircleAlert className="h-3 w-3" /></span>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#B85443]">04 · Current boundary</p>
-                  <div className="mt-2 rounded-[9px] border border-[#E7D7D1] bg-[#FFFDFC] px-5 py-5 sm:px-6"><p className="text-[13px] font-semibold tracking-[-0.01em] text-[#343B3E]">The reported amount cannot yet be treated as paid, reconciled, reversed, or unresolved.</p><p className="mt-2 text-[12px] leading-5 text-[#687276]">The missing payout detail is the first break in the evidence chain. Margin will define the review boundary before expanding the investigation.</p><div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#F0E4DF] pt-4"><p className="text-[11px] leading-4 text-[#7A8589]">Next action: establish the records and period that can be examined.</p><SceneCursorTarget scene={1} label="Open review boundary" targetId="review-boundary" completeLabel="Review boundary opened" /></div></div>
-                </section>
-              </div>
-            </>
-          )}
-        </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5ECEF] pt-4"><p className="text-[10px] font-medium tracking-tight text-[#7B8A97]">Read-only investigation register. Nothing submits from this scene.</p><SceneCursorTarget scene={1} label="Open review boundary" targetId="review-boundary" completeLabel="Review boundary opened" /></div>
+        </section>
       </div>
     </main>
   );
