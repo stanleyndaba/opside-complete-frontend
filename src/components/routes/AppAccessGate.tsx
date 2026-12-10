@@ -12,7 +12,7 @@ type AppAccessGateProps = {
 };
 
 const CLERK_HYDRATION_RECOVERY_KEY = 'margin:clerk-hydration-recovery-attempt';
-const CLERK_HYDRATION_RECOVERY_DELAY_MS = 8000;
+const CLERK_HYDRATION_RECOVERY_DELAY_MS = 5000;
 
 function AppAccessLoader() {
   return (
@@ -194,16 +194,9 @@ export function AppAccessGate({ children }: AppAccessGateProps) {
     }
 
     const timeoutId = window.setTimeout(() => {
-      try {
-        const alreadyRetried = sessionStorage.getItem(CLERK_HYDRATION_RECOVERY_KEY) === 'true';
-        if (!alreadyRetried) {
-          sessionStorage.setItem(CLERK_HYDRATION_RECOVERY_KEY, 'true');
-          window.location.reload();
-          return;
-        }
-      } catch {
-        // A storage failure must never admit a protected route. Show recovery instead.
-      }
+      // Do not automatically reload here. On mobile, failed Clerk hydration
+      // can repeat across reloads and leave the seller staring at the logo-only
+      // loader. Surface the recovery actions instead.
       setHydrationRecoveryRequired(true);
     }, CLERK_HYDRATION_RECOVERY_DELAY_MS);
 
