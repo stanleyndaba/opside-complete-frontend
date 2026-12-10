@@ -266,7 +266,7 @@ export function FinancialResolutionWorkflow({ sceneZero = false, onComplete, wor
     ? "Tracing Case 1842 across the Q1 settlement and payout records to determine what happened to the reported recovery, whether reversals or offsets remain, and how it should be treated in the ledger for ASIN B0MARGIN42."
     : "The shipment, receiving, inventory, case, and settlement records resolve to one governed financial event.";
   const additionalRecordLabel = sceneZero ? "Unresolved matching exceptions" : "3 additional source records";
-  const workflowTitle = sceneZero ? "FBA inventory reimbursement — Q1 financial position" : "Resolution Workflow";
+  const workflowTitle = sceneZero ? "Recovery requires investigation" : "Resolution Workflow";
   const workflowAriaLabel = sceneZero ? "Close exception investigation steps" : "Resolution workflow steps";
   const firstStep = sceneZero ? "Financial Objection" : "Establishing financial position";
   const firstStepDescription = "The provider says $42,800 was recovered. Finance cannot yet verify that the cash reached the payout and ledger, so the quarter-close position cannot be signed off safely.";
