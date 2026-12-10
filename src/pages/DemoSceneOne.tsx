@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Bell, Building2, CalendarDays, CheckCircle2, CircleAlert, Clock3, FileText, LockKeyhole, Mail, MousePointer2, Search, Settings2, Store } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bell, Building2, CalendarDays, CheckCircle2, ChevronDown, CircleAlert, Clock3, FileText, LockKeyhole, Mail, MousePointer2, Search, Settings2, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
@@ -14,13 +14,14 @@ const sourceLabels = [
   "Accounting ledger",
 ];
 
-type ScenePhase = "inbox" | "mail-click" | "notification-open" | "notification-click" | "detail";
+type ScenePhase = "inbox" | "mail-click" | "notification-open" | "notification-click" | "workspace" | "detail";
 
 const cursorPositions: Record<ScenePhase, { left: string; top: string }> = {
   inbox: { left: "15%", top: "72%" },
   "mail-click": { left: "83%", top: "6%" },
   "notification-open": { left: "83%", top: "6%" },
   "notification-click": { left: "69%", top: "22%" },
+  workspace: { left: "110%", top: "110%" },
   detail: { left: "110%", top: "110%" },
 };
 
@@ -81,7 +82,7 @@ function Navbar({ badge }: { badge: "4" | "5+" }) {
   );
 }
 
-function NotificationPanel({ onOpenCase }: { onOpenCase?: () => void }) {
+function NotificationPanel({ expanded, onExpand, onOpenWorkspace }: { expanded: boolean; onExpand?: () => void; onOpenWorkspace?: () => void }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: -8, scale: 0.98 }}
@@ -100,12 +101,15 @@ function NotificationPanel({ onOpenCase }: { onOpenCase?: () => void }) {
         <button
           type="button"
           data-demo-target="reported-case"
-          onClick={onOpenCase}
-          className="flex min-h-[76px] w-full items-center gap-3 rounded-[6px] border border-[#E7E7E7] bg-white px-3 text-left transition hover:bg-[#FAFAFA]"
+          onClick={onExpand}
+          aria-expanded={expanded}
+          className="flex min-h-[54px] w-full items-center gap-3 rounded-[6px] border border-[#E7E7E7] bg-white px-3 text-left transition hover:bg-[#FAFAFA]"
         >
           <span className="h-2 w-2 shrink-0 rounded-full bg-[#4B4E50]" />
-          <span><span className="block text-[12px] font-bold leading-5 tracking-tight text-[#242627]">Provider reported a recovery</span><span className="block text-[12px] leading-5 text-[#6F7476]">Financial question · Just now</span><span className="block text-[12px] leading-5 text-[#4B4E50]">$42,800 · open financial question</span></span>
+          <span className="min-w-0 flex-1"><span className="block text-[12px] font-bold leading-5 tracking-tight text-[#242627]">Provider reported a recovery</span><span className="block text-[12px] leading-5 text-[#6F7476]">Financial question · Just now</span></span>
+          <ChevronDown className={`h-4 w-4 shrink-0 text-[#6F7476] transition-transform ${expanded ? "rotate-180" : ""}`} strokeWidth={1.7} />
         </button>
+        <AnimatePresence initial={false}>{expanded ? <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} className="overflow-hidden"><div className="px-3 pb-2 pt-3"><p className="text-[12px] leading-5 text-[#4B4E50]">Example Holdings Inc. · Amazon US · Q1 2026 · ASIN B0MARGIN42 — $42,800 recovered, but the cash and ledger path is not yet established.</p><button type="button" onClick={onOpenWorkspace} className="mt-3 text-[12px] font-semibold text-[#0B74DE] transition hover:text-[#095EA9]">Open</button></div></motion.div> : null}</AnimatePresence>
       </div>
     </motion.div>
   );
@@ -141,7 +145,8 @@ export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onI
 
   const advance = () => {
     if (phase === "inbox" || phase === "mail-click") setPhase("notification-open");
-    else if (phase === "notification-open" || phase === "notification-click") setPhase("detail");
+    else if (phase === "notification-open" || phase === "notification-click") setPhase("workspace");
+    else if (phase === "workspace") setPhase("detail");
     else readViewProgress.current();
   };
 
@@ -149,7 +154,7 @@ export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onI
     registerProgress(advance);
   });
 
-  return <main className="relative h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]"><AnimatePresence mode="wait"><>{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key="inbox" initial={reducedMotion ? false : { opacity: 1 }} exit={{ opacity: 0, scale: 1.012 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} /></motion.div>}</></AnimatePresence></main>;
+  return <main className="relative h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]"><AnimatePresence mode="wait"><>{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key={phase === "workspace" ? "workspace" : "inbox"} initial={reducedMotion ? false : { opacity: 1 }} exit={{ opacity: 0, scale: 1.012 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} onExpandNotification={() => setPhase("notification-click")} onOpenWorkspace={() => setPhase("workspace")} /></motion.div>}</></AnimatePresence></main>;
 }
 
 function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase: ScenePhase; onOpenCase: () => void; sceneZero?: boolean }) {
@@ -184,11 +189,11 @@ function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase
   </div>;
 }
 
-function InboxView({ phase, reducedMotion, embedded, onOpenCase, sceneZero = false }: { phase: ScenePhase; reducedMotion: boolean; embedded: boolean; onOpenCase: () => void; sceneZero?: boolean }) {
+function InboxView({ phase, reducedMotion, embedded, onOpenCase, onExpandNotification, onOpenWorkspace, sceneZero = false }: { phase: ScenePhase; reducedMotion: boolean; embedded: boolean; onOpenCase: () => void; onExpandNotification?: () => void; onOpenWorkspace?: () => void; sceneZero?: boolean }) {
   return (
     <div className="relative min-h-[calc(100vh-68px)] flex-1">
-      <NotificationWorkspace phase={phase} onOpenCase={onOpenCase} sceneZero={sceneZero} />
-      <AnimatePresence>{phase === "notification-open" || phase === "notification-click" ? <NotificationPanel onOpenCase={sceneZero ? onOpenCase : undefined} /> : null}</AnimatePresence>
+      {(!sceneZero || phase === "workspace") ? <NotificationWorkspace phase={phase} onOpenCase={onOpenCase} sceneZero={sceneZero} /> : <div className="min-h-full flex-1 bg-[#FAFAF7]" />}
+      <AnimatePresence>{phase === "notification-open" || phase === "notification-click" ? <NotificationPanel expanded={phase === "notification-click"} onExpand={onExpandNotification} onOpenWorkspace={onOpenWorkspace} /> : null}</AnimatePresence>
       {sceneZero && (phase === "notification-open" || phase === "notification-click") ? <motion.button type="button" data-demo-target="scene-zero-continue" onClick={onOpenCase} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.3 }} className="absolute bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white shadow-[0_8px_24px_rgba(15,34,39,0.18)] transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18191A]/30 focus-visible:ring-offset-2 sm:bottom-7 sm:right-7">Continue <ArrowRight className="h-3.5 w-3.5" /></motion.button> : null}
     </div>
   );
