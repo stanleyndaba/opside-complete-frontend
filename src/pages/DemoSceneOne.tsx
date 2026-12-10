@@ -340,7 +340,7 @@ export default function DemoSceneOne({ embedded = false }: { embedded?: boolean 
               <DetailSlate
                 reducedMotion={reducedMotion}
                 embedded={embedded}
-                title="Provider recovery requires financial investigation and reconciliation"
+                title="Recovery requires investigation"
                 reportedAmount={flow.caseFile.reportedAmount}
               />
             </motion.div>
