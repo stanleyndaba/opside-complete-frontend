@@ -14,15 +14,19 @@ const sourceLabels = [
   "Accounting ledger",
 ];
 
-type ScenePhase = "inbox" | "mail-click" | "notification-open" | "notification-click" | "workspace" | "detail";
+type ScenePhase = "inbox" | "mail-click" | "notification-open" | "notification-expand" | "notification-click" | "notification-expanded" | "notification-open-click" | "workspace-focus" | "workspace-click" | "detail";
 
 const cursorPositions: Record<ScenePhase, { left: string; top: string }> = {
   inbox: { left: "15%", top: "72%" },
   "mail-click": { left: "83%", top: "6%" },
   "notification-open": { left: "83%", top: "6%" },
-  "notification-click": { left: "69%", top: "22%" },
-  workspace: { left: "82%", top: "43%" },
-  detail: { left: "86%", top: "91%" },
+  "notification-expand": { left: "83%", top: "6%" },
+  "notification-expanded": { left: "70%", top: "22%" },
+  "notification-click": { left: "70%", top: "22%" },
+  "notification-open-click": { left: "66%", top: "35%" },
+  "workspace-focus": { left: "110%", top: "110%" },
+  "workspace-click": { left: "78%", top: "40%" },
+  detail: { left: "110%", top: "110%" },
 };
 
 function Cursor({ phase, reducedMotion }: { phase: ScenePhase; reducedMotion: boolean }) {
@@ -38,7 +42,7 @@ function Cursor({ phase, reducedMotion }: { phase: ScenePhase; reducedMotion: bo
     >
       <MousePointer2 className="h-7 w-7 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} />
       <AnimatePresence>
-        {(phase === "mail-click" || phase === "notification-click" || phase === "detail") && !reducedMotion ? (
+        {(phase === "mail-click" || phase === "notification-expand" || phase === "notification-click" || phase === "notification-open-click" || phase === "workspace-click" || phase === "detail") && !reducedMotion ? (
           <motion.span
             initial={{ opacity: 0, scale: 0.4 }}
             animate={{ opacity: [0, 0.8, 0], scale: [0.4, 1.4, 1.8] }}
@@ -100,7 +104,7 @@ function NotificationPanel({ expanded, onExpand, onOpenWorkspace }: { expanded: 
       <div className="p-2">
         <button
           type="button"
-          data-demo-target="reported-case"
+          data-demo-target="notification-chevron"
           onClick={onExpand}
           aria-expanded={expanded}
           className="flex min-h-[54px] w-full items-center gap-3 rounded-[6px] border border-[#E7E7E7] bg-white px-3 text-left transition hover:bg-[#FAFAFA]"
@@ -109,7 +113,7 @@ function NotificationPanel({ expanded, onExpand, onOpenWorkspace }: { expanded: 
           <span className="min-w-0 flex-1"><span className="block text-[12px] font-bold leading-5 tracking-tight text-[#242627]">Provider reported a recovery</span><span className="block text-[12px] leading-5 text-[#6F7476]">Financial question · Just now</span></span>
           <ChevronDown className={`h-4 w-4 shrink-0 text-[#6F7476] transition-transform ${expanded ? "rotate-180" : ""}`} strokeWidth={1.7} />
         </button>
-        <AnimatePresence initial={false}>{expanded ? <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} className="overflow-hidden"><div className="px-3 pb-2 pt-3"><p className="text-[12px] leading-5 text-[#4B4E50]">Avenrow Commerce Group · Amazon US · Q1 2026 · ASIN B0MARGIN42 — $42,800 recovered, but the cash and ledger path is not yet established.</p><button type="button" onClick={onOpenWorkspace} className="mt-3 text-[12px] font-semibold text-[#0B74DE] transition hover:text-[#095EA9]">Open</button></div></motion.div> : null}</AnimatePresence>
+        <AnimatePresence initial={false}>{expanded ? <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} className="overflow-hidden"><div className="px-3 pb-2 pt-3"><p className="text-[12px] leading-5 text-[#4B4E50]">Avenrow Commerce Group · Amazon US · Q1 2026 · ASIN B0MARGIN42 — $42,800 recovered, but the cash and ledger path is not yet established.</p><button type="button" data-demo-target="notification-open" onClick={onOpenWorkspace} className="mt-3 text-[12px] font-semibold text-[#0B74DE] transition hover:text-[#095EA9]">Open</button></div></motion.div> : null}</AnimatePresence>
       </div>
     </motion.div>
   );
@@ -154,8 +158,11 @@ export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onI
 
   const advance = () => {
     if (phase === "inbox" || phase === "mail-click") setPhase("notification-open");
-    else if (phase === "notification-open" || phase === "notification-click") setPhase("workspace");
-    else if (phase === "workspace") setPhase("detail");
+    else if (phase === "notification-open" || phase === "notification-expand") setPhase("notification-click");
+    else if (phase === "notification-click" || phase === "notification-expanded") setPhase("notification-open-click");
+    else if (phase === "notification-open-click") setPhase("workspace-focus");
+    else if (phase === "workspace-focus") setPhase("workspace-click");
+    else if (phase === "workspace-click") setPhase("detail");
     else readViewProgress.current();
   };
 
@@ -165,21 +172,25 @@ export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onI
 
   useEffect(() => {
     if (reducedMotion) return;
-    const expandTimer = window.setTimeout(() => setPhase("notification-click"), 900);
-    const openTimer = window.setTimeout(() => setPhase("workspace"), 2900);
-    const seeMoreTimer = window.setTimeout(() => setPhase("detail"), 5100);
-    return () => {
-      window.clearTimeout(expandTimer);
-      window.clearTimeout(openTimer);
-      window.clearTimeout(seeMoreTimer);
-    };
+    const timeline: Array<[number, ScenePhase]> = [
+      [850, "notification-expand"],
+      [2450, "notification-click"],
+      [4550, "notification-expanded"],
+      [5550, "notification-open-click"],
+      [6200, "workspace-focus"],
+      [8200, "workspace-click"],
+      [9050, "detail"],
+    ];
+    const timers = timeline.map(([delay, nextPhase]) => window.setTimeout(() => setPhase(nextPhase), delay));
+    return () => timers.forEach(window.clearTimeout);
   }, [reducedMotion]);
 
-  return <main className="relative h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]"><Cursor phase={phase} reducedMotion={reducedMotion} /><AnimatePresence mode="wait"><>{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key={phase === "workspace" ? "workspace" : "inbox"} initial={reducedMotion ? false : { opacity: 1 }} animate={phase === "workspace" && !reducedMotion ? { scale: [1, 1.035, 1.02] } : { scale: 1 }} transition={{ duration: reducedMotion ? 0 : phase === "workspace" ? 0.8 : 0.45, ease: [0.22, 1, 0.36, 1] }} exit={{ opacity: 0, scale: 1.012 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} onExpandNotification={() => setPhase("notification-click")} onOpenWorkspace={() => setPhase("workspace")} /></motion.div>}</></AnimatePresence></main>;
+  return <main className="relative h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]"><Cursor phase={phase} reducedMotion={reducedMotion} /><AnimatePresence mode="wait"><>{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key={phase === "workspace-focus" || phase === "workspace-click" ? "workspace" : "inbox"} initial={reducedMotion ? false : { opacity: 1 }} animate={phase === "workspace-focus" && !reducedMotion ? { scale: [1, 1.035, 1.02] } : { scale: 1 }} transition={{ duration: reducedMotion ? 0 : phase === "workspace-focus" ? 0.8 : 0.45, ease: [0.22, 1, 0.36, 1] }} exit={{ opacity: 0, scale: 1.012 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} onExpandNotification={() => setPhase("notification-click")} onOpenWorkspace={() => setPhase("workspace-focus")} /></motion.div>}</></AnimatePresence></main>;
 }
 
 function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase: ScenePhase; onOpenCase: () => void; sceneZero?: boolean }) {
-  const caseActive = phase === "notification-open" || phase === "notification-click";
+  const caseActive = phase === "notification-open" || phase === "notification-click" || phase === "workspace-focus" || phase === "workspace-click";
+  const focusNotification = sceneZero && (phase === "workspace-focus" || phase === "workspace-click");
   const [cursorReady, setCursorReady] = useState(false);
   useEffect(() => {
     if (sceneZero || phase !== "notification-open") return;
@@ -206,16 +217,15 @@ function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase
     <div className="border-b border-[#DCE8EE] bg-white px-5 py-4 sm:px-7 lg:px-9">
       <div className="mx-auto flex max-w-[1180px] flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div className="flex flex-wrap items-center gap-x-5 gap-y-2"><div className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#0B74DE]" /><span className="text-[12px] text-[#66737F]">Unread</span><span className="text-[12px] font-semibold text-[#182026]">{caseActive ? "1" : "0"}</span></div><div className="flex items-center gap-2"><Clock3 className="h-3.5 w-3.5 text-[#66737F]" /><span className="text-[12px] text-[#66737F]">Inbox status</span><span className="text-[12px] font-semibold text-[#182026]">Live</span></div><div className="flex items-center gap-3"><button type="button" className="text-[12px] font-medium text-[#0B74DE]">Mark all read</button><span className="h-3 w-px bg-[#DCE8EE]" /><button type="button" className="text-[12px] font-medium text-[#4D5B66]">Refresh</button></div></div><div className="flex flex-wrap items-center gap-2"><div className="flex h-9 min-w-[190px] items-center gap-2 rounded-md border border-[#DCE8EE] bg-[#FAFAF7] px-3 text-[12px] text-[#8A97A2]"><Search className="h-3.5 w-3.5" />Search notifications</div><span className="rounded-md border border-[#DCE8EE] bg-white px-3 py-2 text-[12px] font-medium text-[#4D5B66]">All types</span><span className="rounded-md border border-[#DCE8EE] bg-white px-3 py-2 text-[12px] font-medium text-[#4D5B66]">All time</span></div></div>
     </div>
-    <main className="mx-auto max-w-[1180px] px-5 py-6 sm:px-7 lg:px-9 lg:py-7"><h2 className="mb-3 text-[12px] font-medium tracking-tight text-[#66737F]">Today</h2><div className="overflow-hidden rounded-[10px] border border-[#DCE8EE] bg-white shadow-[0_1px_2px_rgba(24,32,38,0.03)]">{rows.map((row) => row.action ? <button key={row.title} type="button" data-demo-target="reported-case" onClick={onOpenCase} className={`group relative flex w-full items-start gap-3 border-b border-[#E7EEF2] bg-white px-4 py-4 text-left transition-colors last:border-0 sm:px-5 ${caseActive ? "hover:bg-[#FAFAFA]" : "hover:bg-[#FAFAFA]"}`}><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#4B4E50]" /><div className="min-w-0 flex-1"><p className="text-[13px] font-bold leading-5 tracking-tight text-[#242627]">{row.title}</p><div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] leading-5 text-[#6F7476]"><span>{row.meta}</span></div><p className="mt-2 max-w-2xl text-[12px] leading-5 text-[#4B4E50]">{row.message}</p></div><span className="inline-flex shrink-0 items-center px-1 py-1.5 text-[12px] font-semibold text-[#0B74DE] sm:px-2">See more</span>{cursorReady ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 28, y: 12 }} animate={{ opacity: [0, 1, 1, 0], x: [28, 0, 0, 0], y: [12, 0, 0, 0], scale: [0.8, 1, 1, 0.86] }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute right-5 top-1/2 z-10"><MousePointer2 className="h-6 w-6 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} /></motion.span> : null}</button> : <div key={row.title} className="group flex items-start gap-3 border-b border-[#E7EEF2] bg-white px-4 py-4 opacity-60 transition-colors last:border-0 hover:bg-[#FAFAFA] sm:px-5"><span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#B4B5B5]" /><div className="min-w-0 flex-1"><p className="text-[13px] font-semibold leading-5 tracking-tight text-[#4D5356]">{row.title}</p><div className="mt-1 text-[11px] leading-5 text-[#7C8285]">{row.meta}</div><p className="mt-2 max-w-2xl text-[12px] leading-5 text-[#667074]">{row.message}</p></div><span className="hidden shrink-0 rounded-md border border-[#E4E7E8] bg-white px-3 py-1.5 text-[11px] font-medium text-[#667074] sm:inline-flex">View</span></div>)}</div><div className="mt-5 flex items-start gap-3 rounded-[9px] border border-[#DCE8EE] bg-white px-4 py-4 sm:px-5"><Bell className="mt-0.5 h-4 w-4 shrink-0 text-[#66737F]" /><div><p className="text-[12px] font-semibold text-[#182026]">Avenrow Commerce Group workspace activity</p><p className="mt-1 text-[12px] leading-5 text-[#66737F]">Margin surfaces the provider report, evidence gaps, and settlement or ledger questions here before a financial position is established.</p></div></div></main>
+    <main className="mx-auto max-w-[1180px] px-5 py-6 sm:px-7 lg:px-9 lg:py-7"><h2 className="mb-3 text-[12px] font-medium tracking-tight text-[#66737F]">Today</h2><motion.div animate={{ scale: focusNotification ? 1.035 : 1, y: focusNotification ? -8 : 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: "50% 20%" }} className="overflow-hidden rounded-[10px] border border-[#DCE8EE] bg-white shadow-[0_1px_2px_rgba(24,32,38,0.03)]">{rows.map((row) => row.action ? <button key={row.title} type="button" data-demo-target={sceneZero ? "notification-see-more" : "reported-case"} onClick={onOpenCase} className={`group relative flex w-full items-start gap-3 border-b border-[#E7EEF2] bg-white px-4 py-4 text-left transition-colors last:border-0 sm:px-5 ${caseActive ? "hover:bg-[#FAFAFA]" : "hover:bg-[#FAFAFA]"}`}><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#4B4E50]" /><div className="min-w-0 flex-1"><p className="text-[13px] font-bold leading-5 tracking-tight text-[#242627]">{row.title}</p><div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] leading-5 text-[#6F7476]"><span>{row.meta}</span></div><p className="mt-2 max-w-2xl text-[12px] leading-5 text-[#4B4E50]">{row.message}</p></div><span className="inline-flex shrink-0 items-center px-1 py-1.5 text-[12px] font-semibold text-[#0B74DE] sm:px-2">See more</span>{cursorReady ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 28, y: 12 }} animate={{ opacity: [0, 1, 1, 0], x: [28, 0, 0, 0], y: [12, 0, 0, 0], scale: [0.8, 1, 1, 0.86] }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute right-5 top-1/2 z-10"><MousePointer2 className="h-6 w-6 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} /></motion.span> : null}</button> : <div key={row.title} className="group flex items-start gap-3 border-b border-[#E7EEF2] bg-white px-4 py-4 opacity-60 transition-colors last:border-0 hover:bg-[#FAFAFA] sm:px-5"><span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#B4B5B5]" /><div className="min-w-0 flex-1"><p className="text-[13px] font-semibold leading-5 tracking-tight text-[#4D5356]">{row.title}</p><div className="mt-1 text-[11px] leading-5 text-[#7C8285]">{row.meta}</div><p className="mt-2 max-w-2xl text-[12px] leading-5 text-[#667074]">{row.message}</p></div><span className="hidden shrink-0 rounded-md border border-[#E4E7E8] bg-white px-3 py-1.5 text-[11px] font-medium text-[#667074] sm:inline-flex">View</span></div>)}</motion.div><div className="mt-5 flex items-start gap-3 rounded-[9px] border border-[#DCE8EE] bg-white px-4 py-4 sm:px-5"><Bell className="mt-0.5 h-4 w-4 shrink-0 text-[#66737F]" /><div><p className="text-[12px] font-semibold text-[#182026]">Avenrow Commerce Group workspace activity</p><p className="mt-1 text-[12px] leading-5 text-[#66737F]">Margin surfaces the provider report, evidence gaps, and settlement or ledger questions here before a financial position is established.</p></div></div></main>
   </div>;
 }
 
 function InboxView({ phase, reducedMotion, embedded, onOpenCase, onExpandNotification, onOpenWorkspace, sceneZero = false }: { phase: ScenePhase; reducedMotion: boolean; embedded: boolean; onOpenCase: () => void; onExpandNotification?: () => void; onOpenWorkspace?: () => void; sceneZero?: boolean }) {
   return (
     <div className="relative min-h-[calc(100vh-68px)] flex-1">
-      {(!sceneZero || phase === "workspace") ? <NotificationWorkspace phase={phase} onOpenCase={onOpenCase} sceneZero={sceneZero} /> : <div className="min-h-full flex-1 bg-[#FAFAF7]" />}
-      <AnimatePresence>{phase === "notification-open" || phase === "notification-click" ? <NotificationPanel expanded={phase === "notification-click"} onExpand={onExpandNotification} onOpenWorkspace={onOpenWorkspace} /> : null}</AnimatePresence>
-      {sceneZero && (phase === "notification-open" || phase === "notification-click") ? <motion.button type="button" data-demo-target="scene-zero-continue" onClick={onOpenCase} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.3 }} className="absolute bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white shadow-[0_8px_24px_rgba(15,34,39,0.18)] transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18191A]/30 focus-visible:ring-offset-2 sm:bottom-7 sm:right-7">Continue <ArrowRight className="h-3.5 w-3.5" /></motion.button> : null}
+      {(!sceneZero || phase === "workspace-focus" || phase === "workspace-click") ? <NotificationWorkspace phase={phase} onOpenCase={onOpenCase} sceneZero={sceneZero} /> : <div className="min-h-full flex-1 bg-[#FAFAF7]" />}
+      <AnimatePresence>{phase === "notification-open" || phase === "notification-expand" || phase === "notification-expanded" || phase === "notification-click" || phase === "notification-open-click" ? <NotificationPanel expanded={phase !== "notification-open"} onExpand={onExpandNotification} onOpenWorkspace={onOpenWorkspace} /> : null}</AnimatePresence>
     </div>
   );
 }
@@ -411,12 +421,7 @@ export default function DemoSceneOne({ embedded = false }: { embedded?: boolean 
       return;
     }
 
-    const timeline: Array<[number, ScenePhase]> = [
-      [850, "mail-click"],
-      [2450, "notification-open"],
-      [3350, "notification-click"],
-      [4450, "detail"],
-    ];
+    const timeline: Array<[number, ScenePhase]> = [[850, "mail-click"], [2450, "notification-expand"], [3500, "notification-click"], [5550, "notification-expanded"], [6550, "notification-open-click"], [7200, "workspace-focus"], [9200, "workspace-click"], [10050, "detail"]];
     const timers = timeline.map(([delay, nextPhase]) => window.setTimeout(() => setPhase(nextPhase), delay));
     return () => timers.forEach(window.clearTimeout);
   }, [embedded, reducedMotion]);
