@@ -22,7 +22,7 @@ const cursorPositions: Record<ScenePhase, { left: string; top: string }> = {
   "notification-open": { left: "83%", top: "6%" },
   "notification-click": { left: "69%", top: "22%" },
   workspace: { left: "82%", top: "43%" },
-  detail: { left: "110%", top: "110%" },
+  detail: { left: "86%", top: "91%" },
 };
 
 function Cursor({ phase, reducedMotion }: { phase: ScenePhase; reducedMotion: boolean }) {
@@ -32,13 +32,13 @@ function Cursor({ phase, reducedMotion }: { phase: ScenePhase; reducedMotion: bo
     <motion.div
       aria-hidden="true"
       initial={reducedMotion ? false : { opacity: 0, scale: 0.8 }}
-      animate={{ left: position.left, top: position.top, opacity: phase === "detail" ? 0 : 1, scale: 1 }}
+      animate={{ left: position.left, top: position.top, opacity: 1, scale: 1 }}
       transition={{ duration: reducedMotion ? 0 : 1.05, ease: [0.22, 1, 0.36, 1] }}
       className="pointer-events-none absolute z-40"
     >
       <MousePointer2 className="h-7 w-7 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} />
       <AnimatePresence>
-        {(phase === "mail-click" || phase === "notification-click") && !reducedMotion ? (
+        {(phase === "mail-click" || phase === "notification-click" || phase === "detail") && !reducedMotion ? (
           <motion.span
             initial={{ opacity: 0, scale: 0.4 }}
             animate={{ opacity: [0, 0.8, 0], scale: [0.4, 1.4, 1.8] }}
@@ -313,9 +313,12 @@ function IntakeWorkspace({ onOpenCase }: { onOpenCase: () => void }) {
 
 function EmbeddedIntakeWorkspace() {
   const flow = useDemoFlow();
+  const reducedMotion = useReducedMotion() ?? false;
   const [query, setQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<"all" | "available" | "attention">("all");
   const [showProcessed, setShowProcessed] = useState(false);
+  const [tabCursorStep, setTabCursorStep] = useState(0);
+  const tabCursorLeft = ["10px", "112px", "256px", "390px"];
   const records = [
     { reference: "Q1-FBA-0001", title: "Provider recovery report", summary: "The provider reports $42,800 recovered, but the amount remains a reported position until the payout and ledger path is established.", source: "Provider report", scope: "Avenrow Commerce Group · Amazon US · Q1", state: "Reported", status: "Open", tone: "blue", movement: "Reported position", readiness: "Financial basis pending", detail: "Provider-reported recovery" },
     { reference: "Q1-FBA-0002", title: "Amazon settlement records", summary: "Settlement activity is available for the review period and is being matched to the reported reimbursement event.", source: "Amazon settlement records", scope: "January 1–March 31 · Amazon US", state: "Available", status: "In review", tone: "green", movement: "Source connected", readiness: "Settlement relationship under review", detail: "Settlement source" },
@@ -332,13 +335,22 @@ function EmbeddedIntakeWorkspace() {
   const availableCount = records.filter((record) => record.state === "Available").length;
   const missingCount = records.filter((record) => record.state === "Missing").length;
 
+  useEffect(() => {
+    const timers = [
+      window.setTimeout(() => { setTabCursorStep(1); setActiveFilter("available"); }, 1300),
+      window.setTimeout(() => { setTabCursorStep(2); setActiveFilter("attention"); }, 2700),
+      window.setTimeout(() => { setTabCursorStep(3); setShowProcessed(true); }, 4100),
+    ];
+    return () => timers.forEach(window.clearTimeout);
+  }, []);
+
   const toneClass = (tone: string) => tone === "red" ? "bg-[#FFF1F2] text-[#A23A3A]" : tone === "blue" ? "bg-[#EFF6FF] text-[#1769AA]" : "bg-[#EEF9F3] text-[#26704E]";
   const markerClass = (tone: string) => tone === "red" ? "bg-[#A23A3A]" : tone === "blue" ? "bg-[#0B74DE]" : "bg-[#4F8067]";
 
   return (
     <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAF7] text-[#182026]">
       <div className="mx-auto min-w-[760px] max-w-[1280px] px-4 py-4 sm:min-w-0 sm:px-6 sm:py-6">
-        <section aria-label="Q1 FBA reimbursement investigation register" className="overflow-hidden rounded-[10px] border border-[#DCE8EE] bg-white p-4 shadow-[0_1px_2px_rgba(24,32,38,0.03)] sm:p-5">
+        <section aria-label="Q1 FBA reimbursement investigation register" className="overflow-visible bg-transparent p-0">
           <header className="mb-4 border-b border-[#E5ECEF] pb-4">
             <p className="text-[11px] font-medium tracking-tight text-[#66737F]">Financial questions · Open questions</p>
             <h1 className="mt-0.5 font-google-sans text-[20px] font-normal leading-tight tracking-tight text-[#182026] sm:text-[23px]">Q1 FBA Reimbursement Investigation</h1>
@@ -354,7 +366,8 @@ function EmbeddedIntakeWorkspace() {
           <div className="mt-4 border-y border-[#E2E9EC] py-4 text-[10px] leading-5 tracking-tight text-[#66737F] sm:py-5 sm:text-[11px] sm:leading-6">The current question is whether the provider-reported <span className="font-semibold text-[#36404A]">$42,800</span> can be supported as paid, reconciled, reversed, or unresolved. The missing payout detail prevents the investigation from establishing that position.</div>
 
           <div className="mt-4 flex max-w-[260px] items-center gap-2 rounded-[8px] border border-[#D8E3E8] bg-[#FBFCFD] px-3 h-9"><Search className="h-3.5 w-3.5 text-[#8A99A3]" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search investigation records" className="w-full bg-transparent text-[11px] tracking-tight outline-none placeholder:text-[#9AA7B0]" /></div>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="relative mt-3 flex flex-wrap items-center gap-2">
+            <motion.div aria-hidden="true" className="pointer-events-none absolute -top-7 z-20" animate={{ left: tabCursorLeft[tabCursorStep] }} transition={{ duration: reducedMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }}><MousePointer2 className="h-6 w-6 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} /></motion.div>
             {(["all", "available", "attention"] as const).map((filter) => <button key={filter} type="button" onClick={() => setActiveFilter(filter)} className={`rounded-[5px] border px-3 py-1.5 text-[10px] font-medium tracking-tight transition-colors ${activeFilter === filter ? "border-[#0B74DE] bg-[#EFF6FF] text-[#1769AA]" : "border-[#E9E9EC] bg-white text-[#66737F] hover:bg-[#FAFAFB]"}`}>{filter === "all" ? "All records" : filter === "available" ? "Available evidence" : "Needs attention"}</button>)}
             <button type="button" onClick={() => setShowProcessed((current) => !current)} className="rounded-[5px] border border-[#E9E9EC] bg-white px-3 py-1.5 text-[10px] font-medium tracking-tight text-[#66737F]">{showProcessed ? "Hide processed" : "Show processed"}</button>
             <button type="button" className="inline-flex items-center rounded-[5px] border border-[#E9E9EC] bg-white px-3 py-1.5 text-[10px] font-medium tracking-tight text-[#66737F] hover:bg-[#FAFAFB]"><Download className="mr-2 h-3 w-3" />Export investigation</button>
