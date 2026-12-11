@@ -12,7 +12,6 @@ const scopeRows = [
   ["ASIN", "B0MARGIN42"],
   ["Provider case", "1842"],
   ["Period", "January 1–March 31"],
-  ["Question", "Validate reported reimbursement position"],
   ["Mode", "Read-only"],
 ] as const;
 
@@ -92,20 +91,20 @@ function EvidenceLedger() {
           <span className="text-[14px] font-semibold tracking-tight text-[#222425]">6</span>
         </div>
         <div className="flex items-center justify-between rounded-[6px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-3">
-          <span className="flex items-center gap-2 text-[12px] text-[#526F83]"><Check className="h-3.5 w-3.5" strokeWidth={2} />Available evidence</span>
+          <span className="flex items-center gap-2 text-[12px] text-[#526F83]"><Check className="h-3.5 w-3.5" strokeWidth={2} />Available to examine</span>
           <span className="text-[14px] font-semibold tracking-tight text-[#315F89]">5</span>
         </div>
         <div className="rounded-[6px] border border-[#E8D8D8] bg-[#FCF8F8] px-3 py-3">
           <div className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2 text-[12px] text-[#8C5F5F]"><X className="h-3.5 w-3.5" strokeWidth={2} />Missing evidence</span>
+            <span className="flex items-center gap-2 text-[12px] text-[#8C5F5F]"><X className="h-3.5 w-3.5" strokeWidth={2} />Not yet established</span>
             <span className="text-[14px] font-semibold tracking-tight text-[#9A5B5B]">1</span>
           </div>
           <p className="mt-2 border-t border-[#EEDDDD] pt-2 text-[11px] leading-4 text-[#8C5F5F]">Payout detail for one settlement period</p>
         </div>
       </div>
       <div className="mt-5 border-t border-[#EEEEEE] pt-4">
-        <p className="text-[11px] text-[#969797]">Cannot yet be concluded</p>
-        <p className="mt-1 text-[12px] font-medium tracking-tight text-[#4D4F50]">A complete reimbursement position</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#969797]">Conclusion boundary</p>
+        <p className="mt-1 text-[12px] font-medium tracking-tight text-[#4D4F50]">A complete reimbursement position is not yet established from the evidence reviewed.</p>
       </div>
     </aside>
   );
@@ -149,21 +148,19 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit }: { phase: ScenePha
     >
       <div className="mx-auto w-full max-w-[1120px]">
         <div className="border-b border-[#E4E4E4] pb-5">
-          <p className="text-[11px] text-[#969797]">Reviews / Review boundary</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8A969D]">Financial Queries / Boundary setting</p>
           <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="text-[24px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[30px]">Initial Financial Position Review</h1>
-              <p className="mt-1 text-[12px] font-medium tracking-tight text-[#4D4F50]">{caseFile.title}</p>
+              <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[34px]">Initial Financial Position Review</h1>
+              <p className="mt-2 text-[12px] leading-5 text-[#77797A]">The investigation begins by fixing what Margin is examining—and what it is not yet allowed to conclude.</p>
             </div>
             <div className="flex items-center gap-2">
               <span className="rounded-full bg-[#EEF1F3] px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#56636B]">Defined</span>
               <span className="rounded-full bg-[#EEF5FA] px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#315F89]">Read-only</span>
             </div>
           </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="max-w-[620px] text-[12px] leading-5 text-[#77797A]">The evidence boundary is established before any examination begins.</p>
-            <p className="text-[12px] font-semibold tracking-tight text-[#315F89]">Provider-reported recovery: ${caseFile.reportedAmount.toLocaleString("en-US")}</p>
-          </div>
+          <div className="mt-5 rounded-[9px] border border-[#C9D9E2] bg-[#F7FAFC] px-4 py-4 sm:px-5 sm:py-5"><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#607887]">Material question</p><p className="mt-2 max-w-[820px] text-[18px] font-semibold leading-7 tracking-[-0.025em] text-[#182026] sm:text-[23px] sm:leading-8">Can provider case 1842’s reported ${caseFile.reportedAmount.toLocaleString("en-US")} recovery be counted, defended, and closed?</p><p className="mt-2 text-[11px] text-[#6D7B83]">Provider-reported recovery · ${caseFile.reportedAmount.toLocaleString("en-US")} · Read-only to begin</p></div>
+          <div className="mt-3 grid gap-px overflow-hidden rounded-[8px] border border-[#DCE5EA] bg-[#DCE5EA] sm:grid-cols-4">{[["Account", "Example Holdings Inc."], ["Marketplace", "Amazon US"], ["Entity", "US operating entity"], ["Period", "Q1 2026"]].map(([label, value]) => <div key={label} className="bg-white px-3 py-3 sm:px-4"><p className="text-[10px] uppercase tracking-[0.12em] text-[#98A2A7]">{label}</p><p className="mt-1 text-[12px] font-semibold tracking-tight text-[#303638]">{value}</p></div>)}</div>
           <div className="mt-4 flex flex-wrap items-center gap-2 rounded-[7px] border border-[#E4E4E4] bg-white px-3 py-2.5 text-[11px]"><span className="font-medium text-[#77797A]">Case state</span><span className="rounded-full bg-[#F0F0F0] px-2.5 py-1 font-semibold text-[#686A6B]">Unverified</span><span className="text-[#A0A1A1]">→</span><span className={`rounded-full px-2.5 py-1 font-semibold ${examining ? "bg-[#EAF4ED] text-[#3F6B4E]" : "bg-[#F7F7F7] text-[#A0A1A1]"}`}>Examined</span><span className="ml-auto text-[#77797A]">{examining ? "Read-only examination started" : "Awaiting boundary commit"}</span></div>
         </div>
 
@@ -172,12 +169,12 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit }: { phase: ScenePha
             <div className="mb-3 flex items-center justify-between border-b border-[#EEEEEE] pb-4">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#18191A]" />
-                <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Review scope</h2>
+                <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Defined review boundary</h2>
               </div>
-              <span className="rounded-full bg-[#EEF1F3] px-2.5 py-1 text-[10px] font-semibold text-[#56636B]">Defined</span>
+              <span className="rounded-full bg-[#EEF1F3] px-2.5 py-1 text-[10px] font-semibold text-[#56636B]">Inside scope</span>
             </div>
             <div>
-              {scopeRows.map(([label, value]) => <ScopeRow key={label} label={label} value={value} emphasized={label === "Question"} />)}
+              {scopeRows.map(([label, value]) => <ScopeRow key={label} label={label} value={value} />)}
             </div>
             <div className="mt-6 border-t border-[#EEEEEE] pt-5">
               <SceneCursorTarget
