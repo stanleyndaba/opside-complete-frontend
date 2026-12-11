@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
-import { FinancialResolutionWorkflow } from "./Routine";
 
 const sourceLabels = [
   "Provider recovery report",
@@ -122,35 +121,20 @@ function NotificationPanel({ expanded, onExpand, onOpenWorkspace }: { expanded: 
 }
 
 function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate: () => void; registerProgress: (handler: () => void) => void }) {
-  const [financialPositionComplete, setFinancialPositionComplete] = useState(false);
-
-  useEffect(() => {
-    const positionTimer = window.setTimeout(() => setFinancialPositionComplete(true), 2600);
-    const investigateTimer = window.setTimeout(onInvestigate, 5200);
-    return () => {
-      window.clearTimeout(positionTimer);
-      window.clearTimeout(investigateTimer);
-    };
-  }, [onInvestigate]);
-
-  const progressReadView = () => {
-    if (financialPositionComplete) {
-      onInvestigate();
-      return;
-    }
-    setFinancialPositionComplete(true);
-  };
+  const progressReadView = () => onInvestigate();
 
   useEffect(() => {
     registerProgress(progressReadView);
   });
 
-  return (
-    <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="min-h-full overflow-y-auto bg-[#FBFBFB]">
-      <FinancialResolutionWorkflow sceneZero workspaceNative onComplete={() => setFinancialPositionComplete(true)} />
-      {financialPositionComplete ? <div className="flex w-full items-center justify-between gap-4 border-t border-[#E4E8E9] bg-transparent px-5 py-4 font-google-sans sm:px-12 lg:px-24"><p className="max-w-[640px] text-[12px] leading-5 text-[#666869]">The financial position is ready for the evidence-chain review.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Investigate <ArrowRight className="h-3.5 w-3.5" /></button></div> : <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E8E7E1] bg-white px-5 py-4 font-google-sans sm:px-12 lg:px-24"><p className="max-w-[640px] text-[12px] leading-5 text-[#666869]">Open the case to determine whether the reported recovery reached the payout and ledger.</p></div>}
-    </motion.div>
-  );
+  return <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="min-h-full overflow-y-auto bg-[#FBFBFB] px-5 py-7 font-google-sans text-[#182026] sm:px-10 sm:py-10 lg:px-16 lg:py-14">
+    <div className="mx-auto w-full max-w-[980px]">
+      <div className="border-b border-[#E2E6E8] pb-5"><p className="text-[11px] font-medium tracking-tight text-[#6F7A80]">Financial question · Recovery engagement</p><h1 className="mt-2 max-w-[760px] text-[28px] font-normal leading-tight tracking-tight text-[#18191A] sm:text-[40px]">{recoveryServiceName} reports $42,800 recovered</h1><p className="mt-3 text-[13px] leading-6 text-[#667074]">A recovery service has reported a result for Avenrow Commerce Group. The controller needs a defensible answer about what happened before this can become a closeable financial position.</p></div>
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-[#69757B]"><span>{recoveryServiceName}</span><span className="text-[#B4BABD]">·</span><span>Last 3 days</span><span className="text-[#B4BABD]">·</span><span>Avenrow Commerce Group · Amazon US · Q1 2026</span></div>
+      <div className="mt-7 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.8fr)]"><section className="rounded-[9px] border border-[#DCE2E5] bg-white px-5 py-5 sm:px-7 sm:py-7"><div className="flex items-center justify-between gap-3 border-b border-[#E8EBEC] pb-4"><h2 className="text-[15px] font-semibold tracking-tight text-[#18191A]">What the controller needs to establish</h2><span className="rounded-full bg-[#F1F4F5] px-2.5 py-1 text-[10px] font-medium tracking-tight text-[#5F6B71]">Open question</span></div><div className="divide-y divide-[#E8EBEC]"><div className="py-4"><p className="text-[13px] font-semibold tracking-tight text-[#252A2C]">Was the payout issued?</p><p className="mt-1 text-[12px] leading-5 text-[#6B757A]">Match the reported recovery to the relevant Amazon payout and settlement period.</p></div><div className="py-4"><p className="text-[13px] font-semibold tracking-tight text-[#252A2C]">Did the cash reach the account and ledger?</p><p className="mt-1 text-[12px] leading-5 text-[#6B757A]">Trace the cash path and determine the correct ledger treatment.</p></div><div className="py-4"><p className="text-[13px] font-semibold tracking-tight text-[#252A2C]">Are reversals or offsets still open?</p><p className="mt-1 text-[12px] leading-5 text-[#6B757A]">Check whether a later adjustment changes the quarter-close position.</p></div></div></section><aside className="rounded-[9px] border border-[#DCE2E5] bg-[#F8FAFA] px-5 py-5 sm:px-6 sm:py-6"><p className="text-[11px] font-medium tracking-tight text-[#6F7A80]">Case context</p><div className="mt-4 space-y-3 text-[12px]"><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Provider case</span><span className="font-semibold tracking-tight text-[#252A2C]">1842</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">ASIN</span><span className="font-semibold tracking-tight text-[#252A2C]">B0MARGIN42</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Reported amount</span><span className="font-semibold tracking-tight text-[#252A2C]">$42,800</span></div></div><p className="mt-5 border-t border-[#E1E6E8] pt-4 text-[12px] leading-5 text-[#667074]">The report is recorded as a service result. Margin has not yet treated it as established cash.</p></aside></div>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E6E8] pt-5"><p className="max-w-[620px] text-[12px] leading-5 text-[#667074]">Investigate the engagement to begin the evidence review and boundary-setting sequence.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Investigate <ArrowRight className="h-3.5 w-3.5" /></button></div>
+    </div>
+  </motion.div>;
 }
 
 export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onInvestigate: () => void; registerProgress: (handler: () => void) => void }) {

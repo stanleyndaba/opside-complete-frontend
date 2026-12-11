@@ -138,6 +138,12 @@ function ReviewRules() {
   );
 }
 
+function CurrentInfoBoundary({ caseFile, onContinue }: { caseFile: ReturnType<typeof useDemoFlow>["caseFile"]; onContinue: () => void }) {
+  return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex min-h-[calc(100vh-68px)] flex-1 flex-col overflow-y-auto bg-[#FBFBFB] px-5 py-7 font-google-sans text-[#182026] sm:px-8 sm:py-10 lg:px-10 lg:py-14">
+    <div className="mx-auto flex w-full max-w-[900px] flex-1 flex-col"><div className="border-b border-[#E1E6E8] pb-5"><p className="text-[11px] font-medium tracking-tight text-[#6D777C]">Financial Queries · Current info</p><h1 className="mt-2 text-[28px] font-normal leading-tight tracking-tight text-[#18191A] sm:text-[40px]">Current information</h1><p className="mt-3 max-w-[700px] text-[13px] leading-6 text-[#667074]">This is the current state of the reported recovery before the boundary review establishes what can be concluded.</p></div><div className="mt-7 rounded-[9px] border border-[#DCE2E5] bg-white px-5 py-5 sm:px-7 sm:py-7"><div className="flex flex-wrap items-center gap-3"><span className="rounded-full bg-[#F15A29] px-3 py-1.5 text-[11px] font-semibold text-white">Unverified</span><span className="text-[13px] font-semibold tracking-tight text-[#252A2C]">Provider reports: ${caseFile.reportedAmount.toLocaleString("en-US")} recovered</span></div><p className="mt-4 text-[12px] leading-5 text-[#667074]">Avenrow Commerce Group · Amazon US · Q1 2026 · ASIN B0MARGIN42 · Provider case 1842</p><div className="mt-5 border-t border-[#E8EBEC] pt-5"><p className="text-[13px] font-semibold tracking-tight text-[#252A2C]">What is not yet established</p><ul className="mt-3 space-y-2 text-[12px] leading-5 text-[#667074]"><li>Whether the payout was issued and matched to the settlement.</li><li>Whether the reported amount reached the account and ledger.</li><li>Whether reversals or offsets change the close position.</li></ul></div><p className="mt-5 border-t border-[#E8EBEC] pt-5 text-[12px] leading-5 text-[#667074]">Finance sign-off remains open because the payout has not yet been matched to the ledger.</p></div><div className="mt-auto flex justify-end border-t border-[#E1E6E8] pt-5"><button type="button" onClick={onContinue} className="rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Continue</button></div></div>
+  </motion.div>;
+}
+
 function EvidenceReviewInterlude({ reducedMotion, onComplete }: { reducedMotion: boolean; onComplete: () => void }) {
   const [showEvidence, setShowEvidence] = useState(reducedMotion);
   const [showComplete, setShowComplete] = useState(reducedMotion);
@@ -164,8 +170,10 @@ function EvidenceReviewInterlude({ reducedMotion, onComplete }: { reducedMotion:
 function BoundaryWorkspace({ phase, reducedMotion, onCommit, onEvidenceReviewComplete, onStartEvidenceReview }: { phase: ScenePhase; reducedMotion: boolean; onCommit: () => void; onEvidenceReviewComplete: () => void; onStartEvidenceReview: () => void }) {
   const examining = phase === "examining";
   const { caseFile } = useDemoFlow();
+  const [showCurrentInfo, setShowCurrentInfo] = useState(false);
 
   if (phase === "evidence-review") return <EvidenceReviewInterlude reducedMotion={reducedMotion} onComplete={onEvidenceReviewComplete} />;
+  if (showCurrentInfo) return <CurrentInfoBoundary caseFile={caseFile} onContinue={() => setShowCurrentInfo(false)} />;
 
   return (
     <motion.div
@@ -189,7 +197,7 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit, onEvidenceReviewCom
           </div>
           <div className="mt-5 rounded-[9px] border border-[#C9D9E2] bg-[#F7FAFC] px-4 py-4 sm:px-5 sm:py-5"><p className="text-[10px] font-semibold uppercase tracking-tight text-[#607887]">Material question</p><p className="mt-2 max-w-[820px] text-[18px] font-semibold leading-7 tracking-tight text-[#182026] sm:text-[23px] sm:leading-8">Can provider case 1842’s reported ${caseFile.reportedAmount.toLocaleString("en-US")} recovery be counted, defended, and closed?</p><p className="mt-2 text-[11px] text-[#6D7B83]">Provider-reported recovery · ${caseFile.reportedAmount.toLocaleString("en-US")} · Read-only to begin</p></div>
           <div className="mt-3 grid gap-px overflow-hidden rounded-[8px] border border-[#DCE5EA] bg-[#DCE5EA] sm:grid-cols-4">{[["Account", "Avenrow Commerce Group"], ["Marketplace", "Amazon US"], ["Entity", "US operating entity"], ["Period", "Q1 2026"]].map(([label, value]) => <div key={label} className="bg-white px-3 py-3 sm:px-4"><p className="text-[10px] uppercase tracking-tight text-[#98A2A7]">{label}</p><p className="mt-1 text-[12px] font-semibold tracking-tight text-[#303638]">{value}</p></div>)}</div>
-          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-[7px] border border-[#E4E4E4] bg-white px-3 py-2.5 text-[11px]"><span className="font-medium text-[#77797A]">Case state</span><span className="rounded-full bg-[#F0F0F0] px-2.5 py-1 font-semibold text-[#686A6B]">Unverified</span><span className="text-[#A0A1A1]">→</span><span className={`rounded-full px-2.5 py-1 font-semibold ${examining ? "bg-[#EAF4ED] text-[#3F6B4E]" : "bg-[#F7F7F7] text-[#A0A1A1]"}`}>Examined</span><span className="ml-auto text-[#77797A]">{examining ? "Read-only examination started" : "Awaiting boundary commit"}</span></div>
+          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-[7px] border border-[#E4E4E4] bg-white px-3 py-2.5 text-[11px]"><span className="font-medium text-[#77797A]">Case state</span><span className="rounded-full bg-[#F0F0F0] px-2.5 py-1 font-semibold text-[#686A6B]">Unverified</span><span className="text-[#A0A1A1]">→</span><span className={`rounded-full px-2.5 py-1 font-semibold ${examining ? "bg-[#EAF4ED] text-[#3F6B4E]" : "bg-[#F7F7F7] text-[#A0A1A1]"}`}>Examined</span><span className="ml-auto text-[#77797A]">{examining ? "Read-only examination started" : "Awaiting boundary commit"}</span><button type="button" onClick={() => setShowCurrentInfo(true)} className="rounded-[6px] border border-[#DCE2E5] bg-white px-3 py-1.5 font-semibold tracking-tight text-[#3F5968] transition hover:bg-[#F6F8F9]">Current info</button></div>
         </div>
 
         <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(260px,0.8fr)]">
