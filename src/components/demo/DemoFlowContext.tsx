@@ -77,7 +77,7 @@ const initialState: DemoFlowState = {
     title: "FBA inventory reimbursement — Q1 financial position",
     reportedAmount: 42800,
     marketplace: "Amazon US",
-    entity: "Example Holdings Inc.",
+    entity: "Avenrow Commerce Group",
     asin: "B0MARGIN42",
     providerCaseId: "1842",
     period: "January 1–March 31",

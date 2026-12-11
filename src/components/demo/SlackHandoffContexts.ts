@@ -1,7 +1,7 @@
 import type { SlackDemoContext } from "@/pages/SlackInterface";
 
 export const financeControlSlackContext: SlackDemoContext = {
-  workspaceName: "Example Holdings Inc.",
+  workspaceName: "Avenrow Commerce Group",
   activeChannel: "finance-control",
   channelDescription: "Q1 reimbursement ownership handoff",
   messages: [
@@ -71,7 +71,7 @@ export const financeControlSlackContext: SlackDemoContext = {
 };
 
 export const settlementReviewSlackContext: SlackDemoContext = {
-  workspaceName: "Example Holdings Inc.",
+  workspaceName: "Avenrow Commerce Group",
   activeChannel: "settlement-review",
   channelDescription: "Defined follow-through approval",
   messages: [

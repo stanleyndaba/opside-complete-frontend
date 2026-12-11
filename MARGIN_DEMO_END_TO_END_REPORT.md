@@ -47,7 +47,7 @@ After the source records are acknowledged, the cursor activates Investigate and 
 
 ### Important continuity item
 
-The current introduction uses **Amazon EU**, a specific ASIN, and provider case `1842`, while the main demo case context currently uses **Amazon US** and Example Holdings Inc. The final version should choose one marketplace and carry it consistently from the introduction through Scene 10. The narrative is strongest when the controller never wonders whether the introduction and workspace are different cases.
+The current introduction uses **Amazon EU**, a specific ASIN, and provider case `1842`, while the main demo case context currently uses **Amazon US** and Avenrow Commerce Group The final version should choose one marketplace and carry it consistently from the introduction through Scene 10. The narrative is strongest when the controller never wonders whether the introduction and workspace are different cases.
 
 ---
 

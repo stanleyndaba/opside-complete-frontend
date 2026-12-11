@@ -229,7 +229,7 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#25292a] text-[10px] font-semibold text-white">M</span>
               <div className="min-w-0">
                 <p className="truncate text-[11px] font-semibold text-[#25292a]">Margin team</p>
-                <p className="truncate text-[10px] text-[#969797]">Example Holdings Inc.</p>
+                <p className="truncate text-[10px] text-[#969797]">Avenrow Commerce Group</p>
               </div>
             </div>
           </div>
@@ -239,7 +239,7 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
           {!contentOnly && <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <button type="button" className="hidden min-w-0 shrink-0 items-center gap-1 rounded-[8px] border border-[#dedede] bg-white px-2.5 py-2 text-left text-[11px] font-medium text-[#25292a] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#f4f4f4] md:flex" aria-label="Switch workspace">
-                <span className="max-w-[150px] truncate">Example Holdings Inc. / Amazon US</span>
+                <span className="max-w-[150px] truncate">Avenrow Commerce Group / Amazon US</span>
                 <ChevronDown className="h-3 w-3 shrink-0 text-[#77797a]" />
               </button>
               <div className="relative min-w-0 max-w-[610px] flex-1">

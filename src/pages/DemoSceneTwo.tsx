@@ -8,7 +8,7 @@ import { SceneTwoSandboxEvents } from "@/components/demo/SandboxEventInsertions"
 const scopeRows = [
   ["Seller account", "Account A"],
   ["Marketplace", "Amazon US"],
-  ["Entity", "Example Holdings Inc."],
+  ["Entity", "Avenrow Commerce Group"],
   ["ASIN", "B0MARGIN42"],
   ["Provider case", "1842"],
   ["Period", "January 1–March 31"],
@@ -160,7 +160,7 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit }: { phase: ScenePha
             </div>
           </div>
           <div className="mt-5 rounded-[9px] border border-[#C9D9E2] bg-[#F7FAFC] px-4 py-4 sm:px-5 sm:py-5"><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#607887]">Material question</p><p className="mt-2 max-w-[820px] text-[18px] font-semibold leading-7 tracking-[-0.025em] text-[#182026] sm:text-[23px] sm:leading-8">Can provider case 1842’s reported ${caseFile.reportedAmount.toLocaleString("en-US")} recovery be counted, defended, and closed?</p><p className="mt-2 text-[11px] text-[#6D7B83]">Provider-reported recovery · ${caseFile.reportedAmount.toLocaleString("en-US")} · Read-only to begin</p></div>
-          <div className="mt-3 grid gap-px overflow-hidden rounded-[8px] border border-[#DCE5EA] bg-[#DCE5EA] sm:grid-cols-4">{[["Account", "Example Holdings Inc."], ["Marketplace", "Amazon US"], ["Entity", "US operating entity"], ["Period", "Q1 2026"]].map(([label, value]) => <div key={label} className="bg-white px-3 py-3 sm:px-4"><p className="text-[10px] uppercase tracking-[0.12em] text-[#98A2A7]">{label}</p><p className="mt-1 text-[12px] font-semibold tracking-tight text-[#303638]">{value}</p></div>)}</div>
+          <div className="mt-3 grid gap-px overflow-hidden rounded-[8px] border border-[#DCE5EA] bg-[#DCE5EA] sm:grid-cols-4">{[["Account", "Avenrow Commerce Group"], ["Marketplace", "Amazon US"], ["Entity", "US operating entity"], ["Period", "Q1 2026"]].map(([label, value]) => <div key={label} className="bg-white px-3 py-3 sm:px-4"><p className="text-[10px] uppercase tracking-[0.12em] text-[#98A2A7]">{label}</p><p className="mt-1 text-[12px] font-semibold tracking-tight text-[#303638]">{value}</p></div>)}</div>
           <div className="mt-4 flex flex-wrap items-center gap-2 rounded-[7px] border border-[#E4E4E4] bg-white px-3 py-2.5 text-[11px]"><span className="font-medium text-[#77797A]">Case state</span><span className="rounded-full bg-[#F0F0F0] px-2.5 py-1 font-semibold text-[#686A6B]">Unverified</span><span className="text-[#A0A1A1]">→</span><span className={`rounded-full px-2.5 py-1 font-semibold ${examining ? "bg-[#EAF4ED] text-[#3F6B4E]" : "bg-[#F7F7F7] text-[#A0A1A1]"}`}>Examined</span><span className="ml-auto text-[#77797A]">{examining ? "Read-only examination started" : "Awaiting boundary commit"}</span></div>
         </div>
 
