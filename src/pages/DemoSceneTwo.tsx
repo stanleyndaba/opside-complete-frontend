@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 import { EvidenceReviewOnly } from "@/pages/EvidenceRequired";
+import { FinancialResolutionWorkflow } from "./Routine";
 
 const scopeRows = [
   ["Seller account", "Account A"],
@@ -138,9 +139,9 @@ function ReviewRules() {
   );
 }
 
-function CurrentInfoBoundary({ caseFile, onContinue }: { caseFile: ReturnType<typeof useDemoFlow>["caseFile"]; onContinue: () => void }) {
-  return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex min-h-[calc(100vh-68px)] flex-1 flex-col overflow-y-auto bg-[#FBFBFB] px-5 py-7 font-google-sans text-[#182026] sm:px-8 sm:py-10 lg:px-10 lg:py-14">
-    <div className="mx-auto flex w-full max-w-[900px] flex-1 flex-col"><div className="border-b border-[#E1E6E8] pb-5"><p className="text-[11px] font-medium tracking-tight text-[#6D777C]">Financial Queries · Current info</p><h1 className="mt-2 text-[28px] font-normal leading-tight tracking-tight text-[#18191A] sm:text-[40px]">Current information</h1><p className="mt-3 max-w-[700px] text-[13px] leading-6 text-[#667074]">This is the current state of the reported recovery before the boundary review establishes what can be concluded.</p></div><div className="mt-7 rounded-[9px] border border-[#DCE2E5] bg-white px-5 py-5 sm:px-7 sm:py-7"><div className="flex flex-wrap items-center gap-3"><span className="rounded-full bg-[#F15A29] px-3 py-1.5 text-[11px] font-semibold text-white">Unverified</span><span className="text-[13px] font-semibold tracking-tight text-[#252A2C]">Provider reports: ${caseFile.reportedAmount.toLocaleString("en-US")} recovered</span></div><p className="mt-4 text-[12px] leading-5 text-[#667074]">Avenrow Commerce Group · Amazon US · Q1 2026 · ASIN B0MARGIN42 · Provider case 1842</p><div className="mt-5 border-t border-[#E8EBEC] pt-5"><p className="text-[13px] font-semibold tracking-tight text-[#252A2C]">What is not yet established</p><ul className="mt-3 space-y-2 text-[12px] leading-5 text-[#667074]"><li>Whether the payout was issued and matched to the settlement.</li><li>Whether the reported amount reached the account and ledger.</li><li>Whether reversals or offsets change the close position.</li></ul></div><p className="mt-5 border-t border-[#E8EBEC] pt-5 text-[12px] leading-5 text-[#667074]">Finance sign-off remains open because the payout has not yet been matched to the ledger.</p></div><div className="mt-auto flex justify-end border-t border-[#E1E6E8] pt-5"><button type="button" onClick={onContinue} className="rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Continue</button></div></div>
+function CurrentInfoBoundary({ onContinue }: { onContinue: () => void }) {
+  return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-3 py-5 font-google-sans text-[#182026] sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+    <div className="mx-auto w-full max-w-[1500px]"><FinancialResolutionWorkflow sceneZero workspaceNative /><div className="flex justify-end border-t border-[#E1E6E8] px-1 pt-5 sm:px-2"><button type="button" onClick={onContinue} className="rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Continue</button></div></div>
   </motion.div>;
 }
 
@@ -173,7 +174,7 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit, onEvidenceReviewCom
   const [showCurrentInfo, setShowCurrentInfo] = useState(false);
 
   if (phase === "evidence-review") return <EvidenceReviewInterlude reducedMotion={reducedMotion} onComplete={onEvidenceReviewComplete} />;
-  if (showCurrentInfo) return <CurrentInfoBoundary caseFile={caseFile} onContinue={() => setShowCurrentInfo(false)} />;
+  if (showCurrentInfo) return <CurrentInfoBoundary onContinue={() => setShowCurrentInfo(false)} />;
 
   return (
     <motion.div
