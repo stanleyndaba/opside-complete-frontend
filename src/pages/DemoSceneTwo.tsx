@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
+import { EvidenceReviewOnly } from "@/pages/EvidenceRequired";
 
 const scopeRows = [
   ["Seller account", "Account A"],
@@ -155,13 +156,7 @@ function EvidenceReviewInterlude({ reducedMotion, onComplete }: { reducedMotion:
 
   return (
     <motion.div initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} className="relative min-h-[calc(100vh-68px)] w-full flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
-      {showEvidence ? <motion.div initial={reducedMotion ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="mx-auto flex min-h-[calc(100vh-68px)] w-full max-w-[1120px] flex-col justify-center py-8">
-        <div className="grid gap-4 lg:grid-cols-2">
-          <section className="rounded-[8px] border border-[#E8D8D8] bg-[#FCF8F8] px-5 py-5 sm:px-6" aria-label="Evidence chain status"><p className="text-[10px] font-semibold uppercase tracking-tight text-[#8C5F5F]">Evidence chain status</p><p className="mt-2 text-[12px] font-medium leading-5 tracking-tight text-[#4D4F50]">The available records map the expected inbound, observed delivery, valuation, receiving, clearing, and ledger path.</p><p className="mt-2 border-t border-[#EEDDDD] pt-2 text-[11px] leading-4 text-[#8C5F5F]">Two source classes remain outstanding. The reported recovery cannot yet be treated as a closed financial position.</p></section>
-          <section className="rounded-[8px] border border-[#DCE5EA] bg-white px-5 py-5 sm:px-6" aria-label="Evidence sufficiency log"><div className="mb-3 flex items-center gap-2"><h2 className="text-[12px] font-semibold tracking-tight text-[#66737F]">Evidence sufficiency log</h2><div className="h-px flex-1 bg-[#DCE8EE]" /></div><div className="space-y-2 text-[11px] leading-5 text-[#66737F]"><p><span className="mr-3 font-mono text-[#7B8991]">09:17:58</span>Source population accepted</p><p><span className="mr-3 font-mono text-[#7B8991]">09:18:12</span>Structured records normalized and linked</p><p><span className="mr-3 font-mono text-[#7B8991]">09:19:04</span>Two outstanding source classes recorded</p></div></section>
-        </div>
-        {showComplete ? <motion.button type="button" onClick={onComplete} initial={reducedMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mx-auto mt-5 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Complete evidence review</motion.button> : null}
-      </motion.div> : null}
+      {showEvidence ? <motion.div initial={reducedMotion ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1120px] py-8"><EvidenceReviewOnly showComplete={showComplete} onComplete={onComplete} /></motion.div> : null}
     </motion.div>
   );
 }
