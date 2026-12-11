@@ -147,10 +147,10 @@ export function EvidenceReviewOnly({ showComplete, onComplete }: { showComplete:
   const getDocumentIcon = (index: number) => documentSourceIcons[index % documentSourceIcons.length];
 
   return <div className="preview-google-sans w-full bg-white text-[#182026]">
-    <section aria-label="Governed evidence population" className="border border-[#DCE8EE] bg-white px-5 pb-5 pt-5 sm:px-7">
+    <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} aria-label="Governed evidence population" className="border border-[#DCE8EE] bg-white px-5 pb-5 pt-5 sm:px-7">
       <div className="mb-4 flex items-center gap-2"><div><h2 className="text-[13px] font-semibold tracking-tight text-[#66737F]">Governed evidence population</h2><p className="mt-1 text-[11px] font-medium text-[#9AA7B0]">12 required · 10 available to examine · 2 outstanding</p></div><div className="h-px flex-1 bg-[#DCE8EE]" /></div>
       <div className="relative">
-        {matchedDocuments.map((item, index) => <article key={item.file} className="relative pl-5 sm:pl-6">
+        {matchedDocuments.map((item, index) => <motion.article key={item.file} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + index * 0.09, duration: 0.42, ease: [0.22, 1, 0.36, 1] }} className="relative pl-5 sm:pl-6">
           {index < matchedDocuments.length - 1 ? <div className="absolute bottom-0 left-[1px] top-0 w-px bg-[#C9D6DE]" aria-hidden="true" /> : null}
           <span className="absolute left-0 top-[22px] z-10 h-[2px] w-[2px] rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" />
           <p className="pb-2 pt-2 text-[10px] leading-4 tracking-tight text-[#66737F]">{item.connection}</p>
@@ -158,16 +158,16 @@ export function EvidenceReviewOnly({ showComplete, onComplete }: { showComplete:
             <img src={getDocumentIcon(index).src} alt={getDocumentIcon(index).alt} className="mt-0.5 h-6 w-6 shrink-0 object-contain" />
             <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-x-3 gap-y-1"><p className="min-w-0 text-[11px] font-semibold tracking-tight text-[#36404A]">{item.file}</p><span className="text-[11px] font-semibold tracking-tight text-[#4D5B66]">{item.confidence}</span></div><p className="mt-0.5 text-[10px] leading-4 tracking-tight text-[#66737F]">{item.title}</p><p className="mt-1 text-[10px] leading-4 tracking-tight text-[#7B8991]">{item.detail}</p></div>
           </div>
-        </article>)}
+        </motion.article>)}
       </div>
-    </section>
-    <section aria-label="Evidence sufficiency log" className="mt-4 border border-[#DCE8EE] bg-white px-5 pb-6 pt-5 sm:px-7">
+    </motion.section>
+    <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.55, duration: 0.7, ease: [0.22, 1, 0.36, 1] }} aria-label="Evidence sufficiency log" className="mt-4 border border-[#DCE8EE] bg-white px-5 pb-6 pt-5 sm:px-7">
       <div className="mb-4 flex items-center gap-2"><h2 className="text-[13px] font-semibold tracking-tight text-[#66737F]">Evidence sufficiency log</h2><div className="h-px flex-1 bg-[#DCE8EE]" /></div>
       <div className="space-y-2">
-        {evidenceLog.map((entry) => <div key={entry.file} className="relative grid grid-cols-[64px_24px_minmax(0,1fr)] gap-3 border-b border-[#EEF2F4] px-2 py-3 sm:grid-cols-[76px_26px_minmax(0,1fr)] sm:gap-4 sm:px-3"><time className="pt-1 font-mono text-[10px] tracking-tight text-[#7B8991]">{entry.time}</time><span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#4F8067]" aria-label="Recorded check"><Check className="h-3 w-3 text-white" strokeWidth={3} /></span><div className="min-w-0"><p className="text-[11px] font-semibold tracking-tight text-[#36404A]">{entry.label}</p><p className="mt-1 text-[11px] leading-4 tracking-tight text-[#66737F]">{entry.detail}</p><p className="mt-1 truncate text-[10px] tracking-tight text-[#9AA7B0]">{entry.file}</p></div></div>)}
+        {evidenceLog.map((entry, index) => <motion.div key={entry.file} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.9 + index * 0.1, duration: 0.38 }} className="relative grid grid-cols-[64px_24px_minmax(0,1fr)] gap-3 border-b border-[#EEF2F4] px-2 py-3 sm:grid-cols-[76px_26px_minmax(0,1fr)] sm:gap-4 sm:px-3"><time className="pt-1 font-mono text-[10px] tracking-tight text-[#7B8991]">{entry.time}</time><span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#4F8067]" aria-label="Recorded check"><Check className="h-3 w-3 text-white" strokeWidth={3} /></span><div className="min-w-0"><p className="text-[11px] font-semibold tracking-tight text-[#36404A]">{entry.label}</p><p className="mt-1 text-[11px] leading-4 tracking-tight text-[#66737F]">{entry.detail}</p><p className="mt-1 truncate text-[10px] tracking-tight text-[#9AA7B0]">{entry.file}</p></div></motion.div>)}
       </div>
       {showComplete ? <button type="button" onClick={onComplete} className="mx-auto mt-5 block rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Complete evidence review</button> : null}
-    </section>
+    </motion.section>
   </div>;
 }
 

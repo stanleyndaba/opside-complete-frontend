@@ -145,8 +145,8 @@ function EvidenceReviewInterlude({ reducedMotion, onComplete }: { reducedMotion:
   useEffect(() => {
     if (reducedMotion) return;
     const evidenceTimer = window.setTimeout(() => setShowEvidence(true), 650);
-    const completeTimer = window.setTimeout(() => setShowComplete(true), 2850);
-    const advanceTimer = window.setTimeout(onComplete, 4050);
+    const completeTimer = window.setTimeout(() => setShowComplete(true), 5000);
+    const advanceTimer = window.setTimeout(onComplete, 6500);
     return () => {
       window.clearTimeout(evidenceTimer);
       window.clearTimeout(completeTimer);
