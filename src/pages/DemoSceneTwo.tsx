@@ -3,7 +3,6 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
-import { SceneTwoSandboxEvents } from "@/components/demo/SandboxEventInsertions";
 
 const scopeRows = [
   ["Seller account", "Account A"],
@@ -15,10 +14,13 @@ const scopeRows = [
   ["Mode", "Read-only"],
 ] as const;
 
-type ScenePhase = "scope" | "button-hover" | "button-click" | "examining";
+type ScenePhase = "scope" | "evidence-hover" | "evidence-click" | "evidence-review" | "button-hover" | "button-click" | "examining";
 
 const cursorPositions: Record<ScenePhase, { left: string; top: string }> = {
   scope: { left: "16%", top: "75%" },
+  "evidence-hover": { left: "52%", top: "43%" },
+  "evidence-click": { left: "52%", top: "43%" },
+  "evidence-review": { left: "52%", top: "78%" },
   "button-hover": { left: "51%", top: "83%" },
   "button-click": { left: "51%", top: "83%" },
   examining: { left: "110%", top: "110%" },
@@ -36,7 +38,7 @@ function SceneCursor({ phase, reducedMotion }: { phase: ScenePhase; reducedMotio
       className="pointer-events-none absolute z-40"
     >
       <MousePointer2 className="h-7 w-7 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} />
-      {phase === "button-click" && !reducedMotion ? (
+      {(phase === "button-click" || phase === "evidence-click" || phase === "evidence-review") && !reducedMotion ? (
         <motion.span
           initial={{ opacity: 0, scale: 0.4 }}
           animate={{ opacity: [0, 0.8, 0], scale: [0.4, 1.4, 1.8] }}
@@ -103,7 +105,7 @@ function EvidenceLedger() {
         </div>
       </div>
       <div className="mt-5 border-t border-[#EEEEEE] pt-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#969797]">Conclusion boundary</p>
+        <p className="text-[11px] font-semibold uppercase tracking-tight text-[#969797]">Conclusion boundary</p>
         <p className="mt-1 text-[12px] font-medium tracking-tight text-[#4D4F50]">A complete reimbursement position is not yet established from the evidence reviewed.</p>
       </div>
     </aside>
@@ -135,9 +137,40 @@ function ReviewRules() {
   );
 }
 
-function BoundaryWorkspace({ phase, reducedMotion, onCommit }: { phase: ScenePhase; reducedMotion: boolean; onCommit: () => void }) {
+function EvidenceReviewInterlude({ reducedMotion, onComplete }: { reducedMotion: boolean; onComplete: () => void }) {
+  const [showEvidence, setShowEvidence] = useState(reducedMotion);
+  const [showComplete, setShowComplete] = useState(reducedMotion);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    const evidenceTimer = window.setTimeout(() => setShowEvidence(true), 650);
+    const completeTimer = window.setTimeout(() => setShowComplete(true), 2850);
+    const advanceTimer = window.setTimeout(onComplete, 4050);
+    return () => {
+      window.clearTimeout(evidenceTimer);
+      window.clearTimeout(completeTimer);
+      window.clearTimeout(advanceTimer);
+    };
+  }, [onComplete, reducedMotion]);
+
+  return (
+    <motion.div initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} className="relative min-h-[calc(100vh-68px)] flex-1 overflow-hidden bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
+      {showEvidence ? <motion.div initial={reducedMotion ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="mx-auto flex min-h-full w-full max-w-[1120px] flex-col justify-end pb-8">
+        <div className="grid gap-4 lg:grid-cols-2">
+          <section className="rounded-[8px] border border-[#E8D8D8] bg-[#FCF8F8] px-5 py-5 sm:px-6" aria-label="Evidence chain status"><p className="text-[10px] font-semibold uppercase tracking-tight text-[#8C5F5F]">Evidence chain status</p><p className="mt-2 text-[12px] font-medium leading-5 tracking-tight text-[#4D4F50]">The available records map the expected inbound, observed delivery, valuation, receiving, clearing, and ledger path.</p><p className="mt-2 border-t border-[#EEDDDD] pt-2 text-[11px] leading-4 text-[#8C5F5F]">Two source classes remain outstanding. The reported recovery cannot yet be treated as a closed financial position.</p></section>
+          <section className="rounded-[8px] border border-[#DCE5EA] bg-white px-5 py-5 sm:px-6" aria-label="Evidence sufficiency log"><div className="mb-3 flex items-center gap-2"><h2 className="text-[12px] font-semibold tracking-tight text-[#66737F]">Evidence sufficiency log</h2><div className="h-px flex-1 bg-[#DCE8EE]" /></div><div className="space-y-2 text-[11px] leading-5 text-[#66737F]"><p><span className="mr-3 font-mono text-[#7B8991]">09:17:58</span>Source population accepted</p><p><span className="mr-3 font-mono text-[#7B8991]">09:18:12</span>Structured records normalized and linked</p><p><span className="mr-3 font-mono text-[#7B8991]">09:19:04</span>Two outstanding source classes recorded</p></div></section>
+        </div>
+        {showComplete ? <motion.button type="button" onClick={onComplete} initial={reducedMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mx-auto mt-5 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Complete evidence review</motion.button> : null}
+      </motion.div> : null}
+    </motion.div>
+  );
+}
+
+function BoundaryWorkspace({ phase, reducedMotion, onCommit, onEvidenceReviewComplete, onStartEvidenceReview }: { phase: ScenePhase; reducedMotion: boolean; onCommit: () => void; onEvidenceReviewComplete: () => void; onStartEvidenceReview: () => void }) {
   const examining = phase === "examining";
   const { caseFile } = useDemoFlow();
+
+  if (phase === "evidence-review") return <EvidenceReviewInterlude reducedMotion={reducedMotion} onComplete={onEvidenceReviewComplete} />;
 
   return (
     <motion.div
@@ -148,19 +181,19 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit }: { phase: ScenePha
     >
       <div className="mx-auto w-full max-w-[1120px]">
         <div className="border-b border-[#E4E4E4] pb-5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8A969D]">Financial Queries / Boundary setting</p>
+          <p className="text-[11px] font-semibold uppercase tracking-tight text-[#8A969D]">Financial Queries / Boundary setting</p>
           <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[34px]">Initial Financial Position Review</h1>
-              <p className="mt-2 text-[12px] leading-5 text-[#77797A]">The investigation begins by fixing what Margin is examining—and what it is not yet allowed to conclude.</p>
+              <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[34px]">Initial Financial Position Review</h1>
+              <p className="mt-2 text-[12px] leading-5 text-[#77797A]">The investigation begins by fixing what Margin is examining—and what it is not yet allowed to conclude.</p><button type="button" onClick={onStartEvidenceReview} className="mt-4 rounded-[7px] border border-[#C9D9E2] bg-white px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89] transition hover:bg-[#F7FAFC]">Evidence review</button>
             </div>
             <div className="flex items-center gap-2">
               <span className="rounded-full bg-[#EEF1F3] px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#56636B]">Defined</span>
               <span className="rounded-full bg-[#EEF5FA] px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#315F89]">Read-only</span>
             </div>
           </div>
-          <div className="mt-5 rounded-[9px] border border-[#C9D9E2] bg-[#F7FAFC] px-4 py-4 sm:px-5 sm:py-5"><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#607887]">Material question</p><p className="mt-2 max-w-[820px] text-[18px] font-semibold leading-7 tracking-[-0.025em] text-[#182026] sm:text-[23px] sm:leading-8">Can provider case 1842’s reported ${caseFile.reportedAmount.toLocaleString("en-US")} recovery be counted, defended, and closed?</p><p className="mt-2 text-[11px] text-[#6D7B83]">Provider-reported recovery · ${caseFile.reportedAmount.toLocaleString("en-US")} · Read-only to begin</p></div>
-          <div className="mt-3 grid gap-px overflow-hidden rounded-[8px] border border-[#DCE5EA] bg-[#DCE5EA] sm:grid-cols-4">{[["Account", "Avenrow Commerce Group"], ["Marketplace", "Amazon US"], ["Entity", "US operating entity"], ["Period", "Q1 2026"]].map(([label, value]) => <div key={label} className="bg-white px-3 py-3 sm:px-4"><p className="text-[10px] uppercase tracking-[0.12em] text-[#98A2A7]">{label}</p><p className="mt-1 text-[12px] font-semibold tracking-tight text-[#303638]">{value}</p></div>)}</div>
+          <div className="mt-5 rounded-[9px] border border-[#C9D9E2] bg-[#F7FAFC] px-4 py-4 sm:px-5 sm:py-5"><p className="text-[10px] font-semibold uppercase tracking-tight text-[#607887]">Material question</p><p className="mt-2 max-w-[820px] text-[18px] font-semibold leading-7 tracking-tight text-[#182026] sm:text-[23px] sm:leading-8">Can provider case 1842’s reported ${caseFile.reportedAmount.toLocaleString("en-US")} recovery be counted, defended, and closed?</p><p className="mt-2 text-[11px] text-[#6D7B83]">Provider-reported recovery · ${caseFile.reportedAmount.toLocaleString("en-US")} · Read-only to begin</p></div>
+          <div className="mt-3 grid gap-px overflow-hidden rounded-[8px] border border-[#DCE5EA] bg-[#DCE5EA] sm:grid-cols-4">{[["Account", "Avenrow Commerce Group"], ["Marketplace", "Amazon US"], ["Entity", "US operating entity"], ["Period", "Q1 2026"]].map(([label, value]) => <div key={label} className="bg-white px-3 py-3 sm:px-4"><p className="text-[10px] uppercase tracking-tight text-[#98A2A7]">{label}</p><p className="mt-1 text-[12px] font-semibold tracking-tight text-[#303638]">{value}</p></div>)}</div>
           <div className="mt-4 flex flex-wrap items-center gap-2 rounded-[7px] border border-[#E4E4E4] bg-white px-3 py-2.5 text-[11px]"><span className="font-medium text-[#77797A]">Case state</span><span className="rounded-full bg-[#F0F0F0] px-2.5 py-1 font-semibold text-[#686A6B]">Unverified</span><span className="text-[#A0A1A1]">→</span><span className={`rounded-full px-2.5 py-1 font-semibold ${examining ? "bg-[#EAF4ED] text-[#3F6B4E]" : "bg-[#F7F7F7] text-[#A0A1A1]"}`}>Examined</span><span className="ml-auto text-[#77797A]">{examining ? "Read-only examination started" : "Awaiting boundary commit"}</span></div>
         </div>
 
@@ -191,8 +224,6 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit }: { phase: ScenePha
 
         <ReviewRules />
 
-        <SceneTwoSandboxEvents />
-
         <motion.p
           animate={{ opacity: examining ? 1 : 0.72 }}
           className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]"
@@ -209,7 +240,11 @@ export default function DemoSceneTwo({ embedded = false }: { embedded?: boolean 
   const [phase, setPhase] = useState<ScenePhase>(embedded ? "scope" : reducedMotion ? "examining" : "scope");
 
   useEffect(() => {
-    if (embedded) return;
+    if (embedded) {
+      const timeline: Array<[number, ScenePhase]> = [[1200, "evidence-hover"], [2200, "evidence-click"], [2950, "evidence-review"]];
+      const timers = timeline.map(([delay, nextPhase]) => window.setTimeout(() => setPhase(nextPhase), delay));
+      return () => timers.forEach(window.clearTimeout);
+    }
     if (reducedMotion) {
       setPhase("examining");
       return;
@@ -224,13 +259,25 @@ export default function DemoSceneTwo({ embedded = false }: { embedded?: boolean 
     return () => timers.forEach(window.clearTimeout);
   }, [embedded, reducedMotion]);
 
+  useEffect(() => {
+    if (!embedded || phase !== "button-hover") return;
+    const clickTimer = window.setTimeout(() => setPhase("button-click"), 850);
+    const commitTimer = window.setTimeout(() => { document.querySelector<HTMLButtonElement>('[data-demo-target="begin-examination"]')?.click(); }, 1250);
+    const examineTimer = window.setTimeout(() => setPhase("examining"), 1650);
+    return () => {
+      window.clearTimeout(clickTimer);
+      window.clearTimeout(commitTimer);
+      window.clearTimeout(examineTimer);
+    };
+  }, [embedded, phase]);
+
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
       <section className={embedded ? "relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#FAFAFA]" : "relative mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#FAFAFA] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-5rem)]"}>
         {!embedded && <Navbar />}
         {!embedded && <SceneFlowControls current={2} />}
         <SceneCursor phase={phase} reducedMotion={reducedMotion} />
-        <BoundaryWorkspace phase={phase} reducedMotion={reducedMotion} onCommit={() => setPhase("examining")} />
+        <BoundaryWorkspace phase={phase} reducedMotion={reducedMotion} onCommit={() => setPhase("examining")} onStartEvidenceReview={() => setPhase("evidence-review")} onEvidenceReviewComplete={() => setPhase("button-hover")} />
       </section>
     </main>
   );

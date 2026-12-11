@@ -318,7 +318,7 @@ function EmbeddedIntakeWorkspace() {
   const [activeFilter, setActiveFilter] = useState<"all" | "available" | "attention">("all");
   const [showProcessed, setShowProcessed] = useState(false);
   const [tabCursorStep, setTabCursorStep] = useState(0);
-  const tabCursorLeft = ["10px", "112px", "256px", "390px"];
+  const tabCursorLeft = ["10px", "112px", "256px", "390px", "640px"];
   const records = [
     { reference: "Q1-FBA-0001", title: "Provider recovery report", summary: "The provider reports $42,800 recovered, but the amount remains a reported position until the payout and ledger path is established.", source: "Provider report", scope: "Avenrow Commerce Group · Amazon US · Q1", state: "Reported", status: "Open", tone: "blue", movement: "Reported position", readiness: "Financial basis pending", detail: "Provider-reported recovery" },
     { reference: "Q1-FBA-0002", title: "Amazon settlement records", summary: "Settlement activity is available for the review period and is being matched to the reported reimbursement event.", source: "Amazon settlement records", scope: "January 1–March 31 · Amazon US", state: "Available", status: "In review", tone: "green", movement: "Source connected", readiness: "Settlement relationship under review", detail: "Settlement source" },
@@ -340,6 +340,8 @@ function EmbeddedIntakeWorkspace() {
       window.setTimeout(() => { setTabCursorStep(1); setActiveFilter("available"); }, 1300),
       window.setTimeout(() => { setTabCursorStep(2); setActiveFilter("attention"); }, 2700),
       window.setTimeout(() => { setTabCursorStep(3); setShowProcessed(true); }, 4100),
+      window.setTimeout(() => { setTabCursorStep(4); }, 5350),
+      window.setTimeout(() => { document.querySelector<HTMLButtonElement>('[data-demo-target="review-boundary"]')?.click(); }, 6100),
     ];
     return () => timers.forEach(window.clearTimeout);
   }, []);
