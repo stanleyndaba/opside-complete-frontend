@@ -22,7 +22,7 @@ function DirectSandboxEvent({ children }: { children: ReactNode }) {
 export function SceneTwoSandboxEvents() {
   return (
     <DirectSandboxEvent>
-      <EvidenceRequired showSearch={false} showSidebar={false} flat />
+      <EvidenceRequired showSearch={false} showSidebar={false} flat boundaryContext />
     </DirectSandboxEvent>
   );
 }

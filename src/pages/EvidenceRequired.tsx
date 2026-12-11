@@ -149,9 +149,10 @@ type EvidenceRequiredProps = {
   flat?: boolean;
   embedded?: boolean;
   withDemoShell?: boolean;
+  boundaryContext?: boolean;
 };
 
-function EvidenceRequiredContent({ showSearch = true, showSidebar = true, flat = false, embedded = false }: EvidenceRequiredProps) {
+function EvidenceRequiredContent({ showSearch = true, showSidebar = true, flat = false, embedded = false, boundaryContext = false }: EvidenceRequiredProps) {
   const [toast, setToast] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const reduceMotion = useReducedMotion();
@@ -203,7 +204,8 @@ function EvidenceRequiredContent({ showSearch = true, showSidebar = true, flat =
         <section className={flat ? "overflow-hidden bg-white" : "overflow-hidden rounded-[5px] border border-[#DCE8EE] bg-white shadow-[0_2px_8px_rgba(24,32,38,0.03)]"}>
         <div>
         <section className="px-5 pb-5 pt-3 sm:px-6 sm:pt-4">
-          <div className="mb-4 flex items-center gap-2"><h2 className="text-[12px] font-semibold tracking-tight text-[#66737F]">Governed evidence population</h2><span className="text-[11px] font-medium text-[#9AA7B0]">12 required · 10 available · 2 outstanding</span><div className="h-px flex-1 bg-[#DCE8EE]" /></div>
+          {boundaryContext ? <div className="mb-5 rounded-[8px] border border-[#DCE5EA] bg-[#F7FAFC] px-4 py-4"><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#607887]">The boundary is now populated by the records Margin can examine.</p><p className="mt-2 max-w-[760px] text-[12px] leading-5 text-[#52616A]">These records are not interchangeable documents. Each has a defined role in testing the reported recovery across the account, marketplace, entity, provider case, and Q1 2026 period.</p><div className="mt-3 flex flex-wrap gap-2 text-[10px] font-semibold tracking-tight text-[#52616A]"><span className="rounded-full bg-white px-2.5 py-1 ring-1 ring-[#DCE5EA]">Example Holdings Inc.</span><span className="rounded-full bg-white px-2.5 py-1 ring-1 ring-[#DCE5EA]">Amazon US</span><span className="rounded-full bg-white px-2.5 py-1 ring-1 ring-[#DCE5EA]">Q1 2026</span><span className="rounded-full bg-white px-2.5 py-1 ring-1 ring-[#DCE5EA]">Provider case 1842</span><span className="rounded-full bg-[#EEF5FA] px-2.5 py-1 text-[#315F89] ring-1 ring-[#C9D9E2]">Read-only examination</span></div></div> : null}
+          <div className="mb-4 flex items-center gap-2"><div><h2 className="text-[12px] font-semibold tracking-tight text-[#66737F]">Governed evidence population</h2><p className="mt-1 text-[11px] font-medium text-[#9AA7B0]">12 required · 10 available to examine · 2 outstanding</p></div><div className="h-px flex-1 bg-[#DCE8EE]" /></div>
           <div className="relative">
             {matchedDocuments.map((item, index) => index < visibleDocumentCount ? <motion.article key={item.file} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.34 }} className="relative pl-5 sm:pl-6">
               {index < matchedDocuments.length - 1 ? <div className="absolute bottom-0 left-[1px] top-0 w-px bg-[#C9D6DE]" aria-hidden="true" /> : null}
@@ -218,6 +220,7 @@ function EvidenceRequiredContent({ showSearch = true, showSidebar = true, flat =
               </div>
             </motion.article> : null)}
           </div>
+          {boundaryContext ? <div className="mt-5 rounded-[8px] border border-[#E8D8D8] bg-[#FCF8F8] px-4 py-4"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8C5F5F]">Evidence chain status</p><p className="mt-2 text-[12px] font-medium leading-5 tracking-tight text-[#4D4F50]">The available records map the expected inbound, observed delivery, valuation, receiving, clearing, and ledger path.</p><p className="mt-2 border-t border-[#EEDDDD] pt-2 text-[11px] leading-4 text-[#8C5F5F]">Two source classes remain outstanding. The reported recovery cannot yet be treated as a closed financial position.</p></div> : null}
         </section>
         <section className="border-t border-[#E7EEF2] px-5 pb-6 pt-5 sm:px-6">
           <div className="mb-4 flex items-center gap-2"><h2 className="text-[12px] font-semibold tracking-tight text-[#66737F]">Evidence sufficiency log</h2><div className="h-px flex-1 bg-[#DCE8EE]" /></div>
@@ -229,6 +232,7 @@ function EvidenceRequiredContent({ showSearch = true, showSidebar = true, flat =
               <div className="min-w-0"><p className="text-[11px] font-semibold tracking-tight text-[#36404A]">{entry.label}</p><p className="mt-1 text-[11px] leading-4 tracking-tight text-[#66737F]">{entry.detail}</p><p className="mt-1 truncate text-[10px] tracking-tight text-[#9AA7B0]">{entry.file}</p></div>
             </motion.div> : null)}
           </div>
+          {boundaryContext ? <div className="mt-6 border-t border-[#E7EEF2] pt-4"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8A99A3]">Current examination state</p><p className="mt-2 text-[12px] font-medium leading-5 tracking-tight text-[#36404A]">The evidence reviewed supports continued examination, but not closure of the reported recovery.</p><p className="mt-1 text-[11px] leading-4 tracking-tight text-[#66737F]">Conclusion: the complete reimbursement position remains unresolved from the evidence reviewed.</p></div> : null}
         </section>
         </div>
       </section>
@@ -237,10 +241,10 @@ function EvidenceRequiredContent({ showSearch = true, showSidebar = true, flat =
   </main>;
 }
 
-export default function EvidenceRequired({ showSearch = true, showSidebar = true, flat = false, embedded = false, withDemoShell = false }: EvidenceRequiredProps) {
+export default function EvidenceRequired({ showSearch = true, showSidebar = true, flat = false, embedded = false, withDemoShell = false, boundaryContext = false }: EvidenceRequiredProps) {
   const content = withDemoShell
-    ? <EvidenceRequiredContent showSearch={false} showSidebar={false} flat embedded />
-    : <EvidenceRequiredContent showSearch={showSearch} showSidebar={showSidebar} flat={flat} embedded={embedded} />;
+    ? <EvidenceRequiredContent showSearch={false} showSidebar={false} flat embedded boundaryContext={boundaryContext} />
+    : <EvidenceRequiredContent showSearch={showSearch} showSidebar={showSidebar} flat={flat} embedded={embedded} boundaryContext={boundaryContext} />;
   if (!withDemoShell) return content;
   return (
     <div className="min-h-0 overflow-hidden bg-transparent p-0 sm:min-h-screen sm:bg-[#EAF1F5] sm:p-4 md:p-6">
