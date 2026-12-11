@@ -21,7 +21,7 @@ const cursorPositions: Record<ScenePhase, { left: string; top: string }> = {
   "mail-click": { left: "83%", top: "6%" },
   "notification-open": { left: "83%", top: "6%" },
   "notification-click": { left: "69%", top: "22%" },
-  workspace: { left: "110%", top: "110%" },
+  workspace: { left: "82%", top: "43%" },
   detail: { left: "110%", top: "110%" },
 };
 
@@ -118,6 +118,15 @@ function NotificationPanel({ expanded, onExpand, onOpenWorkspace }: { expanded: 
 function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate: () => void; registerProgress: (handler: () => void) => void }) {
   const [financialPositionComplete, setFinancialPositionComplete] = useState(false);
 
+  useEffect(() => {
+    const positionTimer = window.setTimeout(() => setFinancialPositionComplete(true), 2600);
+    const investigateTimer = window.setTimeout(onInvestigate, 5200);
+    return () => {
+      window.clearTimeout(positionTimer);
+      window.clearTimeout(investigateTimer);
+    };
+  }, [onInvestigate]);
+
   const progressReadView = () => {
     if (financialPositionComplete) {
       onInvestigate();
@@ -154,7 +163,19 @@ export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onI
     registerProgress(advance);
   });
 
-  return <main className="relative h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]"><AnimatePresence mode="wait"><>{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key={phase === "workspace" ? "workspace" : "inbox"} initial={reducedMotion ? false : { opacity: 1 }} exit={{ opacity: 0, scale: 1.012 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} onExpandNotification={() => setPhase("notification-click")} onOpenWorkspace={() => setPhase("workspace")} /></motion.div>}</></AnimatePresence></main>;
+  useEffect(() => {
+    if (reducedMotion) return;
+    const expandTimer = window.setTimeout(() => setPhase("notification-click"), 900);
+    const openTimer = window.setTimeout(() => setPhase("workspace"), 2900);
+    const seeMoreTimer = window.setTimeout(() => setPhase("detail"), 5100);
+    return () => {
+      window.clearTimeout(expandTimer);
+      window.clearTimeout(openTimer);
+      window.clearTimeout(seeMoreTimer);
+    };
+  }, [reducedMotion]);
+
+  return <main className="relative h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]"><Cursor phase={phase} reducedMotion={reducedMotion} /><AnimatePresence mode="wait"><>{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key={phase === "workspace" ? "workspace" : "inbox"} initial={reducedMotion ? false : { opacity: 1 }} animate={phase === "workspace" && !reducedMotion ? { scale: [1, 1.035, 1.02] } : { scale: 1 }} transition={{ duration: reducedMotion ? 0 : phase === "workspace" ? 0.8 : 0.45, ease: [0.22, 1, 0.36, 1] }} exit={{ opacity: 0, scale: 1.012 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} onExpandNotification={() => setPhase("notification-click")} onOpenWorkspace={() => setPhase("workspace")} /></motion.div>}</></AnimatePresence></main>;
 }
 
 function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase: ScenePhase; onOpenCase: () => void; sceneZero?: boolean }) {
