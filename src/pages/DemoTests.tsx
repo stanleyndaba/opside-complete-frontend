@@ -35,7 +35,7 @@ import DemoSceneEight from "./DemoSceneEight";
 import DemoSceneNine from "./DemoSceneNine";
 import DemoSceneTen from "./DemoSceneTen";
 import { IntroductionScene } from "./QuestionScene";
-import { DemoFlowProvider, useDemoFlow } from "@/components/demo/DemoFlowContext";
+import { DEMO_AUTO_PLAYBACK_ENABLED, DemoFlowProvider, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { DemoPlaybackProvider } from "@/components/demo/DemoPlaybackContext";
 import { GmailHandoffInterlude } from "@/components/demo/GmailHandoffInterlude";
 import { GmailHandoffTransition } from "@/components/demo/GmailHandoffTransition";
@@ -162,6 +162,7 @@ function PresentationController({ sceneNumber, blocked = false }: { sceneNumber:
   const started = useRef(false);
 
   useEffect(() => {
+    if (!DEMO_AUTO_PLAYBACK_ENABLED) return;
     if (started.current) return;
     started.current = true;
     const timer = window.setTimeout(flow.startPresentation, 900);

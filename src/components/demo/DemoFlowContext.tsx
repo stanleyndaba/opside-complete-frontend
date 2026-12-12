@@ -22,6 +22,9 @@ export type DemoPlaybackState = {
   speed: "normal" | "fast";
 };
 
+// Temporary manual review mode: re-enable when the scene-by-scene demo is ready for autonomous playback.
+export const DEMO_AUTO_PLAYBACK_ENABLED = false;
+
 export type DemoFlowState = {
   currentScene: number;
   completedScenes: number[];
@@ -122,7 +125,7 @@ const initialState: DemoFlowState = {
 };
 
 const initialPlayback: DemoPlaybackState = {
-  mode: "presentation",
+  mode: "guided",
   status: "idle",
   activeScene: 1,
   activeStep: 0,
@@ -239,7 +242,7 @@ export function SceneCursorTarget({ scene, label, completeLabel, onCommit, targe
         whileHover={unlocked && !complete && !reducedMotion ? { y: -1 } : undefined}
         whileTap={unlocked && !complete && !reducedMotion ? { scale: 0.98 } : undefined}
       >
-        {unlocked && !complete ? <motion.span aria-hidden="true" animate={reducedMotion ? undefined : { x: [0, 5, 0], y: [0, -2, 0] }} transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}><MousePointer2 className="h-4 w-4" /></motion.span> : null}
+        {DEMO_AUTO_PLAYBACK_ENABLED && unlocked && !complete ? <motion.span aria-hidden="true" animate={reducedMotion ? undefined : { x: [0, 5, 0], y: [0, -2, 0] }} transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}><MousePointer2 className="h-4 w-4" /></motion.span> : null}
         {complete ? (completeLabel ?? "Committed") : unlocked ? label : `Locked — complete Scene ${scene - 1}`}
       </motion.button>
     </div>

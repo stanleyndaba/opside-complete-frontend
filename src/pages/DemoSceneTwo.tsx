@@ -1,7 +1,7 @@
 import { BookOpen, Check, Mail, MousePointer2, Search, Store, X } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
+import { DEMO_AUTO_PLAYBACK_ENABLED, SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 import { EvidenceReviewOnly } from "@/pages/EvidenceRequired";
 import { FinancialResolutionWorkflow } from "./Routine";
@@ -146,10 +146,11 @@ function CurrentInfoBoundary({ onContinue }: { onContinue: () => void }) {
 }
 
 function EvidenceReviewInterlude({ reducedMotion, onComplete }: { reducedMotion: boolean; onComplete: () => void }) {
-  const [showEvidence, setShowEvidence] = useState(reducedMotion);
-  const [showComplete, setShowComplete] = useState(reducedMotion);
+  const [showEvidence, setShowEvidence] = useState(reducedMotion || !DEMO_AUTO_PLAYBACK_ENABLED);
+  const [showComplete, setShowComplete] = useState(reducedMotion || !DEMO_AUTO_PLAYBACK_ENABLED);
 
   useEffect(() => {
+    if (!DEMO_AUTO_PLAYBACK_ENABLED) return;
     if (reducedMotion) return;
     const evidenceTimer = window.setTimeout(() => setShowEvidence(true), 650);
     const completeTimer = window.setTimeout(() => setShowComplete(true), 5000);
@@ -244,6 +245,7 @@ export default function DemoSceneTwo({ embedded = false }: { embedded?: boolean 
   const [phase, setPhase] = useState<ScenePhase>(embedded ? "scope" : reducedMotion ? "examining" : "scope");
 
   useEffect(() => {
+    if (!DEMO_AUTO_PLAYBACK_ENABLED) return;
     if (embedded) {
       const timeline: Array<[number, ScenePhase]> = [[1200, "evidence-hover"], [2200, "evidence-click"], [2950, "evidence-review"]];
       const timers = timeline.map(([delay, nextPhase]) => window.setTimeout(() => setPhase(nextPhase), delay));
@@ -264,6 +266,7 @@ export default function DemoSceneTwo({ embedded = false }: { embedded?: boolean 
   }, [embedded, reducedMotion]);
 
   useEffect(() => {
+    if (!DEMO_AUTO_PLAYBACK_ENABLED) return;
     if (!embedded || phase !== "button-hover") return;
     const clickTimer = window.setTimeout(() => setPhase("button-click"), 850);
     const commitTimer = window.setTimeout(() => { document.querySelector<HTMLButtonElement>('[data-demo-target="begin-examination"]')?.click(); }, 1250);
@@ -280,7 +283,7 @@ export default function DemoSceneTwo({ embedded = false }: { embedded?: boolean 
       <section className={embedded ? "relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#FAFAFA]" : "relative mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#FAFAFA] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-5rem)]"}>
         {!embedded && <Navbar />}
         {!embedded && <SceneFlowControls current={2} />}
-        <SceneCursor phase={phase} reducedMotion={reducedMotion} />
+        {DEMO_AUTO_PLAYBACK_ENABLED ? <SceneCursor phase={phase} reducedMotion={reducedMotion} /> : null}
         <BoundaryWorkspace phase={phase} reducedMotion={reducedMotion} onCommit={() => setPhase("examining")} onStartEvidenceReview={() => setPhase("evidence-review")} onEvidenceReviewComplete={() => setPhase("button-hover")} />
       </section>
     </main>
