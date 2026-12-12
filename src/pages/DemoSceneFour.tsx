@@ -14,7 +14,7 @@ type PositionState = {
   tone: PositionTone;
 };
 
-type DrillDownId = "unverified-cash" | "reversal-offset";
+type DrillDownId = "unverified-cash" | "reversal-offset" | "incomplete-evidence";
 
 type DrillDownModel = {
   id: DrillDownId;
@@ -27,6 +27,7 @@ type DrillDownModel = {
   rows: { reference: string; present: string; missing: string; amount: string; disposition: string }[];
   rule: string;
   requiredCheck: string;
+  clearance?: string[];
   actions: string[];
 };
 
@@ -79,6 +80,27 @@ const drillDowns: Record<DrillDownId, DrillDownModel> = {
     rule: "Carry reversals and offsets explicitly so the controller does not overstate recoverable or closeable income.",
     requiredCheck: "Confirm whether the offset or reversal falls inside Q1 2026 or crosses into an adjacent period, then update ERP or ledger treatment accordingly.",
     actions: ["Post ledger adjustment / offset", "Flag cross-period review"],
+  },
+  "incomplete-evidence": {
+    id: "incomplete-evidence",
+    amount: "$2,100",
+    percentage: "4.9% of total · 33.3% of $6,300 open position",
+    title: "Incomplete evidence",
+    hold: "Evidentiary blocker",
+    framing: "Partial event trail exists in provider and operational records, but missing source documentation prevents Margin from proving payout arrival or net ledger treatment.",
+    lineage: [
+      { label: "Provider claim / event reference", detail: "Present" },
+      { label: "Settlement batch payout detail", detail: "Missing" },
+      { label: "Ledger & close determination", detail: "Blocked" },
+    ],
+    rows: [
+      { reference: "Unclosed Settlement Window #1", present: "Provider report reference + Q1 2026 inventory / case log (Case 1842)", missing: "Settlement batch payout detail for 1 settlement period: credit, fee netting, or roll-forward cannot be confirmed", amount: "$1,450", disposition: "Hold — Missing payout detail" },
+      { reference: "Unmapped Claim Line #2", present: "Summary provider recovery line (ASIN B0MARGIN42)", missing: "Underlying Amazon reimbursement ID and unit-level breakdown cannot tie the lump-sum claim to a specific Seller Central event", amount: "$650", disposition: "Hold — Unmapped event lineage" },
+    ],
+    rule: "An unsupported slice stays quarantined as incomplete evidence—never rounded into recognized income or quietly written off without rationale.",
+    requiredCheck: "Generate a targeted evidence request naming only the two missing artifacts and keep the slice quarantined until both arrive.",
+    clearance: ["Upload or ingest the missing settlement batch payout report for the open Q1 2026 period ($1,450).", "Supply the provider's unit-level reimbursement schedule or Amazon reimbursement IDs for the lump-sum claim line ($650)."],
+    actions: ["Generate targeted evidence request", "Keep quarantined · reclassify upon receipt"],
   },
 };
 
@@ -197,7 +219,7 @@ function DrillDownPane({ drillDown, onClose }: { drillDown: DrillDownModel; onCl
           <div className="overflow-x-auto rounded-[7px] border border-[#E2E9ED]"><table className="w-full min-w-[760px] border-collapse text-left"><thead className="bg-[#F7F9FA] text-[10px] text-[#7C8991]"><tr><th className="px-3 py-2.5 font-semibold">Sub-item / ref</th><th className="px-3 py-2.5 font-semibold">Trail evidence present</th><th className="px-3 py-2.5 font-semibold">What is missing or changed</th><th className="px-3 py-2.5 text-right font-semibold">Amount</th><th className="px-3 py-2.5 font-semibold">Hold disposition</th></tr></thead><tbody>{drillDown.rows.map((row) => <tr key={row.reference} className="border-t border-[#EDF1F3] align-top text-[10px] leading-4 text-[#5D6A71]"><td className="px-3 py-3 font-semibold text-[#3E4A51]">{row.reference}</td><td className="px-3 py-3">{row.present}</td><td className="px-3 py-3">{row.missing}</td><td className="px-3 py-3 text-right text-[12px] font-semibold text-[#36404A]">{row.amount}</td><td className="px-3 py-3 font-semibold text-[#A55F17]">{row.disposition}</td></tr>)}</tbody></table></div>
         </div>
         <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.72fr)]">
-          <div className="rounded-[7px] border border-[#E8CFC0] bg-[#FFF9F5] px-4 py-4"><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#A55F17]">Controller action & hold rule</p><p className="mt-2 text-[11px] leading-5 text-[#805D44]"><span className="font-semibold">Rule:</span> {drillDown.rule}</p><p className="mt-2 text-[11px] leading-5 text-[#805D44]"><span className="font-semibold">Required check:</span> {drillDown.requiredCheck}</p></div>
+          <div className="rounded-[7px] border border-[#E8CFC0] bg-[#FFF9F5] px-4 py-4"><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#A55F17]">Controller action & hold rule</p><p className="mt-2 text-[11px] leading-5 text-[#805D44]"><span className="font-semibold">Forensic rule:</span> {drillDown.rule}</p><p className="mt-2 text-[11px] leading-5 text-[#805D44]"><span className="font-semibold">Required check:</span> {drillDown.requiredCheck}</p>{drillDown.clearance ? <div className="mt-3 border-t border-[#E8CFC0] pt-3"><p className="text-[10px] font-semibold text-[#805D44]">What clears this hold</p><ul className="mt-1 space-y-1 text-[10px] leading-4 text-[#805D44]">{drillDown.clearance.map((item) => <li key={item} className="flex gap-1.5"><span className="text-[#A55F17]">•</span><span>{item}</span></li>)}</ul></div> : null}</div>
           <div className="rounded-[7px] border border-[#DCE5EA] bg-[#FBFCFD] px-4 py-4"><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#7C8991]">Next controller actions</p><div className="mt-3 flex flex-wrap gap-2">{drillDown.actions.map((action) => <button key={action} type="button" className="rounded-[6px] border border-[#C7D4DC] bg-white px-3 py-2 text-[10px] font-semibold text-[#315F89] transition hover:bg-[#F0F5F8]">{action}</button>)}</div></div>
         </div>
       </div>
@@ -281,7 +303,7 @@ function Breakdown({ visibleCount, reducedMotion, onDrillDown }: { visibleCount:
         </div>
       </div>
       <div className="relative px-5 pb-5 sm:px-6">
-        {positionStates.map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} onDrillDown={index === 1 ? () => onDrillDown?.("unverified-cash") : index === 2 ? () => onDrillDown?.("reversal-offset") : undefined} />)}
+        {positionStates.map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} onDrillDown={index === 1 ? () => onDrillDown?.("unverified-cash") : index === 2 ? () => onDrillDown?.("reversal-offset") : index === 3 ? () => onDrillDown?.("incomplete-evidence") : undefined} />)}
       </div>
     </section>
   );
@@ -441,7 +463,7 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
                 <div className="mb-4 flex items-center gap-2"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position breakdown</h2><p className="mt-1 text-[11px] text-[#969797]">States are classified independently instead of rolled into one outcome.</p></div><span className="text-[11px] font-medium text-[#9AA7B0]">{visibleCount} of 5 states linked</span><div className="h-px flex-1 bg-[#DCE8EE]" /></div>
               </div>
               <div className="relative px-5 pb-5 sm:px-6">
-                {positionStates.slice(0, 5).map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} onDrillDown={index === 1 ? () => setSelectedDrillDown("unverified-cash") : index === 2 ? () => setSelectedDrillDown("reversal-offset") : undefined} />)}
+                {positionStates.slice(0, 5).map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} onDrillDown={index === 1 ? () => setSelectedDrillDown("unverified-cash") : index === 2 ? () => setSelectedDrillDown("reversal-offset") : index === 3 ? () => setSelectedDrillDown("incomplete-evidence") : undefined} />)}
               </div>
               {visibleCount < 5 ? <button type="button" data-demo-target="classification-state-next" onClick={() => setVisibleCount((count) => Math.min(count + 1, 5))} className="mt-4 inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Classify next state</button> : null}
               <div className="mt-3 rounded-[8px] border border-[#E5CACA] bg-[#FFF9F9] px-4 py-3">
