@@ -221,13 +221,14 @@ export function useDemoFlow() {
   } satisfies DemoFlowContextValue;
 }
 
-export function SceneCursorTarget({ scene, label, completeLabel, onCommit, targetId }: { scene: number; label: string; completeLabel?: string; onCommit?: () => void; targetId?: string }) {
+export function SceneCursorTarget({ scene, label, completeLabel, onCommit, onBeforeCommit, targetId }: { scene: number; label: string; completeLabel?: string; onCommit?: () => void; onBeforeCommit?: () => boolean; targetId?: string }) {
   const reducedMotion = useReducedMotion() ?? false;
   const flow = useDemoFlow();
   const unlocked = !flow.isManaged || flow.currentScene === scene;
   const complete = flow.completedScenes.includes(scene);
   const commit = (event: MouseEvent<HTMLButtonElement>) => {
     if (!unlocked || complete || !event.currentTarget.isConnected) return;
+    if (onBeforeCommit && !onBeforeCommit()) return;
     onCommit?.();
     flow.commitScene(scene);
   };

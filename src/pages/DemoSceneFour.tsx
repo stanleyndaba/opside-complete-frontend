@@ -14,7 +14,7 @@ type PositionState = {
   tone: PositionTone;
 };
 
-type DrillDownId = "unverified-cash" | "reversal-offset" | "incomplete-evidence";
+type DrillDownId = "unverified-cash" | "reversal-offset" | "incomplete-evidence" | "no-action";
 
 type DrillDownModel = {
   id: DrillDownId;
@@ -101,6 +101,26 @@ const drillDowns: Record<DrillDownId, DrillDownModel> = {
     requiredCheck: "Generate a targeted evidence request naming only the two missing artifacts and keep the slice quarantined until both arrive.",
     clearance: ["Upload or ingest the missing settlement batch payout report for the open Q1 2026 period ($1,450).", "Supply the provider's unit-level reimbursement schedule or Amazon reimbursement IDs for the lump-sum claim line ($650)."],
     actions: ["Generate targeted evidence request", "Keep quarantined · reclassify upon receipt"],
+  },
+  "no-action": {
+    id: "no-action",
+    amount: "$1,500",
+    percentage: "3.5% of total",
+    title: "No action justified",
+    hold: "Substantiated Non-Action",
+    framing: "Available inbound, receiving, settlement, reimbursement, and ledger records were reviewed with no supported recovery or dispute action found.",
+    lineage: [
+      { label: "Reported Claim Line", detail: "Present" },
+      { label: "Cross-Record & Period Audit", detail: "Checked" },
+      { label: "No Substantiated Claim", detail: "Close With Rationale" },
+    ],
+    rows: [
+      { reference: "Non-Recoverable / Already Accounted Line #1", present: "Settlement & reimbursement logs (Q1 2026)", missing: "Already accounted for or outside recoverable reimbursement rules; pursuing a claim has no evidentiary support", amount: "$900", disposition: "Close with rationale — No action" },
+      { reference: "Unbacked / Out-of-Scope Claim Line #2", present: "Inbound, receiving & ERP variance records", missing: "No underlying variance or qualifying event supports this reported amount in the reviewed Q1 trail", amount: "$600", disposition: "Close with rationale — Substantiated non-action" },
+    ],
+    rule: "Document why no action is taken so reviewers and auditors see an intentional determination rather than an oversight.",
+    requiredCheck: "Confirm the available Q1 trail was checked across inbound, receiving, settlement, reimbursement, and ledger records.",
+    actions: ["Record close rationale", "Re-open if new evidence arrives"],
   },
 };
 
@@ -227,6 +247,36 @@ function DrillDownPane({ drillDown, onClose }: { drillDown: DrillDownModel; onCl
   );
 }
 
+function CommitClassificationModal({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: (note: string) => void }) {
+  const [boundaryConfirmed, setBoundaryConfirmed] = useState(false);
+  const [exceptionsConfirmed, setExceptionsConfirmed] = useState(false);
+  const [note, setNote] = useState("");
+  const rows = [
+    ["Paid and reconciled", "$31,400", "73.4%", "Locked as reconciled / supported"],
+    ["Approved, payment not verified", "$4,200", "9.8%", "Open hold until payout / cash verified"],
+    ["Reversed or offset", "$3,600", "8.4%", "Recorded as reduction / offset"],
+    ["Incomplete evidence", "$2,100", "4.9%", "Open hold pending missing detail"],
+    ["No action justified", "$1,500", "3.5%", "Closed — no action with rationale"],
+    ["Total reconciled baseline", "$42,800", "100.0%", "Zero unallocated dollars · $6,300 ring-fenced"],
+  ];
+
+  return (
+    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-[#182026]/45 px-4 py-6 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="commit-classification-title">
+      <motion.div initial={{ opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="max-h-[calc(100vh-3rem)] w-full max-w-[920px] overflow-y-auto rounded-[10px] border border-[#D5DEE3] bg-white shadow-[0_24px_70px_rgba(24,32,38,0.25)]">
+        <div className="flex items-start justify-between gap-4 border-b border-[#E6EBEE] px-5 py-5 sm:px-7">
+          <div><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7C8991]">Final classification control</p><h2 id="commit-classification-title" className="mt-1 text-[18px] font-semibold tracking-tight text-[#18191A]">Commit Q1 2026 Classified Position · Case 1842 ($42,800 Baseline)</h2><p className="mt-2 max-w-[760px] text-[11px] leading-5 text-[#65727A]">Locks this state decomposition into the durable financial register for Avenrow Commerce Group (Amazon US · Q1 2026) while preserving open holds and audit notes.</p></div>
+          <button type="button" onClick={onCancel} className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#DDE4E8] text-[#69767D] transition hover:bg-[#F1F4F5]" aria-label="Close commit confirmation"><X className="h-3.5 w-3.5" /></button>
+        </div>
+        <div className="space-y-5 px-5 py-5 sm:px-7">
+          <div><p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7C8991]">Commitment summary · exact reconciliation</p><div className="overflow-x-auto rounded-[7px] border border-[#E2E9ED]"><table className="w-full min-w-[700px] border-collapse text-left"><thead className="bg-[#F7F9FA] text-[10px] text-[#7C8991]"><tr><th className="px-3 py-2.5 font-semibold">State / bucket</th><th className="px-3 py-2.5 text-right font-semibold">Amount</th><th className="px-3 py-2.5 text-right font-semibold">% of baseline</th><th className="px-3 py-2.5 font-semibold">Post-commit treatment</th></tr></thead><tbody>{rows.map(([state, amount, percentage, treatment], index) => <tr key={state} className={`border-t border-[#EDF1F3] text-[10px] ${index === rows.length - 1 ? "bg-[#F8FBFE] font-semibold" : ""}`}><td className="px-3 py-2.5 text-[#46535A]">{state}</td><td className="px-3 py-2.5 text-right text-[12px] font-semibold text-[#36404A]">{amount}</td><td className="px-3 py-2.5 text-right text-[#66737F]">{percentage}</td><td className="px-3 py-2.5 text-[#59676F]">{treatment}</td></tr>)}</tbody></table></div></div>
+          <div className="rounded-[7px] border border-[#E4CBAE] bg-[#FFF9F1] px-4 py-4"><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#97662F]">Controller attestation & controls</p><label className="mt-3 flex cursor-pointer gap-2.5 text-[11px] leading-5 text-[#805D44]"><input type="checkbox" checked={boundaryConfirmed} onChange={(event) => setBoundaryConfirmed(event.target.checked)} className="mt-1 h-3.5 w-3.5 accent-[#A55F17]" /><span><strong>Boundary & non-duplication check:</strong> Confirmed $42,800 is decomposed without double-counting, with $6,300 ($4,200 unverified payout + $2,100 incomplete evidence) held inside the baseline and excluded from final close recognition.</span></label><label className="mt-3 flex cursor-pointer gap-2.5 text-[11px] leading-5 text-[#805D44]"><input type="checkbox" checked={exceptionsConfirmed} onChange={(event) => setExceptionsConfirmed(event.target.checked)} className="mt-1 h-3.5 w-3.5 accent-[#A55F17]" /><span><strong>Exception visibility:</strong> Confirmed the two evidence gaps / missing settlement detail remain logged and visible rather than masked.</span></label><label className="mt-4 block text-[10px] font-semibold text-[#805D44]">Controller note <span className="font-normal text-[#A07B62]">(optional)</span><textarea value={note} onChange={(event) => setNote(event.target.value)} rows={2} placeholder="Q1 position committed under investigative hold for $6,300 open items…" className="mt-1 w-full resize-y rounded-[6px] border border-[#E8CFC0] bg-white px-3 py-2 text-[11px] font-normal text-[#4F5C63] outline-none placeholder:text-[#B59A84] focus:border-[#C79B6E]" /></label></div>
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#E6EBEE] px-5 py-4 sm:px-7"><button type="button" onClick={onCancel} className="rounded-[6px] border border-[#D9E1E5] bg-white px-3 py-2.5 text-[11px] font-semibold text-[#59676F] transition hover:bg-[#F4F6F7]">Cancel / Return to Classification</button><button type="button" disabled={!boundaryConfirmed || !exceptionsConfirmed} onClick={() => onConfirm(note)} className="rounded-[6px] bg-[#18191A] px-3.5 py-2.5 text-[11px] font-semibold text-white transition hover:bg-[#303233] disabled:cursor-not-allowed disabled:opacity-40">Confirm & Commit Classified Position</button></div>
+      </motion.div>
+    </div>
+  );
+}
+
 const forensicTrail = [
   { label: "Reported recovery", detail: "$42,800 provider baseline", tone: "bg-[#EEF3F5] text-[#315F89]" },
   { label: "Operational event", detail: "Inventory movement · receiving delta", tone: "bg-[#F4F4F4] text-[#596164]" },
@@ -303,7 +353,7 @@ function Breakdown({ visibleCount, reducedMotion, onDrillDown }: { visibleCount:
         </div>
       </div>
       <div className="relative px-5 pb-5 sm:px-6">
-        {positionStates.map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} onDrillDown={index === 1 ? () => onDrillDown?.("unverified-cash") : index === 2 ? () => onDrillDown?.("reversal-offset") : index === 3 ? () => onDrillDown?.("incomplete-evidence") : undefined} />)}
+        {positionStates.map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} onDrillDown={index === 1 ? () => onDrillDown?.("unverified-cash") : index === 2 ? () => onDrillDown?.("reversal-offset") : index === 3 ? () => onDrillDown?.("incomplete-evidence") : index === 4 ? () => onDrillDown?.("no-action") : undefined} />)}
       </div>
     </section>
   );
@@ -436,6 +486,7 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
   const committed = flow.classifications.committed;
   const [visibleCount, setVisibleCount] = useState(1);
   const [selectedDrillDown, setSelectedDrillDown] = useState<DrillDownId | null>(null);
+  const [commitModalOpen, setCommitModalOpen] = useState(false);
 
   return (
     <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]">
@@ -463,7 +514,7 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
                 <div className="mb-4 flex items-center gap-2"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position breakdown</h2><p className="mt-1 text-[11px] text-[#969797]">States are classified independently instead of rolled into one outcome.</p></div><span className="text-[11px] font-medium text-[#9AA7B0]">{visibleCount} of 5 states linked</span><div className="h-px flex-1 bg-[#DCE8EE]" /></div>
               </div>
               <div className="relative px-5 pb-5 sm:px-6">
-                {positionStates.slice(0, 5).map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} onDrillDown={index === 1 ? () => setSelectedDrillDown("unverified-cash") : index === 2 ? () => setSelectedDrillDown("reversal-offset") : index === 3 ? () => setSelectedDrillDown("incomplete-evidence") : undefined} />)}
+                {positionStates.slice(0, 5).map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} onDrillDown={index === 1 ? () => setSelectedDrillDown("unverified-cash") : index === 2 ? () => setSelectedDrillDown("reversal-offset") : index === 3 ? () => setSelectedDrillDown("incomplete-evidence") : index === 4 ? () => setSelectedDrillDown("no-action") : undefined} />)}
               </div>
               {visibleCount < 5 ? <button type="button" data-demo-target="classification-state-next" onClick={() => setVisibleCount((count) => Math.min(count + 1, 5))} className="mt-4 inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Classify next state</button> : null}
               <div className="mt-3 rounded-[8px] border border-[#E5CACA] bg-[#FFF9F9] px-4 py-3">
@@ -482,10 +533,11 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
             <div className="flex items-start gap-3"><Info className="mt-0.5 h-4 w-4 shrink-0 text-[#5A61B9]" strokeWidth={1.8} /><div><h2 className="text-[14px] font-semibold tracking-tight text-[#424A92]">Position note</h2><p className="mt-2 text-[12px] font-semibold leading-5 tracking-tight text-[#424A92]">Approved does not mean paid. Paid does not mean reconciled.</p><p className="mt-1 text-[11px] leading-5 text-[#777A9B]">Margin preserves each state so the next action can be assigned without overstating the reported recovery.</p></div></div>
           </section>
 
-          <SceneCursorTarget scene={4} targetId="classification-commit" label="Commit classified position" completeLabel="Position classification committed" />
+          <SceneCursorTarget scene={4} targetId="classification-commit" label="Commit classified position & lock register" completeLabel="Position classification committed" onBeforeCommit={() => { setCommitModalOpen(true); return false; }} />
           <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The reported number is now separated into financial states.</p>
         </div>
       </div>
+      {commitModalOpen ? <CommitClassificationModal onCancel={() => setCommitModalOpen(false)} onConfirm={() => { setCommitModalOpen(false); flow.commitScene(4); }} /> : null}
     </main>
   );
 }
