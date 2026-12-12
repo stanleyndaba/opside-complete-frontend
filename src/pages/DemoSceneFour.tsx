@@ -113,6 +113,69 @@ function StateCard({ state, index, visibleCount, reducedMotion }: { state: Posit
   );
 }
 
+const forensicTrail = [
+  { label: "Reported recovery", detail: "$42,800 provider baseline", tone: "bg-[#EEF3F5] text-[#315F89]" },
+  { label: "Operational event", detail: "Inventory movement · receiving delta", tone: "bg-[#F4F4F4] text-[#596164]" },
+  { label: "Amazon decision", detail: "Case 1842 · approval record", tone: "bg-[#F0F4FF] text-[#515AA7]" },
+  { label: "Settlement and payout", detail: "Settlement line · cash path", tone: "bg-[#EEF7F0] text-[#3F6B4E]" },
+  { label: "Reconciliation hold", detail: "Reversal check · ledger treatment", tone: "bg-[#FFF4E8] text-[#97662F]" },
+];
+
+const forensicBranches = [
+  ["$31,400", "Paid and reconciled", "Payout + settlement + ledger agree", "Supported close"],
+  ["$4,200", "Approved, payment not verified", "Approval record → payout gap", "Investigative hold"],
+  ["$3,600", "Reversed or offset", "Settlement → later movement", "Ledger correction"],
+  ["$2,100", "Incomplete evidence", "Missing payout detail", "Evidence request"],
+  ["$1,500", "No action justified", "Evidence review", "Close with rationale"],
+];
+
+function ForensicEvidenceTrail({ compact = false }: { compact?: boolean }) {
+  return (
+    <section className={`${compact ? "mt-5" : "mt-5"} overflow-hidden rounded-[8px] border border-[#D4DDE3] bg-white`}>
+      <div className="border-b border-[#E5EAED] px-5 pb-4 pt-5 sm:px-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7C8991]">Forensic evidence trail</p>
+            <h2 className="mt-1 text-[15px] font-semibold tracking-tight text-[#18191A]">How the position was born from the records</h2>
+            <p className="mt-1 max-w-[720px] text-[11px] leading-5 text-[#6D797F]">The reported amount is not treated as one outcome. Each classified state is downstream of a specific connected record path.</p>
+          </div>
+          <span className="rounded-full border border-[#E4CBAE] bg-[#FFF9F1] px-2.5 py-1 text-[10px] font-semibold text-[#97662F]">Investigative hold active</span>
+        </div>
+      </div>
+      <div className="px-5 py-5 sm:px-6">
+        <div className="flex flex-col gap-2 md:flex-row md:items-stretch">
+          {forensicTrail.map((node, index) => (
+            <div key={node.label} className="flex items-center gap-2 md:min-w-0 md:flex-1">
+              <div className={`min-w-0 flex-1 rounded-[7px] px-3 py-2.5 ${node.tone}`}>
+                <p className="text-[10px] font-semibold tracking-tight">{node.label}</p>
+                <p className="mt-1 text-[10px] leading-4 opacity-80">{node.detail}</p>
+              </div>
+              {index < forensicTrail.length - 1 ? <span className="hidden h-px flex-1 border-t border-dashed border-[#AAB9C1] md:block" aria-hidden="true" /> : null}
+            </div>
+          ))}
+        </div>
+        <div className="mt-5 grid gap-2 border-t border-dashed border-[#D7E0E5] pt-4">
+          {forensicBranches.map(([amount, state, basis, consequence], index) => (
+            <div key={state} className="grid gap-2 rounded-[7px] border border-[#EDF1F3] bg-[#FCFDFE] px-3 py-2.5 sm:grid-cols-[92px_minmax(150px,0.9fr)_minmax(180px,1.2fr)_130px] sm:items-center">
+              <span className="text-[13px] font-semibold tracking-tight text-[#36404A]">{amount}</span>
+              <span className="text-[10px] font-semibold text-[#4C5961]"><span className="mr-1.5 text-[#AAB4BA]">{String(index + 1).padStart(2, "0")}</span>{state}</span>
+              <span className="text-[10px] leading-4 text-[#6D797F]"><span className="mr-1 text-[#AAB4BA]">derived from</span>{basis}</span>
+              <span className={`text-[10px] font-semibold ${consequence === "Investigative hold" ? "text-[#A55F17]" : consequence === "Supported close" ? "text-[#3F6B4E]" : "text-[#656BA8]"}`}>{consequence}</span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 flex flex-col gap-2 rounded-[7px] border border-[#E8CFC0] bg-[#FFF9F5] px-3 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-5">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#A55F17]">Why the hold remains</p>
+            <p className="mt-1 text-[11px] leading-5 text-[#805D44]">$4,200 is approved but not tied to a verified payout, while $2,100 remains unsupported by complete records. The $6,300 open position stays inside the $42,800 baseline until those paths are established.</p>
+          </div>
+          <div className="shrink-0 text-left sm:text-right"><p className="text-[10px] text-[#A07B62]">Open position</p><p className="mt-0.5 text-[17px] font-semibold tracking-tight text-[#944A4A]">$6,300</p></div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Breakdown({ visibleCount, reducedMotion }: { visibleCount: number; reducedMotion: boolean }) {
   return (
     <section className="overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
@@ -278,6 +341,7 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
             <p className="mt-3 max-w-[730px] text-[12px] leading-5 text-[#77797A]">Margin-established position: each amount is classified by evidence state before any action is recommended.</p>
           </header>
 
+          <ForensicEvidenceTrail compact />
           <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.78fr)]">
             <section className="overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
               <div className="px-5 pb-4 pt-5 sm:px-6">
@@ -339,6 +403,7 @@ export default function DemoSceneFour({ embedded = false }: { embedded?: boolean
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
             <PositionHeader complete={complete} reducedMotion={reducedMotion} title={flow.caseFile.title} />
+            <ForensicEvidenceTrail />
             <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.78fr)]">
               <Breakdown visibleCount={effectiveVisibleCount} reducedMotion={reducedMotion} />
               <div className="space-y-5">
