@@ -340,6 +340,43 @@ function ForensicEvidenceTrail({ compact = false }: { compact?: boolean }) {
   );
 }
 
+const financialPositionTimeline = [
+  { step: "01", title: "The provider reports a recovery", description: "The review begins with the provider-reported $42,800 recovery for Case 1842. It is a claim entering the close process, not yet verified cash.", evidence: "Provider report · Case 1842 · Q1 2026", effect: "$42,800 is held as the baseline under review." },
+  { step: "02", title: "The operating event is connected", description: "Margin connects the claim to the underlying operational event, account, marketplace, entity, and period so the reported amount has a defined boundary.", evidence: "Operational event · Amazon US · Avenrow Commerce Group", effect: "The review tests one bounded position instead of treating the claim as a free-floating total." },
+  { step: "03", title: "Amazon’s decision is separated from cash", description: "The Amazon case and reimbursement decision show what was accepted or processed. That decision is evidence of an outcome, but it does not by itself prove that money reached the account.", evidence: "Amazon case · Reimbursement decision · Settlement period", effect: "Approval can support a follow-through, but it cannot be counted as paid until the cash path agrees." },
+  { step: "04", title: "Settlement and payout are traced", description: "The available settlement and payout records are compared with the case and the ledger. This is where the reported amount separates into a supported paid leg and unresolved payment paths.", evidence: "Settlement batch · Payout record · Bank / cash trace", effect: "$31,400 is supported as paid and reconciled; $4,200 remains unverified." },
+  { step: "05", title: "Offsets and later movements are applied", description: "Subsequent settlement or account movements are checked so an earlier recovery is not carried forward after a reversal, clawback, or offset reduces it.", evidence: "Reversal check · Subsequent movement · Settlement adjustment", effect: "$3,600 is recorded as reversed or offset rather than preserved as supported recovery." },
+  { step: "06", title: "Missing evidence stays visible", description: "Where the available records do not include the payout or line-level detail required to finish the chain, the gap remains explicit instead of being absorbed into a clean total.", evidence: "Missing payout detail · Incomplete line evidence", effect: "$2,100 remains incomplete and inside the open position." },
+  { step: "07", title: "No-action lines are closed with rationale", description: "The remaining $1,500 is examined against the available inbound, receiving, settlement, reimbursement, and ledger records. No defensible recovery or dispute action is established for those lines.", evidence: "Cross-record and period audit · Claim disposition", effect: "$1,500 is closed as no action justified—not treated as a missing-evidence hold." },
+  { step: "08", title: "The financial position is established", description: "The states are carried forward separately so ownership can be assigned without overstating the provider’s report. The open items remain visible inside the original baseline.", evidence: "Position register · Evidence boundary · Close treatment", effect: "$6,300 remains open within $42,800: $4,200 unverified plus $2,100 incomplete." },
+];
+
+function FinancialPositionTimeline({ reducedMotion }: { reducedMotion: boolean }) {
+  return (
+    <section className="mt-5 overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
+      <div className="border-b border-[#E7EEF2] bg-[#FBFCFD] px-5 py-5 sm:px-6">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7C8991]">Plain-language position · financial timeline</p>
+        <h2 className="mt-1 text-[16px] font-semibold tracking-tight text-[#18191A]">How the financial position formed</h2>
+        <p className="mt-2 max-w-[820px] text-[11px] leading-5 text-[#6D797F]">Follow the chain from the provider’s report to the position Margin can carry forward. Each step states what was examined and what changed in the financial treatment.</p>
+      </div>
+      <ol className="relative space-y-0 px-5 py-5 sm:px-6">
+        <div className="absolute bottom-8 left-[38px] top-8 w-px bg-[#C9D6DE] sm:left-[42px]" aria-hidden="true" />
+        {financialPositionTimeline.map((item, index) => (
+          <motion.li key={item.step} initial={reducedMotion ? false : { opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: reducedMotion ? 0 : 0.32, delay: reducedMotion ? 0 : index * 0.035 }} className="relative flex gap-3 pb-4 last:pb-0 sm:gap-4">
+            <div className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#B9D2E5] bg-white text-[9px] font-semibold text-[#315F89] sm:h-7 sm:w-7">{item.step}</div>
+            <div className="min-w-0 flex-1 rounded-[7px] border border-[#EDF1F3] bg-[#FCFDFE] px-3 py-3 sm:px-4">
+              <h3 className="text-[12px] font-semibold tracking-tight text-[#36404A]">{item.title}</h3>
+              <p className="mt-1.5 text-[11px] leading-5 text-[#59676F]">{item.description}</p>
+              <p className="mt-2 text-[10px] leading-4 text-[#8A969D]"><span className="font-semibold text-[#6D797F]">Evidence checked:</span> {item.evidence}</p>
+              <p className="mt-2 border-t border-[#EDF1F3] pt-2 text-[10px] font-semibold leading-4 text-[#4C5961]"><span className="mr-1.5 text-[#AAB4BA]">Position effect</span>{item.effect}</p>
+            </div>
+          </motion.li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 function Breakdown({ visibleCount, reducedMotion, onDrillDown }: { visibleCount: number; reducedMotion: boolean; onDrillDown?: (id: DrillDownId) => void }) {
   return (
     <section className="overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
@@ -508,6 +545,7 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
           </header>
 
           <ForensicEvidenceTrail compact />
+          <FinancialPositionTimeline reducedMotion={reducedMotion} />
           <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.78fr)]">
             <section className="overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
               <div className="px-5 pb-4 pt-5 sm:px-6">
@@ -574,6 +612,7 @@ export default function DemoSceneFour({ embedded = false }: { embedded?: boolean
           <div className="mx-auto w-full max-w-[1120px]">
             <PositionHeader complete={complete} reducedMotion={reducedMotion} title={flow.caseFile.title} />
             <ForensicEvidenceTrail />
+            <FinancialPositionTimeline reducedMotion={reducedMotion} />
             <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.78fr)]">
               <Breakdown visibleCount={effectiveVisibleCount} reducedMotion={reducedMotion} onDrillDown={setSelectedDrillDown} />
               <div className="space-y-5">
