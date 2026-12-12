@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, Info, Mail, MousePointer2, Search, Store } from "lucide-react";
+import { AlertTriangle, Check, Info, Mail, MousePointer2, Search, Store, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
@@ -14,6 +14,22 @@ type PositionState = {
   tone: PositionTone;
 };
 
+type DrillDownId = "unverified-cash" | "reversal-offset";
+
+type DrillDownModel = {
+  id: DrillDownId;
+  amount: string;
+  percentage: string;
+  title: string;
+  hold: string;
+  framing: string;
+  lineage: { label: string; detail: string }[];
+  rows: { reference: string; present: string; missing: string; amount: string; disposition: string }[];
+  rule: string;
+  requiredCheck: string;
+  actions: string[];
+};
+
 const positionStates: PositionState[] = [
   { amount: "$31,400", label: "Paid and reconciled", note: "Payment and ledger treatment agree", evidence: "Payout + settlement + ledger", tone: "cobalt" },
   { amount: "$4,200", label: "Approved, payment not verified", note: "Action required before recognition", evidence: "Approval record + payout gap", tone: "orange" },
@@ -22,6 +38,49 @@ const positionStates: PositionState[] = [
   { amount: "$1,500", label: "No action justified", note: "Under examination with no supported action", evidence: "Evidence review", tone: "indigo" },
   { amount: "$6,300", label: "Open position requiring further evidence", note: "$4,200 payment not verified + $2,100 incomplete evidence", evidence: "Included within the $42,800 baseline", tone: "warning" },
 ];
+
+const drillDowns: Record<DrillDownId, DrillDownModel> = {
+  "unverified-cash": {
+    id: "unverified-cash",
+    amount: "$4,200",
+    percentage: "9.8%",
+    title: "Approved, payment not verified",
+    hold: "Unverified cash leg",
+    framing: "Approval or reimbursement authorization is visible, but cash receipt or settlement disbursement has not yet been confirmed.",
+    lineage: [
+      { label: "Approval / reimbursement record", detail: "Authorization visible" },
+      { label: "Settlement batch / payout link", detail: "Gap" },
+      { label: "Bank / GL cash clearing", detail: "Unconfirmed" },
+    ],
+    rows: [
+      { reference: "Unlinked Reimbursement #1", present: "Reimbursement log entry (Q1 2026)", missing: "No matching settlement batch payout ID or bank deposit trace tied to the account", amount: "$2,850", disposition: "Hold — Payout unmatched" },
+      { reference: "Pending Settlement Leg #2", present: "Reimbursement approval + settlement window reference", missing: "Settlement batch payout / bank clearing confirmation not yet matched to ledger", amount: "$1,350", disposition: "Hold — Clearing unverified" },
+    ],
+    rule: "Do not treat portal or report approval as collected cash until payout and ledger tie out.",
+    requiredCheck: "Match reimbursement IDs to settlement batch disbursements and bank deposit credits.",
+    actions: ["Match payout / bank trace", "Keep under verification hold"],
+  },
+  "reversal-offset": {
+    id: "reversal-offset",
+    amount: "$3,600",
+    percentage: "8.4%",
+    title: "Reversed or offset",
+    hold: "Reduced / offset exposure",
+    framing: "An earlier recovery or reimbursement leg was later offset, clawed back, or counter-adjusted by subsequent movement or settlement activity.",
+    lineage: [
+      { label: "Initial recovery / reimbursement", detail: "Original support" },
+      { label: "Subsequent movement / settlement offset", detail: "Counter-adjustment" },
+      { label: "Net supported position", detail: "Reduced" },
+    ],
+    rows: [
+      { reference: "Inventory / Movement Reversal", present: "Reimbursement record + subsequent inventory movement log", missing: "Later inventory adjustment or movement reversed or superseded the earlier unit shortage", amount: "$2,100", disposition: "Hold — Reversal confirmed" },
+      { reference: "Settlement / Fee Offset", present: "Settlement ledger + adjustment / offset entry", missing: "Subsequent settlement offset or clawback reduced net recovery entitlement", amount: "$1,500", disposition: "Hold — Offset applied" },
+    ],
+    rule: "Carry reversals and offsets explicitly so the controller does not overstate recoverable or closeable income.",
+    requiredCheck: "Confirm whether the offset or reversal falls inside Q1 2026 or crosses into an adjacent period, then update ERP or ledger treatment accordingly.",
+    actions: ["Post ledger adjustment / offset", "Flag cross-period review"],
+  },
+};
 
 const toneStyles: Record<PositionTone, { border: string; background: string; dot: string; amount: string; label: string }> = {
   cobalt: { border: "#BBD8F2", background: "#F8FBFE", dot: "#0B74DE", amount: "#0B5FAF", label: "#3F6D95" },
@@ -80,7 +139,7 @@ function PositionHeader({ complete, reducedMotion, title }: { complete: boolean;
   );
 }
 
-function StateCard({ state, index, visibleCount, reducedMotion }: { state: PositionState; index: number; visibleCount: number; reducedMotion: boolean }) {
+function StateCard({ state, index, visibleCount, reducedMotion, onDrillDown }: { state: PositionState; index: number; visibleCount: number; reducedMotion: boolean; onDrillDown?: () => void }) {
   const visible = index < visibleCount;
   const styles = toneStyles[state.tone];
 
@@ -97,19 +156,52 @@ function StateCard({ state, index, visibleCount, reducedMotion }: { state: Posit
           {index < positionStates.length - 2 ? <div className="absolute bottom-0 left-[1px] top-0 w-px bg-[#C9D6DE]" aria-hidden="true" /> : null}
           <span className="absolute left-0 top-[22px] z-10 h-[2px] w-[2px] rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" />
           <p className="pb-2 pt-1 text-[10px] leading-4 tracking-tight text-[#66737F]">{index === 0 ? "Opening state establishes the supported financial position." : `Independent state follows ${positionStates[index - 1].label} · ${positionStates[index - 1].evidence}.`}</p>
-          <div className="flex items-start gap-3 px-3 py-3 sm:px-4">
+            <div className={`flex items-start gap-3 px-3 py-3 sm:px-4 ${onDrillDown ? "cursor-pointer transition-colors hover:bg-[#FFFCF8]" : ""}`} onClick={onDrillDown} onKeyDown={onDrillDown ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onDrillDown(); } } : undefined} role={onDrillDown ? "button" : undefined} tabIndex={onDrillDown ? 0 : undefined}>
             <div style={{ backgroundColor: styles.background, color: styles.dot }} className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px]"><Check className="h-3.5 w-3.5" strokeWidth={2.6} /></div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h3 className="min-w-0 text-[11px] font-semibold tracking-tight text-[#36404A]"><span style={{ color: styles.amount }} className="mr-2 text-[13px] font-semibold tracking-tight">{state.amount}</span>{state.label}</h3>
               </div>
               <p style={{ color: styles.label }} className="mt-1 text-[11px] leading-4">{state.note}</p>
-              <p className="mt-1 text-[10px] tracking-tight text-[#9AA7B0]">Evidence basis: {state.evidence}</p>
+                <p className="mt-1 text-[10px] tracking-tight text-[#9AA7B0]">Evidence basis: {state.evidence}</p>
+                {onDrillDown ? <p className="mt-2 text-[10px] font-semibold text-[#A55F17]">Open trail drill-down →</p> : null}
             </div>
           </div>
         </motion.article>
       ) : null}
     </AnimatePresence>
+  );
+}
+
+function DrillDownPane({ drillDown, onClose }: { drillDown: DrillDownModel; onClose: () => void }) {
+  return (
+    <motion.aside initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.32 }} className="mt-5 overflow-hidden rounded-[9px] border border-[#D3DDE3] bg-white shadow-[0_12px_32px_rgba(29,48,59,0.08)]">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5EAED] bg-[#FBFCFD] px-5 py-4 sm:px-6">
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7C8991]">Position drill-down</p>
+          <h2 className="mt-1 text-[16px] font-semibold tracking-tight text-[#18191A]">{drillDown.amount} · {drillDown.title}</h2>
+          <p className="mt-1 text-[11px] text-[#6D797F]">Parent claim: $42,800 · Slice: {drillDown.percentage} · Hold status: <span className="font-semibold text-[#A55F17]">{drillDown.hold}</span></p>
+        </div>
+        <button type="button" onClick={onClose} className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#DDE4E8] bg-white text-[#69767D] transition hover:bg-[#F1F4F5]" aria-label="Close position drill-down"><X className="h-3.5 w-3.5" /></button>
+      </div>
+      <div className="px-5 py-5 sm:px-6">
+        <p className="max-w-[850px] text-[12px] leading-5 text-[#4F5C63]">{drillDown.framing}</p>
+        <div className="mt-5">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7C8991]">Trail lineage</p>
+          <div className="mt-2 flex flex-col gap-2 md:flex-row md:items-stretch">
+            {drillDown.lineage.map((node, index) => <div key={node.label} className="flex min-w-0 flex-1 items-center gap-2"><div className="flex-1 rounded-[7px] border border-[#E2E9ED] bg-[#FCFDFE] px-3 py-2.5"><p className="text-[10px] font-semibold text-[#46535A]">{node.label}</p><p className={`mt-1 text-[10px] font-semibold ${node.detail === "Gap" || node.detail === "Unconfirmed" || node.detail === "Reduced" ? "text-[#A55F17]" : "text-[#4F8067]"}`}>{node.detail}</p></div>{index < drillDown.lineage.length - 1 ? <span className="hidden w-5 shrink-0 border-t border-dashed border-[#AAB9C1] md:block" aria-hidden="true" /> : null}</div>)}
+          </div>
+        </div>
+        <div className="mt-5">
+          <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#7C8991]">Sub-items under examination</p>
+          <div className="overflow-x-auto rounded-[7px] border border-[#E2E9ED]"><table className="w-full min-w-[760px] border-collapse text-left"><thead className="bg-[#F7F9FA] text-[10px] text-[#7C8991]"><tr><th className="px-3 py-2.5 font-semibold">Sub-item / ref</th><th className="px-3 py-2.5 font-semibold">Trail evidence present</th><th className="px-3 py-2.5 font-semibold">What is missing or changed</th><th className="px-3 py-2.5 text-right font-semibold">Amount</th><th className="px-3 py-2.5 font-semibold">Hold disposition</th></tr></thead><tbody>{drillDown.rows.map((row) => <tr key={row.reference} className="border-t border-[#EDF1F3] align-top text-[10px] leading-4 text-[#5D6A71]"><td className="px-3 py-3 font-semibold text-[#3E4A51]">{row.reference}</td><td className="px-3 py-3">{row.present}</td><td className="px-3 py-3">{row.missing}</td><td className="px-3 py-3 text-right text-[12px] font-semibold text-[#36404A]">{row.amount}</td><td className="px-3 py-3 font-semibold text-[#A55F17]">{row.disposition}</td></tr>)}</tbody></table></div>
+        </div>
+        <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.72fr)]">
+          <div className="rounded-[7px] border border-[#E8CFC0] bg-[#FFF9F5] px-4 py-4"><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#A55F17]">Controller action & hold rule</p><p className="mt-2 text-[11px] leading-5 text-[#805D44]"><span className="font-semibold">Rule:</span> {drillDown.rule}</p><p className="mt-2 text-[11px] leading-5 text-[#805D44]"><span className="font-semibold">Required check:</span> {drillDown.requiredCheck}</p></div>
+          <div className="rounded-[7px] border border-[#DCE5EA] bg-[#FBFCFD] px-4 py-4"><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#7C8991]">Next controller actions</p><div className="mt-3 flex flex-wrap gap-2">{drillDown.actions.map((action) => <button key={action} type="button" className="rounded-[6px] border border-[#C7D4DC] bg-white px-3 py-2 text-[10px] font-semibold text-[#315F89] transition hover:bg-[#F0F5F8]">{action}</button>)}</div></div>
+        </div>
+      </div>
+    </motion.aside>
   );
 }
 
@@ -176,7 +268,7 @@ function ForensicEvidenceTrail({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function Breakdown({ visibleCount, reducedMotion }: { visibleCount: number; reducedMotion: boolean }) {
+function Breakdown({ visibleCount, reducedMotion, onDrillDown }: { visibleCount: number; reducedMotion: boolean; onDrillDown?: (id: DrillDownId) => void }) {
   return (
     <section className="overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
       <div className="px-5 pb-4 pt-5 sm:px-6">
@@ -189,7 +281,7 @@ function Breakdown({ visibleCount, reducedMotion }: { visibleCount: number; redu
         </div>
       </div>
       <div className="relative px-5 pb-5 sm:px-6">
-        {positionStates.map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}
+        {positionStates.map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} onDrillDown={index === 1 ? () => onDrillDown?.("unverified-cash") : index === 2 ? () => onDrillDown?.("reversal-offset") : undefined} />)}
       </div>
     </section>
   );
@@ -321,6 +413,7 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
   const flow = useDemoFlow();
   const committed = flow.classifications.committed;
   const [visibleCount, setVisibleCount] = useState(1);
+  const [selectedDrillDown, setSelectedDrillDown] = useState<DrillDownId | null>(null);
 
   return (
     <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]">
@@ -348,7 +441,7 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
                 <div className="mb-4 flex items-center gap-2"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position breakdown</h2><p className="mt-1 text-[11px] text-[#969797]">States are classified independently instead of rolled into one outcome.</p></div><span className="text-[11px] font-medium text-[#9AA7B0]">{visibleCount} of 5 states linked</span><div className="h-px flex-1 bg-[#DCE8EE]" /></div>
               </div>
               <div className="relative px-5 pb-5 sm:px-6">
-                {positionStates.slice(0, 5).map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}
+                {positionStates.slice(0, 5).map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} onDrillDown={index === 1 ? () => setSelectedDrillDown("unverified-cash") : index === 2 ? () => setSelectedDrillDown("reversal-offset") : undefined} />)}
               </div>
               {visibleCount < 5 ? <button type="button" data-demo-target="classification-state-next" onClick={() => setVisibleCount((count) => Math.min(count + 1, 5))} className="mt-4 inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Classify next state</button> : null}
               <div className="mt-3 rounded-[8px] border border-[#E5CACA] bg-[#FFF9F9] px-4 py-3">
@@ -358,6 +451,8 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
             </section>
             <ClassificationControl committed={committed} />
           </div>
+
+          <AnimatePresence mode="wait">{selectedDrillDown ? <DrillDownPane drillDown={drillDowns[selectedDrillDown]} onClose={() => setSelectedDrillDown(null)} /> : null}</AnimatePresence>
 
           <ClassificationRegister />
 
@@ -377,6 +472,7 @@ export default function DemoSceneFour({ embedded = false }: { embedded?: boolean
   const reducedMotion = useReducedMotion() ?? false;
   const flow = useDemoFlow();
   const [visibleCount, setVisibleCount] = useState(embedded ? 0 : reducedMotion ? positionStates.length : 0);
+  const [selectedDrillDown, setSelectedDrillDown] = useState<DrillDownId | null>(null);
 
   useEffect(() => {
     if (embedded) return;
@@ -405,7 +501,7 @@ export default function DemoSceneFour({ embedded = false }: { embedded?: boolean
             <PositionHeader complete={complete} reducedMotion={reducedMotion} title={flow.caseFile.title} />
             <ForensicEvidenceTrail />
             <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.78fr)]">
-              <Breakdown visibleCount={effectiveVisibleCount} reducedMotion={reducedMotion} />
+              <Breakdown visibleCount={effectiveVisibleCount} reducedMotion={reducedMotion} onDrillDown={setSelectedDrillDown} />
               <div className="space-y-5">
                 <Explanation visible={complete} reducedMotion={reducedMotion} />
                 <Summary visible={complete} reducedMotion={reducedMotion} />
@@ -415,6 +511,7 @@ export default function DemoSceneFour({ embedded = false }: { embedded?: boolean
                 </div>
               </div>
             </div>
+            <AnimatePresence mode="wait">{selectedDrillDown ? <DrillDownPane drillDown={drillDowns[selectedDrillDown]} onClose={() => setSelectedDrillDown(null)} /> : null}</AnimatePresence>
             {embedded ? (
               <SceneCursorTarget
                 scene={4}
