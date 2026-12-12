@@ -58,8 +58,9 @@ export default function Trail() {
               y2={nodes.find((node) => node.id === to)?.y}
               vectorEffect="non-scaling-stroke"
               stroke="#8CA7BA"
-              strokeWidth="0.16"
-              strokeDasharray="1.2 1.2"
+              strokeWidth="0.24"
+              strokeDasharray="0.32 1.15"
+              strokeLinecap="round"
               initial={{ pathLength: 0, opacity: 0 }}
               animate={allVisible ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
               transition={{ delay: reducedMotion ? 0 : index * 0.18, duration: reducedMotion ? 0 : 0.7, ease: "easeOut" }}
@@ -80,7 +81,7 @@ export default function Trail() {
                 animate={{ opacity: visible ? 1 : 0, scale: visible ? 1 : 0.65 }}
                 transition={{ duration: reducedMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
               >
-                <span className={`absolute left-1/2 top-1/2 block h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(61,83,95,0.18)] transition-colors duration-500 sm:h-4 sm:w-4 ${active ? "bg-[#0B74DE] shadow-[0_0_0_5px_rgba(11,116,222,0.12)]" : "bg-[#AAB7BE]"}`} />
+                <span className={`absolute left-1/2 top-1/2 block h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(61,83,95,0.18)] transition-colors duration-500 sm:h-4 sm:w-4 ${active ? "bg-[#0B74DE]" : "bg-[#AAB7BE]"}`} />
                 <div className={`absolute left-1/2 top-5 w-[150px] -translate-x-1/2 text-center sm:w-[190px] ${index % 2 === 0 ? "sm:top-6" : "sm:-top-9"}`}>
                   <p className="text-[10px] font-semibold tracking-tight text-[#303B41] sm:text-[11px]">{node.label}</p>
                   <p className="mt-0.5 text-[9px] leading-4 text-[#8A99A3] sm:text-[10px]">{node.detail}</p>
