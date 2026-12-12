@@ -41,8 +41,7 @@ export default function Trail() {
   }, [reducedMotion]);
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#FBFCFC] font-google-sans text-[#182026]">
-      <section aria-label="Evidence trail map" className="relative min-h-screen w-full overflow-hidden bg-white">
+    <section aria-label="Evidence trail map" className="relative mt-7 h-[min(620px,65vh)] min-h-[500px] w-full overflow-hidden rounded-[10px] border border-[#E0E7EA] bg-white font-google-sans text-[#182026] shadow-[0_12px_36px_rgba(37,49,58,0.06)]">
         <div
           className="pointer-events-none absolute inset-0 opacity-70"
           style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #DDE5E8 1px, transparent 0)", backgroundSize: "34px 34px" }}
@@ -95,7 +94,6 @@ export default function Trail() {
           <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-[#0B74DE]" />Connected</span>
           <span className="flex items-center gap-1.5"><i className="h-px w-4 border-t border-dashed border-[#8CA7BA]" />Related trail</span>
         </div>
-      </section>
-    </main>
+    </section>
   );
 }

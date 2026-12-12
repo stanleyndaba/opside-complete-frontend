@@ -27,7 +27,6 @@ import {
 import DemoSceneOne, { SceneZeroIntroduction } from "./DemoSceneOne";
 import DemoSceneTwo from "./DemoSceneTwo";
 import DemoSceneThree from "./DemoSceneThree";
-import Trail from "./Trail";
 import DemoSceneFour from "./DemoSceneFour";
 import DemoSceneFive from "./DemoSceneFive";
 import DemoSceneSix from "./DemoSceneSix";
@@ -362,7 +361,6 @@ function DemoTestsFlow() {
   const [introductionComplete, setIntroductionComplete] = useState(false);
   const [openingStatementComplete, setOpeningStatementComplete] = useState(false);
   const [statementComplete, setStatementComplete] = useState(false);
-  const [trailComplete, setTrailComplete] = useState(false);
   const sceneZeroProgress = useRef<() => void>(() => undefined);
   const queryScene = Number(new URLSearchParams(location.search).get("scene"));
   const requestedScene = queryScene >= 1 && queryScene <= sceneDefinitions.length ? queryScene : flow.currentScene;
@@ -372,14 +370,13 @@ function DemoTestsFlow() {
   const showClosingStatement = flow.playback.status === "complete";
   const showOpeningStatement = sceneNumber === 1 && !openingStatementComplete;
   const showIntroduction = sceneNumber === 1 && !introductionComplete;
-  const showTrail = sceneNumber === 3 && !trailComplete && !showClosingStatement && !showOpeningStatement && !showIntroduction;
-  const showStatement = !showClosingStatement && !showOpeningStatement && !showTrail && !statementComplete && (sceneNumber !== 1 || introductionComplete);
+  const showStatement = !showClosingStatement && !showOpeningStatement && !statementComplete && (sceneNumber !== 1 || introductionComplete);
   const showGmailHandoff = presentationActive && sceneNumber === 3 && !completedGmailHandoff;
   const showGmailEvidence = presentationActive && sceneNumber === 3 && completedGmailHandoff && !completedEvidenceSource;
   const showFinanceHandoff = presentationActive && sceneNumber === 7 && completedHandoff !== "finance";
   const showApprovalHandoff = presentationActive && sceneNumber === 8 && completedHandoff !== "approval";
-  const displayMode = showClosingStatement ? "closing-statement" : showTrail ? "trail" : showStatement ? `statement-${sceneNumber}` : showIntroduction ? "introduction" : showGmailHandoff ? "gmail-handoff" : showGmailEvidence ? "gmail-evidence" : showFinanceHandoff ? "finance-handoff" : showApprovalHandoff ? "approval-handoff" : `margin-scene-${sceneNumber}`;
-  const controlLabel = showClosingStatement ? "Closing statement" : showOpeningStatement ? "Opening statement" : showTrail ? "Evidence trail" : showStatement ? "Between-scene statement" : showIntroduction ? "Introduction · Scene 0" : showGmailHandoff ? "Gmail handoff" : showGmailEvidence ? "Gmail evidence" : showFinanceHandoff ? "Slack handoff" : showApprovalHandoff ? "Slack approval" : `Scene ${sceneNumber} workspace`;
+  const displayMode = showClosingStatement ? "closing-statement" : showStatement ? `statement-${sceneNumber}` : showIntroduction ? "introduction" : showGmailHandoff ? "gmail-handoff" : showGmailEvidence ? "gmail-evidence" : showFinanceHandoff ? "finance-handoff" : showApprovalHandoff ? "approval-handoff" : `margin-scene-${sceneNumber}`;
+  const controlLabel = showClosingStatement ? "Closing statement" : showOpeningStatement ? "Opening statement" : showStatement ? "Between-scene statement" : showIntroduction ? "Introduction · Scene 0" : showGmailHandoff ? "Gmail handoff" : showGmailEvidence ? "Gmail evidence" : showFinanceHandoff ? "Slack handoff" : showApprovalHandoff ? "Slack approval" : `Scene ${sceneNumber} workspace`;
 
   const progress = () => {
     if (showOpeningStatement) {
@@ -387,11 +384,6 @@ function DemoTestsFlow() {
       return;
     }
     if (showStatement) {
-      setStatementComplete(true);
-      return;
-    }
-    if (showTrail) {
-      setTrailComplete(true);
       setStatementComplete(true);
       return;
     }
@@ -447,7 +439,6 @@ function DemoTestsFlow() {
       setCompletedEvidenceSource(false);
       setOpeningStatementComplete(false);
     }
-    if (sceneNumber !== 3) setTrailComplete(false);
     setStatementComplete(false);
   }, [sceneNumber]);
 
@@ -466,7 +457,7 @@ function DemoTestsFlow() {
       <DemoControlBar sceneNumber={sceneNumber} label={controlLabel} canProgress={!showClosingStatement} paused={flow.playback.status === "paused"} onProgress={progress} onReplay={replay} onPrevious={previous} onPauseToggle={pauseToggle} />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={displayMode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-          {showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance={false} onContinue={() => undefined} /> : showTrail ? <Trail /> : showOpeningStatement ? <DemoStatementScreen opening statement="A reported recovery is not yet a financial position." autoAdvance={false} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={demoStatements[sceneNumber]} autoAdvance={DEMO_AUTO_PLAYBACK_ENABLED && sceneNumber <= 2} onContinue={() => setStatementComplete(true)} /> : showIntroduction ? <DemoTestsShell sceneNumber={sceneNumber} stageLabel="Scene 0 · Introduction"><SceneZeroIntroduction onInvestigate={() => setIntroductionComplete(true)} registerProgress={(handler) => { sceneZeroProgress.current = handler; }} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
+          {showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance={false} onContinue={() => undefined} /> : showOpeningStatement ? <DemoStatementScreen opening statement="A reported recovery is not yet a financial position." autoAdvance={false} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={demoStatements[sceneNumber]} autoAdvance={DEMO_AUTO_PLAYBACK_ENABLED && sceneNumber <= 2} onContinue={() => setStatementComplete(true)} /> : showIntroduction ? <DemoTestsShell sceneNumber={sceneNumber} stageLabel="Scene 0 · Introduction"><SceneZeroIntroduction onInvestigate={() => setIntroductionComplete(true)} registerProgress={(handler) => { sceneZeroProgress.current = handler; }} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
         </motion.div>
       </AnimatePresence>
     </div>
