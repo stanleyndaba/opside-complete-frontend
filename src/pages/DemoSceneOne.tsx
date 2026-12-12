@@ -162,9 +162,18 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
     },
   ];
 
-  return <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="min-h-full overflow-y-auto bg-[#FBFBFB] px-5 py-7 font-google-sans text-[#182026] sm:px-10 sm:py-10 lg:px-16 lg:py-14">
-    <div className="mx-auto w-full max-w-[1040px]">
-      <div className="border-b border-[#E2E6E8] pb-5">
+  return <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="min-h-full overflow-y-auto bg-[#FAFAFA] px-3 py-5 font-google-sans text-[#182026] sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+    <div className="mx-auto w-full max-w-[1180px]">
+      <div className="mb-5 border-b border-[#E7EBED] px-1 pb-4 sm:px-2 sm:pb-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div><h2 className="text-[22px] font-semibold tracking-[-0.035em] text-[#18191A] sm:text-[28px]">Financial Queries</h2><p className="mt-1.5 max-w-[620px] text-[12px] leading-5 text-[#6D7478] sm:text-[14px]">Financial questions Margin investigates across connected evidence, settlements, payouts, and ledger records.</p></div>
+          <div className="flex items-center gap-2"><button type="button" aria-label="Filter financial queries" className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-[#DCE2E5] bg-white px-2.5 text-[11px] font-medium text-[#596267]">Filter</button><button type="button" aria-label="Query workspace options" className="inline-flex h-8 items-center justify-center rounded-[6px] border border-[#DCE2E5] bg-white px-2.5 text-[14px] text-[#596267]">···</button></div>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-4 text-[11px] text-[#7A8388] sm:gap-5 sm:text-[12px]"><button type="button" className="border-b-2 border-[#18191A] pb-2 font-semibold text-[#18191A]">Open <span className="ml-1 text-[#7A8388]">1</span></button><button type="button" className="pb-2">In review <span className="ml-1">0</span></button><button type="button" className="pb-2">Resolved <span className="ml-1">0</span></button></div><div className="flex h-8 min-w-[190px] items-center gap-2 rounded-[6px] border border-[#E1E5E7] bg-[#FBFCFC] px-2.5 text-[11px] text-[#9AA2A6]">Search queries</div></div>
+      </div>
+      <div className="rounded-[10px] border border-[#DCE2E5] bg-white shadow-[0_8px_24px_rgba(24,32,38,0.05)]">
+        <div className="px-4 py-4 sm:px-7 sm:py-6 lg:px-10 lg:py-8">
+          <div className="border-b border-[#E2E6E8] pb-5">
         <p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Unverified Recovery Claim · Quarter-Close Hold</p>
         <h1 className="mt-2 max-w-[860px] text-[28px] font-normal leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">{recoveryServiceName} reports $42,000 recovered — $0 verified to Q1 close</h1>
         <p className="mt-3 max-w-[860px] text-[13px] leading-6 text-[#667074]">{recoveryServiceName} logged a $42,000 recovery result 3 days ago. Until the underlying Amazon reimbursement, settlement disbursement, and post-payout reversal window are verified, this remains a provider claim—not a closeable ledger position.</p>
@@ -182,7 +191,9 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
         <aside className="rounded-[9px] border border-[#DCE2E5] bg-[#F8FAFA] px-5 py-5 sm:px-6 sm:py-6"><p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Case context</p><div className="mt-4 space-y-3 text-[12px]"><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Provider case</span><span className="font-semibold tracking-tight text-[#252A2C]">1842</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">ASIN</span><span className="font-semibold tracking-tight text-[#252A2C]">B0MARGIN42</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Reported amount</span><span className="font-semibold tracking-tight text-[#252A2C]">$42,000</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Verified close</span><span className="font-semibold tracking-tight text-[#B34A43]">$0 pending</span></div></div></aside>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E6E8] pt-5"><p className="max-w-[650px] text-[12px] leading-5 text-[#667074]">Trace the event trail to bind the claim to Amazon settlement, cash, ledger, and reversal evidence.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Trace &amp; Reconcile Event Trail <ArrowRight className="h-3.5 w-3.5" /></button></div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E6E8] pt-5"><p className="max-w-[650px] text-[12px] leading-5 text-[#667074]">Trace the event trail to bind the claim to Amazon settlement, cash, ledger, and reversal evidence.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Trace &amp; Reconcile Event Trail <ArrowRight className="h-3.5 w-3.5" /></button></div>
+        </div>
+      </div>
     </div>
   </motion.div>;
 }
