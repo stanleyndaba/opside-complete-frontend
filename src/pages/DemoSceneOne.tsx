@@ -127,16 +127,65 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
     registerProgress(progressReadView);
   });
 
+  const components = [
+    {
+      number: "01",
+      title: "Provider Claim",
+      scope: "Case 1842 · ASIN B0MARGIN42",
+      status: "Reported",
+      detail: "Service report asserts $42,000 recovered, but lacks underlying Amazon reimbursement IDs and unit-level evidence.",
+      tone: "bg-[#F5F7F8] text-[#59666D]",
+    },
+    {
+      number: "02",
+      title: "Amazon Settlement Trail",
+      scope: "Seller Central · Q1 2026",
+      status: "Unmatched",
+      detail: "No confirmed link yet between Case 1842 and an issued Amazon reimbursement or closed settlement batch.",
+      tone: "bg-[#FFF7ED] text-[#A45A16]",
+    },
+    {
+      number: "03",
+      title: "Cash & Ledger Path",
+      scope: "Bank / ERP Clearing",
+      status: "Unconfirmed",
+      detail: "Net cash receipt, provider fee split, and GL clearing treatment have not been traced to the account.",
+      tone: "bg-[#FFF7ED] text-[#A45A16]",
+    },
+    {
+      number: "04",
+      title: "Reversal & Offset Exposure",
+      scope: "Post-Event Window",
+      status: "Open",
+      detail: "Subsequent inventory adjustments, clawbacks, or cross-period offsets could alter the Q1 close balance.",
+      tone: "bg-[#FFF1F0] text-[#B34A43]",
+    },
+  ];
+
   return <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="min-h-full overflow-y-auto bg-[#FBFBFB] px-5 py-7 font-google-sans text-[#182026] sm:px-10 sm:py-10 lg:px-16 lg:py-14">
-    <div className="mx-auto w-full max-w-[980px]">
-      <div className="border-b border-[#E2E6E8] pb-5"><p className="text-[11px] font-medium tracking-tight text-[#6F7A80]">Financial question · Recovery engagement</p><h1 className="mt-2 max-w-[760px] text-[28px] font-normal leading-tight tracking-tight text-[#18191A] sm:text-[40px]">{recoveryServiceName} reports $42,000 recovered</h1><p className="mt-3 text-[13px] leading-6 text-[#667074]">A recovery service has reported a result for Avenrow Commerce Group. The controller needs a defensible answer about what happened before this can become a closeable financial position.</p></div>
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-[#69757B]"><span>{recoveryServiceName}</span><span className="text-[#B4BABD]">·</span><span>Last 3 days</span><span className="text-[#B4BABD]">·</span><span>Avenrow Commerce Group · Amazon US · Q1 2026</span></div>
-      <div className="mt-7 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.8fr)]"><section className="rounded-[9px] border border-[#DCE2E5] bg-white px-5 py-5 sm:px-7 sm:py-7"><div className="flex items-center justify-between gap-3 border-b border-[#E8EBEC] pb-4"><h2 className="text-[15px] font-semibold tracking-tight text-[#18191A]">What the controller needs to establish</h2><span className="rounded-full bg-[#F1F4F5] px-2.5 py-1 text-[10px] font-medium tracking-tight text-[#5F6B71]">Open question</span></div><div className="divide-y divide-[#E8EBEC]"><div className="py-4"><p className="text-[13px] font-semibold tracking-tight text-[#252A2C]">Was the payout issued?</p><p className="mt-1 text-[12px] leading-5 text-[#6B757A]">Match the reported recovery to the relevant Amazon payout and settlement period.</p></div><div className="py-4"><p className="text-[13px] font-semibold tracking-tight text-[#252A2C]">Did the cash reach the account and ledger?</p><p className="mt-1 text-[12px] leading-5 text-[#6B757A]">Trace the cash path and determine the correct ledger treatment.</p></div><div className="py-4"><p className="text-[13px] font-semibold tracking-tight text-[#252A2C]">Are reversals or offsets still open?</p><p className="mt-1 text-[12px] leading-5 text-[#6B757A]">Check whether a later adjustment changes the quarter-close position.</p></div></div></section><aside className="rounded-[9px] border border-[#DCE2E5] bg-[#F8FAFA] px-5 py-5 sm:px-6 sm:py-6"><p className="text-[11px] font-medium tracking-tight text-[#6F7A80]">Case context</p><div className="mt-4 space-y-3 text-[12px]"><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Provider case</span><span className="font-semibold tracking-tight text-[#252A2C]">1842</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">ASIN</span><span className="font-semibold tracking-tight text-[#252A2C]">B0MARGIN42</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Reported amount</span><span className="font-semibold tracking-tight text-[#252A2C]">$42,000</span></div></div><p className="mt-5 border-t border-[#E1E6E8] pt-4 text-[12px] leading-5 text-[#667074]">The report is recorded as a service result. Margin has not yet treated it as established cash.</p></aside></div>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E6E8] pt-5"><p className="max-w-[620px] text-[12px] leading-5 text-[#667074]">Investigate the engagement to begin the evidence review and boundary-setting sequence.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Investigate <ArrowRight className="h-3.5 w-3.5" /></button></div>
+    <div className="mx-auto w-full max-w-[1040px]">
+      <div className="border-b border-[#E2E6E8] pb-5">
+        <p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Unverified Recovery Claim · Quarter-Close Hold</p>
+        <h1 className="mt-2 max-w-[860px] text-[28px] font-normal leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">{recoveryServiceName} reports $42,000 recovered — $0 verified to Q1 close</h1>
+        <p className="mt-3 max-w-[860px] text-[13px] leading-6 text-[#667074]">{recoveryServiceName} logged a $42,000 recovery result 3 days ago. Until the underlying Amazon reimbursement, settlement disbursement, and post-payout reversal window are verified, this remains a provider claim—not a closeable ledger position.</p>
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-[#69757B]"><span>{recoveryServiceName}</span><span className="text-[#B4BABD]">·</span><span>Logged 3 days ago</span><span className="text-[#B4BABD]">·</span><span>Avenrow Commerce Group · Amazon US · Q1 2026</span></div>
+
+      <div className="mt-7">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-3"><div><p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Event Components Under Review</p><p className="mt-1 text-[12px] text-[#7A858A]">Margin has isolated the event boundary and is tracing where the financial trail stops.</p></div><span className="rounded-full bg-[#FFF1F0] px-2.5 py-1 text-[10px] font-semibold text-[#B34A43]">Position unestablished</span></div>
+        <div className="grid gap-3 sm:grid-cols-2">{components.map((item) => <div key={item.number} className="rounded-[9px] border border-[#DCE2E5] bg-white px-4 py-4 sm:px-5"><div className="flex items-start justify-between gap-3"><div className="flex min-w-0 items-start gap-3"><span className="pt-0.5 text-[11px] font-semibold tracking-tight text-[#9AA4A9]">{item.number}</span><div className="min-w-0"><p className="text-[13px] font-semibold tracking-tight text-[#252A2C]">{item.title}</p><p className="mt-1 text-[11px] text-[#7A858A]">{item.scope}</p></div></div><span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${item.tone}`}>{item.status}</span></div><p className="mt-3 border-t border-[#EEF1F2] pt-3 text-[12px] leading-5 text-[#667074]">{item.detail}</p></div>)}</div>
+      </div>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(270px,0.8fr)]">
+        <section className="rounded-[9px] border border-[#DCE2E5] bg-white px-5 py-5 sm:px-7 sm:py-6"><div className="flex items-center justify-between gap-4 border-b border-[#E8EBEC] pb-4"><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position status</h2><span className="text-[12px] font-semibold text-[#B34A43]">$42,000 held off close</span></div><div className="mt-4 space-y-3 text-[12px] leading-5 text-[#667074]"><p><span className="font-semibold text-[#363D40]">Verified close position:</span> $0 (held pending reconciliation)</p><p><span className="font-semibold text-[#363D40]">Status note:</span> Margin has quarantined the provider claim from quarter-close until each component is verified against source records.</p></div></section>
+        <aside className="rounded-[9px] border border-[#DCE2E5] bg-[#F8FAFA] px-5 py-5 sm:px-6 sm:py-6"><p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Case context</p><div className="mt-4 space-y-3 text-[12px]"><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Provider case</span><span className="font-semibold tracking-tight text-[#252A2C]">1842</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">ASIN</span><span className="font-semibold tracking-tight text-[#252A2C]">B0MARGIN42</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Reported amount</span><span className="font-semibold tracking-tight text-[#252A2C]">$42,000</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Verified close</span><span className="font-semibold tracking-tight text-[#B34A43]">$0 pending</span></div></div></aside>
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E6E8] pt-5"><p className="max-w-[650px] text-[12px] leading-5 text-[#667074]">Trace the event trail to bind the claim to Amazon settlement, cash, ledger, and reversal evidence.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Trace &amp; Reconcile Event Trail <ArrowRight className="h-3.5 w-3.5" /></button></div>
     </div>
   </motion.div>;
 }
-
 export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onInvestigate: () => void; registerProgress: (handler: () => void) => void }) {
   const reducedMotion = useReducedMotion() ?? false;
   const [phase, setPhase] = useState<ScenePhase>(reducedMotion ? "detail" : "notification-open");
