@@ -371,10 +371,14 @@ function DemoTestsFlow() {
   const showOpeningStatement = sceneNumber === 1 && !openingStatementComplete;
   const showIntroduction = sceneNumber === 1 && !introductionComplete;
   const showStatement = !showClosingStatement && !showOpeningStatement && !statementComplete && (sceneNumber !== 1 || introductionComplete);
-  const showGmailHandoff = presentationActive && sceneNumber === 3 && !completedGmailHandoff;
-  const showGmailEvidence = presentationActive && sceneNumber === 3 && completedGmailHandoff && !completedEvidenceSource;
-  const showFinanceHandoff = presentationActive && sceneNumber === 7 && completedHandoff !== "finance";
-  const showApprovalHandoff = presentationActive && sceneNumber === 8 && completedHandoff !== "approval";
+  // These communication bridges are part of the live guided path, not autoplay-only overlays.
+  // Each sits at the point where the corresponding business coordination actually occurs:
+  // Gmail before boundary setting, Gmail during evidence clarification, Slack at ownership,
+  // and Slack immediately before the approval boundary.
+  const showGmailHandoff = sceneNumber === 2 && !completedGmailHandoff;
+  const showGmailEvidence = sceneNumber === 3 && !completedEvidenceSource;
+  const showFinanceHandoff = sceneNumber === 6 && completedHandoff !== "finance";
+  const showApprovalHandoff = sceneNumber === 7 && completedHandoff !== "approval";
   const displayMode = showClosingStatement ? "closing-statement" : showStatement ? `statement-${sceneNumber}` : showIntroduction ? "introduction" : showGmailHandoff ? "gmail-handoff" : showGmailEvidence ? "gmail-evidence" : showFinanceHandoff ? "finance-handoff" : showApprovalHandoff ? "approval-handoff" : `margin-scene-${sceneNumber}`;
   const controlLabel = showClosingStatement ? "Closing statement" : showOpeningStatement ? "Opening statement" : showStatement ? "Between-scene statement" : showIntroduction ? "Introduction · Scene 0" : showGmailHandoff ? "Gmail handoff" : showGmailEvidence ? "Gmail evidence" : showFinanceHandoff ? "Slack handoff" : showApprovalHandoff ? "Slack approval" : `Scene ${sceneNumber} workspace`;
 
@@ -439,6 +443,10 @@ function DemoTestsFlow() {
       setCompletedEvidenceSource(false);
       setOpeningStatementComplete(false);
     }
+    if (sceneNumber === 2) setCompletedGmailHandoff(false);
+    if (sceneNumber === 3) setCompletedEvidenceSource(false);
+    if (sceneNumber === 6) setCompletedHandoff((current) => current === "finance" ? null : current);
+    if (sceneNumber === 7) setCompletedHandoff((current) => current === "approval" ? null : current);
     setStatementComplete(false);
   }, [sceneNumber]);
 
