@@ -29,7 +29,7 @@ export function GmailHandoffTransition({ onComplete, playing }: { onComplete: ()
 
   return (
     <main className="flex min-h-[520px] items-center justify-center bg-white px-5 py-12 font-google-sans sm:px-10">
-      <div className="relative rounded-[22px] bg-[#F1F2F3] p-5 shadow-[0_14px_32px_rgba(24,32,38,0.1)] sm:p-6" aria-label="Select Gmail evidence handoff">
+      <div className="relative rounded-[22px] bg-[#F1F2F3] p-5 shadow-[0_14px_32px_rgba(24,32,38,0.1)] sm:p-6" aria-label="Capture Atom Squares Q1 2026 provider recovery report from Gmail as an unverified baseline">
         <div className="relative flex w-full max-w-[600px] flex-nowrap items-center justify-center gap-3 sm:gap-5">
           {platforms.map((platform) => <motion.span key={platform.name} initial={false} animate={phase === "selected" && platform.name === "Gmail" ? { y: -5, scale: 1.1 } : { y: 0, scale: 1 }} transition={{ duration: reduceMotion ? 0 : 0.38 }} className="flex h-12 w-12 shrink-0 items-center justify-center p-2 sm:h-14 sm:w-14 sm:p-2.5">{"src" in platform ? <img src={platform.src} alt={`${platform.name} app`} loading="eager" decoding="sync" fetchPriority="high" width="56" height="56" className="h-full w-full object-contain" /> : <span aria-label={`${platform.name} app`} className={`font-google-sans text-[25px] font-semibold leading-none ${platform.markClass}`}>{platform.mark}</span>}</motion.span>)}
         </div>
