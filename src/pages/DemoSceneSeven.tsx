@@ -47,8 +47,8 @@ function BoundaryHeader({ ready, reducedMotion }: { ready: boolean; reducedMotio
     <div className="border-b border-[#E4E4E4] pb-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] text-[#969797]">Approval boundary</p>
-          <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">The approval boundary is explicit</h1>
+          <p className="text-[11px] text-[#969797]">Approvals / Approval boundary · Q1 2026</p>
+          <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">A defined follow-through is ready for your approval</h1>
         </div>
         <motion.div
           animate={ready ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#F4F4F4", color: "#77797A", borderColor: "#E5E5E5" }}
@@ -58,8 +58,23 @@ function BoundaryHeader({ ready, reducedMotion }: { ready: boolean; reducedMotio
           {ready ? "Approval boundary ready" : "Defining control"}
         </motion.div>
       </div>
-      <p className="mt-3 max-w-[760px] text-[12px] leading-5 text-[#77797A]">Margin carries the agreed financial work forward while the customer keeps authority over consequential decisions, scope, and external action.</p>
+      <p className="mt-3 max-w-[780px] text-[12px] leading-5 text-[#77797A]">Margin has already established the financial position and prepared the next step. You are approving one defined follow-through—not handing over the business or giving Margin authority beyond the agreed work.</p>
     </div>
+  );
+}
+
+function ApprovalReliefBanner() {
+  return (
+    <section className="mt-5 overflow-hidden rounded-[8px] border border-[#C9DFF2] bg-white">
+      <div className="border-b border-[#DCE8EE] bg-[#F8FBFE] px-5 py-5 sm:px-6"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#315F89]">Work prepared · decision required</p><h2 className="mt-1 text-[17px] font-semibold tracking-tight text-[#182026]">Margin has done the work. You only approve the defined next step.</h2><p className="mt-2 max-w-[820px] text-[11px] leading-5 text-[#59676F]">Margin has isolated the $4,200 approved-but-unverified position, assembled the payout trail, preserved the case continuity, and prepared the follow-up. The only decision left here is whether Margin may continue that defined follow-through within the existing scope.</p></div>
+      <div className="grid gap-px bg-[#DCE8EE] sm:grid-cols-3"><div className="bg-white px-4 py-3"><p className="text-[10px] text-[#7C8991]">Already prepared</p><p className="mt-1 text-[12px] font-semibold text-[#315F89]">Evidence and case trail</p><p className="mt-1 text-[10px] text-[#6D797F]">Connected and documented</p></div><div className="bg-white px-4 py-3"><p className="text-[10px] text-[#7C8991]">Decision requested</p><p className="mt-1 text-[15px] font-semibold text-[#315F89]">$4,200 follow-through</p><p className="mt-1 text-[10px] text-[#6D797F]">Payout trace and follow-up</p></div><div className="bg-[#FFFBF5] px-4 py-3"><p className="text-[10px] text-[#97662F]">Still yours</p><p className="mt-1 text-[12px] font-semibold text-[#8D612F]">Account authority</p><p className="mt-1 text-[10px] text-[#805D44]">GL, scope, submissions, decisions</p></div></div>
+    </section>
+  );
+}
+
+function ApprovalRequestCard({ approved }: { approved: boolean }) {
+  return (
+    <section className="mt-5 rounded-[8px] border border-[#EBD1AE] bg-[#FFFBF5] px-5 py-5 sm:px-6"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#97662F]">Your decision</p><h2 className="mt-1 text-[16px] font-semibold tracking-tight text-[#5F5145]">{approved ? "Defined follow-through approved" : "Approve the defined follow-through"}</h2><p className="mt-2 text-[11px] leading-5 text-[#805D44]">This authorizes Margin to trace the relevant payout, maintain case continuity, document follow-up, and verify the resulting payment or exception. It does not authorize account changes, consequential submissions, additional scope, or a commercial decision.</p><div className="mt-3 flex flex-wrap items-center gap-2 text-[10px] font-semibold text-[#8D612F]"><span className="rounded-full bg-[#FFF1DE] px-2.5 py-1">Defined scope only</span><span className="rounded-full bg-[#FFF1DE] px-2.5 py-1">Read-only / no GL mutation</span><span className="rounded-full bg-[#FFF1DE] px-2.5 py-1">Customer retains authority</span></div></section>
   );
 }
 
@@ -215,7 +230,9 @@ function EmbeddedApprovalWorkspace() {
             <p className="mt-3 max-w-[780px] text-[12px] leading-5 text-[#77797A]">Margin carries the agreed financial work forward while the customer retains authority over consequential decisions, scope, and external action.</p>
           </header>
 
-          <p className="mt-5 text-[14px] font-medium tracking-tight text-[#4D4F50]">A position can be clear without giving Margin authority to act beyond the agreed work.</p><button type="button" data-demo-target="approval-boundary" onClick={() => setBoundaryReviewed(true)} className={`mt-3 rounded-[7px] border px-3 py-2 text-[11px] font-semibold tracking-tight ${boundaryReviewed ? "border-[#CFE3D5] bg-[#EAF4ED] text-[#3F6B4E]" : "border-[#DCE5EA] bg-[#F7FAFC] text-[#315F89]"}`}>{boundaryReviewed ? "Authority boundary reviewed" : "Review authority boundary"}</button>
+          <ApprovalReliefBanner />
+          <ApprovalRequestCard approved={approved} />
+          <p className="mt-5 text-[12px] font-medium tracking-tight text-[#4D4F50]">Review the boundary before approving. You are authorizing defined follow-through only.</p><button type="button" data-demo-target="approval-boundary" onClick={() => setBoundaryReviewed(true)} className={`mt-3 rounded-[7px] border px-3 py-2 text-[11px] font-semibold tracking-tight ${boundaryReviewed ? "border-[#CFE3D5] bg-[#EAF4ED] text-[#3F6B4E]" : "border-[#DCE5EA] bg-[#F7FAFC] text-[#315F89]"}`}>{boundaryReviewed ? "Authority boundary reviewed" : "Review authority boundary"}</button>
 
           <section className="mt-7 px-1 sm:px-2" aria-labelledby="approval-follow-through-title">
             <div className="flex items-start gap-3"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#34393C] text-white"><ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} /></div><div><p id="approval-follow-through-title" className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D7478]">Proposed follow-through</p><p className="mt-2 text-[16px] font-semibold leading-6 tracking-tight text-[#25292B]">Investigate and follow up on the $4,200 approved-but-unverified payment position.</p></div></div>
@@ -233,7 +250,7 @@ function EmbeddedApprovalWorkspace() {
 
           <section className="mt-5 rounded-[8px] border border-[#CFCFCF] bg-white px-5 py-5 sm:px-6"><div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#343637]">Authority record</h2><p className="mt-1 text-[11px] text-[#969797]">A durable workspace record, not a legal signature.</p></div><span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-tight ${approved ? "bg-[#EAF4ED] text-[#3F6B4E]" : "bg-[#F4F4F4] text-[#77797A]"}`}>{approved ? "Approved" : "Pending"}</span></div><div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">{[["Requested authority", "Defined payout investigation"], ["Authority holder", "Margin, within agreed scope"], ["Customer decision", "Approve or decline follow-through"], ["Escalation rule", "Customer approval required"], ["Closure condition", "Verified outcome or documented exception"], ["Scope status", "Defined"]].map(([label, value]) => <div key={label} className="flex justify-between gap-4 border-b border-[#F1F1F1] pb-2 text-[11px]"><span className="text-[#969797]">{label}</span><span className="text-right font-medium tracking-tight text-[#4D4F50]">{value}</span></div>)}</div><p className="mt-4 text-[11px] leading-5 text-[#77797A]">No external action or expanded scope is authorized until this defined follow-through is approved.</p></section>
 
-          <SceneCursorTarget scene={7} targetId="approval-commit" label="Approve defined follow-through" completeLabel="Defined follow-through approved" />
+          <SceneCursorTarget scene={7} targetId="approval-commit" label="Approve defined follow-through" completeLabel="Defined follow-through approved" onBeforeCommit={() => { setConfirmationOpen(true); return false; }} />
           <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">{approved ? "Margin may carry the defined evidence work forward. Consequential submissions, account changes, and final commercial decisions remain with the customer. You do not hand over the business; you hand over the agreed financial work." : "You do not hand over the business. You hand over the agreed financial work."}</p>
         </div>
       </div>
@@ -291,6 +308,8 @@ export default function DemoSceneSeven({ embedded = false }: { embedded?: boolea
               <span className="font-medium text-[#343637]">{flow.caseFile.title}</span>
               <span>Provider-reported baseline: <strong className="font-semibold text-[#315F89]">${flow.caseFile.reportedAmount.toLocaleString("en-US")}</strong></span>
             </div>
+            <ApprovalReliefBanner />
+            <ApprovalRequestCard approved={embeddedApproved} />
             <div className="mt-5 space-y-5">
               <ProposedAction visible={stage >= 1} reducedMotion={reducedMotion} />
               <div className="grid gap-5 lg:grid-cols-2">
