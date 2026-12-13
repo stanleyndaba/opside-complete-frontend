@@ -6,9 +6,9 @@ const channels = [
   { name: 'recovery-operations', unread: 1 },
   { name: 'evidence-review' },
   { name: 'fulfilment-ops' },
-  { name: 'finance-control' },
+  { name: 'finance-fba-reconciliation' },
   { name: 'amazon-responses', unread: 3 },
-  { name: 'settlement-review' },
+  { name: 'q1-close-settlement-review' },
   { name: 'random' },
 ];
 
