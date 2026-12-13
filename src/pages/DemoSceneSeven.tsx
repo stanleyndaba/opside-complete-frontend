@@ -78,6 +78,65 @@ function ApprovalRequestCard({ approved }: { approved: boolean }) {
   );
 }
 
+function SurgicalAuthorizationHero({ approved }: { approved: boolean }) {
+  return (
+    <section className="mt-5 overflow-hidden rounded-[9px] border border-[#C9DFF2] bg-white">
+      <div className="border-b border-[#DCE8EE] bg-[#F8FBFE] px-5 py-5 sm:px-7 sm:py-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#315F89]">Limited execution mandate · Q1 2026</p>
+            <h2 className="mt-2 max-w-[760px] text-[22px] font-semibold leading-tight tracking-tight text-[#182026] sm:text-[27px]">Authorize payout trace on $4,200 unverified recovery</h2>
+            <p className="mt-2 text-[11px] font-medium text-[#59676F]">Baseline: $42,800 · Avenrow Commerce Group · Amazon US · <span className="text-[#315F89]">{approved ? "Follow-through authorized" : "Awaiting controller authorization"}</span></p>
+          </div>
+          <span className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold ${approved ? "border-[#CFE3D5] bg-[#EAF4ED] text-[#3F6B4E]" : "border-[#D94A32] bg-[#D94A32] text-white"}`}>{approved ? "Authorized" : "Authorization required"}</span>
+        </div>
+        <p className="mt-4 max-w-[900px] text-[12px] leading-5 text-[#4F5E66]">Margin has reconciled <strong className="font-semibold text-[#182026]">$31,400</strong>, routed <strong className="font-semibold text-[#182026]">$5,700</strong> in internal finance and operations items to your team, and closed <strong className="font-semibold text-[#182026]">$1,500</strong> with rationale. One item—<strong className="font-semibold text-[#182026]">$4,200</strong>, approved but payment not verified—requires external payout tracing and provider follow-up. Approving below lets Margin do that legwork while account, ledger, and commercial authority remain with you.</p>
+      </div>
+      <div className="grid gap-px bg-[#DCE8EE] sm:grid-cols-3">
+        <div className="bg-white px-4 py-3"><p className="text-[10px] text-[#7C8991]">Resolved or routed</p><p className="mt-1 text-[17px] font-semibold text-[#315F89]">$38,600</p><p className="mt-1 text-[10px] text-[#6D797F]">Reconciled, routed, or closed</p></div>
+        <div className="bg-[#F8FBFE] px-4 py-3"><p className="text-[10px] text-[#7C8991]">Decision requested</p><p className="mt-1 text-[17px] font-semibold text-[#315F89]">$4,200</p><p className="mt-1 text-[10px] text-[#6D797F]">One defined payout trace</p></div>
+        <div className="bg-[#FFFBF5] px-4 py-3"><p className="text-[10px] text-[#97662F]">Authority retained</p><p className="mt-1 text-[12px] font-semibold text-[#8D612F]">100% customer-held</p><p className="mt-1 text-[10px] text-[#805D44]">Account, ledger, scope, decisions</p></div>
+      </div>
+    </section>
+  );
+}
+
+const executionItems = [
+  "Trace the $4,200 payout trail across Amazon settlement batches and reimbursement logs",
+  "Maintain continuity on Case 1842 / Seller Central record without duplicating claims",
+  "Prepare and log provider follow-up requesting missing settlement batch references",
+  "Verify cash clearing or log an exception within 5 business days for your close",
+];
+
+const hardLockItems = [
+  "Zero Seller Central / ERP mutations — settings, bank details, and GL entries stay unchanged",
+  "Zero unapproved external submissions — no formal disputes or filings without your sign-off",
+  "Zero commercial commitments — no fee settlements, write-offs, or binding agreements",
+  "Zero scope creep — locked to Q1 2026, Amazon US, and the $4,200 item",
+];
+
+function GuardrailComparison() {
+  return (
+    <section className="mt-6 overflow-hidden rounded-[8px] border border-[#DDE2E4] bg-white" aria-labelledby="guardrail-title">
+      <div className="border-b border-[#E7EAEB] px-5 py-4 sm:px-6"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6D7478]">The authority firewall</p><h2 id="guardrail-title" className="mt-1 text-[16px] font-semibold tracking-tight text-[#25292B]">What Margin executes vs. what stays strictly with you</h2></div>
+      <div className="grid divide-y divide-[#E7EAEB] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+        <div className="px-5 py-5 sm:px-6"><div className="mb-4 flex items-center gap-2"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#4169D7] text-white"><Check className="h-3 w-3" strokeWidth={2.5} /></span><h3 className="text-[13px] font-semibold text-[#315F89]">Green-lit execution</h3></div><div className="space-y-3">{executionItems.map((item) => <div key={item} className="flex gap-3 text-[11px] leading-5 text-[#4D5A61]"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4169D7]" strokeWidth={2.2} /><span>{item}</span></div>)}</div></div>
+        <div className="bg-[#FCFCFC] px-5 py-5 sm:px-6"><div className="mb-4 flex items-center gap-2"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#DDE2E4] text-[#667075]"><ShieldCheck className="h-3 w-3" strokeWidth={2} /></span><h3 className="text-[13px] font-semibold text-[#596166]">Hard lock</h3></div><div className="space-y-3">{hardLockItems.map((item) => <div key={item} className="flex gap-3 text-[11px] leading-5 text-[#697277]"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#9BA5AA]" /><span>{item}</span></div>)}</div></div>
+      </div>
+    </section>
+  );
+}
+
+function MandateStrip({ approved, onApprove }: { approved: boolean; onApprove: () => void }) {
+  return (
+    <section className="mt-6 rounded-[8px] border border-[#CFCFCF] bg-white px-5 py-4 sm:px-6">
+      <div className="flex flex-wrap gap-x-6 gap-y-2 text-[10px] leading-4 text-[#687277]"><span><strong className="font-semibold text-[#343637]">Target:</strong> $4,200 unverified payout</span><span><strong className="font-semibold text-[#343637]">Window:</strong> 5 business days</span><span><strong className="font-semibold text-[#343637]">Record:</strong> Workspace mandate, not legal POA</span><span><strong className="font-semibold text-[#343637]">Escalation:</strong> Controller approval before external filing</span></div>
+      <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[#EEEEEE] pt-4"><button type="button" onClick={onApprove} disabled={approved} className="inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold tracking-tight text-white transition-colors hover:bg-[#303233] disabled:cursor-not-allowed disabled:bg-[#EAF4ED] disabled:text-[#3F6B4E]">{approved ? "$4,200 payout trace authorized" : "Authorize $4,200 payout trace"}<ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} /></button><button type="button" disabled={approved} onClick={() => undefined} className="text-[11px] font-semibold text-[#747C80] underline decoration-[#C7CDCF] underline-offset-4 disabled:cursor-not-allowed disabled:no-underline">Hold / decline follow-through</button></div>
+      <p className="mt-3 text-[10px] leading-4 text-[#7A8387]">You are authorizing targeted payout verification on $4,200—not transferring account control, signing authority, or open-ended scope.</p>
+    </section>
+  );
+}
+
 function ProposedAction({ visible, reducedMotion }: { visible: boolean; reducedMotion: boolean }) {
   return (
     <AnimatePresence>
@@ -230,28 +289,19 @@ function EmbeddedApprovalWorkspace() {
             <p className="mt-3 max-w-[780px] text-[12px] leading-5 text-[#77797A]">Margin carries the agreed financial work forward while the customer retains authority over consequential decisions, scope, and external action.</p>
           </header>
 
-          <ApprovalReliefBanner />
-          <ApprovalRequestCard approved={approved} />
-          <p className="mt-5 text-[12px] font-medium tracking-tight text-[#4D4F50]">Review the boundary before approving. You are authorizing defined follow-through only.</p><button type="button" data-demo-target="approval-boundary" onClick={() => setBoundaryReviewed(true)} className={`mt-3 rounded-[7px] border px-3 py-2 text-[11px] font-semibold tracking-tight ${boundaryReviewed ? "border-[#CFE3D5] bg-[#EAF4ED] text-[#3F6B4E]" : "border-[#DCE5EA] bg-[#F7FAFC] text-[#315F89]"}`}>{boundaryReviewed ? "Authority boundary reviewed" : "Review authority boundary"}</button>
-
-          <section className="mt-7 px-1 sm:px-2" aria-labelledby="approval-follow-through-title">
-            <div className="flex items-start gap-3"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#34393C] text-white"><ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} /></div><div><p id="approval-follow-through-title" className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D7478]">Proposed follow-through</p><p className="mt-2 text-[16px] font-semibold leading-6 tracking-tight text-[#25292B]">Investigate and follow up on the $4,200 approved-but-unverified payment position.</p></div></div>
+          <SurgicalAuthorizationHero approved={approved} />
+          <GuardrailComparison />
+          <section className="mt-6 px-1 sm:px-2" aria-labelledby="approval-follow-through-title">
+            <div className="flex items-start gap-3"><div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#34393C] text-white"><ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} /></div><div><p id="approval-follow-through-title" className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6D7478]">Defined work order</p><p className="mt-2 text-[16px] font-semibold leading-6 tracking-tight text-[#25292B]">Investigate and follow up on the $4,200 approved-but-unverified payment position.</p></div></div>
             <div className="relative mt-5 ml-3 border-l border-[#DDE2E4] pl-7 sm:ml-4 sm:pl-9">
               <div className="relative pb-5"><span className="absolute -left-[33px] top-1.5 h-2.5 w-2.5 rounded-full bg-[#4B5358] ring-4 ring-[#FBFBFB] sm:-left-[41px]" /><p className="text-[11px] font-semibold text-[#34393C]">Defined scope</p><p className="mt-1 text-[12px] leading-5 text-[#747C80]">Payout tracing, case continuity, documented follow-up, and verification of the resulting payment or exception.</p></div>
-              <div className="relative pb-5"><span className="absolute -left-[33px] top-1.5 h-2.5 w-2.5 rounded-full bg-[#4169D7] ring-4 ring-[#FBFBFB] sm:-left-[41px]" /><p className="text-[11px] font-semibold text-[#34393C]">Margin carries the work</p><ul className="mt-2 space-y-2">{definedScope.map((item) => <li key={item} className="flex gap-2 text-[12px] leading-5 text-[#667075]"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4169D7]" strokeWidth={2} />{item}</li>)}</ul></div>
-              <div className="relative"><span className="absolute -left-[33px] top-1.5 h-2.5 w-2.5 rounded-full border border-[#AEB7BB] bg-white ring-4 ring-[#FBFBFB] sm:-left-[41px]" /><p className="text-[11px] font-semibold text-[#6D7478]">Outside the boundary</p><ul className="mt-2 space-y-2">{notIncluded.map((item) => <li key={item} className="flex gap-2 text-[12px] leading-5 text-[#858D91]"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#AEB7BB]" />{item}</li>)}</ul></div>
+              <div className="relative"><span className="absolute -left-[33px] top-1.5 h-2.5 w-2.5 rounded-full bg-[#4169D7] ring-4 ring-[#FBFBFB] sm:-left-[41px]" /><p className="text-[11px] font-semibold text-[#34393C]">Closure condition</p><p className="mt-1 text-[12px] leading-5 text-[#747C80]">Verified cash clearing or a documented exception within 5 business days for your close.</p></div>
             </div>
           </section>
-
-          <div className="mt-7 grid gap-7 lg:grid-cols-2">
-            <section className="px-1 sm:px-2" aria-labelledby="margin-owns-title"><div className="mb-4 flex items-center gap-2"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#4169D7] text-white"><Check className="h-3 w-3" strokeWidth={2.5} /></span><h2 id="margin-owns-title" className="text-[14px] font-semibold tracking-tight text-[#315F89]">Margin will own</h2></div><div className="space-y-3">{marginOwns.map((item) => <div key={item} className="flex items-center gap-3"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#4169D7] text-white"><Check className="h-3 w-3" strokeWidth={2.5} /></span><span className="text-[12px] tracking-tight text-[#4D4F50]">{item}</span></div>)}</div><button type="button" onClick={() => setConfirmationOpen(true)} disabled={approved} className="mt-6 inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold tracking-tight text-white transition-colors hover:bg-[#303233] disabled:cursor-not-allowed disabled:bg-[#EAF4ED] disabled:text-[#3F6B4E]">{approved ? "Defined follow-through approved" : "Accept"}</button></section>
-            <section className="px-1 sm:px-2" aria-labelledby="customer-control-title"><div className="mb-4 flex items-center gap-2"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#DDE2E4] text-[#667075]"><ShieldCheck className="h-3 w-3" strokeWidth={2} /></span><h2 id="customer-control-title" className="text-[14px] font-semibold tracking-tight text-[#6D7478]">Customer retains control over</h2></div><div className="space-y-3">{customerControls.map((item) => <div key={item} className="flex items-center gap-3"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#DDE2E4] text-[#667075]"><Check className="h-3 w-3" strokeWidth={2.5} /></span><span className="text-[12px] tracking-tight text-[#4D4F50]">{item}</span></div>)}</div><p className="mt-5 border-t border-[#E4E8E9] pt-4 text-[11px] leading-5 text-[#747C80]">Approval authorizes defined follow-through only. It does not authorize Margin to change the account, make commercial commitments, or expand the scope.</p></section>
-          </div>
-
-          <section className="mt-5 rounded-[8px] border border-[#CFCFCF] bg-white px-5 py-5 sm:px-6"><div className="mb-4 flex items-center justify-between border-b border-[#EEEEEE] pb-4"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#343637]">Authority record</h2><p className="mt-1 text-[11px] text-[#969797]">A durable workspace record, not a legal signature.</p></div><span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold tracking-tight ${approved ? "bg-[#EAF4ED] text-[#3F6B4E]" : "bg-[#F4F4F4] text-[#77797A]"}`}>{approved ? "Approved" : "Pending"}</span></div><div className="grid gap-x-8 gap-y-3 sm:grid-cols-2">{[["Requested authority", "Defined payout investigation"], ["Authority holder", "Margin, within agreed scope"], ["Customer decision", "Approve or decline follow-through"], ["Escalation rule", "Customer approval required"], ["Closure condition", "Verified outcome or documented exception"], ["Scope status", "Defined"]].map(([label, value]) => <div key={label} className="flex justify-between gap-4 border-b border-[#F1F1F1] pb-2 text-[11px]"><span className="text-[#969797]">{label}</span><span className="text-right font-medium tracking-tight text-[#4D4F50]">{value}</span></div>)}</div><p className="mt-4 text-[11px] leading-5 text-[#77797A]">No external action or expanded scope is authorized until this defined follow-through is approved.</p></section>
+          <MandateStrip approved={approved} onApprove={() => setConfirmationOpen(true)} />
 
           <SceneCursorTarget scene={7} targetId="approval-commit" label="Approve defined follow-through" completeLabel="Defined follow-through approved" onBeforeCommit={() => { setConfirmationOpen(true); return false; }} />
-          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">{approved ? "Margin may carry the defined evidence work forward. Consequential submissions, account changes, and final commercial decisions remain with the customer. You do not hand over the business; you hand over the agreed financial work." : "You do not hand over the business. You hand over the agreed financial work."}</p>
+          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[13px] font-medium tracking-tight text-[#4D4F50]">{approved ? "The defined payout trace is authorized. Account control, signing authority, and commercial decisions remain with the customer." : "A narrow work order is ready. You do not hand over the business; you authorize the agreed financial work."}</p>
         </div>
       </div>
       <AnimatePresence>
@@ -308,15 +358,11 @@ export default function DemoSceneSeven({ embedded = false }: { embedded?: boolea
               <span className="font-medium text-[#343637]">{flow.caseFile.title}</span>
               <span>Provider-reported baseline: <strong className="font-semibold text-[#315F89]">${flow.caseFile.reportedAmount.toLocaleString("en-US")}</strong></span>
             </div>
-            <ApprovalReliefBanner />
-            <ApprovalRequestCard approved={embeddedApproved} />
+            <SurgicalAuthorizationHero approved={embeddedApproved} />
+            <GuardrailComparison />
             <div className="mt-5 space-y-5">
               <ProposedAction visible={stage >= 1} reducedMotion={reducedMotion} />
-              <div className="grid gap-5 lg:grid-cols-2">
-                <ResponsibilityColumn title="Margin will own" items={marginOwns} visible={stage >= 2} reducedMotion={reducedMotion} />
-                <ResponsibilityColumn title="Customer retains control over" items={customerControls} customer visible={stage >= 2} reducedMotion={reducedMotion} />
-              </div>
-              <ApprovalPanel visible={stage >= 3} approved={embeddedApproved} onApprove={embedded ? undefined : () => setApproved((current) => !current)} reducedMotion={reducedMotion} />
+              {stage >= 3 ? <MandateStrip approved={embeddedApproved} onApprove={() => setApproved((current) => !current)} /> : null}
               <BoundaryStatement visible={stage >= 3} reducedMotion={reducedMotion} />
             </div>
             {embedded ? (
