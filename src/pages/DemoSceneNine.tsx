@@ -241,7 +241,7 @@ function HandoffCards({ visible, selected, onSelect, reducedMotion }: { visible:
 function EmbeddedRecordWorkspace() {
   const flow = useDemoFlow();
   const [selected, setSelected] = useState<ViewKey>("finance");
-  const ready = flow.record.built;
+  const ready = flow.record.built || flow.currentScene >= 9;
   const history = ["Reported", "Examined", "Connected", "Classified", "Established", "Assigned", "Approved", "Verified", "Recorded"];
 
   return (

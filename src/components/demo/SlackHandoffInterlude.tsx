@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { MousePointer2 } from "lucide-react";
 import { SlackInterface, type SlackDemoContext } from "@/pages/SlackInterface";
+import { DEMO_AUTO_PLAYBACK_ENABLED } from "@/components/demo/DemoFlowContext";
 
 function SlackAppSelection({ onComplete, playing }: { onComplete: () => void; playing: boolean }) {
   const reduceMotion = useReducedMotion();
   const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
-    const timer = window.setInterval(() => { if (playing) setElapsed((value) => value + 100); }, 100);
+    const timer = window.setInterval(() => { if (playing || !DEMO_AUTO_PLAYBACK_ENABLED) setElapsed((value) => value + 100); }, 100);
     return () => window.clearInterval(timer);
   }, [playing]);
 
@@ -44,7 +45,7 @@ export function SlackHandoffInterlude({ context, onComplete, playing, label, det
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
     if (!selected) return undefined;
-    const timer = window.setInterval(() => { if (playing) setElapsed((value) => value + 100); }, 100);
+    const timer = window.setInterval(() => { if (playing || !DEMO_AUTO_PLAYBACK_ENABLED) setElapsed((value) => value + 100); }, 100);
     return () => window.clearInterval(timer);
   }, [playing, selected]);
   useEffect(() => { if (selected && elapsed >= slackDuration) onComplete(); }, [elapsed, onComplete, selected, slackDuration]);
