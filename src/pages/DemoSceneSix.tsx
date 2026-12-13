@@ -109,7 +109,7 @@ function RegisterHeader({ complete, reducedMotion }: { complete: boolean; reduce
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[11px] text-[#969797]">Action ownership</p>
-          <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Ownership is assigned</h1>
+          <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">The investigation is done. Here is the work that remains.</h1>
         </div>
         <motion.div
           animate={complete ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#F4F4F4", color: "#77797A", borderColor: "#E5E5E5" }}
@@ -119,7 +119,7 @@ function RegisterHeader({ complete, reducedMotion }: { complete: boolean; reduce
           {complete ? "Actions assigned" : "Assigning ownership"}
         </motion.div>
       </div>
-      <p className="mt-3 max-w-[720px] text-[12px] leading-5 text-[#77797A]">Every justified next action has an owner, a dependency, and a defined path forward.</p>
+      <p className="mt-3 max-w-[760px] text-[12px] leading-5 text-[#77797A]">Margin has established the position and separated the supported, unresolved, offset, incomplete, and closed states. You do not need to reconstruct the case again; this page shows the small, defined share of work that remains.</p>
     </div>
   );
 }
@@ -156,6 +156,7 @@ function ActionRow({ item, index, visibleCount, reducedMotion }: { item: ActionI
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><p style={{ color: styles.value }} className="text-[16px] font-semibold tracking-tight">{item.amount}</p><p className="text-[12px] font-medium tracking-tight text-[#222425]">{item.state}</p><span className="text-[10px] text-[#7E8589]">{item.owner}</span></div>
               <p className="mt-1 text-[11px] font-medium tracking-tight text-[#364852]">{item.action}</p>
+              <p className="mt-1 text-[10px] font-semibold tracking-tight" style={{ color: item.owner === "Margin" ? "#315F89" : item.owner === "None" ? "#5159A1" : "#8B5555" }}>{item.owner === "Margin" ? "Margin will carry this follow-through." : item.owner === "None" ? "No further action unless new evidence arrives." : "Your team carries this defined step."}</p>
               <div className="mt-2 grid gap-x-4 gap-y-2 text-[10px] leading-4 sm:grid-cols-2 lg:grid-cols-4"><Field label="Dependency" value={item.dependency} /><Field label="Due state" value={item.dueDate} /><Field label="Escalation path" value={item.escalation} /><Field label="Closure test" value={item.closureTest} /></div>
             </div>
           </div>
@@ -175,6 +176,35 @@ function ActionRegister({ visibleCount, reducedMotion }: { visibleCount: number;
       <div className="relative">
         {actionItems.map((item, index) => <ActionRow key={item.amount} item={item} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}
       </div>
+    </section>
+  );
+}
+
+function HandoffSummary() {
+  return (
+    <section className="mt-5 overflow-hidden rounded-[8px] border border-[#C9DFF2] bg-white">
+      <div className="border-b border-[#DCE8EE] bg-[#F8FBFE] px-5 py-5 sm:px-6">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#315F89]">Completed work · handoff ready</p>
+        <h2 className="mt-1 text-[17px] font-semibold tracking-tight text-[#182026]">Margin has done the reconstruction. Here is your share.</h2>
+        <p className="mt-2 max-w-[820px] text-[11px] leading-5 text-[#59676F]">The financial position is already established. Margin connected the case, tested the settlement and payout path, separated the five states, and kept the $6,300 open position visible inside the $42,800 baseline.</p>
+      </div>
+      <div className="grid gap-5 px-5 py-5 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#7C8991]">Margin has already done</p>
+          <ul className="mt-3 space-y-2.5 text-[11px] leading-5 text-[#59676F]">
+            <li className="flex gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#315F89]" strokeWidth={2.4} />Established what the records support and what they do not.</li>
+            <li className="flex gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#315F89]" strokeWidth={2.4} />Separated the paid, offset, incomplete, unverified, and no-action states.</li>
+            <li className="flex gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#315F89]" strokeWidth={2.4} />Defined the owner, dependency, and closure test for every remaining item.</li>
+          </ul>
+        </div>
+        <div className="rounded-[7px] border border-[#EBD1AE] bg-[#FFFBF5] px-4 py-4">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#97662F]">Your share from this point</p>
+          <p className="mt-2 text-[12px] font-semibold leading-5 text-[#5F5145]">You do not need to investigate the whole recovery again.</p>
+          <p className="mt-1 text-[11px] leading-5 text-[#805D44]">Take only the customer-controlled steps below: confirm the ledger treatment, supply the missing receiving evidence, and record that the $1,500 no-action position is understood.</p>
+          <p className="mt-3 border-t border-[#EBD9BF] pt-3 text-[10px] font-semibold leading-4 text-[#8D612F]">Margin owns the defined payout trace and follow-up.</p>
+        </div>
+      </div>
+      <div className="border-t border-[#E7EEF2] px-5 py-4 sm:px-6"><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#7C8991]">The next handoff</p><p className="mt-1 text-[12px] font-semibold tracking-tight text-[#36404A]">Start with the defined item, not the whole account.</p><p className="mt-1 text-[11px] leading-5 text-[#6D797F]">The first owned action is the $4,200 payout trace. After that, the register shows exactly what returns to finance or operations and what closes with rationale.</p></div>
     </section>
   );
 }
@@ -257,8 +287,10 @@ function EmbeddedActionWorkspace({ reducedMotion }: { reducedMotion: boolean }) 
             <p className="mt-3 max-w-[760px] text-[12px] leading-5 text-[#77797A]">Every justified next action has an owner, a dependency, and a defined path forward.</p><p className="mt-2 text-[11px] font-semibold tracking-tight text-[#315F89]">Ownership begins with the defined item; customer-controlled work remains visible.</p>
           </header>
 
+          <HandoffSummary />
+
           <section className="mt-5 overflow-hidden bg-white px-1 py-1 sm:px-2">
-            <div className="mb-4 flex items-center justify-between border-b border-[#E7EEF2] pb-4"><div className="flex items-center gap-2"><ClipboardCheck className="h-4 w-4 text-[#5E6061]" strokeWidth={1.7} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Action register</h2></div><span className="text-[11px] text-[#969797]">{assigned ? "4 of 4 assigned" : "0 of 4 assigned"}</span></div>
+            <div className="mb-4 flex items-center justify-between border-b border-[#E7EEF2] pb-4"><div><div className="flex items-center gap-2"><ClipboardCheck className="h-4 w-4 text-[#5E6061]" strokeWidth={1.7} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Your remaining work</h2></div><p className="mt-1 text-[11px] text-[#969797]">Each item is bounded, owned, and ready for the next decision.</p></div><span className="text-[11px] text-[#969797]">{assigned ? "4 of 4 assigned" : "0 of 4 assigned"}</span></div>
             <div className="relative">{actionItems.map((item, index) => <ActionRow key={item.amount} item={item} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}</div>
             {visibleCount < actionItems.length ? <button type="button" data-demo-target="action-owner-next" onClick={() => setVisibleCount((count) => Math.min(count + 1, actionItems.length))} className="mt-4 inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Review next assigned action</button> : null}
           </section>
@@ -306,6 +338,7 @@ export default function DemoSceneSix({ embedded = false }: { embedded?: boolean 
               <span className="font-medium text-[#343637]">{flow.caseFile.title}</span>
               <span>Provider-reported baseline: <strong className="font-semibold text-[#315F89]">${flow.caseFile.reportedAmount.toLocaleString()}</strong></span>
             </div>
+            <HandoffSummary />
             <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(250px,0.7fr)]">
               <ActionRegister visibleCount={visibleCount} reducedMotion={reducedMotion} />
               <div className="space-y-5">
