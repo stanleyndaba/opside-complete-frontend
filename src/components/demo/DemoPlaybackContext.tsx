@@ -17,7 +17,7 @@ export const demoPlaybackScripts: DemoScenePlaybackScript[] = [
   { scene: 3, targets: [{ id: "proof-required", settle: 900 }, { id: "proof-collect", settle: 7600 }, { id: "evidence-continue", settle: 500 }, { id: "evidence-record-next", repeat: 9, settle: 650 }, { id: "evidence-chain", settle: 850 }] },
   { scene: 4, targets: [{ id: "classification-state-next", repeat: 4, settle: 500 }, { id: "classification-commit", settle: 1200 }] },
   { scene: 5, targets: [{ id: "position-statement-next", repeat: 6, settle: 500 }, { id: "financial-position", settle: 1200 }] },
-  { scene: 6, targets: [{ id: "action-owner-next", repeat: 3, settle: 500 }, { id: "action-register", settle: 1200 }] },
+  { scene: 6, targets: [{ id: "action-register", settle: 1200 }] },
   { scene: 7, targets: [{ id: "approval-boundary", settle: 700 }, { id: "approval-commit", settle: 1200 }] },
   { scene: 8, targets: [{ id: "evidence-change-next", repeat: 5, settle: 450 }, { id: "verified-outcome", settle: 1200 }] },
   { scene: 9, targets: [{ id: "durable-record", settle: 1400 }] },

@@ -1,6 +1,5 @@
 import { ArrowUpRight, Check, ClipboardCheck, Mail, MousePointer2, Search, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 
@@ -209,6 +208,38 @@ function HandoffSummary() {
   );
 }
 
+function WorkloadReliefBanner() {
+  return (
+    <section className="mt-5 overflow-hidden rounded-[8px] border border-[#C9DFF2] bg-white">
+      <div className="border-b border-[#DCE8EE] bg-[#F8FBFE] px-5 py-5 sm:px-6"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#315F89]">Margin carried the load · handoff ready</p><h2 className="mt-1 text-[17px] font-semibold tracking-tight text-[#182026]">Margin has already done the heavy lifting.</h2><p className="mt-2 max-w-[860px] text-[11px] leading-5 text-[#59676F]">Margin has reconciled $31,400, closed $1,500 with documented rationale, and taken ownership of tracing the $4,200 unverified payout. Only two customer-authority items ($5,700 combined) require internal action from your team—pre-scoped and ready below.</p></div>
+      <div className="grid gap-px bg-[#DCE8EE] sm:grid-cols-4"><div className="bg-white px-4 py-3"><p className="text-[10px] text-[#7C8991]">Settled core</p><p className="mt-1 text-[15px] font-semibold text-[#3F6B4E]">$31,400</p><p className="text-[10px] text-[#6D797F]">Done</p></div><div className="bg-white px-4 py-3"><p className="text-[10px] text-[#7C8991]">Margin-owned follow-through</p><p className="mt-1 text-[15px] font-semibold text-[#315F89]">$4,200</p><p className="text-[10px] text-[#6D797F]">Active</p></div><div className="bg-[#FFFBF5] px-4 py-3"><p className="text-[10px] text-[#97662F]">Your team’s piece</p><p className="mt-1 text-[15px] font-semibold text-[#8D612F]">$5,700</p><p className="text-[10px] text-[#805D44]">2 items</p></div><div className="bg-white px-4 py-3"><p className="text-[10px] text-[#7C8991]">Closed with rationale</p><p className="mt-1 text-[15px] font-semibold text-[#5159A1]">$1,500</p><p className="text-[10px] text-[#6D797F]">Complete</p></div></div>
+    </section>
+  );
+}
+
+function HandoffLane({ customer }: { customer: boolean }) {
+  return (
+    <section className={`overflow-hidden rounded-[8px] border ${customer ? "border-[#EBD1AE] bg-[#FFFEFC]" : "border-[#C9DFF2] bg-white"}`}>
+      <div className={`border-b px-5 py-4 sm:px-6 ${customer ? "border-[#EBD9BF] bg-[#FFFBF5]" : "border-[#DCE8EE] bg-[#F8FBFE]"}`}><p className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${customer ? "text-[#97662F]" : "text-[#315F89]"}`}>{customer ? "Lane B · your team’s piece" : "Lane A · handled by Margin"}</p><h2 className="mt-1 text-[16px] font-semibold tracking-tight text-[#182026]">{customer ? "Requires internal authority — pre-scoped for you" : "Zero heavy lifting from you"}</h2><p className={`mt-1 text-[11px] leading-5 ${customer ? "text-[#805D44]" : "text-[#59676F]"}`}>{customer ? "Margin never edits your ERP or reaches into internal warehouse files. These two items are packaged so your team can act without re-investigating the case." : "Margin is executing the defined work within the agreed read-only scope. You are not being asked to organize or investigate these items."}</p></div>
+      <div className="space-y-4 px-5 py-5 sm:px-6">
+        {customer ? <>
+          <article className="border-b border-[#EBD9BF] pb-4"><div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-[13px] font-semibold tracking-tight text-[#36404A]"><span className="mr-2 text-[16px] text-[#8D612F]">$3,600</span>Post reversal / offset adjustment in ledger</h3><span className="rounded-full bg-[#FFF1DE] px-2 py-1 text-[9px] font-semibold text-[#8D612F]">Customer Finance</span></div><p className="mt-2 text-[11px] leading-5 text-[#805D44]"><strong>Why it’s yours:</strong> Margin does not write to your general ledger. We isolated the exact offset and reversal trail so your controller can post the adjustment without re-investigating.</p><p className="mt-2 text-[10px] leading-4 text-[#8D612F]"><strong>Pre-packaged:</strong> Offset schedule + settlement reference ($2,100 movement reversal + $1,500 settlement offset).</p><p className="mt-2 text-[10px] font-semibold text-[#8D612F]">Done when: Ledger adjustment is confirmed before Q1 close.</p></article>
+          <article><div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-[13px] font-semibold tracking-tight text-[#36404A]"><span className="mr-2 text-[16px] text-[#8D612F]">$2,100</span>Supply missing payout / receiving record</h3><span className="rounded-full bg-[#FFF1DE] px-2 py-1 text-[9px] font-semibold text-[#8D612F]">Customer Operations</span></div><p className="mt-2 text-[11px] leading-5 text-[#805D44]"><strong>Why it’s yours:</strong> This requires an internal or provider record outside Margin’s current read-only snapshot.</p><p className="mt-2 text-[10px] leading-4 text-[#8D612F]"><strong>Pre-packaged:</strong> Exact two-item request checklist ($1,450 missing settlement batch payout detail + $650 unit-level reimbursement schedule).</p><p className="mt-2 text-[10px] font-semibold text-[#8D612F]">Done when: Source file is uploaded or the gap is formally accepted.</p></article>
+        </> : <>
+          <article className="border-b border-[#DCE8EE] pb-4"><div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-[13px] font-semibold tracking-tight text-[#36404A]"><span className="mr-2 text-[16px] text-[#315F89]">$4,200</span>Trace unverified payout & follow up</h3><span className="rounded-full bg-[#EEF5FA] px-2 py-1 text-[9px] font-semibold text-[#315F89]">Margin · Active</span></div><p className="mt-2 text-[11px] leading-5 text-[#59676F]"><strong>What Margin is doing:</strong> Tracing reimbursement approvals against Amazon settlement disbursements and following up with the provider on missing payout links.</p><p className="mt-2 text-[10px] text-[#6D797F]"><strong>Your involvement:</strong> None unless payout evidence fails to clear within 5 business days; escalation goes to Customer Finance with a complete trail.</p><p className="mt-2 text-[10px] font-semibold text-[#315F89]">Done when: Payout batch / cash arrival is verified or a documented exception is logged.</p></article>
+          <article><div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-[13px] font-semibold tracking-tight text-[#36404A]"><span className="mr-2 text-[16px] text-[#5159A1]">$1,500</span>Closed with rationale</h3><span className="rounded-full bg-[#F0F0FF] px-2 py-1 text-[9px] font-semibold text-[#5159A1]">Margin · Audit record</span></div><p className="mt-2 text-[11px] leading-5 text-[#59676F]"><strong>What Margin did:</strong> Documented the non-action rationale across reviewed Q1 records so auditors see a clean, intentional determination.</p><p className="mt-2 text-[10px] text-[#6D797F]"><strong>Your involvement:</strong> None; reopens only if new supporting records surface.</p><p className="mt-2 text-[10px] font-semibold text-[#5159A1]">Complete: Rationale recorded.</p></article>
+        </>}
+      </div>
+    </section>
+  );
+}
+
+function AuthorityGuardrail() {
+  return (
+    <section className="mt-5 rounded-[8px] border border-[#D4D8F0] bg-[#FAFAFF] px-5 py-5 sm:px-6"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#656BA8]">Authority guardrail</p><h2 className="mt-1 text-[15px] font-semibold tracking-tight text-[#424A92]">The handoff does not transfer decision authority.</h2><p className="mt-2 max-w-[780px] text-[11px] leading-5 text-[#777A9B]">Margin executes payout tracing and evidence assembly within read-only scope. Ledger postings, internal record pulls, and external escalations remain strictly under your team’s authority.</p></div><div className="shrink-0 text-left sm:text-right"><p className="text-[10px] text-[#7C8991]">Customer-authority items</p><p className="mt-1 text-[17px] font-semibold text-[#5159A1]">$5,700 · 2</p></div></div></section>
+  );
+}
+
 function ControlSummary({ visible, reducedMotion }: { visible: boolean; reducedMotion: boolean }) {
   return (
     <AnimatePresence>
@@ -272,32 +303,24 @@ function EmbeddedAuthorityHandoff() {
   );
 }
 
-function EmbeddedActionWorkspace({ reducedMotion }: { reducedMotion: boolean }) {
+function EmbeddedActionWorkspace() {
   const flow = useDemoFlow();
   const assigned = flow.actions.assigned;
-  const [visibleCount, setVisibleCount] = useState(1);
 
   return (
     <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]">
       <div className="h-full min-h-0 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
         <div className="mx-auto w-full max-w-[1120px]">
           <header className="border-b border-[#E4E4E4] pb-5">
-            <p className="text-[11px] text-[#969797]">Actions / Action register</p>
-            <div className="mt-2 flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Action register</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title}</p></div><div className="flex flex-wrap items-center justify-end gap-2"><span className="rounded-full bg-[#EEF5FA] px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#315F89]">{assigned ? "Actions assigned" : "Assigning ownership"}</span><span className="text-[12px] font-semibold tracking-tight text-[#315F89]">Provider-reported baseline: $42,800</span></div></div>
-            <p className="mt-3 max-w-[760px] text-[12px] leading-5 text-[#77797A]">Every justified next action has an owner, a dependency, and a defined path forward.</p><p className="mt-2 text-[11px] font-semibold tracking-tight text-[#315F89]">Ownership begins with the defined item; customer-controlled work remains visible.</p>
+            <p className="text-[11px] text-[#969797]">Actions / Ownership &amp; Handoff · Q1 2026</p>
+            <div className="mt-2 flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">FBA Inventory Reimbursement — Action Register</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title} · $42,800 baseline</p></div><span className="rounded-full bg-[#EEF5FA] px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#315F89]">{assigned ? "Handoff active" : "Handoff ready"}</span></div>
           </header>
 
-          <HandoffSummary />
-
-          <section className="mt-5 overflow-hidden bg-white px-1 py-1 sm:px-2">
-            <div className="mb-4 flex items-center justify-between border-b border-[#E7EEF2] pb-4"><div><div className="flex items-center gap-2"><ClipboardCheck className="h-4 w-4 text-[#5E6061]" strokeWidth={1.7} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Your remaining work</h2></div><p className="mt-1 text-[11px] text-[#969797]">Each item is bounded, owned, and ready for the next decision.</p></div><span className="text-[11px] text-[#969797]">{assigned ? "4 of 4 assigned" : "0 of 4 assigned"}</span></div>
-            <div className="relative">{actionItems.map((item, index) => <ActionRow key={item.amount} item={item} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} />)}</div>
-            {visibleCount < actionItems.length ? <button type="button" data-demo-target="action-owner-next" onClick={() => setVisibleCount((count) => Math.min(count + 1, actionItems.length))} className="mt-4 inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Review next assigned action</button> : null}
-          </section>
-
-          <div className="mt-5 grid gap-5 lg:grid-cols-2"><EmbeddedOwnershipControl /><EmbeddedAuthorityHandoff /></div>
-          <SceneCursorTarget scene={6} targetId="action-register" label="Assign ownership and continue" completeLabel="Ownership assigned" />
-          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The next action is not left between finance, operations, Amazon, and the provider. Margin owns the defined follow-through; customer-controlled work remains with the customer.</p>
+          <WorkloadReliefBanner />
+          <div className="mt-5 grid gap-5 lg:grid-cols-2"><HandoffLane customer={false} /><HandoffLane customer /></div>
+          <AuthorityGuardrail />
+          <SceneCursorTarget scene={6} targetId="action-register" label="Confirm Handoff & Activate Plan →" completeLabel="Handoff plan activated" />
+          <p className="mt-3 text-center text-[10px] leading-4 text-[#7C8991]">Launches Margin’s 5-day payout trace on $4,200 and dispatches the two pre-scoped action briefs to Customer Finance ($3,600) and Customer Operations ($2,100).</p>
         </div>
       </div>
     </main>
@@ -307,24 +330,10 @@ function EmbeddedActionWorkspace({ reducedMotion }: { reducedMotion: boolean }) 
 export default function DemoSceneSix({ embedded = false }: { embedded?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
   const flow = useDemoFlow();
-  const [visibleCount, setVisibleCount] = useState(reducedMotion || embedded ? actionItems.length : 0);
 
-  useEffect(() => {
-    if (embedded) return;
+  const complete = embedded ? flow.actions.assigned : true;
 
-    if (reducedMotion) {
-      setVisibleCount(actionItems.length);
-      return;
-    }
-
-    setVisibleCount(0);
-    const timers = actionItems.map((_, index) => window.setTimeout(() => setVisibleCount(index + 1), 700 + index * 750));
-    return () => timers.forEach(window.clearTimeout);
-  }, [embedded, reducedMotion]);
-
-  const complete = embedded ? flow.actions.assigned : visibleCount >= actionItems.length;
-
-  if (embedded) return <EmbeddedActionWorkspace reducedMotion={reducedMotion} />;
+  if (embedded) return <EmbeddedActionWorkspace />;
 
   return (
     <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
@@ -338,21 +347,15 @@ export default function DemoSceneSix({ embedded = false }: { embedded?: boolean 
               <span className="font-medium text-[#343637]">{flow.caseFile.title}</span>
               <span>Provider-reported baseline: <strong className="font-semibold text-[#315F89]">${flow.caseFile.reportedAmount.toLocaleString()}</strong></span>
             </div>
-            <HandoffSummary />
-            <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(250px,0.7fr)]">
-              <ActionRegister visibleCount={visibleCount} reducedMotion={reducedMotion} />
-              <div className="space-y-5">
-                <ControlSummary visible={complete} reducedMotion={reducedMotion} />
-                <OwnershipNote visible={complete} reducedMotion={reducedMotion} />
-              </div>
-            </div>
+            <WorkloadReliefBanner />
+            <div className="mt-5 grid gap-5 lg:grid-cols-2"><HandoffLane customer={false} /><HandoffLane customer /></div>
+            <AuthorityGuardrail />
             <SceneCursorTarget
               scene={6}
-              label="Assign ownership and continue"
-              completeLabel="Ownership assigned"
-              onCommit={() => setVisibleCount(actionItems.length)}
+              label="Confirm Handoff & Activate Plan →"
+              completeLabel="Handoff plan activated"
             />
-            <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The next action is not left between finance, operations, Amazon, and the provider.</p>
+            <p className="mt-3 text-center text-[10px] leading-4 text-[#7C8991]">Launches Margin’s 5-day payout trace on $4,200 and dispatches the two pre-scoped action briefs to Customer Finance ($3,600) and Customer Operations ($2,100).</p>
           </div>
         </div>
       </section>
