@@ -174,7 +174,7 @@ export function IntroductionScene({ onInvestigate }: IntroductionSceneProps = {}
       <header className="px-1 pb-2 text-left text-[#6D7478] sm:px-2 sm:pb-3">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#929D9E]">Close exception · Provider case 1842</p>
+            <p className="text-[10px] font-medium text-[#929D9E]">Close exception · Provider case 1842</p>
             <h1 className="mt-1 text-[17px] font-normal leading-tight tracking-[-0.025em] text-[#26343A] sm:text-[20px]">Q1 reimbursement cannot be matched to payout</h1>
             <p className="mt-1 text-[11px] text-[#778487] sm:text-[12px]">Avenrow Commerce Group · Amazon US · ASIN B0MARGIN42 · 12 days open · 6 follow-ups · 3 owners</p>
           </div>
@@ -333,7 +333,7 @@ export function IntroductionScene({ onInvestigate }: IntroductionSceneProps = {}
       animate={{ opacity: 1, y: 0 }}
       className="rounded-[8px] border border-[#CDD8D9] bg-white px-5 py-5 text-left shadow-[0_14px_36px_rgba(43,56,58,0.08)]"
     >
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#929D9E]">
+      <p className="text-[11px] font-semibold text-[#929D9E]">
         Financial question dismissed
       </p>
       <p className="mt-2 text-[13px] leading-5 text-[#566568]">
