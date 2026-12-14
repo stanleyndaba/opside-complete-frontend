@@ -61,7 +61,7 @@ function Person({ visible, orbiting }: { visible: boolean; orbiting: boolean }) 
 function AccountingCluster({ visible }: { visible: boolean }) {
   return (
     <motion.div initial={false} animate={{ opacity: visible ? 1 : 0, x: visible ? 0 : -120 }} transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }} className="absolute left-[4%] top-[25%] flex flex-col items-center gap-3 sm:left-[8%] sm:top-[28%]">
-      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#667781]">Has accounting software</p>
+      <p className="text-[10px] font-bold text-[#667781]">Has accounting software</p>
       <div className="flex items-center gap-2 rounded-full border border-[#D8E3E8] bg-white px-3 py-2 shadow-[0_10px_24px_rgba(24,32,38,0.08)] sm:gap-3 sm:px-4 sm:py-3">
         {accounting.map((item) => <div key={item.name} className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E6ECEF] bg-[#FAFCFC] p-1.5 sm:h-11 sm:w-11 sm:p-2">{item.src ? <img src={item.src} alt={item.name} className="h-full w-full object-contain" /> : <span className="text-[8px] font-bold leading-none text-[#68737A]">NS</span>}</div>)}
       </div>
@@ -72,7 +72,7 @@ function AccountingCluster({ visible }: { visible: boolean }) {
 function ReportsCluster({ visible }: { visible: boolean }) {
   return (
     <motion.div initial={false} animate={{ opacity: visible ? 1 : 0, x: visible ? 0 : 120 }} transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }} className="absolute right-[4%] top-[24%] flex flex-col items-center gap-3 sm:right-[8%] sm:top-[28%]">
-      <p className="text-center text-[10px] font-bold uppercase tracking-[0.13em] text-[#667781]">Has settlement reports<br />&amp; seller central data</p>
+      <p className="text-center text-[10px] font-bold text-[#667781]">Has settlement reports<br />&amp; seller central data</p>
       <div className="flex items-center gap-3">
         <div className="flex h-14 w-14 flex-col items-center justify-center rounded-[10px] border border-[#D6C5FF] bg-[#FAF7FF] text-[#7658B5] shadow-[0_10px_24px_rgba(24,32,38,0.08)]"><FileText className="h-5 w-5" /><span className="mt-1 text-[8px] font-semibold">Settlement</span></div>
         <div className="flex h-14 w-14 flex-col items-center justify-center rounded-[10px] border border-[#B9D0FF] bg-[#F3F7FF] text-[#245BFF] shadow-[0_10px_24px_rgba(24,32,38,0.08)]"><Table2 className="h-5 w-5" /><span className="mt-1 text-[8px] font-semibold">Seller data</span></div>
@@ -84,7 +84,7 @@ function ReportsCluster({ visible }: { visible: boolean }) {
 function ProviderCluster({ visible }: { visible: boolean }) {
   return (
     <motion.div initial={false} animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : -100 }} transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }} className="absolute left-1/2 top-[7%] flex -translate-x-1/2 flex-col items-center gap-3">
-      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#667781]">Uses a reimbursement provider</p>
+      <p className="text-[10px] font-bold text-[#667781]">Uses a reimbursement provider</p>
       <div className="flex items-center gap-2 rounded-full border border-[#F4C9BC] bg-[#FFF8F5] px-4 py-2.5 shadow-[0_10px_24px_rgba(24,32,38,0.08)]"><span className="flex h-8 w-8 items-center justify-center rounded-[7px] bg-[#D9472D] text-[11px] font-black text-white">C</span><span className="text-[12px] font-semibold text-[#4B555B]">ClaimDesk</span></div>
     </motion.div>
   );
@@ -93,7 +93,7 @@ function ProviderCluster({ visible }: { visible: boolean }) {
 function TeamCluster({ visible }: { visible: boolean }) {
   return (
     <motion.div initial={false} animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : 100 }} transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }} className="absolute bottom-[6%] left-1/2 flex -translate-x-1/2 flex-col items-center gap-3">
-      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#667781]">Has a finance team</p>
+      <p className="text-[10px] font-bold text-[#667781]">Has a finance team</p>
       <div className="flex -space-x-3 rounded-full border border-[#BFE5D6] bg-[#F4FBF8] px-4 py-2.5 shadow-[0_10px_24px_rgba(24,32,38,0.08)]">
         {team.map((member) => <img key={member.name} src={member.src} alt={member.name} className="h-10 w-10 rounded-full border-2 border-white object-cover" />)}
       </div>
@@ -135,7 +135,7 @@ function Models({ visible }: { visible: boolean }) {
     <motion.div initial={false} animate={{ opacity: visible ? 1 : 0 }} transition={{ duration: 0.5 }} className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
       <div className="flex items-center gap-12 sm:gap-24">
         <motion.div initial={false} animate={{ x: visible ? 0 : -180, opacity: visible ? 1 : 0 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} className="flex flex-col items-center gap-3"><div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#D8E3E8] bg-white p-4 shadow-[0_12px_28px_rgba(24,32,38,0.10)] sm:h-20 sm:w-20"><img src="/ai-logos/claude.svg" alt="Claude" className="h-full w-full object-contain" /></div><span className="text-[11px] font-semibold text-[#697780]">Claude</span></motion.div>
-        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9AA7AE]">General purpose models</span>
+        <span className="text-[11px] font-semibold text-[#9AA7AE]">General purpose models</span>
         <motion.div initial={false} animate={{ x: visible ? 0 : 180, opacity: visible ? 1 : 0 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} className="flex flex-col items-center gap-3"><div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#D8E3E8] bg-white p-4 shadow-[0_12px_28px_rgba(24,32,38,0.10)] sm:h-20 sm:w-20"><img src="/ai-logos/chatgpt.svg" alt="GPT" className="h-full w-full object-contain" /></div><span className="text-[11px] font-semibold text-[#697780]">GPT</span></motion.div>
       </div>
       <p className="mt-10 max-w-[620px] font-sora text-[28px] font-semibold leading-[1.03] tracking-[-0.05em] text-[#182026] sm:text-[46px]">aren&apos;t sufficient.</p>
@@ -165,8 +165,8 @@ export default function DemoHero() {
   return (
     <main className="min-h-screen overflow-hidden bg-white font-google-sans text-[#182026]">
       <section className="relative flex min-h-screen items-center justify-center px-4 py-10 sm:px-8">
-        <div className="absolute left-5 top-5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#A0ABB1] sm:left-10 sm:top-8">Margin · Scene 01</div>
-        <div className="absolute right-5 top-5 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#A0ABB1] sm:right-10 sm:top-8">Financial complexity</div>
+        <div className="absolute left-5 top-5 text-[10px] font-bold text-[#A0ABB1] sm:left-10 sm:top-8">Margin · Scene 01</div>
+        <div className="absolute right-5 top-5 text-[10px] font-semibold text-[#A0ABB1] sm:right-10 sm:top-8">Financial complexity</div>
 
         <div className="relative h-[650px] w-full max-w-[1240px] sm:h-[760px]">
           <AnimatePresence mode="wait">

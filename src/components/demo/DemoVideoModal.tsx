@@ -294,7 +294,7 @@ export function DemoVideoModal({
         <div className="relative overflow-hidden bg-white px-4 pb-3 pt-4 sm:px-5 sm:pb-4 sm:pt-5">
           <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-[radial-gradient(circle_at_18%_0%,rgba(11,116,222,0.1),transparent_35%),radial-gradient(circle_at_80%_0%,rgba(46,125,91,0.08),transparent_36%)]" />
           <div className="relative max-w-3xl pr-12">
-            <div className="text-[10px] font-semibold uppercase tracking-tight text-[#0B74DE]">
+            <div className="text-[10px] font-semibold tracking-tight text-[#0B74DE]">
               Event-to-recovery walkthrough
             </div>
             <DialogTitle className="mt-2 text-[19px] font-semibold leading-tight tracking-[-0.035em] text-[#182026] sm:text-[23px]">

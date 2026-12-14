@@ -151,7 +151,7 @@ function SidebarItem({ item, active, onClick, nested = false }: { item: NavItem;
 function SidebarGroup({ group, currentActive, onSelect }: { group: NavGroup; currentActive: string; onSelect: (item: NavItem) => void }) {
   return (
     <nav aria-label={`${group.label} navigation`} className="space-y-1">
-      <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a0a1a1] [@media(max-width:639px)]:hidden">{group.label}</p>
+      <p className="mb-2 px-3 text-[10px] font-semibold text-[#a0a1a1] [@media(max-width:639px)]:hidden">{group.label}</p>
       {group.items.map((item) => <SidebarItem key={item.label} item={item} active={currentActive === item.label} onClick={() => onSelect(item)} />)}
     </nav>
   );
@@ -210,14 +210,14 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
 
             {workspaceItems.length > 0 && (
               <nav aria-label="Additional workspace navigation" className="space-y-1 border-t border-[#ececec] pt-5">
-                <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a0a1a1] [@media(max-width:639px)]:hidden">Workspace views</p>
+                <p className="mb-2 px-3 text-[10px] font-semibold text-[#a0a1a1] [@media(max-width:639px)]:hidden">Workspace views</p>
                 {workspaceItems.map(({ label, icon: Icon }) => <SidebarItem key={label} item={{ label, icon: Icon }} active={currentActive === label} onClick={() => selectItem({ label, icon: Icon })} />)}
               </nav>
             )}
 
             {activeViews.length > 0 && (
               <nav aria-label={`${currentActive} views`} className="border-t border-[#ececec] pt-5">
-                <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#a0a1a1] [@media(max-width:639px)]:hidden">Current scene</p>
+                <p className="mb-2 px-3 text-[10px] font-semibold text-[#a0a1a1] [@media(max-width:639px)]:hidden">Current scene</p>
                 <div className="space-y-1">
                   {activeViews.map((item) => <SidebarItem key={item.label} item={item} nested active={item.scene === sceneNumber} onClick={() => selectItem(item)} />)}
                 </div>
@@ -276,7 +276,7 @@ function ExternalHandoffShell({ children }: { children: ReactNode }) {
 function DemoControlBar({ sceneNumber, label, canProgress, paused, onProgress, onReplay, onPrevious, onPauseToggle }: { sceneNumber: number; label: string; canProgress: boolean; paused: boolean; onProgress: () => void; onReplay: () => void; onPrevious: () => void; onPauseToggle: () => void }) {
   return <div className="pointer-events-none absolute inset-x-0 top-0 z-[100] flex justify-center px-3 pt-2 font-google-sans">
     <div className="pointer-events-auto flex w-full max-w-[720px] items-center justify-between gap-3 rounded-[9px] border border-[#D9DDDF] bg-white/95 px-3 py-2 shadow-[0_5px_18px_rgba(24,32,38,0.1)] backdrop-blur-sm sm:px-4">
-      <div className="min-w-0"><p className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8A9296]">Scene {sceneNumber} of 10</p><p className="truncate text-[11px] font-medium text-[#313638]">{label}</p></div>
+      <div className="min-w-0"><p className="truncate text-[10px] font-semibold text-[#8A9296]">Scene {sceneNumber} of 10</p><p className="truncate text-[11px] font-medium text-[#313638]">{label}</p></div>
       <div className="flex shrink-0 items-center gap-1.5">
         <button type="button" onClick={onPrevious} disabled={sceneNumber <= 1} className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-[#D9DDDF] bg-white px-2.5 text-[10px] font-semibold text-[#596164] transition hover:border-[#9DA5A8] disabled:cursor-not-allowed disabled:opacity-35" aria-label="Previous scene"><ChevronLeft className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Prev scene</span></button>
         <button type="button" onClick={onReplay} className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-[#D9DDDF] bg-white px-2.5 text-[10px] font-semibold text-[#596164] transition hover:border-[#9DA5A8]" aria-label="Replay scene"><RotateCcw className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Replay scene</span></button>

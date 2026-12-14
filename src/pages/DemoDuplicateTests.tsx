@@ -79,9 +79,7 @@ function CountedItem({ item, active, onClick }: { item: LibraryItem; active?: bo
     <button
       type="button"
       onClick={onClick}
-      className={`group flex w-full items-center gap-2.5 rounded-[9px] px-3 py-2 text-left transition-colors sm:px-3 sm:py-2.5 ${
-        active ? "bg-[#efefef]" : "hover:bg-[#f5f5f5]"
-      }`}
+      className={`group flex w-full items-center gap-2.5 rounded-[9px] px-3 py-2 text-left transition-colors sm:px-3 sm:py-2.5 ${ active ? "bg-[#efefef]" : "hover:bg-[#f5f5f5]" }`}
     >
       <span className="shrink-0 text-[#1c1d1e]"><ItemIcon icon={item.icon} /></span>
       <span className="min-w-0 flex-1 truncate text-[12px] font-medium tracking-[-0.02em] text-[#18191a] sm:text-[14px]">{item.label}</span>
@@ -216,7 +214,7 @@ export default function DemoDuplicateTests() {
           <div className="mt-7 max-w-[760px] sm:mt-9">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="mb-3 text-[9px] font-semibold uppercase tracking-[0.18em] text-[#929393]">{active}</p>
+                <p className="mb-3 text-[9px] font-semibold text-[#929393]">{active}</p>
                 <h2 className="text-[21px] font-semibold leading-[1.05] tracking-[-0.06em] text-[#171819] sm:text-[28px]">Witness Interview</h2>
               </div>
               <button type="button" aria-label="More library options" className="rounded-full p-2 text-[#8b8c8c] hover:bg-[#f0f0f0]"><MoreHorizontal className="h-6 w-6" /></button>

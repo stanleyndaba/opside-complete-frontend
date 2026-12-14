@@ -183,13 +183,13 @@ function HandoffSummary() {
   return (
     <section className="mt-5 overflow-hidden rounded-[8px] border border-[#C9DFF2] bg-white">
       <div className="border-b border-[#DCE8EE] bg-[#F8FBFE] px-5 py-5 sm:px-6">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#315F89]">Completed work · handoff ready</p>
+        <p className="text-[10px] font-semibold text-[#315F89]">Completed work · handoff ready</p>
         <h2 className="mt-1 text-[17px] font-semibold tracking-tight text-[#182026]">Margin has done the reconstruction. Here is your share.</h2>
         <p className="mt-2 max-w-[820px] text-[11px] leading-5 text-[#59676F]">The financial position is already established. Margin connected the case, tested the settlement and payout path, separated the five states, and kept the $6,300 open position visible inside the $42,800 baseline.</p>
       </div>
       <div className="grid gap-5 px-5 py-5 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#7C8991]">Margin has already done</p>
+          <p className="text-[10px] font-semibold text-[#7C8991]">Margin has already done</p>
           <ul className="mt-3 space-y-2.5 text-[11px] leading-5 text-[#59676F]">
             <li className="flex gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#315F89]" strokeWidth={2.4} />Established what the records support and what they do not.</li>
             <li className="flex gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#315F89]" strokeWidth={2.4} />Separated the paid, offset, incomplete, unverified, and no-action states.</li>
@@ -197,13 +197,13 @@ function HandoffSummary() {
           </ul>
         </div>
         <div className="rounded-[7px] border border-[#EBD1AE] bg-[#FFFBF5] px-4 py-4">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#97662F]">Your share from this point</p>
+          <p className="text-[10px] font-semibold text-[#97662F]">Your share from this point</p>
           <p className="mt-2 text-[12px] font-semibold leading-5 text-[#5F5145]">You do not need to investigate the whole recovery again.</p>
           <p className="mt-1 text-[11px] leading-5 text-[#805D44]">Take only the customer-controlled steps below: confirm the ledger treatment, supply the missing receiving evidence, and record that the $1,500 no-action position is understood.</p>
           <p className="mt-3 border-t border-[#EBD9BF] pt-3 text-[10px] font-semibold leading-4 text-[#8D612F]">Margin owns the defined payout trace and follow-up.</p>
         </div>
       </div>
-      <div className="border-t border-[#E7EEF2] px-5 py-4 sm:px-6"><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#7C8991]">The next handoff</p><p className="mt-1 text-[12px] font-semibold tracking-tight text-[#36404A]">Start with the defined item, not the whole account.</p><p className="mt-1 text-[11px] leading-5 text-[#6D797F]">The first owned action is the $4,200 payout trace. After that, the register shows exactly what returns to finance or operations and what closes with rationale.</p></div>
+      <div className="border-t border-[#E7EEF2] px-5 py-4 sm:px-6"><p className="text-[10px] font-semibold text-[#7C8991]">The next handoff</p><p className="mt-1 text-[12px] font-semibold tracking-tight text-[#36404A]">Start with the defined item, not the whole account.</p><p className="mt-1 text-[11px] leading-5 text-[#6D797F]">The first owned action is the $4,200 payout trace. After that, the register shows exactly what returns to finance or operations and what closes with rationale.</p></div>
     </section>
   );
 }
@@ -211,7 +211,7 @@ function HandoffSummary() {
 function WorkloadReliefBanner() {
   return (
     <section className="mt-5 overflow-hidden rounded-[8px] border border-[#C9DFF2] bg-white">
-      <div className="border-b border-[#DCE8EE] bg-[#F8FBFE] px-5 py-5 sm:px-6"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#315F89]">Margin carried the load · handoff ready</p><h2 className="mt-1 text-[17px] font-semibold tracking-tight text-[#182026]">Margin has already done the heavy lifting.</h2><p className="mt-2 max-w-[860px] text-[11px] leading-5 text-[#59676F]">Margin has reconciled $31,400, closed $1,500 with documented rationale, and taken ownership of tracing the $4,200 unverified payout. Only two customer-authority items ($5,700 combined) require internal action from your team—pre-scoped and ready below.</p></div>
+      <div className="border-b border-[#DCE8EE] bg-[#F8FBFE] px-5 py-5 sm:px-6"><p className="text-[10px] font-semibold text-[#315F89]">Margin carried the load · handoff ready</p><h2 className="mt-1 text-[17px] font-semibold tracking-tight text-[#182026]">Margin has already done the heavy lifting.</h2><p className="mt-2 max-w-[860px] text-[11px] leading-5 text-[#59676F]">Margin has reconciled $31,400, closed $1,500 with documented rationale, and taken ownership of tracing the $4,200 unverified payout. Only two customer-authority items ($5,700 combined) require internal action from your team—pre-scoped and ready below.</p></div>
       <div className="grid gap-px bg-[#DCE8EE] sm:grid-cols-4"><div className="bg-white px-4 py-3"><p className="text-[10px] text-[#7C8991]">Settled core</p><p className="mt-1 text-[15px] font-semibold text-[#3F6B4E]">$31,400</p><p className="text-[10px] text-[#6D797F]">Done</p></div><div className="bg-white px-4 py-3"><p className="text-[10px] text-[#7C8991]">Margin-owned follow-through</p><p className="mt-1 text-[15px] font-semibold text-[#315F89]">$4,200</p><p className="text-[10px] text-[#6D797F]">Active</p></div><div className="bg-[#FFFBF5] px-4 py-3"><p className="text-[10px] text-[#97662F]">Your team’s piece</p><p className="mt-1 text-[15px] font-semibold text-[#8D612F]">$5,700</p><p className="text-[10px] text-[#805D44]">2 items</p></div><div className="bg-white px-4 py-3"><p className="text-[10px] text-[#7C8991]">Closed with rationale</p><p className="mt-1 text-[15px] font-semibold text-[#5159A1]">$1,500</p><p className="text-[10px] text-[#6D797F]">Complete</p></div></div>
     </section>
   );
@@ -220,7 +220,7 @@ function WorkloadReliefBanner() {
 function HandoffLane({ customer }: { customer: boolean }) {
   return (
     <section className={`overflow-hidden rounded-[8px] border ${customer ? "border-[#EBD1AE] bg-[#FFFEFC]" : "border-[#C9DFF2] bg-white"}`}>
-      <div className={`border-b px-5 py-4 sm:px-6 ${customer ? "border-[#EBD9BF] bg-[#FFFBF5]" : "border-[#DCE8EE] bg-[#F8FBFE]"}`}><p className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${customer ? "text-[#97662F]" : "text-[#315F89]"}`}>{customer ? "Lane B · your team’s piece" : "Lane A · handled by Margin"}</p><h2 className="mt-1 text-[16px] font-semibold tracking-tight text-[#182026]">{customer ? "Requires internal authority — pre-scoped for you" : "Zero heavy lifting from you"}</h2><p className={`mt-1 text-[11px] leading-5 ${customer ? "text-[#805D44]" : "text-[#59676F]"}`}>{customer ? "Margin never edits your ERP or reaches into internal warehouse files. These two items are packaged so your team can act without re-investigating the case." : "Margin is executing the defined work within the agreed read-only scope. You are not being asked to organize or investigate these items."}</p></div>
+      <div className={`border-b px-5 py-4 sm:px-6 ${customer ? "border-[#EBD9BF] bg-[#FFFBF5]" : "border-[#DCE8EE] bg-[#F8FBFE]"}`}><p className={`text-[10px] font-semibold ${customer ? "text-[#97662F]" : "text-[#315F89]"}`}>{customer ? "Lane B · your team’s piece" : "Lane A · handled by Margin"}</p><h2 className="mt-1 text-[16px] font-semibold tracking-tight text-[#182026]">{customer ? "Requires internal authority — pre-scoped for you" : "Zero heavy lifting from you"}</h2><p className={`mt-1 text-[11px] leading-5 ${customer ? "text-[#805D44]" : "text-[#59676F]"}`}>{customer ? "Margin never edits your ERP or reaches into internal warehouse files. These two items are packaged so your team can act without re-investigating the case." : "Margin is executing the defined work within the agreed read-only scope. You are not being asked to organize or investigate these items."}</p></div>
       <div className="space-y-4 px-5 py-5 sm:px-6">
         {customer ? <>
           <article className="border-b border-[#EBD9BF] pb-4"><div className="flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-[13px] font-semibold tracking-tight text-[#36404A]"><span className="mr-2 text-[16px] text-[#8D612F]">$3,600</span>Post reversal / offset adjustment in ledger</h3><span className="rounded-full bg-[#FFF1DE] px-2 py-1 text-[9px] font-semibold text-[#8D612F]">Customer Finance</span></div><p className="mt-2 text-[11px] leading-5 text-[#805D44]"><strong>Why it’s yours:</strong> Margin does not write to your general ledger. We isolated the exact offset and reversal trail so your controller can post the adjustment without re-investigating.</p><p className="mt-2 text-[10px] leading-4 text-[#8D612F]"><strong>Pre-packaged:</strong> Offset schedule + settlement reference ($2,100 movement reversal + $1,500 settlement offset).</p><p className="mt-2 text-[10px] font-semibold text-[#8D612F]">Done when: Ledger adjustment is confirmed before Q1 close.</p></article>
@@ -236,7 +236,7 @@ function HandoffLane({ customer }: { customer: boolean }) {
 
 function AuthorityGuardrail() {
   return (
-    <section className="mt-5 rounded-[8px] border border-[#D4D8F0] bg-[#FAFAFF] px-5 py-5 sm:px-6"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#656BA8]">Authority guardrail</p><h2 className="mt-1 text-[15px] font-semibold tracking-tight text-[#424A92]">The handoff does not transfer decision authority.</h2><p className="mt-2 max-w-[780px] text-[11px] leading-5 text-[#777A9B]">Margin executes payout tracing and evidence assembly within read-only scope. Ledger postings, internal record pulls, and external escalations remain strictly under your team’s authority.</p></div><div className="shrink-0 text-left sm:text-right"><p className="text-[10px] text-[#7C8991]">Customer-authority items</p><p className="mt-1 text-[17px] font-semibold text-[#5159A1]">$5,700 · 2</p></div></div></section>
+    <section className="mt-5 rounded-[8px] border border-[#D4D8F0] bg-[#FAFAFF] px-5 py-5 sm:px-6"><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-[10px] font-semibold text-[#656BA8]">Authority guardrail</p><h2 className="mt-1 text-[15px] font-semibold tracking-tight text-[#424A92]">The handoff does not transfer decision authority.</h2><p className="mt-2 max-w-[780px] text-[11px] leading-5 text-[#777A9B]">Margin executes payout tracing and evidence assembly within read-only scope. Ledger postings, internal record pulls, and external escalations remain strictly under your team’s authority.</p></div><div className="shrink-0 text-left sm:text-right"><p className="text-[10px] text-[#7C8991]">Customer-authority items</p><p className="mt-1 text-[17px] font-semibold text-[#5159A1]">$5,700 · 2</p></div></div></section>
   );
 }
 

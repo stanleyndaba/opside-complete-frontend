@@ -93,7 +93,7 @@ function GmailList({ onOpen }: { onOpen: () => void }) {
 
 function EvidenceCard() {
   const facts = [["Case ID", "1842"], ["Review period", "January 1–March 31, 2026"], ["Evidence boundary", "Amazon US"], ["Reported recovery", "$42,800"], ["Payment position", "$4,200"], ["Current state", "Payment not verified"]];
-  return <div className="mt-7 rounded-[6px] border border-[#DDE6F0] bg-[#F7FAFE] p-4"><div className="flex items-center justify-between gap-4"><p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#6A7782]">Provider recovery report · captured context</p><span className="rounded-full bg-[#FFF1C7] px-2.5 py-1 text-[10px] font-semibold text-[#8A5A00]">Action required</span></div><div className="mt-3 grid grid-cols-3 gap-x-6 gap-y-3">{facts.map(([label, value]) => <div key={label}><p className="text-[10px] text-[#7A858C]">{label}</p><p className="mt-0.5 text-[12px] font-semibold tracking-tight text-[#26333A]">{value}</p></div>)}</div></div>;
+  return <div className="mt-7 rounded-[6px] border border-[#DDE6F0] bg-[#F7FAFE] p-4"><div className="flex items-center justify-between gap-4"><p className="text-[10px] font-semibold text-[#6A7782]">Provider recovery report · captured context</p><span className="rounded-full bg-[#FFF1C7] px-2.5 py-1 text-[10px] font-semibold text-[#8A5A00]">Action required</span></div><div className="mt-3 grid grid-cols-3 gap-x-6 gap-y-3">{facts.map(([label, value]) => <div key={label}><p className="text-[10px] text-[#7A858C]">{label}</p><p className="mt-0.5 text-[12px] font-semibold tracking-tight text-[#26333A]">{value}</p></div>)}</div></div>;
 }
 
 function AttachmentCard({ name, detail, tone }: { name: string; detail: string; tone: "red" | "green" }) {
