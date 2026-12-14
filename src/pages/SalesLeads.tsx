@@ -4,6 +4,7 @@ import { PageLayout } from '@/components/layout/PageLayout';
 import AdminOnly from '@/components/routes/AdminOnly';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
+import { getStatusPresentation } from '@/lib/financialPositionReviewJourney';
 
 type SalesLead = {
   id: string;
@@ -18,6 +19,7 @@ type SalesLead = {
   objective?: string | null;
   notes?: string | null;
   status: string;
+  intake_status?: string | null;
   created_at: string;
 };
 
@@ -58,12 +60,16 @@ export default function SalesLeads() {
             {!loading && !error && leads.length === 0 && <div className="rounded-lg border border-white/10 bg-white/5 p-8 text-sm text-white/60">No sales leads have been submitted yet.</div>}
             {leads.length > 0 && (
               <div className="overflow-x-auto rounded-lg border border-white/10 bg-white/[0.03]">
-                <table className="min-w-[1050px] w-full text-left text-sm">
+                <table className="min-w-[1320px] w-full text-left text-sm">
                   <thead className="border-b border-white/10 text-xs uppercase tracking-wide text-white/50">
-                    <tr>{['Submitted', 'Seller', 'Company', 'Role', 'Annual GMV', 'Accounts / marketplaces', 'Objective', 'Status'].map((heading) => <th key={heading} className="px-4 py-3 font-medium">{heading}</th>)}</tr>
+                    <tr>{['Submitted', 'Seller', 'Company', 'Role', 'Annual GMV', 'Accounts / marketplaces', 'Objective', 'Commercial status', 'Intake state', 'Next action'].map((heading) => <th key={heading} className="px-4 py-3 font-medium">{heading}</th>)}</tr>
                   </thead>
                   <tbody className="divide-y divide-white/10">
-                    {leads.map((lead) => <tr key={lead.id} className="align-top hover:bg-white/[0.04]">
+                    {leads.map((lead) => {
+                      const intake = lead.intake_status
+                        ? getStatusPresentation(lead.intake_status)
+                        : { label: 'Not yet tracked', detail: 'No seller-audit intake state is attached to this lead.', nextAction: 'Confirm whether this is a paid review or a free position check.' };
+                      return <tr key={lead.id} className="align-top hover:bg-white/[0.04]">
                       <td className="whitespace-nowrap px-4 py-4 text-white/60">{new Date(lead.created_at).toLocaleString()}</td>
                       <td className="px-4 py-4"><div className="font-medium">{lead.name}</div><a className="text-[#7EA9FF] hover:underline" href={`mailto:${lead.email}`}>{lead.email}</a></td>
                       <td className="px-4 py-4">{lead.company}</td>
@@ -72,7 +78,10 @@ export default function SalesLeads() {
                       <td className="max-w-[220px] px-4 py-4 text-white/70">{display(lead.accounts_marketplaces)}</td>
                       <td className="max-w-[260px] px-4 py-4 text-white/70">{display(lead.objective)}</td>
                       <td className="px-4 py-4"><span className="rounded-full border border-[#7EA9FF]/30 px-2 py-1 text-xs text-[#B9D0FF]">{lead.status}</span></td>
-                    </tr>)}
+                      <td className="px-4 py-4"><span className="rounded-full border border-[#7EA9FF]/30 px-2 py-1 text-xs text-[#B9D0FF]">{intake.label}</span><p className="mt-2 max-w-[220px] text-xs leading-5 text-white/50">{intake.detail}</p></td>
+                      <td className="max-w-[240px] px-4 py-4 text-xs leading-5 text-white/70">{intake.nextAction}</td>
+                    </tr>;
+                    })}
                   </tbody>
                 </table>
               </div>

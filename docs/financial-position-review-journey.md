@@ -119,3 +119,29 @@ The handoff page now asks for the agreed review period instead of presenting a d
 9. After payment, Margin confirms closeout and separately scopes any extension or follow-through.
 
 This is the smallest working experience that preserves the Margin promise: the customer pays for a defined responsibility, sends only the records required, receives a defensible position, and keeps approval authority for consequential work.
+
+## Status tracking additions
+
+The lifecycle needs three dimensions to stay separate:
+
+- **Commercial:** payment pending, payment received, payment exception, final payment requested, final payment received.
+- **Scope and delivery:** scope pending, scope confirmed, records requested, records received, records checked, more records requested, on hold, review in progress, position ready, delivered, closed, extended or cancelled.
+- **Customer-side upload signals:** intake submitted, upload opened and upload confirmed.
+
+The customer-side upload signals are evidence about what the customer did. They are not proof that Margin received or checked the files. `upload_confirmed` must remain distinct from `records_received` and `records_checked`.
+
+The following states were missing from the original operating list and are now explicitly represented in the shared status contract:
+
+- `payment_pending` and `payment_exception`, so a payment mismatch does not silently look like a ready engagement;
+- `scope_pending`, so incomplete account, marketplace, entity, period or question details block review start;
+- `intake_submitted`, so the handoff form is distinguishable from a file upload;
+- `more_records_requested`, so evidence dependency is visible instead of appearing as a stalled review;
+- `on_hold`, so a named blocker, owner and follow-up date can be recorded;
+- `final_payment_received`, so delivery and commercial closeout are not conflated;
+- `cancelled`, so abandoned or declined work is not left as an unexplained open record.
+
+The frontend now contains a shared status contract at `src/lib/financialPositionReviewJourney.ts`. It provides the canonical status labels, explanations and next internal action. It safely maps the three currently persisted intake states plus `files_received_verified` to the broader operating model.
+
+The authorized sales-leads view now shows the available intake state and the next action for each seller-audit lead. Leads without an intake status are marked **Not yet tracked** rather than being falsely shown as submitted. This gives the operator a visible exception list while the backend remains limited to its currently supported intake-status transitions.
+
+The backend still needs a future status endpoint or schema extension for the full lifecycle. Until that exists, operators should keep the commercial, scope, delivery and closeout fields in the internal tracker and only use the website's persisted intake states for the customer handoff.
