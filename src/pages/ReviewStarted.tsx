@@ -35,8 +35,8 @@ export default function ReviewStarted() {
                   <h1 id="review-started-title" className="mt-6 max-w-[640px] font-lora text-4xl font-normal leading-[1.02] tracking-tight text-[#30343B] sm:text-[64px]">Payment received. Your review can now begin.</h1>
                   <p className="mt-7 max-w-[600px] text-[15px] leading-7 text-[#48616D] sm:text-[18px] sm:leading-8">Margin has received the initial payment for the defined Financial Position Review. We will now confirm the boundary and begin the records-first intake.</p>
                   <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <Link to="/access-scope" className="inline-flex h-12 items-center justify-center gap-2 rounded-[7px] bg-[#F05A3C] px-5 text-[13px] font-semibold text-white shadow-[0_12px_28px_rgba(240,90,60,0.22)] transition-colors hover:bg-[#D9472D]">Continue to access scope <ArrowRight className="h-4 w-4" /></Link>
-                    <Link to="/" className="inline-flex h-12 items-center justify-center rounded-[7px] px-4 text-[13px] font-semibold text-[#245BFF] transition-colors hover:text-[#1747D1]">Return to Margin</Link>
+                    <Link to="/seller-audit" className="inline-flex h-12 items-center justify-center gap-2 rounded-[7px] bg-[#F05A3C] px-5 text-[13px] font-semibold text-white shadow-[0_12px_28px_rgba(240,90,60,0.22)] transition-colors hover:bg-[#D9472D]">Send records to Margin <ArrowRight className="h-4 w-4" /></Link>
+                    <Link to="/access-scope" className="inline-flex h-12 items-center justify-center rounded-[7px] px-4 text-[13px] font-semibold text-[#245BFF] transition-colors hover:text-[#1747D1]">Review access scope</Link>
                   </div>
                 </div>
 

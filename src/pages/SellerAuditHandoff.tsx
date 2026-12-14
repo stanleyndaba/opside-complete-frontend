@@ -135,7 +135,7 @@ export default function SellerAuditHandoff() {
         email: savedDetails.email,
         business_name: savedDetails.businessName,
         report_type: savedDetails.reportType,
-        audit_period: 'Last 3 months or the period you want reviewed',
+        audit_period: 'Agreed review period or the period the customer requests for review',
       });
       if (response.ok && response.data?.lead_id && response.data?.handoff_token) {
         setLeadId(response.data.lead_id);
@@ -217,7 +217,7 @@ export default function SellerAuditHandoff() {
                 <div className="px-0 py-3 text-[13px] leading-5 text-[#595E68]">
                   <div className="flex items-start gap-2"><ClipboardList className="mt-0.5 h-4 w-4 shrink-0 text-[#3F51A8]" aria-hidden="true" /><div><p className="font-bold text-[#30343B]">Send what you already have</p><p className="mt-1">You do not need to clean, rename, or organize a perfect package first. Partial records are okay; Margin will tell you if anything important is missing.</p></div></div>
                   <p className="mt-3 pt-1"><span className="font-semibold text-[#30343B]">Useful files:</span> settlement or payment reports, inventory / FBA reports, shipment or receiving reports, returns, refunds, and other Amazon exports. CSV, XLSX, PDF, and ZIP files are fine.</p>
-                  <p className="mt-2 font-semibold text-[#30343B]">Preferred period: last 3 months, or the period you want reviewed.</p>
+                  <p className="mt-2 font-semibold text-[#30343B]">Use the agreed review period. If the period has not been confirmed yet, tell us which period you want reviewed.</p>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="handoff-email" className="text-[13px] font-semibold text-[#30343B]">Email <span className="text-[#A73549]">*</span></Label>
