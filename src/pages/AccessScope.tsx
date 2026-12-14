@@ -32,6 +32,21 @@ const supportingRecords = [
   ['Accounting or reconciliation extracts', 'A focused extract may help connect Amazon activity to the business records, without requiring full ERP access.'],
 ];
 
+const firstRequestItems = [
+  'Amazon account identifier',
+  'Marketplace and legal entity',
+  'Review period',
+  'Provider or Amazon case number',
+  'Provider-reported amount and report',
+  'Amazon case history and decisions',
+  'Settlement records and payout evidence',
+  'Reversal, offset and ledger treatment records',
+  'Relevant correspondence',
+  'Customer Finance contact',
+  'Customer Operations contact',
+  'Authorized approver',
+];
+
 const excludedItems = [
   'Amazon username, password or MFA code',
   'Account-administrator access',
@@ -152,6 +167,17 @@ export default function AccessScope() {
 
         <section className="border-b border-[#E8E7E1] py-6 sm:py-8" aria-labelledby="working-request-title">
           <div className="grid gap-5 md:grid-cols-[0.72fr_1.28fr] md:gap-12"><div><p className={labelClass}>The working request</p><h2 id="working-request-title" className={`${headingClass} mt-2`}>Specific data. Specific people. Specific output.</h2></div><div className="space-y-4"><blockquote className="border-l-2 border-[#5165C7] pl-4 text-[14px] leading-6 text-[#595E68]">Margin is requesting scoped, read-only access to the seller’s authorized Amazon business data for the purpose of investigating and reconciling FBA inventory, settlement, reimbursement and related operational events.</blockquote><p className={bodyClass}>Margin will not submit a claim, alter the seller’s Amazon account, initiate a payout or take another consequential action without the seller’s separate approval.</p></div></div>
+        </section>
+
+        <section className="border-b border-[#E8E7E1] py-6 sm:py-8" aria-labelledby="first-request-title">
+          <div className="grid gap-5 md:grid-cols-[0.72fr_1.28fr] md:gap-12">
+            <div><p className={labelClass}>The first record request</p><h2 id="first-request-title" className={`${headingClass} mt-2`}>A clear handoff after the scope is agreed.</h2></div>
+            <div>
+              <p className={bodyClass}>Once the question, period and access boundary are agreed, Margin can begin from the records already available. The initial review remains read-only; this request simply gives the investigation the context, evidence and people needed to proceed without improvisation.</p>
+              <div className="mt-5 grid gap-2 sm:grid-cols-2">{firstRequestItems.map((item) => <div key={item} className="flex items-start gap-2 border border-[#E8E7E1] bg-[#F4F3ED] p-3 text-[13px] leading-5 text-[#595E68]"><FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-[#3B8F5A]" strokeWidth={1.8} />{item}</div>)}</div>
+              <p className="mt-4 border-l-2 border-[#5165C7] pl-4 text-[13px] leading-6 text-[#48677A]">You do not need to prepare a perfect package. Margin will identify what is missing, keep the evidence gap visible and request only what the defined question requires.</p>
+            </div>
+          </div>
         </section>
 
         <section className="py-6 sm:py-8" aria-labelledby="source-references-title">
