@@ -98,6 +98,7 @@ const BlogOperationalComplexity = lazy(() => import("./pages/BlogOperationalComp
 const BlogFinancialPeriodClosure = lazy(() => import("./pages/BlogFinancialPeriodClosure"));
 const BlogSixMillionFinancialPeriod = lazy(() => import("./pages/BlogSixMillionFinancialPeriod"));
 const AccessScope = lazy(() => import("./pages/AccessScope"));
+const Moonshots = lazy(() => import("./pages/Moonshots"));
 const Workflows = lazy(() => import("./pages/Workflows"));
 const TransactionReconciliation = lazy(() => import("./pages/TransactionReconciliation"));
 const AmazonDiscrepancyDetection = lazy(() => import("./pages/AmazonDiscrepancyDetection"));
@@ -431,6 +432,7 @@ const App = () => (
                         <Route path="/blog/financial-period-closure" element={<BlogFinancialPeriodClosure />} />
                         <Route path="/blog/six-million-amazon-financial-period" element={<BlogSixMillionFinancialPeriod />} />
                         <Route path="/access-scope" element={<AccessScope />} />
+                        <Route path="/moonshots" element={<Moonshots />} />
                         <Route path="/workflows" element={<Workflows />} />
                         <Route path="/transaction-reconciliation" element={<TransactionReconciliation />} />
                         <Route path="/amazon-discrepancy-recovery-detection" element={<AmazonDiscrepancyDetection />} />
