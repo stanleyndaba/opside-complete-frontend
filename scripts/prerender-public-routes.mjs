@@ -643,6 +643,25 @@ const routes = [
     },
   },
   {
+    path: '/review-started',
+    title: 'Financial Position Review Started | Margin',
+    description:
+      'Payment received. Margin confirms the defined review boundary and begins a records-first, read-only financial examination.',
+    ogTitle: 'Financial Position Review Started | Margin',
+    ogDescription: 'A defined, records-first handoff for the Margin Financial Position Review.',
+    robots: 'noindex, nofollow',
+    shell: {
+      label: 'Financial Position Review',
+      h1: 'Payment received. Your review can now begin.',
+      intro:
+        'Margin has received the initial payment for the defined Financial Position Review. We will now confirm the boundary and begin the records-first intake.',
+      links: [
+        { href: '/access-scope', label: 'Continue to access scope' },
+        { href: '/', label: 'Return to Margin' },
+      ],
+    },
+  },
+  {
     path: '/progress-review',
     title: 'Progress Review | Margin',
     description:

@@ -232,6 +232,17 @@ export const PUBLIC_ROUTE_META: Record<string, RouteMeta> = {
     ogUrl: routeUrl('/pricing'),
     image: SITE_META.image,
   },
+  '/review-started': {
+    path: '/review-started',
+    title: 'Financial Position Review Started | Margin',
+    description: 'Payment received. Margin confirms the defined review boundary and begins a records-first, read-only financial examination.',
+    canonical: routeUrl('/review-started'),
+    ogTitle: 'Financial Position Review Started | Margin',
+    ogDescription: 'A defined, records-first handoff for the Margin Financial Position Review.',
+    ogUrl: routeUrl('/review-started'),
+    image: SITE_META.image,
+    robots: 'noindex, nofollow',
+  },
   '/progress-review': {
     path: '/progress-review',
     title: 'Progress Review | Margin',

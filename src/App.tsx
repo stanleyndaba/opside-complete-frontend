@@ -156,6 +156,7 @@ const MarginStandardDeliverable = lazy(() => import('./pages/MarginStandardDeliv
 const AutoSubmitPreview = lazy(() => import('./pages/AutoSubmitPreview'));
 const DocumentUploads = lazy(() => import("@/components/documentuploads"));
 const PricingAdjust = lazy(() => import("./pages/PricingAdjust"));
+const ReviewStarted = lazy(() => import("./pages/ReviewStarted"));
 const Standalone = lazy(() => import("./pages/standalone"));
 const StandardAgreement = lazy(() => import("./pages/StandardAgreement"));
 const EmailActionRedirect = lazy(() => import("./pages/EmailActionRedirect"));
@@ -462,6 +463,7 @@ const App = () => (
                         <Route path="/research" element={<Research />} />
                         <Route path="/fba-reimbursement-research" element={<Research />} />
                         <Route path="/pricing" element={<PricingAdjust />} />
+                        <Route path="/review-started" element={<ReviewStarted />} />
                         <Route path="/currency-margin" element={<Navigate to="/pricing" replace />} />
                         <Route path="/standalone" element={<Standalone />} />
                         <Route path="/payment/success" element={<PaymentSuccess />} />
