@@ -180,7 +180,7 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
   const currentScene = sceneNumber ? sceneByNumber[sceneNumber] : undefined;
   const currentActive = currentScene?.parent ?? activeWorkspace ?? active;
   const activeViews = viewMap[currentActive] ?? [];
-  const flatScene = sceneNumber === 1 || sceneNumber === 2;
+  const flatScene = sceneNumber === 1 || sceneNumber === 2 || sceneNumber === 3;
 
   const selectItem = (item: NavItem) => {
     setActive(item.label);
