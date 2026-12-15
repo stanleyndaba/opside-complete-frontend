@@ -303,11 +303,12 @@ const demoStatements: Record<number, { first: string; second: string }> = {
 
 function DemoStatementScreen({ statement, opening = false, closing = false, betweenScene = false, autoAdvance, onContinue }: { statement: string; opening?: boolean; closing?: boolean; betweenScene?: boolean; autoAdvance: boolean; onContinue: () => void }) {
   const reduceMotion = useReducedMotion();
+  const splitStatement = betweenScene || opening;
   const [typedStatement, setTypedStatement] = useState(reduceMotion ? statement : "");
-  const [secondPartVisible, setSecondPartVisible] = useState(!betweenScene || Boolean(reduceMotion));
+  const [secondPartVisible, setSecondPartVisible] = useState(!splitStatement || Boolean(reduceMotion));
 
   useEffect(() => {
-    if (betweenScene) {
+    if (splitStatement) {
       setTypedStatement(statement);
       if (reduceMotion) {
         setSecondPartVisible(true);
@@ -332,17 +333,17 @@ function DemoStatementScreen({ statement, opening = false, closing = false, betw
     }, 34);
 
     return () => window.clearInterval(typingTimer);
-  }, [betweenScene, reduceMotion, statement]);
+  }, [reduceMotion, splitStatement, statement]);
 
   useEffect(() => {
-    const complete = betweenScene ? secondPartVisible : typedStatement.length >= statement.length;
+    const complete = splitStatement ? secondPartVisible : typedStatement.length >= statement.length;
     if (!autoAdvance || !complete) return;
     const timer = window.setTimeout(onContinue, 900);
     return () => window.clearTimeout(timer);
-  }, [autoAdvance, betweenScene, onContinue, secondPartVisible, statement.length, typedStatement.length]);
+  }, [autoAdvance, onContinue, secondPartVisible, splitStatement, statement.length, typedStatement.length]);
 
-  const statementParts = betweenScene ? demoStatements[Number(statement)] : null;
-  const statementComplete = betweenScene ? secondPartVisible : typedStatement.length >= statement.length;
+  const statementParts = betweenScene ? demoStatements[Number(statement)] : opening ? { first: "A reported recovery is not yet", second: "a financial position." } : null;
+  const statementComplete = splitStatement ? secondPartVisible : typedStatement.length >= statement.length;
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-white px-6 py-10 font-google-sans text-[#182026] sm:px-10">
@@ -354,8 +355,8 @@ function DemoStatementScreen({ statement, opening = false, closing = false, betw
         className="w-full max-w-[820px] text-center"
         aria-label={closing ? "Demo closing statement" : opening ? "Demo opening statement" : "Demo scene statement"}
       >
-        <h1 className="max-w-[760px] text-[30px] font-normal leading-[1.08] tracking-[-0.045em] text-[#182026] sm:text-[48px] md:text-[58px]">
-          {statementParts ? <><motion.span initial={reduceMotion ? false : { opacity: 0, x: -80 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: reduceMotion ? 0 : 0.52, ease: [0.22, 1, 0.36, 1] }}>{statementParts.first}</motion.span>{" "}<motion.span initial={reduceMotion ? false : { opacity: 0, x: 80 }} animate={{ opacity: secondPartVisible ? 1 : 0, x: secondPartVisible ? 0 : 80 }} transition={{ duration: reduceMotion ? 0 : 0.46, ease: [0.22, 1, 0.36, 1] }}>{statementParts.second}</motion.span></> : <>{typedStatement}{typedStatement.length < statement.length ? <span aria-hidden="true" className="ml-1 inline-block h-[1.05em] w-px translate-y-[0.12em] bg-[#182026]" /> : null}</>}
+        <h1 className="max-w-[760px] text-[30px] font-[550] leading-[1.08] tracking-[-0.045em] text-[#18191A] sm:text-[48px] md:text-[58px]">
+          {statementParts ? <><motion.span className="text-[#18191A]" initial={reduceMotion ? false : { opacity: 0, x: -80 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: reduceMotion ? 0 : 0.52, ease: [0.22, 1, 0.36, 1] }}>{statementParts.first}</motion.span>{" "}<motion.span className="text-[#667074]" initial={reduceMotion ? false : { opacity: 0, x: 80 }} animate={{ opacity: secondPartVisible ? 1 : 0, x: secondPartVisible ? 0 : 80 }} transition={{ duration: reduceMotion ? 0 : 0.46, ease: [0.22, 1, 0.36, 1] }}>{statementParts.second}</motion.span></> : <>{typedStatement}{typedStatement.length < statement.length ? <span aria-hidden="true" className="ml-1 inline-block h-[1.05em] w-px translate-y-[0.12em] bg-[#18191A]" /> : null}</>}
         </h1>
         {!autoAdvance && !closing && statementComplete ? (
           <button type="button" onClick={onContinue} className="mt-9 inline-flex items-center rounded-[7px] bg-[#182026] px-4 py-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#303A42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#182026]/30 focus-visible:ring-offset-2">
