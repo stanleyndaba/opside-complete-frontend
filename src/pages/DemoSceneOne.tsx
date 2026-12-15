@@ -232,6 +232,22 @@ export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onI
     return () => timers.forEach(window.clearTimeout);
   }, [reducedMotion]);
 
+  useEffect(() => {
+    if (DEMO_AUTO_PLAYBACK_ENABLED || reducedMotion) return;
+    const nextPhase: Partial<Record<ScenePhase, { phase: ScenePhase; delay: number }>> = {
+      "notification-focus": { phase: "notification-click", delay: 1050 },
+      "notification-click": { phase: "notification-review-focus", delay: 1350 },
+      "notification-review-focus": { phase: "notification-open-click", delay: 1050 },
+      "notification-open-click": { phase: "workspace-focus", delay: 950 },
+      "workspace-focus": { phase: "workspace-click", delay: 850 },
+      "workspace-click": { phase: "detail", delay: 900 },
+    };
+    const transition = nextPhase[phase];
+    if (!transition) return;
+    const timer = window.setTimeout(() => setPhase(transition.phase), transition.delay);
+    return () => window.clearTimeout(timer);
+  }, [phase, reducedMotion]);
+
   const showInspectionCursor = DEMO_AUTO_PLAYBACK_ENABLED || phase === "notification-focus" || phase === "notification-click" || phase === "notification-review-focus";
 
   return <main className="relative h-full min-h-0 w-full overflow-hidden bg-white text-[#18191A]">{showInspectionCursor ? <Cursor phase={phase} reducedMotion={reducedMotion} /> : null}<AnimatePresence mode="wait"><>{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key={phase === "workspace-focus" || phase === "workspace-click" ? "workspace" : "inbox"} initial={reducedMotion ? false : { opacity: 1 }} animate={phase === "workspace-focus" && !reducedMotion ? { scale: [1, 1.035, 1.02] } : { scale: 1 }} transition={{ duration: reducedMotion ? 0 : phase === "workspace-focus" ? 0.8 : 0.45, ease: [0.22, 1, 0.36, 1] }} exit={{ opacity: 0, scale: 1.012 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} onExpandNotification={() => setPhase("notification-click")} onOpenWorkspace={() => setPhase("workspace-focus")} /></motion.div>}</></AnimatePresence></main>;
