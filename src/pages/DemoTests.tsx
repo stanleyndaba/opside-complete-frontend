@@ -180,6 +180,7 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
   const currentScene = sceneNumber ? sceneByNumber[sceneNumber] : undefined;
   const currentActive = currentScene?.parent ?? activeWorkspace ?? active;
   const activeViews = viewMap[currentActive] ?? [];
+  const flatScene = sceneNumber === 1 || sceneNumber === 2;
 
   const selectItem = (item: NavItem) => {
     setActive(item.label);
@@ -193,7 +194,7 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
 
   return (
     <main className={`${contentOnly ? "h-full min-h-0 w-full p-0" : embedded ? "h-full min-h-0 w-full p-0" : "min-h-screen px-3 py-3 sm:px-6 sm:py-6 lg:px-10 lg:py-10"} overflow-x-hidden bg-white text-[#18191a]`}>
-      <section className={`${contentOnly ? "h-full min-h-0 max-w-none rounded-none border-0 shadow-none" : embedded ? "h-full min-h-0 max-w-none rounded-[14px] border border-[#e1e1e1] shadow-[0_12px_36px_rgba(15,34,39,0.08)]" : "min-h-[calc(100vh-0.75rem)] max-w-[1420px] rounded-[16px] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-1.5rem)] lg:min-h-[calc(100vh-2.5rem)]"} mx-auto flex w-full overflow-hidden bg-[#fafafa]`}>
+      <section className={`${contentOnly ? "h-full min-h-0 max-w-none rounded-none border-0 shadow-none" : embedded ? "h-full min-h-0 max-w-none rounded-[14px] border border-[#e1e1e1] shadow-[0_12px_36px_rgba(15,34,39,0.08)]" : "min-h-[calc(100vh-0.75rem)] max-w-[1420px] rounded-[16px] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-1.5rem)] lg:min-h-[calc(100vh-2.5rem)]"} mx-auto flex w-full overflow-hidden ${flatScene ? "bg-white" : "bg-[#fafafa]"}`}>
         {!contentOnly && <aside className={`${embedded ? "flex w-[72px] min-w-[72px] px-1.5 py-3 sm:w-[184px] sm:min-w-[184px] sm:px-3 sm:py-4" : "flex w-[210px] min-w-[210px] px-3 py-5 sm:w-[240px] sm:min-w-[240px] sm:px-4 sm:py-6 [@media(max-width:639px)]:w-[72px] [@media(max-width:639px)]:min-w-[72px] [@media(max-width:639px)]:px-1.5 [@media(max-width:639px)]:py-3"} max-h-full shrink-0 flex-col overflow-y-auto border-r border-[#e1e1e1] bg-white`}>
           <div className="mb-7 px-2">
             <div className="flex items-center gap-2.5">
@@ -236,7 +237,7 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
           </div>
         </aside>}
 
-        <section className={`${contentOnly ? "h-full px-0 py-0" : embedded ? "h-full px-3 py-3 md:px-5 md:py-4" : "px-3 py-5 sm:px-6 sm:py-6 lg:px-8 xl:px-10"} min-w-0 flex-1 overflow-y-auto bg-[#fbfbfb]`}>
+        <section className={`${contentOnly ? "h-full px-0 py-0" : embedded ? "h-full px-3 py-3 md:px-5 md:py-4" : "px-3 py-5 sm:px-6 sm:py-6 lg:px-8 xl:px-10"} min-w-0 flex-1 overflow-y-auto ${flatScene ? "bg-white" : "bg-[#fbfbfb]"}`}>
           {!contentOnly && <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <button type="button" className="hidden min-w-0 shrink-0 items-center gap-1 rounded-[8px] border border-[#dedede] bg-white px-2.5 py-2 text-left text-[11px] font-medium text-[#25292a] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#f4f4f4] md:flex" aria-label="Switch workspace">

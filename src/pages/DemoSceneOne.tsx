@@ -162,9 +162,9 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
     },
   ];
 
-  return <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="min-h-full overflow-y-auto bg-[#FAFAFA] px-3 py-5 font-google-sans text-[#182026] sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+  return <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="min-h-full overflow-y-auto bg-white px-3 py-5 font-google-sans text-[#182026] sm:px-6 sm:py-8 lg:px-10 lg:py-10">
     <div className="mx-auto w-full max-w-[1180px]">
-      <div className="rounded-[10px] border border-[#DCE2E5] bg-white shadow-[0_8px_24px_rgba(24,32,38,0.05)]">
+      <div className="bg-white">
         <div className="px-4 py-4 sm:px-7 sm:py-6 lg:px-10 lg:py-8">
           <div className="border-b border-[#E2E6E8] pb-5">
         <p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Unverified Recovery Claim · Quarter-Close Hold</p>
@@ -246,8 +246,8 @@ function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase
     { title: "Payout detail missing for one settlement period", meta: "Payout records · Yesterday", message: "One payout detail remains outside the connected Q1 2026 evidence set.", read: true },
   ];
 
-  return <div className="min-h-full overflow-y-auto bg-[#FAFAF7] font-google-sans text-[#111827]">
-    <div className="border-b border-[#DCE8EE] bg-[#FAFAF7] px-5 py-7 sm:px-7 lg:px-9 lg:py-8">
+  return <div className="min-h-full overflow-y-auto bg-white font-google-sans text-[#111827]">
+    <div className="border-b border-[#DCE8EE] bg-white px-5 py-7 sm:px-7 lg:px-9 lg:py-8">
       <div className="mx-auto max-w-[1180px]">
         <div className="flex items-start justify-between gap-4">
           <div><p className="text-[11px] font-medium tracking-tight text-[#66737F]">{recoveryServiceName} · Avenrow Commerce Group / Amazon US</p><h1 className="mt-1.5 text-[30px] font-normal leading-tight tracking-tight text-[#182026] sm:text-[36px]">Notification Queries</h1><p className="mt-2.5 max-w-xl text-[13px] leading-6 text-[#66737F]">Review the reported recovery, connected evidence, and the financial questions that must be answered before close.</p></div>
@@ -255,7 +255,7 @@ function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase
         </div>
       </div>
     </div>
-    <div className="bg-transparent px-5 py-4 sm:px-7 lg:px-9">
+    <div className="bg-white px-5 py-4 sm:px-7 lg:px-9">
       <div className="mx-auto flex max-w-[1180px] flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div className="flex flex-wrap items-center gap-x-5 gap-y-2"><div className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#0B74DE]" /><span className="text-[12px] text-[#66737F]">Unread</span><span className="text-[12px] font-semibold text-[#182026]">{caseActive ? "1" : "0"}</span></div><div className="flex items-center gap-2"><Clock3 className="h-3.5 w-3.5 text-[#66737F]" /><span className="text-[12px] text-[#66737F]">Inbox status</span><span className="text-[12px] font-semibold text-[#182026]">Live</span></div><div className="flex items-center gap-3"><button type="button" className="text-[12px] font-medium text-[#0B74DE]">Mark all read</button><span className="h-3 w-px bg-[#DCE8EE]" /><button type="button" className="text-[12px] font-medium text-[#4D5B66]">Refresh</button></div></div><div className="flex flex-wrap items-center gap-2"><div className="flex h-9 min-w-[190px] items-center gap-2 rounded-md border border-[#DCE8EE] bg-[#FAFAF7] px-3 text-[12px] text-[#8A97A2]"><Search className="h-3.5 w-3.5" />Search notifications</div><span className="rounded-md border border-[#DCE8EE] bg-white px-3 py-2 text-[12px] font-medium text-[#4D5B66]">All types</span><span className="rounded-md border border-[#DCE8EE] bg-white px-3 py-2 text-[12px] font-medium text-[#4D5B66]">All time</span></div></div>
     </div>
     <main className="mx-auto max-w-[1180px] px-5 py-6 sm:px-7 lg:px-9 lg:py-7"><h2 className="mb-3 text-[12px] font-medium tracking-tight text-[#66737F]">Last 3 days</h2><motion.div animate={{ scale: focusNotification ? 1.035 : 1, y: focusNotification ? -8 : 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: "50% 20%" }} className="overflow-hidden rounded-[10px] border border-[#DCE8EE] bg-white shadow-[0_1px_2px_rgba(24,32,38,0.03)]">{rows.map((row) => row.action ? <button key={row.title} type="button" data-demo-target={sceneZero ? "notification-see-more" : "reported-case"} onClick={onOpenCase} className={`group relative flex w-full items-start gap-3 border-b border-[#E7EEF2] bg-white px-4 py-4 text-left transition-colors last:border-0 sm:px-5 ${caseActive ? "hover:bg-[#FAFAFA]" : "hover:bg-[#FAFAFA]"}`}><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#4B4E50]" /><div className="min-w-0 flex-1"><p className="text-[13px] font-bold leading-5 tracking-tight text-[#242627]">{row.title}</p><div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] leading-5 text-[#6F7476]"><span>{row.meta}</span></div><p className="mt-2 max-w-2xl text-[12px] leading-5 text-[#4B4E50]">{row.message}</p><span className="mt-2 inline-flex text-[12px] font-semibold text-[#0B74DE]">See more</span></div>{cursorReady ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 28, y: 12 }} animate={{ opacity: [0, 1, 1, 0], x: [28, 0, 0, 0], y: [12, 0, 0, 0], scale: [0.8, 1, 1, 0.86] }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute right-5 top-1/2 z-10"><MousePointer2 className="h-6 w-6 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} /></motion.span> : null}</button> : <div key={row.title} className="group flex items-start gap-3 border-b border-[#E7EEF2] bg-white px-4 py-4 opacity-60 transition-colors last:border-0 hover:bg-[#FAFAFA] sm:px-5"><span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#B4B5B5]" /><div className="min-w-0 flex-1"><p className="text-[13px] font-semibold leading-5 tracking-tight text-[#4D5356]">{row.title}</p><div className="mt-1 text-[11px] leading-5 text-[#7C8285]">{row.meta}</div><p className="mt-2 max-w-2xl text-[12px] leading-5 text-[#667074]">{row.message}</p></div><span className="mt-2 inline-flex text-[11px] font-medium text-[#7C8285]">Opened</span></div>)}</motion.div><div className="mt-5 flex items-start gap-3 rounded-[9px] border border-[#DCE8EE] bg-white px-4 py-4 sm:px-5"><Bell className="mt-0.5 h-4 w-4 shrink-0 text-[#66737F]" /><div><p className="text-[12px] font-semibold text-[#182026]">Engagement questions</p><p className="mt-1 text-[12px] leading-5 text-[#66737F]">Was the payout issued? Did the cash reach the account and ledger? Are reversals or offsets still open? Margin keeps these questions visible until the evidence supports a closeable financial position.</p></div></div></main>
@@ -265,7 +265,7 @@ function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase
 function InboxView({ phase, reducedMotion, embedded, onOpenCase, onExpandNotification, onOpenWorkspace, sceneZero = false }: { phase: ScenePhase; reducedMotion: boolean; embedded: boolean; onOpenCase: () => void; onExpandNotification?: () => void; onOpenWorkspace?: () => void; sceneZero?: boolean }) {
   return (
     <div className="relative min-h-[calc(100vh-68px)] flex-1">
-      {(!sceneZero || phase === "workspace-focus" || phase === "workspace-click") ? <NotificationWorkspace phase={phase} onOpenCase={onOpenCase} sceneZero={sceneZero} /> : <div className="min-h-full flex-1 bg-[#FAFAF7]" />}
+      {(!sceneZero || phase === "workspace-focus" || phase === "workspace-click") ? <NotificationWorkspace phase={phase} onOpenCase={onOpenCase} sceneZero={sceneZero} /> : <div className="min-h-full flex-1 bg-white" />}
       <AnimatePresence>{phase === "notification-open" || phase === "notification-expand" || phase === "notification-expanded" || phase === "notification-click" || phase === "notification-open-click" ? <NotificationPanel expanded={phase !== "notification-open"} onExpand={onExpandNotification} onOpenWorkspace={onOpenWorkspace} /> : null}</AnimatePresence>
     </div>
   );
@@ -401,7 +401,7 @@ function EmbeddedIntakeWorkspace() {
   const markerClass = (tone: string) => tone === "red" ? "bg-[#A23A3A]" : tone === "blue" ? "bg-[#0B74DE]" : "bg-[#4F8067]";
 
   return (
-    <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAF7] text-[#182026]">
+    <main className="h-full min-h-0 w-full overflow-hidden bg-white text-[#182026]">
       <div className="mx-auto min-w-[760px] max-w-[1280px] px-4 py-4 sm:min-w-0 sm:px-6 sm:py-6">
         <section aria-label="Q1 financial position review register" className="overflow-visible bg-transparent p-0">
           <header className="mb-4 border-b border-[#E5ECEF] pb-4">
@@ -473,8 +473,8 @@ export default function DemoSceneOne({ embedded = false }: { embedded?: boolean 
   if (embedded) return <EmbeddedIntakeWorkspace />;
 
   return (
-    <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
-      <section className={embedded ? "relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#FAFAFA]" : "relative mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#FAFAFA] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-5rem)]"}>
+    <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-white text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
+      <section className={embedded ? "relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-white" : "relative mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#FAFAFA] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-5rem)]"}>
         {!embedded && <Navbar badge={badge} />}
         {!embedded && <SceneFlowControls current={1} />}
         <Cursor phase={phase} reducedMotion={reducedMotion} />
