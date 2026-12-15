@@ -288,24 +288,36 @@ function DemoControlBar({ sceneNumber, label, canProgress, paused, onProgress, o
   </div>;
 }
 
-const demoStatements: Record<number, string> = {
-  1: "Margin turns the exception into a question Finance can answer.",
-  2: "Bounding the review before the work expands.",
-  3: "Connecting every record to the financial truth.",
-  4: "Separating reported value from supported financial states.",
-  5: "Writing the position Finance can defend.",
-  6: "Giving every unresolved item an owner and an endpoint.",
-  7: "Putting the decision where the team already works.",
-  8: "Moving the work forward without moving authority.",
-  9: "Making the answer durable beyond the investigation.",
-  10: "Letting the evidence decide what happens next.",
+const demoStatements: Record<number, { first: string; second: string }> = {
+  1: { first: "Margin turns the exception into a question", second: "Finance can answer." },
+  2: { first: "Bounding the review", second: "before the work expands." },
+  3: { first: "Connecting every record", second: "to the financial truth." },
+  4: { first: "Separating reported value", second: "from supported financial states." },
+  5: { first: "Writing the position", second: "Finance can defend." },
+  6: { first: "Giving every unresolved item", second: "an owner and an endpoint." },
+  7: { first: "Putting the decision", second: "where the team already works." },
+  8: { first: "Moving the work forward", second: "without moving authority." },
+  9: { first: "Making the answer durable", second: "beyond the investigation." },
+  10: { first: "Letting the evidence decide", second: "what happens next." },
 };
 
-function DemoStatementScreen({ statement, opening = false, closing = false, autoAdvance, onContinue }: { statement: string; opening?: boolean; closing?: boolean; autoAdvance: boolean; onContinue: () => void }) {
+function DemoStatementScreen({ statement, opening = false, closing = false, betweenScene = false, autoAdvance, onContinue }: { statement: string; opening?: boolean; closing?: boolean; betweenScene?: boolean; autoAdvance: boolean; onContinue: () => void }) {
   const reduceMotion = useReducedMotion();
   const [typedStatement, setTypedStatement] = useState(reduceMotion ? statement : "");
+  const [secondPartVisible, setSecondPartVisible] = useState(!betweenScene || Boolean(reduceMotion));
 
   useEffect(() => {
+    if (betweenScene) {
+      setTypedStatement(statement);
+      if (reduceMotion) {
+        setSecondPartVisible(true);
+        return;
+      }
+      setSecondPartVisible(false);
+      const revealTimer = window.setTimeout(() => setSecondPartVisible(true), 560);
+      return () => window.clearTimeout(revealTimer);
+    }
+
     if (reduceMotion) {
       setTypedStatement(statement);
       return;
@@ -320,13 +332,17 @@ function DemoStatementScreen({ statement, opening = false, closing = false, auto
     }, 34);
 
     return () => window.clearInterval(typingTimer);
-  }, [reduceMotion, statement]);
+  }, [betweenScene, reduceMotion, statement]);
 
   useEffect(() => {
-    if (!autoAdvance || typedStatement.length < statement.length) return;
+    const complete = betweenScene ? secondPartVisible : typedStatement.length >= statement.length;
+    if (!autoAdvance || !complete) return;
     const timer = window.setTimeout(onContinue, 900);
     return () => window.clearTimeout(timer);
-  }, [autoAdvance, onContinue, statement.length, typedStatement.length]);
+  }, [autoAdvance, betweenScene, onContinue, secondPartVisible, statement.length, typedStatement.length]);
+
+  const statementParts = betweenScene ? demoStatements[Number(statement)] : null;
+  const statementComplete = betweenScene ? secondPartVisible : typedStatement.length >= statement.length;
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-white px-6 py-10 font-google-sans text-[#182026] sm:px-10">
@@ -339,10 +355,9 @@ function DemoStatementScreen({ statement, opening = false, closing = false, auto
         aria-label={closing ? "Demo closing statement" : opening ? "Demo opening statement" : "Demo scene statement"}
       >
         <h1 className="max-w-[760px] text-[30px] font-normal leading-[1.08] tracking-[-0.045em] text-[#182026] sm:text-[48px] md:text-[58px]">
-          {typedStatement}
-          {typedStatement.length < statement.length ? <span aria-hidden="true" className="ml-1 inline-block h-[1.05em] w-px translate-y-[0.12em] bg-[#182026]" /> : null}
+          {statementParts ? <><motion.span initial={reduceMotion ? false : { opacity: 0, x: -80 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: reduceMotion ? 0 : 0.52, ease: [0.22, 1, 0.36, 1] }}>{statementParts.first}</motion.span>{" "}<motion.span initial={reduceMotion ? false : { opacity: 0, x: 80 }} animate={{ opacity: secondPartVisible ? 1 : 0, x: secondPartVisible ? 0 : 80 }} transition={{ duration: reduceMotion ? 0 : 0.46, ease: [0.22, 1, 0.36, 1] }}>{statementParts.second}</motion.span></> : <>{typedStatement}{typedStatement.length < statement.length ? <span aria-hidden="true" className="ml-1 inline-block h-[1.05em] w-px translate-y-[0.12em] bg-[#182026]" /> : null}</>}
         </h1>
-        {!autoAdvance && !closing && typedStatement.length >= statement.length ? (
+        {!autoAdvance && !closing && statementComplete ? (
           <button type="button" onClick={onContinue} className="mt-9 inline-flex items-center rounded-[7px] bg-[#182026] px-4 py-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#303A42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#182026]/30 focus-visible:ring-offset-2">
             Continue to scene
           </button>
@@ -466,7 +481,7 @@ function DemoTestsFlow() {
       <DemoControlBar sceneNumber={sceneNumber} label={controlLabel} canProgress={!showClosingStatement} paused={flow.playback.status === "paused"} onProgress={progress} onReplay={replay} onPrevious={previous} onPauseToggle={pauseToggle} />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={displayMode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-          {showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance={false} onContinue={() => undefined} /> : showOpeningStatement ? <DemoStatementScreen opening statement="A reported recovery is not yet a financial position." autoAdvance={false} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={demoStatements[sceneNumber]} autoAdvance={DEMO_AUTO_PLAYBACK_ENABLED && sceneNumber <= 2} onContinue={() => setStatementComplete(true)} /> : showIntroduction ? <DemoTestsShell sceneNumber={sceneNumber} stageLabel="Scene 0 · Introduction"><SceneZeroIntroduction onInvestigate={() => setIntroductionComplete(true)} registerProgress={(handler) => { sceneZeroProgress.current = handler; }} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
+          {showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance={false} onContinue={() => undefined} /> : showOpeningStatement ? <DemoStatementScreen opening statement="A reported recovery is not yet a financial position." autoAdvance={false} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={String(sceneNumber)} betweenScene autoAdvance={DEMO_AUTO_PLAYBACK_ENABLED && sceneNumber <= 2} onContinue={() => setStatementComplete(true)} /> : showIntroduction ? <DemoTestsShell sceneNumber={sceneNumber} stageLabel="Scene 0 · Introduction"><SceneZeroIntroduction onInvestigate={() => setIntroductionComplete(true)} registerProgress={(handler) => { sceneZeroProgress.current = handler; }} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
         </motion.div>
       </AnimatePresence>
     </div>
