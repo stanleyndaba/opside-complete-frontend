@@ -1253,6 +1253,26 @@ body:has(.demo-tests-google-sans) #root {
 .demo-scene-stage [class*="text-[17px]"] { font-size: 18px !important; }
 .demo-scene-stage [class*="text-[18px]"] { font-size: 19px !important; }
 
+/* Canonical embedded-scene hierarchy: the Financial Questions workspace is
+   the reference scale for every scene inside the shared demo shell. */
+.demo-scene-stage h1 {
+  font-size: 24px !important;
+  line-height: 1.2 !important;
+}
+.demo-scene-stage h2 {
+  font-size: 14px !important;
+  line-height: 1.35 !important;
+}
+.demo-scene-stage h3 {
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+@media (max-width: 639px) {
+  .demo-scene-stage h1 {
+    font-size: 19px !important;
+  }
+}
+
 .landing-google-sans h1:not(.demo-visual-isolation *),
 .landing-google-sans h2:not(.demo-visual-isolation *),
 .landing-google-sans h3:not(.demo-visual-isolation *),
