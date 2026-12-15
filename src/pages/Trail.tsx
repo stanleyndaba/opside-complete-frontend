@@ -41,7 +41,7 @@ export default function Trail() {
   }, [reducedMotion]);
 
   return (
-    <section aria-label="Evidence trail map" className="relative mt-7 h-[min(620px,65vh)] min-h-[500px] w-full overflow-hidden rounded-[10px] border border-[#E0E7EA] bg-white font-google-sans text-[#182026] shadow-[0_12px_36px_rgba(37,49,58,0.06)]">
+    <section aria-label="Evidence trail map" className="relative mt-7 h-[min(620px,65vh)] min-h-[500px] w-full overflow-hidden bg-transparent font-google-sans text-[#182026]">
         <div
           className="pointer-events-none absolute inset-0 opacity-70"
           style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #DDE5E8 1px, transparent 0)", backgroundSize: "34px 34px" }}
