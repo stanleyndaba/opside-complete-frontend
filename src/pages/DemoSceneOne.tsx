@@ -15,16 +15,18 @@ const sourceLabels = [
 
 const recoveryServiceName = "Atom Squares";
 
-type ScenePhase = "inbox" | "mail-click" | "notification-open" | "notification-expand" | "notification-click" | "notification-expanded" | "notification-open-click" | "workspace-focus" | "workspace-click" | "detail";
+type ScenePhase = "inbox" | "mail-click" | "notification-open" | "notification-focus" | "notification-expand" | "notification-click" | "notification-expanded" | "notification-review-focus" | "notification-open-click" | "workspace-focus" | "workspace-click" | "detail";
 
 const cursorPositions: Record<ScenePhase, { left: string; top: string }> = {
   inbox: { left: "15%", top: "72%" },
   "mail-click": { left: "83%", top: "6%" },
   "notification-open": { left: "83%", top: "6%" },
+  "notification-focus": { left: "58%", top: "42%" },
   "notification-expand": { left: "83%", top: "6%" },
   "notification-expanded": { left: "70%", top: "22%" },
-  "notification-click": { left: "70%", top: "22%" },
-  "notification-open-click": { left: "66%", top: "35%" },
+  "notification-click": { left: "58%", top: "42%" },
+  "notification-review-focus": { left: "58%", top: "58%" },
+  "notification-open-click": { left: "58%", top: "58%" },
   "workspace-focus": { left: "110%", top: "110%" },
   "workspace-click": { left: "78%", top: "40%" },
   detail: { left: "110%", top: "110%" },
@@ -87,14 +89,17 @@ function Navbar({ badge }: { badge: "4" | "5+" }) {
   );
 }
 
-function NotificationPanel({ expanded, onExpand, onOpenWorkspace }: { expanded: boolean; onExpand?: () => void; onOpenWorkspace?: () => void }) {
+function NotificationPanel({ phase, expanded, onExpand, onOpenWorkspace }: { phase: ScenePhase; expanded: boolean; onExpand?: () => void; onOpenWorkspace?: () => void }) {
+  const inspectionZoom = phase === "notification-focus" || phase === "notification-click";
+  const reviewZoom = phase === "notification-review-focus" || phase === "notification-open-click";
   return (
     <motion.div
       initial={{ opacity: 0, y: -8, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
+      animate={{ opacity: 1, y: inspectionZoom ? 280 : reviewZoom ? -90 : 0, x: inspectionZoom || reviewZoom ? -400 : 0, scale: inspectionZoom ? 3 : reviewZoom ? 2.45 : 1 }}
       exit={{ opacity: 0, y: -8, scale: 0.98 }}
-      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.82, ease: [0.22, 1, 0.36, 1] }}
       className="absolute right-5 top-5 z-30 w-[min(520px,calc(100vw-32px))] overflow-hidden rounded-[8px] border border-[#DEDEDE] bg-white shadow-[0_18px_50px_rgba(15,34,39,0.16)] sm:right-7 lg:right-9"
+      style={{ transformOrigin: inspectionZoom ? "86% 18%" : reviewZoom ? "76% 80%" : "50% 50%" }}
     >
       <div className="border-b border-[#E7E7E7] px-4 py-3">
         <div className="flex items-center justify-between">
@@ -197,8 +202,10 @@ export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onI
 
   const advance = () => {
     if (phase === "inbox" || phase === "mail-click") setPhase("notification-open");
-    else if (phase === "notification-open" || phase === "notification-expand") setPhase("notification-click");
-    else if (phase === "notification-click" || phase === "notification-expanded") setPhase("notification-open-click");
+    else if (phase === "notification-open") setPhase("notification-focus");
+    else if (phase === "notification-focus" || phase === "notification-expand") setPhase("notification-click");
+    else if (phase === "notification-click" || phase === "notification-expanded") setPhase("notification-review-focus");
+    else if (phase === "notification-review-focus") setPhase("notification-open-click");
     else if (phase === "notification-open-click") setPhase("workspace-focus");
     else if (phase === "workspace-focus") setPhase("workspace-click");
     else if (phase === "workspace-click") setPhase("detail");
@@ -213,11 +220,11 @@ export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onI
     if (!DEMO_AUTO_PLAYBACK_ENABLED) return;
     if (reducedMotion) return;
     const timeline: Array<[number, ScenePhase]> = [
-      [850, "notification-expand"],
-      [2450, "notification-click"],
-      [4550, "notification-expanded"],
-      [5550, "notification-open-click"],
-      [6200, "workspace-focus"],
+      [850, "notification-focus"],
+      [2200, "notification-click"],
+      [4200, "notification-review-focus"],
+      [5600, "notification-open-click"],
+      [6800, "workspace-focus"],
       [8200, "workspace-click"],
       [9050, "detail"],
     ];
@@ -225,7 +232,9 @@ export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onI
     return () => timers.forEach(window.clearTimeout);
   }, [reducedMotion]);
 
-  return <main className="relative h-full min-h-0 w-full overflow-hidden bg-white text-[#18191A]">{DEMO_AUTO_PLAYBACK_ENABLED ? <Cursor phase={phase} reducedMotion={reducedMotion} /> : null}<AnimatePresence mode="wait"><>{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key={phase === "workspace-focus" || phase === "workspace-click" ? "workspace" : "inbox"} initial={reducedMotion ? false : { opacity: 1 }} animate={phase === "workspace-focus" && !reducedMotion ? { scale: [1, 1.035, 1.02] } : { scale: 1 }} transition={{ duration: reducedMotion ? 0 : phase === "workspace-focus" ? 0.8 : 0.45, ease: [0.22, 1, 0.36, 1] }} exit={{ opacity: 0, scale: 1.012 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} onExpandNotification={() => setPhase("notification-click")} onOpenWorkspace={() => setPhase("workspace-focus")} /></motion.div>}</></AnimatePresence></main>;
+  const showInspectionCursor = DEMO_AUTO_PLAYBACK_ENABLED || phase === "notification-focus" || phase === "notification-click" || phase === "notification-review-focus";
+
+  return <main className="relative h-full min-h-0 w-full overflow-hidden bg-white text-[#18191A]">{showInspectionCursor ? <Cursor phase={phase} reducedMotion={reducedMotion} /> : null}<AnimatePresence mode="wait"><>{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key={phase === "workspace-focus" || phase === "workspace-click" ? "workspace" : "inbox"} initial={reducedMotion ? false : { opacity: 1 }} animate={phase === "workspace-focus" && !reducedMotion ? { scale: [1, 1.035, 1.02] } : { scale: 1 }} transition={{ duration: reducedMotion ? 0 : phase === "workspace-focus" ? 0.8 : 0.45, ease: [0.22, 1, 0.36, 1] }} exit={{ opacity: 0, scale: 1.012 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} onExpandNotification={() => setPhase("notification-click")} onOpenWorkspace={() => setPhase("workspace-focus")} /></motion.div>}</></AnimatePresence></main>;
 }
 
 function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase: ScenePhase; onOpenCase: () => void; sceneZero?: boolean }) {
@@ -266,7 +275,7 @@ function InboxView({ phase, reducedMotion, embedded, onOpenCase, onExpandNotific
   return (
     <div className="relative min-h-[calc(100vh-68px)] flex-1">
       {(!sceneZero || phase === "workspace-focus" || phase === "workspace-click") ? <NotificationWorkspace phase={phase} onOpenCase={onOpenCase} sceneZero={sceneZero} /> : <div className="min-h-full flex-1 bg-white" />}
-      <AnimatePresence>{phase === "notification-open" || phase === "notification-expand" || phase === "notification-expanded" || phase === "notification-click" || phase === "notification-open-click" ? <NotificationPanel expanded={phase !== "notification-open"} onExpand={onExpandNotification} onOpenWorkspace={onOpenWorkspace} /> : null}</AnimatePresence>
+      <AnimatePresence>{phase === "notification-open" || phase === "notification-focus" || phase === "notification-expand" || phase === "notification-expanded" || phase === "notification-click" || phase === "notification-review-focus" || phase === "notification-open-click" ? <NotificationPanel phase={phase} expanded={phase === "notification-click" || phase === "notification-expanded" || phase === "notification-review-focus" || phase === "notification-open-click"} onExpand={onExpandNotification} onOpenWorkspace={onOpenWorkspace} /> : null}</AnimatePresence>
     </div>
   );
 }
