@@ -2358,6 +2358,11 @@ body:has(.demo-tests-google-sans) #root {
   font-family: var(--font-google-sans) !important;
 }
 
+.demo-tests-google-sans .brand-wordmark,
+.demo-tests-google-sans .brand-wordmark * {
+  font-family: 'Merriweather', Georgia, serif !important;
+}
+
 /* Scene 0 follow-on add-ons live on the shell workspace surface rather than
    presenting their standalone-page white canvas inside the product shell. */
 .demo-scene-addon-workspace > main {
