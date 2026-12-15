@@ -1,9 +1,9 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Check, ChevronRight, CircleDot, FileText, MousePointer2, Search, X } from "lucide-react";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
-type InspectionStage = "overview" | "focus" | "zoomed" | "expanded";
+type InspectionStage = "overview" | "focus" | "zoomed" | "scrolling" | "retracting" | "expanded";
 
 type EvidenceRow = {
   id: string;
@@ -49,6 +49,8 @@ const cursorPosition: Record<InspectionStage, { left: string; top: string }> = {
   overview: { left: "16%", top: "77%" },
   focus: { left: "60%", top: "53%" },
   zoomed: { left: "60%", top: "53%" },
+  scrolling: { left: "60%", top: "53%" },
+  retracting: { left: "110%", top: "110%" },
   expanded: { left: "110%", top: "110%" },
 };
 
@@ -88,6 +90,7 @@ export default function Moonshots() {
   const reducedMotion = useReducedMotion() ?? false;
   const [stage, setStage] = useState<InspectionStage>("overview");
   const [selectedId, setSelectedId] = useState("settlement");
+  const viewportRef = useRef<HTMLDivElement>(null);
   const selected = evidenceRows.find((row) => row.id === selectedId) ?? evidenceRows[0];
 
   const inspectRow = (id: string) => {
@@ -98,7 +101,15 @@ export default function Moonshots() {
       return;
     }
     window.setTimeout(() => setStage("zoomed"), 560);
-    window.setTimeout(() => setStage("expanded"), 1600);
+    window.setTimeout(() => {
+      setStage("scrolling");
+      window.setTimeout(() => viewportRef.current?.scrollTo({ top: 120, behavior: "smooth" }), 40);
+    }, 1500);
+    window.setTimeout(() => {
+      setStage("retracting");
+      window.setTimeout(() => viewportRef.current?.scrollTo({ top: 0, behavior: "smooth" }), 40);
+    }, 2350);
+    window.setTimeout(() => setStage("expanded"), 2950);
   };
 
   const runInspection = () => inspectRow("settlement");
@@ -118,9 +129,9 @@ export default function Moonshots() {
 
         <div className="relative overflow-hidden rounded-[12px] border border-[#DCE5EA] bg-white shadow-[0_18px_50px_rgba(37,49,58,0.08)]">
           <div className="flex h-12 items-center justify-between border-b border-[#E5ECEF] px-4 sm:px-6"><div className="flex items-center gap-2 text-[11px] font-semibold text-[#303A40]"><CircleDot className="h-4 w-4 text-[#315F89]" strokeWidth={1.8} />Financial question · Case 1842</div><span className="text-[10px] text-[#8A99A3]">Avenrow Commerce Group · Q1 2026</span></div>
-          <div className="relative min-h-[560px] overflow-hidden bg-white p-4 sm:p-7 lg:p-10">
-            <motion.div aria-hidden="true" className="pointer-events-none absolute z-30" animate={{ left: cursorPosition[stage].left, top: cursorPosition[stage].top, opacity: stage === "expanded" ? 0 : 1 }} transition={{ duration: reducedMotion ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}><MousePointer2 className="h-7 w-7 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} />{stage === "focus" || stage === "zoomed" ? <motion.span initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: [0, 0.8, 0], scale: [0.4, 1.3, 1.8] }} transition={{ duration: 0.65 }} className="absolute -left-2 -top-2 h-9 w-9 rounded-full border border-[#0B74DE]/55" /> : null}</motion.div>
-            <motion.div animate={{ scale: stage === "zoomed" ? 3.4 : 1, x: stage === "zoomed" ? -112 : 0, y: stage === "zoomed" ? -78 : 0 }} transition={{ duration: reducedMotion ? 0 : stage === "zoomed" ? 0.95 : 0.62, ease: [0.22, 1, 0.36, 1] }} className="origin-[63%_53%]">
+          <div ref={viewportRef} className="relative h-[560px] overflow-auto bg-white p-4 sm:p-7 lg:p-10">
+            <motion.div aria-hidden="true" className="pointer-events-none absolute z-30" animate={{ left: cursorPosition[stage].left, top: cursorPosition[stage].top, opacity: stage === "expanded" || stage === "retracting" ? 0 : 1 }} transition={{ duration: reducedMotion ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}><MousePointer2 className="h-7 w-7 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} />{stage === "focus" || stage === "zoomed" ? <motion.span initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: [0, 0.8, 0], scale: [0.4, 1.3, 1.8] }} transition={{ duration: 0.65 }} className="absolute -left-2 -top-2 h-9 w-9 rounded-full border border-[#0B74DE]/55" /> : null}</motion.div>
+            <motion.div animate={{ scale: stage === "zoomed" || stage === "scrolling" ? 3.4 : 1, x: stage === "zoomed" || stage === "scrolling" ? -112 : 0, y: stage === "zoomed" || stage === "scrolling" ? -78 : 0 }} transition={{ duration: reducedMotion ? 0 : stage === "zoomed" ? 0.95 : 0.62, ease: [0.22, 1, 0.36, 1] }} className={`origin-[63%_53%] ${stage === "zoomed" || stage === "scrolling" ? "pb-56" : ""}`}>
               <div className="grid gap-5 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.45fr)]">
                 <section className="rounded-[9px] border border-[#DCE5EA] bg-[#FBFDFE] p-5 sm:p-6"><div className="flex items-start justify-between gap-3 border-b border-[#E5ECEF] pb-4"><div><p className="text-[10px] font-semibold text-[#607887]">Reported recovery</p><p className="mt-1 text-[29px] font-semibold tracking-tight text-[#18191A]">$42,800</p></div><StatusPill tone="amber">Unverified</StatusPill></div><div className="mt-5 space-y-3 text-[11px]"><div className="flex justify-between gap-4"><span className="text-[#7B8991]">Verified settlement</span><span className="font-semibold text-[#182026]">$6,900</span></div><div className="flex justify-between gap-4"><span className="text-[#7B8991]">Open offset window</span><span className="font-semibold text-[#94663A]">$1,500</span></div><div className="flex justify-between gap-4"><span className="text-[#7B8991]">Ledger treatment</span><span className="font-semibold text-[#182026]">$8,400</span></div></div><div className="mt-6 border-t border-[#E5ECEF] pt-4"><p className="text-[10px] font-semibold text-[#607887]">Current position</p><p className="mt-1 text-[12px] leading-5 text-[#4D5B62]">The reported value is not yet a closeable financial position.</p></div></section>
                 <section className="min-w-0 rounded-[9px] border border-[#DCE5EA] bg-white"><div className="flex items-center justify-between border-b border-[#E5ECEF] px-4 py-4 sm:px-5"><div><p className="text-[10px] font-semibold text-[#607887]">Connected evidence</p><h2 className="mt-1 text-[15px] font-semibold tracking-tight text-[#18191A]">Records behind the number</h2></div><span className="text-[10px] font-semibold text-[#315F89]">3 linked</span></div><div className="p-2">{evidenceRows.map((row) => <EvidenceRowView key={row.id} row={row} selected={row.id === selectedId && stage !== "overview"} onSelect={() => inspectRow(row.id)} />)}</div></section>
