@@ -256,6 +256,15 @@ html, body, #root {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* The coded demo owns the full desktop viewport so its 1420px presentation
+   stage is not reduced by the legacy app root shell. */
+body:has(.demo-tests-google-sans) #root {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
 /* 
    SURGICAL RESET: Prevent any generic element from inheriting Inter 
    if a brand font is explicitly requested on a parent.
