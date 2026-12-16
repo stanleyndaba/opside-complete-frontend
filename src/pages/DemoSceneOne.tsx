@@ -172,7 +172,7 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
         <div className="px-4 py-4 sm:px-7 sm:py-6 lg:px-10 lg:py-8">
           <div className="border-b border-[#E2E6E8] pb-5">
         <p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Unverified Recovery Claim · Quarter-Close Hold</p>
-        <h1 className="mt-2 max-w-[860px] text-[28px] font-normal leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">{recoveryServiceName} reports $42,800 recovered — $0 verified to Q1 close</h1>
+        <h1 className="mt-2 max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">{recoveryServiceName} reports $42,800 recovered — $0 verified to Q1 close</h1>
         <p className="mt-3 max-w-[860px] text-[13px] leading-6 text-[#667074]">{recoveryServiceName} logged a $42,800 recovery result 3 days ago. Until the underlying Amazon reimbursement, settlement disbursement, and post-payout reversal window are verified, this remains a provider claim—not a closeable ledger position.</p>
       </div>
 
