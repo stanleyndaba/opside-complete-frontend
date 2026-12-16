@@ -286,7 +286,7 @@ function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase
   const firstNotificationZoom = sceneZero && (phase === "workspace-focus" || phase === "workspace-hold");
   const seeMoreZoom = sceneZero && (phase === "workspace-see-more-focus" || phase === "workspace-click");
   const focusNotification = firstNotificationZoom || seeMoreZoom;
-  const notificationScale = firstNotificationZoom ? 1.65 : seeMoreZoom ? 2.05 : 1;
+  const notificationScale = firstNotificationZoom ? 2.475 : seeMoreZoom ? 2.05 : 1;
   const [cursorReady, setCursorReady] = useState(false);
   useEffect(() => {
     if (!DEMO_AUTO_PLAYBACK_ENABLED) return;
