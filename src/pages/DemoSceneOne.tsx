@@ -486,11 +486,14 @@ function IntakeWorkspace({ onOpenCase }: { onOpenCase: () => void }) {
 function EmbeddedIntakeWorkspace() {
   const flow = useDemoFlow();
   const reducedMotion = useReducedMotion() ?? false;
+  const viewportRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<"all" | "available" | "attention">("all");
   const [showProcessed, setShowProcessed] = useState(false);
-  const [tabCursorStep, setTabCursorStep] = useState(0);
-  const tabCursorLeft = ["10px", "112px", "256px", "390px", "640px"];
+  const [zoomStage, setZoomStage] = useState<"rest" | "overview" | "question" | "available" | "settlement" | "attention" | "processed">("rest");
+  const [zoomOrigin, setZoomOrigin] = useState("50% 0%");
+  const [cursor, setCursor] = useState<{ left: number; top: number; key: number } | null>(null);
   const records = [
     { reference: "Q1-FBA-0001", title: "Provider recovery report", summary: "The provider reports $42,800 recovered, but the amount remains a reported position until the payout and ledger path is established.", source: "Provider report", scope: "Avenrow Commerce Group · Amazon US · Q1", state: "Reported", status: "Open", tone: "blue", movement: "Reported position", readiness: "Financial basis pending", detail: "Provider-reported recovery" },
     { reference: "Q1-FBA-0002", title: "Amazon settlement records", summary: "Settlement activity is available for the review period and is being matched to the reported reimbursement event.", source: "Amazon settlement records", scope: "January 1–March 31 · Amazon US", state: "Available", status: "In review", tone: "green", movement: "Source connected", readiness: "Settlement relationship under review", detail: "Settlement source" },
@@ -508,24 +511,115 @@ function EmbeddedIntakeWorkspace() {
   const missingCount = records.filter((record) => record.state === "Missing").length;
 
   useEffect(() => {
-    const timers = [
-      window.setTimeout(() => { setTabCursorStep(1); setActiveFilter("available"); }, 1300),
-      window.setTimeout(() => { setTabCursorStep(2); setActiveFilter("attention"); }, 2700),
-      window.setTimeout(() => { setTabCursorStep(3); setShowProcessed(true); }, 4100),
-      window.setTimeout(() => { setTabCursorStep(4); }, 5350),
-      window.setTimeout(() => { document.querySelector<HTMLButtonElement>('[data-demo-target="review-boundary"]')?.click(); }, 6100),
-    ];
-    return () => timers.forEach(window.clearTimeout);
+    const viewport = viewportRef.current;
+    const content = contentRef.current;
+    if (!viewport || !content) return;
+    let cancelled = false;
+    let cursorKey = 0;
+    const wait = (duration: number) => new Promise<void>((resolve) => window.setTimeout(resolve, duration));
+    const scrollTo = (top: number, duration: number) => new Promise<void>((resolve) => {
+      const start = viewport.scrollTop;
+      const distance = top - start;
+      const started = performance.now();
+      const tick = (now: number) => {
+        const progress = Math.min(1, (now - started) / duration);
+        const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+        viewport.scrollTop = start + distance * eased;
+        if (progress < 1) requestAnimationFrame(tick); else resolve();
+      };
+      requestAnimationFrame(tick);
+    });
+    const scrollTargetIntoView = async (selector: string, duration = 650) => {
+      const target = viewport.querySelector<HTMLElement>(selector);
+      if (!target) return;
+      const viewRect = viewport.getBoundingClientRect();
+      const rect = target.getBoundingClientRect();
+      const desiredTop = selector.includes("review-boundary") ? viewRect.bottom - rect.height - 24 : viewRect.top + Math.max(80, viewport.clientHeight * 0.2);
+      await scrollTo(viewport.scrollTop + rect.top - desiredTop, duration);
+    };
+    const focus = (selector: string, stage: Exclude<typeof zoomStage, "rest">) => {
+      const target = viewport.querySelector<HTMLElement>(selector);
+      const frame = content.getBoundingClientRect();
+      if (target && frame.width && frame.height) {
+        const rect = target.getBoundingClientRect();
+        const x = ((rect.left + rect.width / 2 - frame.left) / frame.width) * 100;
+        const y = ((rect.top + rect.height / 2 - frame.top) / frame.height) * 100;
+        setZoomOrigin(`${Math.max(0, Math.min(100, x))}% ${Math.max(0, Math.min(100, y))}%`);
+      }
+      setZoomStage(stage);
+    };
+    const clickWithCursor = async (selector: string) => {
+      const target = viewport.querySelector<HTMLButtonElement>(selector);
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      setCursor({ left: rect.left + rect.width * 0.58, top: rect.top + rect.height * 0.55, key: ++cursorKey });
+      await wait(650);
+      if (cancelled) return;
+      target.click();
+      await wait(400);
+      setCursor(null);
+    };
+    const run = async () => {
+      focus('[data-demo-zoom="overview"]', "overview");
+      await wait(1500);
+      if (cancelled) return;
+      setZoomStage("rest");
+      await wait(750);
+
+      await scrollTargetIntoView('[data-demo-zoom="question"]');
+      focus('[data-demo-zoom="question"]', "question");
+      await wait(1500);
+      if (cancelled) return;
+      setZoomStage("rest");
+      await wait(750);
+
+      await scrollTargetIntoView('[data-demo-target="intake-filter-available"]');
+      focus('[data-demo-target="intake-filter-available"]', "available");
+      await clickWithCursor('[data-demo-target="intake-filter-available"]');
+      if (cancelled) return;
+      setZoomStage("rest");
+      await wait(750);
+
+      await scrollTargetIntoView('[data-demo-zoom="settlement-record"]', 800);
+      focus('[data-demo-zoom="settlement-record"]', "settlement");
+      await wait(1500);
+      if (cancelled) return;
+      await scrollTo(viewport.scrollHeight - viewport.clientHeight, 1500);
+      await wait(500);
+      setZoomStage("rest");
+      await wait(750);
+
+      await scrollTargetIntoView('[data-demo-target="intake-filter-attention"]');
+      focus('[data-demo-target="intake-filter-attention"]', "attention");
+      await clickWithCursor('[data-demo-target="intake-filter-attention"]');
+      if (cancelled) return;
+      setZoomStage("rest");
+      await wait(750);
+
+      await scrollTargetIntoView('[data-demo-target="intake-show-processed"]');
+      focus('[data-demo-target="intake-show-processed"]', "processed");
+      await clickWithCursor('[data-demo-target="intake-show-processed"]');
+      if (cancelled) return;
+      setZoomStage("rest");
+      await wait(750);
+      await scrollTo(viewport.scrollHeight - viewport.clientHeight, 1250);
+      await scrollTargetIntoView('[data-demo-target="review-boundary"]', 650);
+      await clickWithCursor('[data-demo-target="review-boundary"]');
+    };
+    void run();
+    return () => { cancelled = true; };
   }, []);
 
   const toneClass = (tone: string) => tone === "red" ? "bg-[#FFF1F2] text-[#A23A3A]" : tone === "blue" ? "bg-[#EFF6FF] text-[#1769AA]" : "bg-[#EEF9F3] text-[#26704E]";
   const markerClass = (tone: string) => tone === "red" ? "bg-[#A23A3A]" : tone === "blue" ? "bg-[#0B74DE]" : "bg-[#4F8067]";
 
+  const zoomScale = zoomStage === "overview" ? 2.272 : zoomStage === "question" ? 2.15 : zoomStage === "available" || zoomStage === "attention" || zoomStage === "processed" ? 2.35 : zoomStage === "settlement" ? 2.1 : 1;
+
   return (
-    <main className="h-full min-h-0 w-full overflow-hidden bg-white text-[#182026]">
-      <div className="mx-auto min-w-[760px] max-w-[1280px] px-4 py-4 sm:min-w-0 sm:px-6 sm:py-6">
+    <main ref={viewportRef} className="relative h-full min-h-0 w-full overflow-x-hidden overflow-y-auto bg-white text-[#182026]">
+      <motion.div ref={contentRef} animate={{ scale: zoomScale }} transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: zoomOrigin }} className="mx-auto min-w-[760px] max-w-[1280px] px-4 py-4 sm:min-w-0 sm:px-6 sm:py-6">
         <section aria-label="Q1 financial position review register" className="overflow-visible bg-transparent p-0">
-          <header className="mb-4 border-b border-[#E5ECEF] pb-4">
+          <header data-demo-zoom="overview" className="mb-4 border-b border-[#E5ECEF] pb-4">
             <p className="text-[11px] font-medium tracking-tight text-[#66737F]">Financial questions · Open position review</p>
             <h1 className="mt-0.5 font-google-sans text-[20px] font-normal leading-tight tracking-tight text-[#182026] sm:text-[23px]">Q1 Financial Position Review</h1>
             <p className="mt-1 max-w-4xl text-[11px] leading-5 tracking-tight text-[#66737F]">Margin is testing the provider-reported recovery against the underlying Amazon event, settlement, payout, and ledger evidence.</p>
@@ -537,18 +631,17 @@ function EmbeddedIntakeWorkspace() {
             <div className="text-[10px] font-medium text-[#4B5563]">Provider case 1842 · Account A · Read-only review · {availableCount} available source records · {missingCount} missing</div>
           </div>
 
-          <div className="mt-4 border-y border-[#E2E9EC] py-4 text-[10px] leading-5 tracking-tight text-[#66737F] sm:py-5 sm:text-[11px] sm:leading-6">The current question is whether the provider-reported <span className="font-semibold text-[#36404A]">$42,800</span> can be supported as paid, reconciled, reversed, or unresolved. The missing payout detail prevents the investigation from establishing that position.</div>
+          <div data-demo-zoom="question" className="mt-4 border-y border-[#E2E9EC] py-4 text-[10px] leading-5 tracking-tight text-[#66737F] sm:py-5 sm:text-[11px] sm:leading-6">The current question is whether the provider-reported <span className="font-semibold text-[#36404A]">$42,800</span> can be supported as paid, reconciled, reversed, or unresolved. The missing payout detail prevents the investigation from establishing that position.</div>
 
           <div className="mt-4 flex max-w-[260px] items-center gap-2 rounded-[8px] border border-[#D8E3E8] bg-[#FBFCFD] px-3 h-9"><Search className="h-3.5 w-3.5 text-[#8A99A3]" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search investigation records" className="w-full bg-transparent text-[11px] tracking-tight outline-none placeholder:text-[#9AA7B0]" /></div>
           <div className="relative mt-3 flex flex-wrap items-center gap-2">
-            <motion.div aria-hidden="true" className="pointer-events-none absolute -top-7 z-20" animate={{ left: tabCursorLeft[tabCursorStep] }} transition={{ duration: reducedMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }}><MousePointer2 className="h-6 w-6 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(15,34,39,0.3)]" strokeWidth={1.25} /></motion.div>
-            {(["all", "available", "attention"] as const).map((filter) => <button key={filter} type="button" onClick={() => setActiveFilter(filter)} className={`rounded-[5px] border px-3 py-1.5 text-[10px] font-medium tracking-tight transition-colors ${activeFilter === filter ? "border-[#0B74DE] bg-[#EFF6FF] text-[#1769AA]" : "border-[#E9E9EC] bg-white text-[#66737F] hover:bg-[#FAFAFB]"}`}>{filter === "all" ? "All records" : filter === "available" ? "Available evidence" : "Needs attention"}</button>)}
-            <button type="button" onClick={() => setShowProcessed((current) => !current)} className="rounded-[5px] border border-[#E9E9EC] bg-white px-3 py-1.5 text-[10px] font-medium tracking-tight text-[#66737F]">{showProcessed ? "Hide processed" : "Show processed"}</button>
+            {(["all", "available", "attention"] as const).map((filter) => <button key={filter} type="button" data-demo-target={filter === "available" ? "intake-filter-available" : filter === "attention" ? "intake-filter-attention" : undefined} onClick={() => setActiveFilter(filter)} className={`rounded-[5px] border px-3 py-1.5 text-[10px] font-medium tracking-tight transition-colors ${activeFilter === filter ? "border-[#0B74DE] bg-[#EFF6FF] text-[#1769AA]" : "border-[#E9E9EC] bg-white text-[#66737F] hover:bg-[#FAFAFB]"}`}>{filter === "all" ? "All records" : filter === "available" ? "Available evidence" : "Needs attention"}</button>)}
+            <button type="button" data-demo-target="intake-show-processed" onClick={() => setShowProcessed((current) => !current)} className="rounded-[5px] border border-[#E9E9EC] bg-white px-3 py-1.5 text-[10px] font-medium tracking-tight text-[#66737F]">{showProcessed ? "Hide processed" : "Show processed"}</button>
             <button type="button" className="inline-flex items-center rounded-[5px] border border-[#E9E9EC] bg-white px-3 py-1.5 text-[10px] font-medium tracking-tight text-[#66737F] hover:bg-[#FAFAFB]"><Download className="mr-2 h-3 w-3" />Export investigation</button>
           </div>
 
           <div className="mt-5">
-            {visibleRecords.map((record, index) => <article key={record.reference} className="relative grid grid-cols-[24px_minmax(0,1fr)] gap-4 py-4 text-[12px] sm:grid-cols-[26px_minmax(0,1fr)]">
+            {visibleRecords.map((record, index) => <article key={record.reference} data-demo-zoom={record.reference === "Q1-FBA-0002" ? "settlement-record" : undefined} className="relative grid grid-cols-[24px_minmax(0,1fr)] gap-4 py-4 text-[12px] sm:grid-cols-[26px_minmax(0,1fr)]">
               {index < visibleRecords.length - 1 ? <span className="absolute bottom-[-1px] left-[11px] top-[54px] w-px bg-[#C9D6DE] sm:left-[12px]" aria-hidden="true" /> : null}
               <span className={`relative z-10 ml-[9px] mt-2 h-1 w-1 rounded-full ${markerClass(record.tone)}`} aria-label={`${record.state} record`} />
               <div className="min-w-0">
@@ -566,7 +659,8 @@ function EmbeddedIntakeWorkspace() {
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5ECEF] pt-4"><p className="text-[10px] font-medium tracking-tight text-[#7B8A97]">Read-only investigation register. Nothing submits from this scene.</p><SceneCursorTarget scene={1} label="Open review boundary" targetId="review-boundary" completeLabel="Review boundary opened" /></div>
         </section>
-      </div>
+      </motion.div>
+      {cursor ? <motion.span key={cursor.key} aria-hidden="true" initial={{ opacity: 0, x: 22, y: 17, scale: 0.8 }} animate={{ opacity: [0, 1, 1, 1, 0], x: [22, 0, 0, 0, 0], y: [17, 0, 0, 0, 0], scale: [0.8, 1, 1, 0.84, 1] }} transition={{ duration: 1.1, times: [0, 0.2, 0.68, 0.88, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none fixed z-50" style={{ left: cursor.left, top: cursor.top }}><MousePointer2 className="h-6 w-6 fill-white stroke-[#18191A] drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]" strokeWidth={1.25} /></motion.span> : null}
     </main>
   );
 }
