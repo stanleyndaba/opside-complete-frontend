@@ -486,10 +486,16 @@ function IntakeWorkspace({ onOpenCase }: { onOpenCase: () => void }) {
 function EmbeddedIntakeWorkspace() {
   const flow = useDemoFlow();
   const reducedMotion = useReducedMotion() ?? false;
+  const viewportRef = useRef<HTMLElement>(null);
+  const zoomContentRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<"all" | "available" | "attention">("all");
   const [showProcessed, setShowProcessed] = useState(false);
   const [tabCursorStep, setTabCursorStep] = useState(0);
+  const [zoomStage, setZoomStage] = useState<"rest" | "overview" | "missing" | "cta">("rest");
+  const [zoomOrigin, setZoomOrigin] = useState("50% 0%");
+  const [ctaCursorPoint, setCtaCursorPoint] = useState<{ left: number; top: number } | null>(null);
+  const ctaFired = useRef(false);
   const tabCursorLeft = ["10px", "112px", "256px", "390px", "640px"];
   const records = [
     { reference: "Q1-FBA-0001", title: "Provider recovery report", summary: "The provider reports $42,800 recovered, but the amount remains a reported position until the payout and ledger path is established.", source: "Provider report", scope: "Avenrow Commerce Group · Amazon US · Q1", state: "Reported", status: "Open", tone: "blue", movement: "Reported position", readiness: "Financial basis pending", detail: "Provider-reported recovery" },
@@ -513,19 +519,85 @@ function EmbeddedIntakeWorkspace() {
       window.setTimeout(() => { setTabCursorStep(2); setActiveFilter("attention"); }, 2700),
       window.setTimeout(() => { setTabCursorStep(3); setShowProcessed(true); }, 4100),
       window.setTimeout(() => { setTabCursorStep(4); }, 5350),
-      window.setTimeout(() => { document.querySelector<HTMLButtonElement>('[data-demo-target="review-boundary"]')?.click(); }, 6100),
     ];
     return () => timers.forEach(window.clearTimeout);
+  }, []);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const content = zoomContentRef.current;
+    if (!viewport || !content) return;
+    let cancelled = false;
+    const wait = (duration: number) => new Promise<void>((resolve) => window.setTimeout(resolve, duration));
+    const scrollTo = (top: number, duration: number) => new Promise<void>((resolve) => {
+      const start = viewport.scrollTop;
+      const distance = top - start;
+      const started = performance.now();
+      const tick = (now: number) => {
+        const progress = Math.min(1, (now - started) / duration);
+        const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+        viewport.scrollTop = start + distance * eased;
+        if (progress < 1) requestAnimationFrame(tick); else resolve();
+      };
+      requestAnimationFrame(tick);
+    });
+    const focus = (selector: string, stage: "overview" | "missing" | "cta") => {
+      const target = viewport.querySelector<HTMLElement>(selector);
+      const frame = content.getBoundingClientRect();
+      if (target && frame.width && frame.height) {
+        const rect = target.getBoundingClientRect();
+        const x = ((rect.left + rect.width / 2 - frame.left) / frame.width) * 100;
+        const y = ((rect.top + rect.height / 2 - frame.top) / frame.height) * 100;
+        setZoomOrigin(`${Math.max(0, Math.min(100, x))}% ${Math.max(0, Math.min(100, y))}%`);
+      }
+      setZoomStage(stage);
+    };
+    const run = async () => {
+      await wait(5500);
+      if (cancelled) return;
+      focus('[data-demo-target="intake-overview"]', "overview");
+      await wait(1350);
+      if (cancelled) return;
+      await scrollTo(viewport.scrollHeight - viewport.clientHeight, 1250);
+      await wait(250);
+      if (cancelled) return;
+      setZoomStage("rest");
+      await wait(450);
+      await scrollTo(0, 600);
+      focus('[data-demo-target="intake-missing-payout"]', "missing");
+      await wait(1000);
+      if (cancelled) return;
+      await scrollTo(viewport.scrollHeight - viewport.clientHeight, 1250);
+      await wait(250);
+      if (cancelled) return;
+      setZoomStage("rest");
+      await wait(1000);
+      if (cancelled) return;
+      focus('[data-demo-target="review-boundary"]', "cta");
+      await wait(850);
+      if (cancelled) return;
+      const button = viewport.querySelector<HTMLButtonElement>('[data-demo-target="review-boundary"]');
+      if (!button || ctaFired.current) return;
+      const rect = button.getBoundingClientRect();
+      setCtaCursorPoint({ left: rect.left + rect.width * 0.76, top: rect.top + rect.height * 0.52 });
+      await wait(450);
+      if (!cancelled && !ctaFired.current) {
+        ctaFired.current = true;
+        button.click();
+      }
+    };
+    void run();
+    return () => { cancelled = true; };
   }, []);
 
   const toneClass = (tone: string) => tone === "red" ? "bg-[#FFF1F2] text-[#A23A3A]" : tone === "blue" ? "bg-[#EFF6FF] text-[#1769AA]" : "bg-[#EEF9F3] text-[#26704E]";
   const markerClass = (tone: string) => tone === "red" ? "bg-[#A23A3A]" : tone === "blue" ? "bg-[#0B74DE]" : "bg-[#4F8067]";
 
   return (
-    <main className="h-full min-h-0 w-full overflow-hidden bg-white text-[#182026]">
-      <div className="mx-auto min-w-[760px] max-w-[1280px] px-4 py-4 sm:min-w-0 sm:px-6 sm:py-6">
+    <main ref={viewportRef} className="relative h-full min-h-0 w-full overflow-x-hidden overflow-y-auto bg-white text-[#182026]">
+      <motion.div ref={zoomContentRef} animate={{ scale: zoomStage === "overview" ? 2.272 : zoomStage === "missing" ? 2.208 : zoomStage === "cta" ? 2.752 : 1 }} transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: zoomOrigin }} className="mx-auto min-w-[760px] max-w-[1280px] px-4 py-4 sm:min-w-0 sm:px-6 sm:py-6">
         <section aria-label="Q1 financial position review register" className="overflow-visible bg-transparent p-0">
-          <header className="mb-4 border-b border-[#E5ECEF] pb-4">
+          <header data-demo-target="intake-overview" className="mb-4 border-b border-[#E5ECEF] pb-4">
             <p className="text-[11px] font-medium tracking-tight text-[#66737F]">Financial questions · Open position review</p>
             <h1 className="mt-0.5 font-google-sans text-[20px] font-normal leading-tight tracking-tight text-[#182026] sm:text-[23px]">Q1 Financial Position Review</h1>
             <p className="mt-1 max-w-4xl text-[11px] leading-5 tracking-tight text-[#66737F]">Margin is testing the provider-reported recovery against the underlying Amazon event, settlement, payout, and ledger evidence.</p>
@@ -552,7 +624,7 @@ function EmbeddedIntakeWorkspace() {
               {index < visibleRecords.length - 1 ? <span className="absolute bottom-[-1px] left-[11px] top-[54px] w-px bg-[#C9D6DE] sm:left-[12px]" aria-hidden="true" /> : null}
               <span className={`relative z-10 ml-[9px] mt-2 h-1 w-1 rounded-full ${markerClass(record.tone)}`} aria-label={`${record.state} record`} />
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1"><p className="font-semibold tracking-tight text-[#182026]">{record.reference} · {record.title}</p><span className={`inline-flex rounded-full px-2 py-0.5 text-[8px] font-bold tracking-tight ${toneClass(record.tone)}`}>{record.state}</span></div>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1"><p className="font-semibold tracking-tight text-[#182026]">{record.reference} · {record.title}</p><span data-demo-target={record.state === "Missing" ? "intake-missing-payout" : undefined} className={`inline-flex rounded-full px-2 py-0.5 text-[8px] font-bold tracking-tight ${toneClass(record.tone)}`}>{record.state}</span></div>
                 <p className="mt-1 text-[10px] tracking-tight text-[#9CA3AF]">{record.source} · {record.scope}</p>
                 <p className="mt-2 text-[11px] font-semibold tracking-tight text-[#36404A]">{record.detail}: {record.summary}</p>
                 <p className="mt-2 text-[11px] font-bold leading-4 tracking-tight text-[#111827]">{record.movement} · {record.readiness}</p>
@@ -566,7 +638,8 @@ function EmbeddedIntakeWorkspace() {
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5ECEF] pt-4"><p className="text-[10px] font-medium tracking-tight text-[#7B8A97]">Read-only investigation register. Nothing submits from this scene.</p><SceneCursorTarget scene={1} label="Open review boundary" targetId="review-boundary" completeLabel="Review boundary opened" /></div>
         </section>
-      </div>
+      </motion.div>
+      {ctaCursorPoint ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 24, y: 18, scale: 0.8 }} animate={{ opacity: [0, 1, 1, 1, 0], x: [24, 0, 0, 0, 0], y: [18, 0, 0, 0, 0], scale: [0.8, 1, 1, 0.84, 1] }} transition={{ duration: 1.3, times: [0, 0.2, 0.68, 0.88, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none fixed z-50" style={{ left: ctaCursorPoint.left, top: ctaCursorPoint.top }}><MousePointer2 className="h-6 w-6 fill-white stroke-[#18191A] drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]" strokeWidth={1.25} /></motion.span> : null}
     </main>
   );
 }
