@@ -129,11 +129,63 @@ function NotificationPanel({ phase, expanded, onExpand, onOpenWorkspace }: { pha
 }
 
 function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate: () => void; registerProgress: (handler: () => void) => void }) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [zoomStage, setZoomStage] = useState<"rest" | "first" | "position" | "cta">("rest");
+  const [ctaCursor, setCtaCursor] = useState(false);
+  const ctaFired = useRef(false);
   const progressReadView = () => onInvestigate();
 
   useEffect(() => {
     registerProgress(progressReadView);
   });
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const scrollTo = (top: number, duration = 1000) => new Promise<void>((resolve) => {
+      const start = viewport.scrollTop;
+      const distance = top - start;
+      const started = performance.now();
+      const tick = (now: number) => {
+        const progress = Math.min(1, (now - started) / duration);
+        const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+        viewport.scrollTop = start + distance * eased;
+        if (progress < 1) requestAnimationFrame(tick); else resolve();
+      };
+      requestAnimationFrame(tick);
+    });
+    let cancelled = false;
+    const wait = (duration: number) => new Promise<void>((resolve) => window.setTimeout(resolve, duration));
+    const run = async () => {
+      await wait(550);
+      if (cancelled) return;
+      setZoomStage("first");
+      await wait(1450);
+      if (cancelled) return;
+      await scrollTo(viewport.scrollHeight - viewport.clientHeight, 1250);
+      await wait(300);
+      if (cancelled) return;
+      await scrollTo(0, 550);
+      setZoomStage("position");
+      await wait(1050);
+      if (cancelled) return;
+      await scrollTo(viewport.scrollHeight - viewport.clientHeight, 1250);
+      await wait(250);
+      if (cancelled) return;
+      setZoomStage("rest");
+      await wait(1000);
+      if (cancelled) return;
+      setZoomStage("cta");
+      setCtaCursor(true);
+      await wait(900);
+      if (!cancelled && !ctaFired.current) {
+        ctaFired.current = true;
+        viewport.querySelector<HTMLButtonElement>('[data-demo-target="scene-zero-investigate"]')?.click();
+      }
+    };
+    void run();
+    return () => { cancelled = true; };
+  }, []);
 
   const components = [
     {
@@ -166,8 +218,12 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
     },
   ];
 
-  return <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="min-h-full overflow-y-auto bg-white px-3 py-5 font-google-sans text-[#182026] sm:px-6 sm:py-8 lg:px-10 lg:py-10">
-    <div className="mx-auto w-full max-w-[1180px]">
+  const scale = zoomStage === "first" ? 1.42 : zoomStage === "position" ? 1.38 : zoomStage === "cta" ? 1.72 : 1;
+  const origin = zoomStage === "first" ? "7% 35%" : zoomStage === "position" ? "92% 35%" : zoomStage === "cta" ? "78% 100%" : "50% 0%";
+
+  return <div ref={viewportRef} className="h-full min-h-0 overflow-x-hidden overflow-y-auto bg-white">
+    <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="min-h-full bg-white px-3 py-5 font-google-sans text-[#182026] sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+    <motion.div animate={{ scale }} transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: origin }} className="mx-auto w-full max-w-[1180px]">
       <div className="bg-white">
         <div className="px-4 py-4 sm:px-7 sm:py-6 lg:px-10 lg:py-8">
           <div className="border-b border-[#E2E6E8] pb-5">
@@ -179,12 +235,12 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
       <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-[#69757B]"><span>{recoveryServiceName}</span><span className="text-[#B4BABD]">·</span><span>Logged 3 days ago</span><span className="text-[#B4BABD]">·</span><span>Avenrow Commerce Group · Amazon US · Q1 2026</span></div>
 
       <div className="mt-7">
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-3"><div><p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Event Components Under Review</p><p className="mt-1 text-[12px] text-[#7A858A]">Margin has isolated the event boundary and is tracing where the financial trail stops.</p></div><span className="rounded-full bg-[#FFF1F0] px-2.5 py-1 text-[10px] font-semibold text-[#B34A43]">Position unestablished</span></div>
-        <div className="relative mt-6 space-y-5 pl-1 sm:space-y-6">
-          <span aria-hidden="true" className="absolute bottom-4 left-[9px] top-3 w-px bg-[#18191A]" />
-          {components.map((item, index) => <div key={item.title} className={`relative ${index % 2 === 1 ? "ml-7 sm:ml-12" : "ml-0"}`}>
-            <span aria-hidden="true" className="absolute -left-[1px] top-[7px] z-10 h-[9px] w-[9px] rounded-full border-2 border-[#9AA4A9] bg-white" />
-            <div className="ml-6 min-w-0 border-b border-[#E5E9EB] pb-4 pl-1 sm:pb-5">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-3"><div><p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Event Components Under Review</p><p className="mt-1 text-[12px] text-[#7A858A]">Margin has isolated the event boundary and is tracing where the financial trail stops.</p></div><span data-demo-target="scene-zero-position" className="rounded-full bg-[#FFF1F0] px-2.5 py-1 text-[10px] font-semibold text-[#B34A43]">Position unestablished</span></div>
+        <div className="relative mt-6 space-y-1 pl-1 sm:space-y-2">
+          <span aria-hidden="true" className="absolute bottom-5 left-[10px] top-2 w-px bg-[#D7DBDC]" />
+          {components.map((item, index) => <div key={item.title} className={`relative flex items-start gap-4 pb-3 sm:gap-6 sm:pb-4 ${index % 2 === 1 ? "ml-5 sm:ml-10" : "ml-0"}`}>
+            <span aria-hidden="true" className="relative z-10 mt-2 h-[19px] w-[19px] shrink-0 rounded-full border border-[#B9C0C2] bg-white sm:h-[23px] sm:w-[23px]" />
+            <div className="min-w-0 flex-1 border-b border-[#E5E9EB] pb-4 pt-1 sm:pb-5">
               <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
                 <div className="min-w-0"><p className="text-[13px] font-semibold tracking-tight text-[#252A2C]">{item.title}</p><p className="mt-1 text-[11px] text-[#7A858A]">{item.scope}</p></div>
                 <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${item.tone}`}>{item.status}</span>
@@ -200,11 +256,12 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
         <aside className="px-1 py-2 sm:px-2"><p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Case context</p><div className="mt-4 space-y-3 text-[12px]"><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Provider case</span><span className="font-semibold tracking-tight text-[#252A2C]">1842</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">ASIN</span><span className="font-semibold tracking-tight text-[#252A2C]">B0MARGIN42</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Reported amount</span><span className="font-semibold tracking-tight text-[#252A2C]">$42,800</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Verified close</span><span className="font-semibold tracking-tight text-[#B34A43]">$0 pending</span></div></div></aside>
       </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E6E8] pt-5"><p className="max-w-[650px] text-[12px] leading-5 text-[#667074]">Trace the event trail to bind the claim to Amazon settlement, cash, ledger, and reversal evidence.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Trace &amp; Reconcile Event Trail <ArrowRight className="h-3.5 w-3.5" /></button></div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E6E8] pt-5"><p className="max-w-[650px] text-[12px] leading-5 text-[#667074]">Trace the event trail to bind the claim to Amazon settlement, cash, ledger, and reversal evidence.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="relative inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Trace &amp; Reconcile Event Trail <ArrowRight className="h-3.5 w-3.5" />{ctaCursor ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 22, y: 16 }} animate={{ opacity: [0, 1, 1, 0], x: [22, 0, 0, 0], y: [16, 0, 0, 0] }} transition={{ duration: 0.9, times: [0, 0.24, 0.72, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute right-3 top-1/2 z-20 -translate-y-1/2"><MousePointer2 className="h-6 w-6 fill-white stroke-[#18191A] drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]" strokeWidth={1.25} /></motion.span> : null}</button></div>
         </div>
       </div>
-    </div>
-  </motion.div>;
+    </motion.div>
+    </motion.div>
+  </div>;
 }
 export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onInvestigate: () => void; registerProgress: (handler: () => void) => void }) {
   const reducedMotion = useReducedMotion() ?? false;
