@@ -534,7 +534,7 @@ function EmbeddedIntakeWorkspace() {
       if (!target) return;
       const viewRect = viewport.getBoundingClientRect();
       const rect = target.getBoundingClientRect();
-      const desiredTop = selector.includes("review-boundary") ? viewRect.bottom - rect.height - 24 : viewRect.top + Math.max(80, viewport.clientHeight * 0.2);
+      const desiredTop = selector.includes("review-boundary") ? viewRect.bottom - rect.height - 24 : viewRect.top + viewport.clientHeight * 0.38 - rect.height / 2;
       await scrollTo(viewport.scrollTop + rect.top - desiredTop, duration);
     };
     const focus = (selector: string, stage: Exclude<typeof zoomStage, "rest">) => {
@@ -542,9 +542,15 @@ function EmbeddedIntakeWorkspace() {
       const frame = content.getBoundingClientRect();
       if (target && frame.width && frame.height) {
         const rect = target.getBoundingClientRect();
-        const x = ((rect.left + rect.width / 2 - frame.left) / frame.width) * 100;
-        const y = ((rect.top + rect.height / 2 - frame.top) / frame.height) * 100;
-        setZoomOrigin(`${Math.max(0, Math.min(100, x))}% ${Math.max(0, Math.min(100, y))}%`);
+        const stageScale = stage === "overview" ? 2.65 : stage === "question" ? 2.55 : stage === "available" || stage === "attention" || stage === "processed" ? 2.8 : 2.5;
+        const targetX = rect.left + rect.width / 2 - frame.left;
+        const targetY = rect.top + rect.height / 2 - frame.top;
+        const viewportRect = viewport.getBoundingClientRect();
+        const centerX = viewportRect.left + viewport.clientWidth / 2 - frame.left;
+        const centerY = viewportRect.top + viewport.clientHeight * 0.38 - frame.top;
+        const originX = (stageScale * targetX - centerX) / (stageScale - 1);
+        const originY = (stageScale * targetY - centerY) / (stageScale - 1);
+        setZoomOrigin(`${(originX / frame.width) * 100}% ${(originY / frame.height) * 100}%`);
       }
       setZoomStage(stage);
     };
@@ -613,7 +619,7 @@ function EmbeddedIntakeWorkspace() {
   const toneClass = (tone: string) => tone === "red" ? "bg-[#FFF1F2] text-[#A23A3A]" : tone === "blue" ? "bg-[#EFF6FF] text-[#1769AA]" : "bg-[#EEF9F3] text-[#26704E]";
   const markerClass = (tone: string) => tone === "red" ? "bg-[#A23A3A]" : tone === "blue" ? "bg-[#0B74DE]" : "bg-[#4F8067]";
 
-  const zoomScale = zoomStage === "overview" ? 2.272 : zoomStage === "question" ? 2.15 : zoomStage === "available" || zoomStage === "attention" || zoomStage === "processed" ? 2.35 : zoomStage === "settlement" ? 2.1 : 1;
+  const zoomScale = zoomStage === "overview" ? 2.65 : zoomStage === "question" ? 2.55 : zoomStage === "available" || zoomStage === "attention" || zoomStage === "processed" ? 2.8 : zoomStage === "settlement" ? 2.5 : 1;
 
   return (
     <main ref={viewportRef} className="relative h-full min-h-0 w-full overflow-x-hidden overflow-y-auto bg-white text-[#182026]">
