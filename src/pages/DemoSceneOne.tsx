@@ -137,7 +137,6 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
 
   const components = [
     {
-      number: "01",
       title: "Provider Claim",
       scope: "Case 1842 · ASIN B0MARGIN42",
       status: "Reported",
@@ -145,7 +144,6 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
       tone: "bg-[#F5F7F8] text-[#59666D]",
     },
     {
-      number: "02",
       title: "Amazon Settlement Trail",
       scope: "Seller Central · Q1 2026",
       status: "Unmatched",
@@ -153,7 +151,6 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
       tone: "bg-[#FFF7ED] text-[#A45A16]",
     },
     {
-      number: "03",
       title: "Cash & Ledger Path",
       scope: "Bank / ERP Clearing",
       status: "Unconfirmed",
@@ -161,7 +158,6 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
       tone: "bg-[#FFF7ED] text-[#A45A16]",
     },
     {
-      number: "04",
       title: "Reversal & Offset Exposure",
       scope: "Post-Event Window",
       status: "Open",
@@ -184,12 +180,24 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
 
       <div className="mt-7">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3"><div><p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Event Components Under Review</p><p className="mt-1 text-[12px] text-[#7A858A]">Margin has isolated the event boundary and is tracing where the financial trail stops.</p></div><span className="rounded-full bg-[#FFF1F0] px-2.5 py-1 text-[10px] font-semibold text-[#B34A43]">Position unestablished</span></div>
-        <div className="grid gap-3 sm:grid-cols-2">{components.map((item) => <div key={item.number} className="rounded-[9px] border border-[#DCE2E5] bg-white px-4 py-4 sm:px-5"><div className="flex items-start justify-between gap-3"><div className="flex min-w-0 items-start gap-3"><span className="pt-0.5 text-[11px] font-semibold tracking-tight text-[#9AA4A9]">{item.number}</span><div className="min-w-0"><p className="text-[13px] font-semibold tracking-tight text-[#252A2C]">{item.title}</p><p className="mt-1 text-[11px] text-[#7A858A]">{item.scope}</p></div></div><span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${item.tone}`}>{item.status}</span></div><p className="mt-3 border-t border-[#EEF1F2] pt-3 text-[12px] leading-5 text-[#667074]">{item.detail}</p></div>)}</div>
+        <div className="relative mt-6 space-y-5 pl-1 sm:space-y-6">
+          <span aria-hidden="true" className="absolute bottom-4 left-[9px] top-3 w-px bg-[#18191A]" />
+          {components.map((item, index) => <div key={item.title} className={`relative ${index % 2 === 1 ? "ml-7 sm:ml-12" : "ml-0"}`}>
+            <span aria-hidden="true" className="absolute -left-[1px] top-[7px] z-10 h-[9px] w-[9px] rounded-full border-2 border-[#9AA4A9] bg-white" />
+            <div className="ml-6 min-w-0 border-b border-[#E5E9EB] pb-4 pl-1 sm:pb-5">
+              <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                <div className="min-w-0"><p className="text-[13px] font-semibold tracking-tight text-[#252A2C]">{item.title}</p><p className="mt-1 text-[11px] text-[#7A858A]">{item.scope}</p></div>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${item.tone}`}>{item.status}</span>
+              </div>
+              <p className="mt-2 max-w-[900px] text-[12px] leading-5 text-[#667074]">{item.detail}</p>
+            </div>
+          </div>)}
+        </div>
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(270px,0.8fr)]">
-        <section className="rounded-[9px] border border-[#DCE2E5] bg-white px-5 py-5 sm:px-7 sm:py-6"><div className="flex items-center justify-between gap-4 border-b border-[#E8EBEC] pb-4"><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position status</h2><span className="text-[12px] font-semibold text-[#B34A43]">$42,800 held off close</span></div><div className="mt-4 space-y-3 text-[12px] leading-5 text-[#667074]"><p><span className="font-semibold text-[#363D40]">Verified close position:</span> $0 (held pending reconciliation)</p><p><span className="font-semibold text-[#363D40]">Status note:</span> Margin has quarantined the provider claim from quarter-close until each component is verified against source records.</p></div></section>
-        <aside className="rounded-[9px] border border-[#DCE2E5] bg-[#F8FAFA] px-5 py-5 sm:px-6 sm:py-6"><p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Case context</p><div className="mt-4 space-y-3 text-[12px]"><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Provider case</span><span className="font-semibold tracking-tight text-[#252A2C]">1842</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">ASIN</span><span className="font-semibold tracking-tight text-[#252A2C]">B0MARGIN42</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Reported amount</span><span className="font-semibold tracking-tight text-[#252A2C]">$42,800</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Verified close</span><span className="font-semibold tracking-tight text-[#B34A43]">$0 pending</span></div></div></aside>
+        <section className="px-1 py-2 sm:px-2"><div className="flex items-center justify-between gap-4 border-b border-[#E8EBEC] pb-4"><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position status</h2><span className="text-[12px] font-semibold text-[#B34A43]">$42,800 held off close</span></div><div className="mt-4 space-y-3 text-[12px] leading-5 text-[#667074]"><p><span className="font-semibold text-[#363D40]">Verified close position:</span> $0 (held pending reconciliation)</p><p><span className="font-semibold text-[#363D40]">Status note:</span> Margin has quarantined the provider claim from quarter-close until each component is verified against source records.</p></div></section>
+        <aside className="px-1 py-2 sm:px-2"><p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Case context</p><div className="mt-4 space-y-3 text-[12px]"><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Provider case</span><span className="font-semibold tracking-tight text-[#252A2C]">1842</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">ASIN</span><span className="font-semibold tracking-tight text-[#252A2C]">B0MARGIN42</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Reported amount</span><span className="font-semibold tracking-tight text-[#252A2C]">$42,800</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Verified close</span><span className="font-semibold tracking-tight text-[#B34A43]">$0 pending</span></div></div></aside>
       </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E6E8] pt-5"><p className="max-w-[650px] text-[12px] leading-5 text-[#667074]">Trace the event trail to bind the claim to Amazon settlement, cash, ledger, and reversal evidence.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Trace &amp; Reconcile Event Trail <ArrowRight className="h-3.5 w-3.5" /></button></div>
