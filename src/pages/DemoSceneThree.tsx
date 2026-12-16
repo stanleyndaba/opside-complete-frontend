@@ -1,6 +1,6 @@
 import { Check, Mail, MousePointer2, Search, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 import { ProofRequiredVisual } from "@/components/landing/ProofRequiredVisual";
@@ -13,11 +13,40 @@ type EvidenceNode = {
   source: string;
 };
 
-function activateSceneTarget(targetId: string) {
-  const target = document.querySelector<HTMLButtonElement>(`[data-demo-target="${targetId}"]`);
+function waitFor(duration: number) {
+  return new Promise<void>((resolve) => window.setTimeout(resolve, duration));
+}
+
+async function zoomSceneTarget(viewport: HTMLElement, camera: HTMLDivElement, selector: string, scale: number, setScale: (value: number) => void, setOrigin: (value: string) => void) {
+  const target = viewport.querySelector<HTMLElement>(selector);
+  if (!target) return false;
+  target.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+  await waitFor(650);
+  const frame = camera.getBoundingClientRect();
+  const rect = target.getBoundingClientRect();
+  const view = viewport.getBoundingClientRect();
+  const targetX = rect.left + rect.width / 2 - frame.left;
+  const targetY = rect.top + rect.height / 2 - frame.top;
+  const centerX = view.left + viewport.clientWidth / 2 - frame.left;
+  const centerY = view.top + viewport.clientHeight * 0.42 - frame.top;
+  const originX = (scale * targetX - centerX) / (scale - 1);
+  const originY = (scale * targetY - centerY) / (scale - 1);
+  setOrigin(`${(originX / frame.width) * 100}% ${(originY / frame.height) * 100}%`);
+  setScale(scale);
+  await waitFor(850);
+  return true;
+}
+
+async function tapSceneTarget(viewport: HTMLElement, selector: string, setCursor: (position: { left: number; top: number; key: number } | null) => void, key: number) {
+  const target = viewport.querySelector<HTMLButtonElement>(selector);
   if (!target || target.disabled) return false;
-  target.scrollIntoView?.({ behavior: "smooth", block: "center" });
-  target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
+  const rect = target.getBoundingClientRect();
+  setCursor({ left: rect.left + rect.width * 0.58, top: rect.top + rect.height * 0.55, key });
+  await waitFor(650);
+  if (!target.isConnected || target.disabled) return false;
+  target.click();
+  await waitFor(350);
+  setCursor(null);
   return true;
 }
 
@@ -60,7 +89,7 @@ function CaseHeader({ revealedCount, reducedMotion, title, reportedAmount, embed
   return (
     <div className="border-b border-[#E4E4E4] pb-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div data-scene3-focus="header">
           <p className="text-[11px] text-[#969797]">Evidence / Evidence chain reconstruction</p>
           <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Evidence chain reconstruction</h1>
           <p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{title}</p>
@@ -150,12 +179,12 @@ function EvidenceChain({ revealedCount, reducedMotion }: { revealedCount: number
   );
 }
 
-function EvidenceTrailPrelude({ title, reportedAmount, onContinue }: { title: string; reportedAmount: number; onContinue: () => void }) {
-  return <motion.section key="trail-prelude" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="mx-auto w-full max-w-[1120px]">
+function EvidenceTrailPrelude({ title, reportedAmount, onContinue, ready }: { title: string; reportedAmount: number; onContinue: () => void; ready: boolean }) {
+  return <motion.section data-scene3-focus="trail-map" key="trail-prelude" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="mx-auto w-full max-w-[1120px]">
     <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E4E4E4] pb-4"><div><p className="text-[11px] text-[#969797]">Evidence / Event trail</p><h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">A number becomes useful when its trail is connected.</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{title}</p></div><div className="rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-right"><p className="text-[10px] text-[#78868D]">Provider-reported recovery</p><p className="mt-0.5 text-[16px] font-semibold tracking-tight text-[#315F89]">${reportedAmount.toLocaleString("en-US")}</p></div></div>
     <p className="mt-4 max-w-[760px] text-[12px] leading-5 text-[#77797A]">Margin connects the operational event to the financial records that establish what happened to the reported recovery.</p>
     <Trail />
-    <div className="mt-4 flex justify-end border-t border-[#E4E4E4] pt-4"><button type="button" data-demo-target="trail-prelude-continue" onClick={onContinue} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Continue to evidence chain</button></div>
+    {ready && <div className="mt-4 flex justify-end border-t border-[#E4E4E4] pt-4"><button type="button" data-demo-target="trail-prelude-continue" onClick={onContinue} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Continue to evidence chain</button></div>}
   </motion.section>;
 }
 
@@ -163,13 +192,20 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
   const reducedMotion = useReducedMotion() ?? false;
   const flow = useDemoFlow();
   const { caseFile } = flow;
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const cameraRef = useRef<HTMLDivElement>(null);
   const [revealedCount, setRevealedCount] = useState(embedded ? 0 : reducedMotion ? evidenceChain.length : 0);
   const [proofVisible, setProofVisible] = useState(false);
   const [proofComplete, setProofComplete] = useState(false);
   const [determinationComplete, setDeterminationComplete] = useState(false);
   const [postProofStage, setPostProofStage] = useState<"idle" | "intake" | "register" | "reconciliation" | "determination">("idle");
-  const [autonomousPhase, setAutonomousPhase] = useState<"proof" | "evidence">("proof");
-  const [trailPreludeVisible, setTrailPreludeVisible] = useState(embedded);
+  const [trailPreludeVisible, setTrailPreludeVisible] = useState(false);
+  const [trailPreludeReady, setTrailPreludeReady] = useState(false);
+  const [evidencePhaseStarted, setEvidencePhaseStarted] = useState(false);
+  const [zoomScale, setZoomScale] = useState(1);
+  const [zoomOrigin, setZoomOrigin] = useState("50% 0%");
+  const [cursor, setCursor] = useState<{ left: number; top: number; key: number } | null>(null);
+  const cursorKey = useRef(0);
 
   useEffect(() => {
     if (embedded) return;
@@ -202,67 +238,142 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
   }, [postProofStage]);
 
   useEffect(() => {
-    if (!embedded || flow.playback.status !== "playing" || trailPreludeVisible) return;
-
-    if (autonomousPhase === "proof" && postProofStage === "idle" && !proofVisible && !proofComplete) {
-      const timer = window.setTimeout(() => activateSceneTarget("proof-required"), 900);
-      return () => window.clearTimeout(timer);
-    }
-
-    if (autonomousPhase === "proof" && proofVisible && !proofComplete) {
-      const timer = window.setTimeout(() => activateSceneTarget("proof-collect"), 7600);
-      return () => window.clearTimeout(timer);
-    }
-
-    if (autonomousPhase === "proof" && proofVisible && proofComplete && postProofStage === "idle") {
-      const timer = window.setTimeout(() => activateSceneTarget("proof-collect"), 450);
-      return () => window.clearTimeout(timer);
-    }
-
-    if (autonomousPhase === "proof" && postProofStage === "determination" && determinationComplete) {
-      const timer = window.setTimeout(() => activateSceneTarget("evidence-continue"), 500);
-      return () => window.clearTimeout(timer);
-    }
-
-    if (autonomousPhase === "evidence" && postProofStage === "idle" && revealedCount < evidenceChain.length) {
-      const timer = window.setTimeout(() => activateSceneTarget("evidence-record-next"), 650);
-      return () => window.clearTimeout(timer);
-    }
-
-    if (autonomousPhase === "evidence" && postProofStage === "idle" && revealedCount >= evidenceChain.length) {
-      const timer = window.setTimeout(() => activateSceneTarget("evidence-chain"), 850);
-      return () => window.clearTimeout(timer);
-    }
-
-    return undefined;
-  }, [autonomousPhase, determinationComplete, embedded, flow.playback.status, postProofStage, proofComplete, proofVisible, revealedCount, trailPreludeVisible]);
+    if (!embedded) return;
+    const viewport = viewportRef.current;
+    const camera = cameraRef.current;
+    if (!viewport || !camera) return;
+    let cancelled = false;
+    const sequence = async () => {
+      await waitFor(350);
+      await zoomSceneTarget(viewport, camera, '[data-scene3-focus="header"]', 2.5, setZoomScale, setZoomOrigin);
+      await waitFor(1500);
+      if (cancelled) return;
+      setZoomScale(1);
+      await waitFor(700);
+      await zoomSceneTarget(viewport, camera, '[data-demo-target="proof-required"]', 2.8, setZoomScale, setZoomOrigin);
+      if (cancelled) return;
+      await tapSceneTarget(viewport, '[data-demo-target="proof-required"]', setCursor, ++cursorKey.current);
+      setZoomScale(1);
+    };
+    void sequence();
+    return () => { cancelled = true; };
+  }, [embedded]);
 
   useEffect(() => {
-    if (!embedded || !trailPreludeVisible || flow.playback.status !== "playing") return;
-    const timer = window.setTimeout(() => setTrailPreludeVisible(false), 6500);
-    return () => window.clearTimeout(timer);
-  }, [embedded, flow.playback.status, trailPreludeVisible]);
+    if (!embedded || !proofVisible || proofComplete) return;
+    const viewport = viewportRef.current;
+    const camera = cameraRef.current;
+    if (!viewport || !camera) return;
+    let cancelled = false;
+    void zoomSceneTarget(viewport, camera, '[data-scene3-focus="proof-content"]', 2.05, setZoomScale, setZoomOrigin);
+    const scrollTimer = window.setInterval(() => { viewport.scrollTo({ top: viewport.scrollHeight, behavior: "smooth" }); }, 700);
+    return () => { cancelled = true; window.clearInterval(scrollTimer); if (cancelled) setZoomScale(1); };
+  }, [embedded, proofComplete, proofVisible]);
+
+  useEffect(() => {
+    if (!embedded || !proofComplete || postProofStage !== "idle") return;
+    const viewport = viewportRef.current;
+    const camera = cameraRef.current;
+    if (!viewport || !camera) return;
+    let cancelled = false;
+    const sequence = async () => {
+      setZoomScale(1);
+      await waitFor(500);
+      await zoomSceneTarget(viewport, camera, '[data-demo-target="proof-collect"]', 2.8, setZoomScale, setZoomOrigin);
+      if (cancelled) return;
+      await tapSceneTarget(viewport, '[data-demo-target="proof-collect"]', setCursor, ++cursorKey.current);
+      setZoomScale(1);
+    };
+    void sequence();
+    return () => { cancelled = true; };
+  }, [embedded, postProofStage, proofComplete]);
+
+  useEffect(() => {
+    if (!embedded || postProofStage !== "determination" || !determinationComplete) return;
+    const viewport = viewportRef.current;
+    const camera = cameraRef.current;
+    if (!viewport || !camera) return;
+    let cancelled = false;
+    const sequence = async () => {
+      await waitFor(450);
+      await zoomSceneTarget(viewport, camera, '[data-demo-target="evidence-continue"]', 2.8, setZoomScale, setZoomOrigin);
+      if (cancelled) return;
+      await tapSceneTarget(viewport, '[data-demo-target="evidence-continue"]', setCursor, ++cursorKey.current);
+      setZoomScale(1);
+    };
+    void sequence();
+    return () => { cancelled = true; };
+  }, [determinationComplete, embedded, postProofStage]);
+
+  useEffect(() => {
+    if (!embedded || !trailPreludeVisible) return;
+    const viewport = viewportRef.current;
+    const camera = cameraRef.current;
+    if (!viewport || !camera) return;
+    let cancelled = false;
+    const sequence = async () => {
+      await zoomSceneTarget(viewport, camera, '[data-scene3-focus="trail-map"]', 1.55, setZoomScale, setZoomOrigin);
+      await waitFor(3200);
+      if (cancelled) return;
+      setZoomScale(1);
+      setTrailPreludeReady(true);
+      await waitFor(500);
+      await zoomSceneTarget(viewport, camera, '[data-demo-target="trail-prelude-continue"]', 2.8, setZoomScale, setZoomOrigin);
+      if (cancelled) return;
+      await tapSceneTarget(viewport, '[data-demo-target="trail-prelude-continue"]', setCursor, ++cursorKey.current);
+      setZoomScale(1);
+      setEvidencePhaseStarted(true);
+    };
+    void sequence();
+    return () => { cancelled = true; };
+  }, [embedded, trailPreludeVisible]);
+
+  useEffect(() => {
+    if (!embedded || !evidencePhaseStarted) return;
+    const viewport = viewportRef.current;
+    const camera = cameraRef.current;
+    if (!viewport || !camera) return;
+    let cancelled = false;
+    const sequence = async () => {
+      setRevealedCount(0);
+      await waitFor(350);
+      for (let count = 1; count <= evidenceChain.length; count += 1) {
+        if (cancelled) return;
+        setRevealedCount(count);
+        await waitFor(650);
+        viewport.scrollTop = viewport.scrollHeight;
+      }
+      await waitFor(500);
+      await zoomSceneTarget(viewport, camera, '[data-demo-target="evidence-chain"]', 2.8, setZoomScale, setZoomOrigin);
+      if (cancelled) return;
+      await tapSceneTarget(viewport, '[data-demo-target="evidence-chain"]', setCursor, ++cursorKey.current);
+      setZoomScale(1);
+    };
+    void sequence();
+    return () => { cancelled = true; };
+  }, [embedded, evidencePhaseStarted]);
 
   return (
-    <main className={embedded ? "h-full min-h-0 w-full overflow-hidden bg-white text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
+    <main className={embedded ? "relative h-full min-h-0 w-full overflow-hidden bg-white text-[#18191A]" : "min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
       <section className={embedded ? "relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-white" : "relative mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-[1420px] flex-col overflow-hidden rounded-[16px] bg-[#FAFAFA] shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-3rem)] lg:min-h-[calc(100vh-5rem)]"}>
         {!embedded && <Navbar />}
         {!embedded && <SceneFlowControls current={3} />}
-        <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-white px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
-          <div className="mx-auto w-full max-w-[1120px]">
-            {trailPreludeVisible ? <EvidenceTrailPrelude title={caseFile.title} reportedAmount={caseFile.reportedAmount} onContinue={() => setTrailPreludeVisible(false)} /> : <>
+        <div ref={viewportRef} className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-white px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
+          <motion.div ref={cameraRef} animate={{ scale: embedded ? zoomScale : 1 }} transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: zoomOrigin }} className="mx-auto w-full max-w-[1120px]">
+            {trailPreludeVisible ? <EvidenceTrailPrelude title={caseFile.title} reportedAmount={caseFile.reportedAmount} ready={trailPreludeReady} onContinue={() => { setTrailPreludeVisible(false); setTrailPreludeReady(false); }} /> : <>
             <CaseHeader revealedCount={revealedCount} reducedMotion={reducedMotion} title={caseFile.title} reportedAmount={caseFile.reportedAmount} embedded={embedded} proofVisible={proofVisible} postProofStage={postProofStage} onProofRequired={() => { setProofVisible(true); setProofComplete(false); }} />
-            {postProofStage !== "idle" ? <>{postProofStage === "intake" ? <EvidenceIntakeStage stage="documents" /> : postProofStage === "register" ? <EvidenceRegisterStage /> : postProofStage === "reconciliation" ? <EvidenceMatchStage /> : <><ArtifactAnalysisStage onComplete={() => setDeterminationComplete(true)} />{determinationComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="evidence-continue" onClick={() => { setDeterminationComplete(false); setProofVisible(false); setProofComplete(false); setPostProofStage("idle"); setAutonomousPhase("evidence"); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Continue</button></div> : null}</>}</> : proofVisible ? <><ProofRequiredVisual demoMode workspaceNative onComplete={() => setProofComplete(true)} />{proofComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="proof-collect" onClick={() => { setProofVisible(false); setProofComplete(false); setDeterminationComplete(false); setPostProofStage("intake"); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Collect</button></div> : null}</> : <><div className="mt-5 space-y-5">
+            {postProofStage !== "idle" ? <>{postProofStage === "intake" ? <EvidenceIntakeStage stage="documents" /> : postProofStage === "register" ? <EvidenceRegisterStage /> : postProofStage === "reconciliation" ? <EvidenceMatchStage /> : <><ArtifactAnalysisStage onComplete={() => setDeterminationComplete(true)} />{determinationComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="evidence-continue" onClick={() => { setDeterminationComplete(false); setProofVisible(false); setProofComplete(false); setPostProofStage("idle"); setTrailPreludeVisible(true); setTrailPreludeReady(false); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Continue</button></div> : null}</>}</> : proofVisible ? <><div data-scene3-focus="proof-content"><ProofRequiredVisual demoMode workspaceNative onComplete={() => setProofComplete(true)} /></div>{proofComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="proof-collect" onClick={() => { setProofVisible(false); setProofComplete(false); setDeterminationComplete(false); setPostProofStage("intake"); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Collect</button></div> : null}</> : <><div className="mt-5 space-y-5">
               <ReconciliationNarrative visible={embedded || resultVisible} reducedMotion={reducedMotion} />
               <EvidenceChain revealedCount={revealedCount} reducedMotion={reducedMotion} />
             </div>
             {embedded ? (
-              <><div className="mt-5 flex flex-wrap items-center justify-end gap-2">{revealedCount < evidenceChain.length ? <button type="button" data-demo-target="evidence-record-next" onClick={() => setRevealedCount((count) => Math.min(count + 1, evidenceChain.length))} className="inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Connect next evidence record</button> : null}</div><SceneCursorTarget scene={3} targetId="evidence-chain" label="Connect nine evidence records" completeLabel="Evidence chain connected" onCommit={() => setRevealedCount(evidenceChain.length)} /></>
+              <SceneCursorTarget scene={3} targetId="evidence-chain" label="Connect nine evidence records" completeLabel="Evidence chain connected" onCommit={() => setRevealedCount(evidenceChain.length)} />
             ) : null}
             </>}
             </>}
-          </div>
+          </motion.div>
         </div>
+        <AnimatePresence>{cursor ? <motion.div key={cursor.key} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.85 }} transition={{ duration: 0.22 }} style={{ position: "fixed", left: cursor.left, top: cursor.top, zIndex: 100, pointerEvents: "none" }} aria-hidden="true"><MousePointer2 className="h-7 w-7 fill-white text-[#18191A] drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]" /><motion.span className="absolute -left-1 -top-1 h-5 w-5 rounded-full border-2 border-[#0B74DE]" animate={{ scale: [0.6, 1.25, 0.9], opacity: [0.75, 0.15, 0] }} transition={{ duration: 0.65, repeat: Infinity }} /></motion.div> : null}</AnimatePresence>
       </section>
     </main>
   );
