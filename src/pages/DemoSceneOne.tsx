@@ -227,8 +227,7 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
       <div className="bg-white">
         <div className="px-4 py-4 sm:px-7 sm:py-6 lg:px-10 lg:py-8">
           <div className="border-b border-[#E2E6E8] pb-5">
-        <p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Unverified Recovery Claim · Quarter-Close Hold</p>
-        <h1 className="mt-2 max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">{recoveryServiceName} reports $42,800 recovered — $0 verified to Q1 close</h1>
+        <h1 className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">{recoveryServiceName} reports $42,800 recovered — $0 verified to Q1 close</h1>
         <p className="mt-3 max-w-[860px] text-[13px] leading-6 text-[#667074]">{recoveryServiceName} logged a $42,800 recovery result 3 days ago. Until the underlying Amazon reimbursement, settlement disbursement, and post-payout reversal window are verified, this remains a provider claim—not a closeable ledger position.</p>
       </div>
 
@@ -371,7 +370,7 @@ function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase
     <div className="border-b border-[#DCE8EE] bg-white px-5 py-7 sm:px-7 lg:px-9 lg:py-8">
       <div className="mx-auto max-w-[1180px]">
         <div className="flex items-start justify-between gap-4">
-          <div><p className="text-[11px] font-medium tracking-tight text-[#66737F]">{recoveryServiceName} · Avenrow Commerce Group / Amazon US</p><h1 className="mt-1.5 text-[30px] font-normal leading-tight tracking-tight text-[#182026] sm:text-[36px]">Notification Queries</h1><p className="mt-2.5 max-w-xl text-[13px] leading-6 text-[#66737F]">Review the reported recovery, connected evidence, and the financial questions that must be answered before close.</p></div>
+          <div><h1 className="text-[30px] font-normal leading-tight tracking-tight text-[#182026] sm:text-[36px]">Notification Queries</h1><p className="mt-2.5 max-w-xl text-[13px] leading-6 text-[#66737F]">Review the reported recovery, connected evidence, and the financial questions that must be answered before close.</p></div>
           <button type="button" className="hidden h-9 items-center gap-2 rounded-md border border-[#DCE8EE] bg-white px-3 text-[12px] font-medium tracking-tight text-[#4D5B66] sm:inline-flex"><Settings2 className="h-3.5 w-3.5" /> Preferences</button>
         </div>
       </div>
@@ -626,8 +625,7 @@ function EmbeddedIntakeWorkspace() {
       <motion.div ref={contentRef} animate={{ scale: zoomScale }} transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: zoomOrigin }} className="mx-auto min-w-[760px] max-w-[1280px] px-4 py-4 sm:min-w-0 sm:px-6 sm:py-6">
         <section aria-label="Q1 financial position review register" className="overflow-visible bg-transparent p-0">
           <header data-demo-zoom="overview" className="mb-4 border-b border-[#E5ECEF] pb-4">
-            <p className="text-[11px] font-medium tracking-tight text-[#66737F]">Financial questions · Open position review</p>
-            <h1 className="mt-0.5 font-google-sans text-[20px] font-normal leading-tight tracking-tight text-[#182026] sm:text-[23px]">Q1 Financial Position Review</h1>
+            <h1 className="font-google-sans text-[20px] font-normal leading-tight tracking-tight text-[#182026] sm:text-[23px]">Q1 Financial Position Review</h1>
             <p className="mt-1 max-w-4xl text-[11px] leading-5 tracking-tight text-[#66737F]">Margin is testing the provider-reported recovery against the underlying Amazon event, settlement, payout, and ledger evidence.</p>
           </header>
 

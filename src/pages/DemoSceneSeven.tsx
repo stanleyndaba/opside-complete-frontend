@@ -47,8 +47,7 @@ function BoundaryHeader({ ready, reducedMotion }: { ready: boolean; reducedMotio
     <div className="border-b border-[#E4E4E4] pb-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] text-[#969797]">Approvals / Approval boundary · Q1 2026</p>
-          <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">A defined follow-through is ready for your approval</h1>
+          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">A defined follow-through is ready for your approval</h1>
         </div>
         <motion.div
           animate={ready ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#F4F4F4", color: "#77797A", borderColor: "#E5E5E5" }}
@@ -281,7 +280,7 @@ function EmbeddedApprovalWorkspace() {
       <div className="h-full min-h-0 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
         <div className="mx-auto w-full max-w-[1120px]">
           <header className="border-b border-[#E4E4E4] pb-5">
-            <p className="text-[11px] text-[#969797]">Approvals / Approval boundary</p>
+
             <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
               <div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Approval boundary</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title}</p></div>
               <div className="flex flex-wrap items-center justify-end gap-2"><span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold tracking-tight ${approved ? "border-[#CFE3D5] bg-[#EAF4ED] text-[#3F6B4E]" : "border-[#D94A32] bg-[#D94A32] text-white"}`}>{approved ? "Defined follow-through approved" : "Authorization required"}</span><span className="text-[12px] font-semibold tracking-tight text-[#315F89]">Provider-reported baseline: $42,800</span></div>

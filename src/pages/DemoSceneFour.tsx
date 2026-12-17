@@ -158,8 +158,8 @@ function PositionHeader({ complete, reducedMotion, title }: { complete: boolean;
     <div className="border-b border-[#E4E4E4] pb-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] text-[#969797]">Financial positions / Position established</p>
-          <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial position</h1>
+
+          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial position</h1>
           <p className="mt-2 text-[11px] text-[#77797A]">{title}</p>
         </div>
         <div className="rounded-[8px] border border-[#DEDEDE] bg-white px-4 py-3 text-right">
@@ -409,8 +409,7 @@ function PositionEstablishedOverview({ reducedMotion }: { reducedMotion: boolean
     <>
       <section className="overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
         <div className="border-b border-[#E7EEF2] bg-[#FBFCFD] px-5 py-5 sm:px-6">
-          <p className="text-[10px] font-semibold text-[#7C8991]">Writing position</p>
-          <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial position</h1>
               <p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">FBA inventory reimbursement — Q1 financial position</p>
@@ -621,7 +620,7 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
       <div className="h-full min-h-0 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
         <div className="mx-auto w-full max-w-[1120px]">
           <header className="border-b border-[#E4E4E4] pb-5">
-            <p className="text-[11px] text-[#969797]">Financial positions / Position established</p>
+
             <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial position</h1>
