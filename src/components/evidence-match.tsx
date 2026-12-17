@@ -143,7 +143,7 @@ function NestedEvidenceMatchFlow() {
       <div className="relative pl-5 sm:pl-8">
         <div className="absolute bottom-4 left-[4px] top-0 w-px bg-[#E4E8E9] sm:left-[8px]" aria-hidden="true" />
         <div className="space-y-0">
-          {matchParagraphs.slice(0, reduceMotion ? matchParagraphs.length : visibleCount).map((paragraph, index) => <motion.div key={index} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.45 }} className={`relative pb-5 pl-5 sm:pb-6 sm:pl-7 ${index > 0 ? "ml-5 border-l border-[#E4E8E9] sm:ml-8" : ""}`}><span className="absolute left-[-5px] top-1 flex h-[10px] w-[10px] items-center justify-center rounded-full bg-[#4B5358] text-[7px] text-white sm:left-[-5px]">✓</span><p className="max-w-[1120px] text-[12px] leading-5 text-[#747C80] sm:text-[15px] sm:leading-6">{paragraph}</p></motion.div>)}
+          {matchParagraphs.slice(0, reduceMotion ? matchParagraphs.length : visibleCount).map((paragraph, index) => <motion.div key={index} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.45 }} className={`relative pb-5 pl-5 sm:pb-6 sm:pl-7 ${index > 0 ? "ml-5 border-l border-[#E4E8E9] sm:ml-8" : ""}`}><span className="absolute left-[-5px] top-1 flex h-[10px] w-[10px] items-center justify-center rounded-full bg-[#4B5358] text-[7px] text-white sm:left-[-5px]">✓</span><p className="max-w-[1120px] text-[12px] leading-6 text-[#747C80] sm:text-[13px] sm:leading-7">{paragraph}</p></motion.div>)}
         </div>
       </div>
     </div>
