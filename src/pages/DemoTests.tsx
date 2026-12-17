@@ -354,7 +354,7 @@ function DemoStatementScreen({ statement, opening = false, closing = false, betw
   const statementComplete = typedStatement.length >= fullStatement.length;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-white px-6 py-10 font-google-sans text-[#182026] sm:px-10">
+    <main className="flex min-h-screen items-center justify-center bg-transparent px-6 py-10 font-google-sans text-[#182026] sm:px-10">
       <motion.section
         initial={{ opacity: 0, x: 28 }}
         animate={{ opacity: 1, x: 0 }}
@@ -486,7 +486,7 @@ function DemoTestsFlow() {
   }, [flow.playback.status]);
 
   return (
-    <div className="relative min-h-screen w-full">
+    <div className="relative min-h-screen w-full bg-white">
       <PresentationController sceneNumber={sceneNumber} blocked={showOpeningStatement || showStatement || showClosingStatement || showIntroduction || showGmailHandoff || showGmailEvidence || showFinanceHandoff || showApprovalHandoff} />
       <DemoControlBar sceneNumber={sceneNumber} label={controlLabel} canProgress={!showClosingStatement} paused={flow.playback.status === "paused"} onProgress={progress} onReplay={replay} onPrevious={previous} onPauseToggle={pauseToggle} />
       <AnimatePresence mode="wait" initial={false}>
