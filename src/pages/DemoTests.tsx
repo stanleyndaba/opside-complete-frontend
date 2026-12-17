@@ -303,24 +303,16 @@ const demoStatements: Record<number, { first: string; second: string }> = {
 
 function DemoStatementScreen({ statement, opening = false, closing = false, betweenScene = false, autoAdvance, onContinue }: { statement: string; opening?: boolean; closing?: boolean; betweenScene?: boolean; autoAdvance: boolean; onContinue: () => void }) {
   const reduceMotion = useReducedMotion();
-  const splitStatement = betweenScene || opening;
-  const [typedStatement, setTypedStatement] = useState(reduceMotion ? statement : "");
-  const [secondPartVisible, setSecondPartVisible] = useState(!splitStatement || Boolean(reduceMotion));
+  const fullStatement = betweenScene
+    ? `${demoStatements[Number(statement)].first} ${demoStatements[Number(statement)].second}`
+    : opening
+      ? "Recovered in the provider’s report. Unproven in Finance’s books."
+      : statement;
+  const [typedStatement, setTypedStatement] = useState(reduceMotion ? fullStatement : "");
 
   useEffect(() => {
-    if (splitStatement) {
-      setTypedStatement(statement);
-      if (reduceMotion) {
-        setSecondPartVisible(true);
-        return;
-      }
-      setSecondPartVisible(false);
-      const revealTimer = window.setTimeout(() => setSecondPartVisible(true), 560);
-      return () => window.clearTimeout(revealTimer);
-    }
-
     if (reduceMotion) {
-      setTypedStatement(statement);
+      setTypedStatement(fullStatement);
       return;
     }
 
@@ -328,22 +320,20 @@ function DemoStatementScreen({ statement, opening = false, closing = false, betw
     setTypedStatement("");
     const typingTimer = window.setInterval(() => {
       index += 1;
-      setTypedStatement(statement.slice(0, index));
-      if (index >= statement.length) window.clearInterval(typingTimer);
+      setTypedStatement(fullStatement.slice(0, index));
+      if (index >= fullStatement.length) window.clearInterval(typingTimer);
     }, 34);
 
     return () => window.clearInterval(typingTimer);
-  }, [reduceMotion, splitStatement, statement]);
+  }, [fullStatement, reduceMotion]);
 
   useEffect(() => {
-    const complete = splitStatement ? secondPartVisible : typedStatement.length >= statement.length;
-    if (!autoAdvance || !complete) return;
+    if (!autoAdvance || typedStatement.length < fullStatement.length) return;
     const timer = window.setTimeout(onContinue, 900);
     return () => window.clearTimeout(timer);
-  }, [autoAdvance, onContinue, secondPartVisible, splitStatement, statement.length, typedStatement.length]);
+  }, [autoAdvance, fullStatement.length, onContinue, typedStatement.length]);
 
-  const statementParts = betweenScene ? demoStatements[Number(statement)] : opening ? { first: "Recovered in the provider’s report.", second: "Unproven in Finance’s books." } : null;
-  const statementComplete = splitStatement ? secondPartVisible : typedStatement.length >= statement.length;
+  const statementComplete = typedStatement.length >= fullStatement.length;
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-white px-6 py-10 font-google-sans text-[#182026] sm:px-10">
@@ -356,7 +346,7 @@ function DemoStatementScreen({ statement, opening = false, closing = false, betw
         aria-label={closing ? "Demo closing statement" : opening ? "Demo opening statement" : "Demo scene statement"}
       >
         <h1 className="max-w-[760px] text-[30px] font-[550] leading-[1.08] tracking-[-0.045em] text-[#18191A] sm:text-[48px] md:text-[58px]">
-          {statementParts ? <><motion.span className="text-[#18191A]" initial={reduceMotion ? false : { opacity: 0, x: -80 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: reduceMotion ? 0 : 0.52, ease: [0.22, 1, 0.36, 1] }}>{statementParts.first}</motion.span>{" "}<motion.span className="text-[#667074]" initial={reduceMotion ? false : { opacity: 0, x: 80 }} animate={{ opacity: secondPartVisible ? 1 : 0, x: secondPartVisible ? 0 : 80 }} transition={{ duration: reduceMotion ? 0 : 0.46, ease: [0.22, 1, 0.36, 1] }}>{statementParts.second}</motion.span></> : <>{typedStatement}{typedStatement.length < statement.length ? <span aria-hidden="true" className="ml-1 inline-block h-[1.05em] w-px translate-y-[0.12em] bg-[#18191A]" /> : null}</>}
+          {typedStatement}{typedStatement.length < fullStatement.length ? <span aria-hidden="true" className="ml-1 inline-block h-[1.05em] w-px translate-y-[0.12em] bg-[#18191A]" /> : null}
         </h1>
         {!autoAdvance && !closing && statementComplete ? (
           <button type="button" onClick={onContinue} className="mt-9 inline-flex items-center rounded-[7px] bg-[#182026] px-4 py-2.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#303A42] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#182026]/30 focus-visible:ring-offset-2">
