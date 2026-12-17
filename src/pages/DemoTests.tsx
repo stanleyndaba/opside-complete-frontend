@@ -60,15 +60,15 @@ type NavGroup = {
 
 const sceneDefinitions: SceneDefinition[] = [
   { number: 1, route: "/demo-scene-one", parent: "Financial questions", component: DemoSceneOne },
-  { number: 2, route: "/demo-scene-two", parent: "Reviews", component: DemoSceneTwo },
-  { number: 3, route: "/demo-scene-three", parent: "Evidence", component: DemoSceneThree },
-  { number: 4, route: "/demo-scene-four", parent: "Financial positions", component: DemoSceneFour },
-  { number: 5, route: "/demo-scene-five", parent: "Financial positions", component: DemoSceneFive },
-  { number: 6, route: "/demo-scene-six", parent: "Actions", component: DemoSceneSix },
-  { number: 7, route: "/demo-scene-seven", parent: "Approvals", component: DemoSceneSeven },
-  { number: 8, route: "/demo-scene-eight", parent: "Evidence", component: DemoSceneEight },
-  { number: 9, route: "/demo-scene-nine", parent: "Reports", component: DemoSceneNine },
-  { number: 10, route: "/demo-scene-ten", parent: "Overview", component: DemoSceneTen },
+  { number: 2, route: "/demo-scene-two", parent: "Review boundaries", component: DemoSceneTwo },
+  { number: 3, route: "/demo-scene-three", parent: "Evidence lineage", component: DemoSceneThree },
+  { number: 4, route: "/demo-scene-four", parent: "Financial states", component: DemoSceneFour },
+  { number: 5, route: "/demo-scene-five", parent: "Position statements", component: DemoSceneFive },
+  { number: 6, route: "/demo-scene-six", parent: "Ownership register", component: DemoSceneSix },
+  { number: 7, route: "/demo-scene-seven", parent: "Ownership register", component: DemoSceneSeven },
+  { number: 8, route: "/demo-scene-eight", parent: "Authority boundaries", component: DemoSceneEight },
+  { number: 9, route: "/demo-scene-nine", parent: "Close records", component: DemoSceneNine },
+  { number: 10, route: "/demo-scene-ten", parent: "Dispositions", component: DemoSceneTen },
 ];
 
 const sceneByNumber = Object.fromEntries(sceneDefinitions.map((scene) => [scene.number, scene])) as Record<number, SceneDefinition>;
@@ -77,23 +77,36 @@ const navigationGroups: NavGroup[] = [
   {
     label: "Workspace",
     items: [
-      { label: "Overview", icon: LayoutDashboard, scene: 10 },
+      { label: "Close exceptions", icon: LayoutDashboard, scene: 1 },
       { label: "Financial questions", icon: ClipboardList, scene: 1 },
     ],
   },
   {
     label: "Investigation",
     items: [
-      { label: "Reviews", icon: FolderSearch, scene: 2 },
-      { label: "Evidence", icon: FileCheck2, scene: 3 },
-      { label: "Financial positions", icon: CheckSquare, scene: 4 },
-      { label: "Actions", icon: ListChecks, scene: 6 },
-      { label: "Approvals", icon: ShieldCheck, count: 3, scene: 7 },
+      { label: "Review boundaries", icon: FolderSearch, scene: 2 },
+      { label: "Evidence lineage", icon: FileCheck2, scene: 3 },
+      { label: "Financial states", icon: CheckSquare, scene: 4 },
     ],
   },
   {
-    label: "Handoffs",
-    items: [{ label: "Reports", icon: FileOutput, scene: 9 }],
+    label: "Position",
+    items: [{ label: "Position statements", icon: Activity, scene: 5 }],
+  },
+  {
+    label: "Follow-through",
+    items: [
+      { label: "Ownership register", icon: ListChecks, scene: 6 },
+      { label: "Authority boundaries", icon: ShieldCheck, count: 3, scene: 8 },
+      { label: "Reconciliation status", icon: CheckSquare },
+    ],
+  },
+  {
+    label: "Record",
+    items: [
+      { label: "Close records", icon: FileOutput, scene: 9 },
+      { label: "Dispositions", icon: Activity, scene: 10 },
+    ],
   },
   {
     label: "Administration",
@@ -107,27 +120,32 @@ const navigationGroups: NavGroup[] = [
 
 const viewMap: Record<string, NavItem[]> = {
   "Financial questions": [
-    { label: "Question requiring an established position", icon: Activity, scene: 1 },
+    { label: "Financial question", icon: Activity, scene: 1 },
   ],
-  Reviews: [
+  "Review boundaries": [
     { label: "Review boundary", icon: Activity, scene: 2 },
   ],
-  Evidence: [
-    { label: "Evidence chain reconstruction", icon: Activity, scene: 3 },
-    { label: "Evidence change review", icon: Activity, scene: 8 },
+  "Evidence lineage": [
+    { label: "Evidence lineage", icon: Activity, scene: 3 },
   ],
-  "Financial positions": [
-    { label: "Position classification", icon: Activity, scene: 4 },
-    { label: "Position established", icon: Activity, scene: 5 },
+  "Financial states": [
+    { label: "Financial state classification", icon: Activity, scene: 4 },
   ],
-  Actions: [
+  "Position statements": [
+    { label: "Position statement", icon: Activity, scene: 5 },
+  ],
+  "Ownership register": [
     { label: "Action register", icon: Activity, scene: 6 },
+    { label: "Operating handoff", icon: Activity, scene: 7 },
   ],
-  Approvals: [
-    { label: "Approval boundary", icon: Activity, scene: 7 },
+  "Authority boundaries": [
+    { label: "Authority boundary", icon: Activity, scene: 8 },
   ],
-  Reports: [
-    { label: "Financial position record", icon: Activity, scene: 9 },
+  "Close records": [
+    { label: "Close record", icon: Activity, scene: 9 },
+  ],
+  Dispositions: [
+    { label: "Disposition", icon: Activity, scene: 10 },
   ],
 };
 
@@ -176,9 +194,9 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
   const location = useLocation();
   const navigate = useNavigate();
   const flow = useDemoFlow();
-  const [active, setActive] = useState("Overview");
+  const [active, setActive] = useState("Close exceptions");
   const currentScene = sceneNumber ? sceneByNumber[sceneNumber] : undefined;
-  const currentActive = currentScene?.parent ?? activeWorkspace ?? active;
+  const currentActive = activeWorkspace ?? currentScene?.parent ?? active;
   const activeViews = viewMap[currentActive] ?? [];
   const flatScene = sceneNumber === 1 || sceneNumber === 2 || sceneNumber === 3;
 
@@ -203,7 +221,7 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
               </div>
               <p className="brand-wordmark truncate text-[16px] font-bold text-[#18191a]">Margin</p>
             </div>
-            <p className="mt-1 truncate text-[10px] text-[#969797] [@media(max-width:639px)]:hidden">Financial position workspace</p>
+            <p className="mt-1 truncate text-[10px] text-[#969797] [@media(max-width:639px)]:hidden">Financial control workspace</p>
           </div>
 
           <div className="space-y-6">
@@ -255,7 +273,7 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
                 <span className="absolute -right-1 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[#245BFF] px-1 text-[8px] font-semibold text-white">3</span>
               </button>
               <button type="button" aria-label="Workspace menu" className="hidden h-8 items-center gap-1.5 rounded-full bg-[#25292a] px-2 text-white sm:flex"><UserRound className="h-4 w-4" /><ChevronDown className="h-3 w-3" /></button>
-              {!embedded && <div className="hidden items-center gap-2 rounded-[8px] border border-[#dedede] bg-white px-2.5 py-1.5 text-[10px] text-[#686a6b] sm:flex"><span className={`h-1.5 w-1.5 rounded-full ${handoffLabel ? "bg-[#7B4B86]" : stageLabel ? "bg-[#0B74DE]" : flow.playback.status === "playing" ? "bg-[#4A7D5A]" : "bg-[#A0A1A1]"}`} />{handoffLabel ?? stageLabel ?? `Scene ${flow.playback.activeScene} of 10`}<button type="button" onClick={() => flow.playback.status === "complete" ? window.location.assign("/demo-tests?scene=1") : flow.playback.status === "paused" ? flow.resumePresentation() : flow.pausePresentation()} className="font-semibold text-[#315F89]">{flow.playback.status === "paused" ? "Resume" : flow.playback.status === "complete" ? "Replay" : "Pause"}</button></div>}
+              {!embedded && <div className="hidden items-center gap-2 rounded-[8px] border border-[#dedede] bg-white px-2.5 py-1.5 text-[10px] text-[#686a6b] sm:flex"><span className={`h-1.5 w-1.5 rounded-full ${handoffLabel ? "bg-[#7B4B86]" : stageLabel ? "bg-[#0B74DE]" : flow.playback.status === "playing" ? "bg-[#4A7D5A]" : "bg-[#A0A1A1]"}`} />{handoffLabel ?? stageLabel ?? `Scene ${sceneNumber ?? flow.playback.activeScene} of 10`}<button type="button" onClick={() => flow.playback.status === "complete" ? window.location.assign("/demo-tests?scene=1") : flow.playback.status === "paused" ? flow.resumePresentation() : flow.pausePresentation()} className="font-semibold text-[#315F89]">{flow.playback.status === "paused" ? "Resume" : flow.playback.status === "complete" ? "Replay" : "Pause"}</button></div>}
             </div>
           </div>}
 
@@ -374,6 +392,7 @@ function DemoTestsFlow() {
   const presentationActive = flow.playback.mode === "presentation" && flow.playback.status !== "idle";
   const sceneNumber = presentationActive ? flow.currentScene : (flow.canEnterScene(requestedScene) ? requestedScene : flow.currentScene);
   const Scene = sceneByNumber[sceneNumber].component;
+  const sceneWorkspaceLabel = viewMap[sceneByNumber[sceneNumber].parent]?.find((item) => item.scene === sceneNumber)?.label ?? sceneByNumber[sceneNumber].parent;
   const showClosingStatement = flow.playback.status === "complete";
   const showOpeningStatement = sceneNumber === 1 && !openingStatementComplete;
   const showIntroduction = sceneNumber === 1 && !introductionComplete;
@@ -387,7 +406,7 @@ function DemoTestsFlow() {
   const showFinanceHandoff = sceneNumber === 6 && completedHandoff !== "finance";
   const showApprovalHandoff = sceneNumber === 7 && completedHandoff !== "approval";
   const displayMode = showClosingStatement ? "closing-statement" : showStatement ? `statement-${sceneNumber}` : showIntroduction ? "introduction" : showGmailHandoff ? "gmail-handoff" : showGmailEvidence ? "gmail-evidence" : showFinanceHandoff ? "finance-handoff" : showApprovalHandoff ? "approval-handoff" : `margin-scene-${sceneNumber}`;
-  const controlLabel = showClosingStatement ? "Closing statement" : showOpeningStatement ? "Opening statement" : showStatement ? "Between-scene statement" : showIntroduction ? "Introduction · Scene 0" : showGmailHandoff ? "Gmail handoff" : showGmailEvidence ? "Gmail evidence" : showFinanceHandoff ? "Slack handoff" : showApprovalHandoff ? "Slack approval" : `Scene ${sceneNumber} workspace`;
+  const controlLabel = showClosingStatement ? "Closing statement" : showOpeningStatement ? "Opening statement" : showStatement ? "Between-scene statement" : showIntroduction ? "Introduction · Scene 0" : showGmailHandoff ? "Gmail handoff" : showGmailEvidence ? "Gmail evidence" : showFinanceHandoff ? "Slack handoff" : showApprovalHandoff ? "Slack approval" : `Scene ${sceneNumber} · ${sceneWorkspaceLabel}`;
 
   const progress = () => {
     if (showOpeningStatement) {
@@ -472,7 +491,7 @@ function DemoTestsFlow() {
       <DemoControlBar sceneNumber={sceneNumber} label={controlLabel} canProgress={!showClosingStatement} paused={flow.playback.status === "paused"} onProgress={progress} onReplay={replay} onPrevious={previous} onPauseToggle={pauseToggle} />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={displayMode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-          {showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance={false} onContinue={() => undefined} /> : showOpeningStatement ? <DemoStatementScreen opening statement="Recovered in the provider’s report. Unproven in Finance’s books." autoAdvance={false} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={String(sceneNumber)} betweenScene autoAdvance={DEMO_AUTO_PLAYBACK_ENABLED && sceneNumber <= 2} onContinue={() => setStatementComplete(true)} /> : showIntroduction ? <DemoTestsShell sceneNumber={sceneNumber} stageLabel="Scene 0 · Introduction"><SceneZeroIntroduction onInvestigate={() => setIntroductionComplete(true)} registerProgress={(handler) => { sceneZeroProgress.current = handler; }} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
+          {showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance={false} onContinue={() => undefined} /> : showOpeningStatement ? <DemoStatementScreen opening statement="Recovered in the provider’s report. Unproven in Finance’s books." autoAdvance={false} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={String(sceneNumber)} betweenScene autoAdvance={DEMO_AUTO_PLAYBACK_ENABLED && sceneNumber <= 2} onContinue={() => setStatementComplete(true)} /> : showIntroduction ? <DemoTestsShell sceneNumber={sceneNumber} activeWorkspace="Close exceptions" stageLabel="Scene 0 · Introduction"><SceneZeroIntroduction onInvestigate={() => setIntroductionComplete(true)} registerProgress={(handler) => { sceneZeroProgress.current = handler; }} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
         </motion.div>
       </AnimatePresence>
     </div>
