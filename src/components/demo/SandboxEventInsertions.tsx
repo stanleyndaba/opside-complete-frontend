@@ -13,7 +13,6 @@ import {
   FinancialAnalysisWorkspace,
   FinancialResolutionWorkflow,
 } from "@/pages/Routine";
-import { ReportGenerationStage } from "@/components/report-generation";
 
 function DirectSandboxEvent({ children }: { children: ReactNode }) {
   return <section className="mt-7 border-t border-[#E4E4E4] pt-6" aria-label="Direct sandbox event insertion">{children}</section>;
@@ -59,14 +58,6 @@ export function SceneEightSandboxEvents() {
     <DirectSandboxEvent>
       <AmazonCorrespondenceStage />
       <ReconciledAnomalies cards={__previewRecords} />
-    </DirectSandboxEvent>
-  );
-}
-
-export function SceneNineSandboxEvents() {
-  return (
-    <DirectSandboxEvent>
-      <ReportGenerationStage onComplete={() => undefined} />
     </DirectSandboxEvent>
   );
 }

@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
-import { SceneNineSandboxEvents } from "@/components/demo/SandboxEventInsertions";
 
 type ViewKey = "finance" | "operations" | "provider" | "executive" | "ledger";
 
@@ -298,7 +297,6 @@ function EmbeddedRecordWorkspace() {
           <ViewDetail selected={selected} visible={ready} reducedMotion={false} />
           <RecordTimeline selectedIndex={selectedStage} onSelect={setSelectedStage} />
 
-          <SceneNineSandboxEvents />
           <SceneCursorTarget scene={9} targetId="durable-record" label="Build and export the durable record" completeLabel="Durable record built and exported" onCommit={() => flow.markExported()} />
           <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The financial position is now durable and shareable. The next commercial decision can be based on what the evidence justifies—not on the original uncertainty.</p>
           <RecordFooter ready={ready} />
