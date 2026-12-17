@@ -97,7 +97,7 @@ function ControlGuardrails() {
 }
 
 function CurrentInfoBoundary({ onContinue }: { onContinue: () => void }) {
-  return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-white px-3 py-5 font-google-sans text-[#182026] sm:px-6 sm:py-8 lg:px-10 lg:py-10"><div className="mx-auto w-full max-w-[1500px]"><FinancialResolutionWorkflow sceneZero workspaceNative /><div className="flex justify-end border-t border-[#E1E6E8] px-1 pt-5 sm:px-2"><button type="button" onClick={onContinue} className="rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Continue</button></div></div></motion.div>;
+  return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-white px-3 py-5 font-google-sans text-[#182026] sm:px-6 sm:py-8 lg:px-10 lg:py-10"><div className="mx-auto w-full max-w-[1500px] lg:-translate-x-16"><FinancialResolutionWorkflow sceneZero workspaceNative /><div className="flex justify-end border-t border-[#E1E6E8] px-1 pt-5 sm:px-2"><button type="button" onClick={onContinue} className="rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Continue</button></div></div></motion.div>;
 }
 
 function EvidenceControlShell({ reducedMotion, showComplete, onComplete }: { reducedMotion: boolean; showComplete: boolean; onComplete: () => void }) {
