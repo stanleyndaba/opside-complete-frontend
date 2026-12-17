@@ -90,7 +90,7 @@ function CaseHeader({ revealedCount, reducedMotion, title, reportedAmount, embed
     <div className="border-b border-[#E4E4E4] pb-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div data-scene3-focus="header">
-          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Evidence chain reconstruction</h1>
+          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Evidence lineage</h1>
           <p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{title}</p>
         </div>
         <div className="rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-right">
@@ -180,7 +180,7 @@ function EvidenceChain({ revealedCount, reducedMotion }: { revealedCount: number
 
 function EvidenceTrailPrelude({ title, reportedAmount, onContinue, ready }: { title: string; reportedAmount: number; onContinue: () => void; ready: boolean }) {
   return <motion.section data-scene3-focus="trail-map" key="trail-prelude" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="mx-auto w-full max-w-[1120px]">
-    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E4E4E4] pb-4"><div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">A number becomes useful when its trail is connected.</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{title}</p></div><div className="rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-right"><p className="text-[10px] text-[#78868D]">Provider-reported recovery</p><p className="mt-0.5 text-[16px] font-semibold tracking-tight text-[#315F89]">${reportedAmount.toLocaleString("en-US")}</p></div></div>
+    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E4E4E4] pb-4"><div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Evidence lineage</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{title}</p></div><div className="rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-right"><p className="text-[10px] text-[#78868D]">Provider-reported recovery</p><p className="mt-0.5 text-[16px] font-semibold tracking-tight text-[#315F89]">${reportedAmount.toLocaleString("en-US")}</p></div></div>
     <p className="mt-4 max-w-[760px] text-[12px] leading-5 text-[#77797A]">Margin connects the operational event to the financial records that establish what happened to the reported recovery.</p>
     <Trail />
     {ready && <div className="mt-4 flex justify-end border-t border-[#E4E4E4] pt-4"><button type="button" data-demo-target="trail-prelude-continue" onClick={onContinue} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Continue to evidence chain</button></div>}

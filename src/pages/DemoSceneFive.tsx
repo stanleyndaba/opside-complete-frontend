@@ -68,7 +68,7 @@ function ConclusionHeader({ complete, reducedMotion, title, reportedAmount }: { 
     <div className="border-b border-[#E4E4E4] pb-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">The financial position is written in plain language</h1>
+          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Position statement</h1>
           <p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{title}</p>
         </div>
         <div className="rounded-[8px] border border-[#DEDEDE] bg-white px-4 py-3 text-right">
@@ -291,7 +291,7 @@ function EmbeddedPositionWorkspace({ reducedMotion }: { reducedMotion: boolean }
           <header className="border-b border-[#E4E4E4] pb-5">
 
             <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-              <div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial position</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title}</p></div>
+              <div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Position statement</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title}</p></div>
               <div className="flex flex-wrap items-center justify-end gap-2"><span className="rounded-full bg-[#EEF5FA] px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#315F89]">{established ? "Position established" : "Writing position"}</span><span className="text-[12px] font-semibold tracking-tight text-[#315F89]">Provider-reported recovery: $42,800</span></div>
             </div>
             <p className="mt-3 max-w-[760px] text-[12px] leading-5 text-[#77797A]">The conclusion is stated directly so it can be carried into finance, leadership, operations, or a provider conversation.</p>

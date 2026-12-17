@@ -159,7 +159,7 @@ function PositionHeader({ complete, reducedMotion, title }: { complete: boolean;
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
 
-          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial position</h1>
+          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial states</h1>
           <p className="mt-2 text-[11px] text-[#77797A]">{title}</p>
         </div>
         <div className="rounded-[8px] border border-[#DEDEDE] bg-white px-4 py-3 text-right">
@@ -411,7 +411,7 @@ function PositionEstablishedOverview({ reducedMotion }: { reducedMotion: boolean
         <div className="border-b border-[#E7EEF2] bg-[#FBFCFD] px-5 py-5 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial position</h1>
+              <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial states</h1>
               <p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">FBA inventory reimbursement — Q1 financial position</p>
             </div>
             <div className="text-right"><p className="text-[10px] text-[#969797]">Provider-reported recovery</p><p className="mt-1 text-[18px] font-semibold tracking-tight text-[#315F89]">$42,800</p></div>
@@ -623,7 +623,7 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
 
             <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial position</h1>
+                <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial states</h1>
                 <p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title}</p>
               </div>
               <div className="flex flex-wrap items-center justify-end gap-2">
