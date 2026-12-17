@@ -289,7 +289,7 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
 }
 
 function ExternalHandoffShell({ children }: { children: ReactNode }) {
-  return <main className="min-h-screen w-full overflow-auto bg-transparent text-[#18191a]"><div className="mx-auto flex h-[calc(100vh-3.5rem)] min-h-[520px] w-[calc(100%-1.5rem)] max-w-[1420px] items-center justify-center sm:h-[calc(100vh-4rem)] sm:w-[calc(100%-3rem)] lg:h-[calc(100vh-5rem)] lg:w-[calc(100%-5rem)]"><div className="flex h-full w-full min-w-0 items-center justify-center">{children}</div></div></main>;
+  return <main className="flex min-h-screen w-full items-center justify-center overflow-auto bg-transparent text-[#18191a]"><div className="mx-auto flex h-[calc(100vh-3.5rem)] min-h-[520px] w-[calc(100%-1.5rem)] max-w-[1420px] items-center justify-center sm:h-[calc(100vh-4rem)] sm:w-[calc(100%-3rem)] lg:h-[calc(100vh-5rem)] lg:w-[calc(100%-5rem)]"><div className="flex h-full w-full min-w-0 items-center justify-center">{children}</div></div></main>;
 }
 
 function DemoControlBar({ sceneNumber, label, canProgress, paused, onProgress, onReplay, onPrevious, onPauseToggle }: { sceneNumber: number; label: string; canProgress: boolean; paused: boolean; onProgress: () => void; onReplay: () => void; onPrevious: () => void; onPauseToggle: () => void }) {
