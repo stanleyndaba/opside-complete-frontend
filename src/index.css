@@ -2383,6 +2383,24 @@ body:has(.demo-tests-google-sans) #root {
   font-family: 'Merriweather', Georgia, serif !important;
 }
 
+/* Demo typography stays readable and sentence/title case throughout every
+   embedded scene, handoff, and direct scene route. */
+.demo-tests-google-sans,
+.demo-tests-google-sans * {
+  text-transform: none !important;
+}
+
+.demo-tests-google-sans [class~="uppercase"],
+.demo-tests-google-sans [class~="tracking-wide"],
+.demo-tests-google-sans [class~="tracking-wider"],
+.demo-tests-google-sans [class~="tracking-widest"],
+.demo-tests-google-sans [class*="tracking-[0.12em]"],
+.demo-tests-google-sans [class*="tracking-[0.14em]"],
+.demo-tests-google-sans [class*="tracking-[0.16em]"] {
+  text-transform: none !important;
+  letter-spacing: -0.01em !important;
+}
+
 /* Scene 0 follow-on add-ons live on the shell workspace surface rather than
    presenting their standalone-page white canvas inside the product shell. */
 .demo-scene-addon-workspace > main {
