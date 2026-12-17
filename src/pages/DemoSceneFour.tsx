@@ -278,11 +278,12 @@ function CommitClassificationModal({ onCancel, onConfirm }: { onCancel: () => vo
 }
 
 const forensicTrail = [
-  { label: "Reported recovery", detail: "$42,800 provider baseline", tone: "bg-[#EEF3F5] text-[#315F89]" },
+  { label: "Provider report", detail: "Reported recovery · $42,800 provider baseline", tone: "bg-[#EEF3F5] text-[#315F89]" },
   { label: "Operational event", detail: "Inventory movement · receiving delta", tone: "bg-[#F4F4F4] text-[#596164]" },
   { label: "Amazon decision", detail: "Case 1842 · approval record", tone: "bg-[#F0F4FF] text-[#515AA7]" },
   { label: "Settlement and payout", detail: "Settlement line · cash path", tone: "bg-[#EEF7F0] text-[#3F6B4E]" },
-  { label: "Reconciliation hold", detail: "Reversal check · ledger treatment", tone: "bg-[#FFF4E8] text-[#97662F]" },
+  { label: "Reversal check", detail: "Reconciliation hold", tone: "bg-[#FFF4E8] text-[#97662F]" },
+  { label: "Ledger treatment", detail: "Reversal check · ledger treatment", tone: "bg-[#EEF3F5] text-[#596164]" },
 ];
 
 const forensicBranches = [
@@ -355,7 +356,7 @@ function FinancialPositionTimeline({ reducedMotion }: { reducedMotion: boolean }
   return (
     <section className="mt-5 overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
       <div className="border-b border-[#E7EEF2] bg-[#FBFCFD] px-5 py-5 sm:px-6">
-        <p className="text-[10px] font-semibold text-[#7C8991]">Plain-language position · financial timeline</p>
+        <p className="text-[10px] font-semibold text-[#7C8991]">Financial timeline</p>
         <h2 className="mt-1 text-[16px] font-semibold tracking-tight text-[#18191A]">How the financial position formed</h2>
         <p className="mt-2 max-w-[820px] text-[11px] leading-5 text-[#6D797F]">Follow the chain from the provider’s report to the position Margin can carry forward. Each step states what was examined and what changed in the financial treatment.</p>
       </div>
@@ -364,12 +365,10 @@ function FinancialPositionTimeline({ reducedMotion }: { reducedMotion: boolean }
         {financialPositionTimeline.map((item, index) => (
           <motion.li key={item.step} initial={reducedMotion ? false : { opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: reducedMotion ? 0 : 0.32, delay: reducedMotion ? 0 : index * 0.035 }} className="relative flex gap-3 pb-4 last:pb-0 sm:gap-4">
             <div className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#B9D2E5] bg-white text-[9px] font-semibold text-[#315F89] sm:h-7 sm:w-7">{item.step}</div>
-            <div className="min-w-0 flex-1 rounded-[7px] border border-[#EDF1F3] bg-[#FCFDFE] px-3 py-3 sm:px-4">
-              <h3 className="text-[12px] font-semibold tracking-tight text-[#36404A]">{item.title}</h3>
-              <p className="mt-1.5 text-[11px] leading-5 text-[#59676F]">{item.description}</p>
-              <p className="mt-2 text-[10px] leading-4 text-[#8A969D]"><span className="font-semibold text-[#6D797F]">Evidence checked:</span> {item.evidence}</p>
-              <p className="mt-2 border-t border-[#EDF1F3] pt-2 text-[10px] font-semibold leading-4 text-[#4C5961]"><span className="mr-1.5 text-[#AAB4BA]">Position effect</span>{item.effect}</p>
-            </div>
+            <details className="min-w-0 flex-1 rounded-[7px] border border-[#EDF1F3] bg-[#FCFDFE] px-3 py-3 sm:px-4">
+              <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden"><div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1"><h3 className="text-[11px] font-semibold tracking-tight text-[#36404A]">{item.title}</h3><p className="text-[10px] font-medium leading-4 text-[#4C5961]">{item.effect}</p></div></summary>
+              <div className="mt-2 border-t border-[#EDF1F3] pt-2"><p className="text-[11px] leading-5 text-[#59676F]">{item.description}</p><p className="mt-2 text-[10px] leading-4 text-[#8A969D]"><span className="font-semibold text-[#6D797F]">Evidence checked:</span> {item.evidence}</p></div>
+            </details>
           </motion.li>
         ))}
       </ol>
@@ -388,71 +387,51 @@ const positionStatements = [
 ];
 
 function PositionEstablishedOverview({ reducedMotion }: { reducedMotion: boolean }) {
-  const statusRows = [
-    ["Position status", "The position is carried forward with its limits visible."],
-    ["No score assigned", ""],
-    ["Position", "Supported with unresolved items"],
-    ["Evidence completeness", "Partial"],
-    ["Further action", "Justified for defined items"],
-    ["Closure", "Not complete"],
-    ["Review state", "Ready for ownership"],
-  ];
-  const outcomeRows = [
-    ["Supported and reconciled", "$31,400"],
-    ["Requires verification", "$4,200"],
-    ["Offset or correction required", "$3,600"],
-    ["Incomplete evidence", "$2,100"],
-    ["No action justified", "$1,500"],
-  ];
-
   return (
-    <>
-      <section className="overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
-        <div className="border-b border-[#E7EEF2] bg-[#FBFCFD] px-5 py-5 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial states</h1>
-              <p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">FBA inventory reimbursement — Q1 financial position</p>
-            </div>
-            <div className="text-right"><p className="text-[10px] text-[#969797]">Provider-reported recovery</p><p className="mt-1 text-[18px] font-semibold tracking-tight text-[#315F89]">$42,800</p></div>
-          </div>
-          <p className="mt-3 max-w-[760px] text-[12px] leading-5 text-[#77797A]">The conclusion is stated directly so it can be carried into finance, leadership, operations, or a provider conversation.</p>
+    <section className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_270px]">
+      <div className="overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
+        <div className="grid divide-y divide-[#E7EEF2] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="px-4 py-4 sm:px-5"><p className="text-[10px] font-semibold text-[#7C8991]">Provider-reported baseline</p><p className="mt-1 text-[24px] font-semibold tracking-tight text-[#315F89]">$42,800</p></div>
+          <div className="px-4 py-4 sm:px-5"><p className="text-[10px] font-semibold text-[#7C8991]">Supported paid</p><p className="mt-1 text-[24px] font-semibold tracking-tight text-[#3F6B4E]">$31,400</p><p className="text-[10px] text-[#6D797F]">Reconciled</p></div>
+          <div className="bg-[#FFF9F9] px-4 py-4 sm:px-5"><p className="text-[10px] font-semibold text-[#905F5F]">Open position</p><p className="mt-1 text-[24px] font-semibold tracking-tight text-[#944A4A]">$6,300</p><p className="text-[10px] text-[#905F5F]">Within baseline</p></div>
         </div>
-        <div className="px-5 py-5 sm:px-6">
-          <div className="mb-4 flex items-center gap-2"><span className="rounded-full bg-[#F0F4FF] px-2.5 py-1 text-[10px] font-semibold text-[#515AA7]">Plain-language position</span><span className="text-[11px] font-medium text-[#9AA7B0]">Decision-ready</span><div className="h-px flex-1 bg-[#DCE8EE]" /></div>
-          <p className="mb-4 text-[12px] font-semibold leading-5 text-[#36404A]">The position is written in sequence so the limits remain visible.</p>
-          <div className="space-y-3">
-            {positionStatements.map(([statement, explanation], index) => (
-              <motion.div key={statement} initial={reducedMotion ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.3, delay: reducedMotion ? 0 : index * 0.04 }} className="grid gap-1 border-l-2 border-[#C9D6DE] pl-3 sm:grid-cols-[minmax(0,1fr)_minmax(220px,0.8fr)] sm:gap-5">
-                <p className="text-[12px] font-semibold leading-5 tracking-tight text-[#36404A]">{statement}</p>
-                <p className="text-[11px] leading-5 text-[#6D797F]">{explanation}</p>
-              </motion.div>
-            ))}
-          </div>
+        <div className="grid divide-y divide-[#EDF1F3] border-t border-[#E7EEF2] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="px-4 py-3 sm:px-5"><p className="text-[10px] text-[#77797A]">Offset or correction</p><p className="mt-0.5 text-[15px] font-semibold text-[#36404A]">$3,600</p></div>
+          <div className="px-4 py-3 sm:px-5"><p className="text-[10px] text-[#77797A]">Incomplete evidence</p><p className="mt-0.5 text-[15px] font-semibold text-[#36404A]">$2,100</p></div>
+          <div className="px-4 py-3 sm:px-5"><p className="text-[10px] text-[#77797A]">No action justified</p><p className="mt-0.5 text-[15px] font-semibold text-[#36404A]">$1,500</p></div>
         </div>
-      </section>
+        <div className="border-t border-[#E7EEF2] bg-[#FFF9F5] px-4 py-3 sm:px-5"><p className="text-[11px] font-semibold leading-5 text-[#874A4A]">$6,300 is the open position within the $42,800 baseline—not an additional amount.</p><p className="mt-1 text-[10px] leading-4 text-[#905F5F]">$4,200 payment not verified + $2,100 incomplete evidence = $6,300. Included within the $42,800 baseline, not added to it.</p></div>
+        <p className="border-t border-[#E7EEF2] px-4 py-3 text-[11px] leading-5 text-[#77797A] sm:px-5">The conclusion is stated directly so it can be carried into finance, leadership, operations, or a provider conversation.</p>
+      </div>
+      <aside className="rounded-[8px] border border-[#DCE8EE] bg-white px-4 py-4 sm:px-5">
+        <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-semibold text-[#7C8991]">Position status</p><p className="mt-1 text-[12px] font-semibold tracking-tight text-[#3F4F5A]">Supported with unresolved items</p></div><span className="rounded-full bg-[#FFF9F1] px-2 py-1 text-[9px] font-semibold text-[#97662F]">No score assigned</span></div>
+        <p className="mt-2 border-b border-[#EEEEEE] pb-3 text-[10px] leading-4 text-[#6D797F]">The position is carried forward with its limits visible.</p>
+        <div className="mt-2 space-y-2">{[["Evidence completeness", "Partial"], ["Further action", "Justified for defined items"], ["Closure", "Not complete"], ["Review state", "Ready for ownership"]].map(([label, value]) => <div key={label} className="flex items-start justify-between gap-3"><span className="text-[10px] text-[#77797A]">{label}</span><span className="text-right text-[10px] font-semibold text-[#3F4F5A]">{value}</span></div>)}</div>
+        <div className="mt-3 border-t border-[#EEEEEE] pt-3"><p className="text-[10px] font-semibold text-[#7C8991]">Decision-ready summary</p><p className="mt-0.5 text-[12px] font-semibold text-[#18191A]">5 outcomes linked</p><p className="mt-0.5 text-[10px] text-[#969797]">A concise position that can move into the next conversation.</p>{[["Supported and reconciled", "$31,400"], ["Requires verification", "$4,200"], ["Offset or correction required", "$3,600"], ["Incomplete evidence", "$2,100"], ["No action justified", "$1,500"]].map(([label, amount]) => <div key={label} className="mt-1 flex items-center justify-between gap-2 text-[10px]"><span className="text-[#77797A]">{label}</span><span className="font-semibold text-[#36404A]">{amount}</span></div>)}</div>
+      </aside>
+    </section>
+  );
+}
 
-      <section className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <div className="rounded-[8px] border border-[#DCE8EE] bg-white px-5 py-5 sm:px-6">
-          <div className="mb-3 flex items-center justify-between border-b border-[#EEEEEE] pb-4"><div><p className="text-[10px] font-semibold text-[#7C8991]">Establish financial position</p><h2 className="mt-1 text-[14px] font-semibold tracking-tight text-[#18191A]">Position status</h2></div><span className="rounded-full bg-[#FFF9F1] px-2.5 py-1 text-[10px] font-semibold text-[#97662F]">No score assigned</span></div>
-          <div>{statusRows.slice(2).map(([label, value]) => <div key={label} className="flex items-start justify-between gap-4 border-b border-[#EEEEEE] py-3 last:border-0"><span className="text-[11px] text-[#77797A]">{label}</span><span className="text-right text-[11px] font-semibold tracking-tight text-[#3F4F5A]">{value}</span></div>)}</div>
-          <p className="mt-3 border-t border-[#EEEEEE] pt-3 text-[11px] leading-5 text-[#6D797F]">The position is carried forward with its limits visible.</p>
-        </div>
-        <div className="rounded-[8px] border border-[#DCE8EE] bg-white px-5 py-5 sm:px-6">
-          <div className="mb-3 border-b border-[#EEEEEE] pb-4"><p className="text-[10px] font-semibold text-[#7C8991]">Decision-ready summary</p><h2 className="mt-1 text-[14px] font-semibold tracking-tight text-[#18191A]">5 outcomes linked</h2><p className="mt-1 text-[11px] text-[#969797]">A concise position that can move into the next conversation.</p></div>
-          <div className="grid gap-2 sm:grid-cols-2">{outcomeRows.map(([label, amount]) => <div key={label} className="rounded-[6px] border border-[#EDF1F3] bg-[#FCFDFE] px-3 py-3"><p className="text-[10px] text-[#77797A]">{label}</p><p className="mt-1 text-[15px] font-semibold tracking-tight text-[#36404A]">{amount}</p></div>)}</div>
-          <div className="mt-3 rounded-[6px] border border-[#E5CACA] bg-[#FFF9F9] px-3 py-3"><p className="text-[10px] font-semibold text-[#905F5F]">Open position within baseline</p><p className="mt-1 text-[17px] font-semibold tracking-tight text-[#944A4A]">$6,300</p><p className="mt-1 text-[10px] leading-4 text-[#905F5F]">$4,200 payment not verified + $2,100 incomplete evidence = $6,300. Included within the $42,800 baseline, not added to it.</p></div>
-        </div>
-      </section>
-    </>
+function PositionStatementPanel({ reducedMotion }: { reducedMotion: boolean }) {
+  return (
+    <section className="mt-5 overflow-hidden rounded-[8px] border border-[#C8D8E0] bg-white">
+      <header className="border-b border-[#E7EEF2] bg-[#F7FAFC] px-5 py-4 sm:px-6"><div className="flex flex-wrap items-center gap-2"><span className="text-[10px] font-semibold text-[#7C8991]">Plain-language position</span><span className="rounded-full bg-[#F0F4FF] px-2 py-0.5 text-[9px] font-semibold text-[#515AA7]">Decision-ready</span></div><h2 className="mt-1 text-[15px] font-semibold tracking-tight text-[#18191A]">Position statement</h2><p className="mt-1 text-[11px] font-semibold leading-5 text-[#36404A]">The position is written in sequence so the limits remain visible.</p></header>
+      <div className="divide-y divide-[#EDF1F3] px-5 sm:px-6">{positionStatements.map(([statement, explanation], index) => <motion.div key={statement} initial={reducedMotion ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.24, delay: reducedMotion ? 0 : index * 0.025 }} className="grid gap-1 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(220px,0.7fr)] sm:gap-5"><p className="text-[11px] font-semibold leading-5 tracking-tight text-[#36404A]">{statement}</p><p className="text-[10px] leading-5 text-[#6D797F]">{explanation}</p></motion.div>)}</div>
+    </section>
   );
 }
 
 function FinancialAnalysisSection() {
   return (
     <section className="mt-5 overflow-hidden rounded-[8px] border border-[#D4D8F0] bg-[#FAFAFF]">
-      <div className="border-b border-[#E1E2F2] px-5 py-5 sm:px-6"><p className="text-[10px] font-semibold text-[#656BA8]">Financial Analysis</p><h2 className="mt-1 text-[16px] font-semibold tracking-tight text-[#424A92]">Financial analysis</h2><p className="mt-2 text-[11px] leading-5 text-[#777A9B]">The position is deconstructed paragraph by paragraph so each conclusion remains connected to the evidence boundary that produced it.</p></div>
-      <div className="space-y-3 px-5 py-5 sm:px-6"><p className="text-[12px] leading-5 text-[#4C548F]">Margin starts with the provider-reported recovery, then separates what the connected records can actually carry into the financial position.</p><p className="text-[12px] leading-5 text-[#4C548F]">The supported paid amount is <strong>$31,400</strong>. The remaining <strong>$6,300</strong> stays visible as an unresolved position rather than being presented as recovered cash.</p><p className="text-[12px] leading-5 text-[#4C548F]">The <strong>$3,600</strong> offset, <strong>$2,100</strong> incomplete evidence boundary, and <strong>$4,200</strong> payment-verification gap each retain their own consequence for the next decision.</p></div>
+      <div className="border-b border-[#E1E2F2] px-5 py-4 sm:px-6"><p className="text-[10px] font-semibold text-[#656BA8]">Financial Analysis</p><h2 className="mt-1 text-[15px] font-semibold tracking-tight text-[#424A92]">Financial analysis</h2><p className="mt-1 text-[10px] leading-5 text-[#777A9B]">The position is deconstructed paragraph by paragraph so each conclusion remains connected to the evidence boundary that produced it.</p></div>
+      <div className="grid gap-px bg-[#E1E2F2] sm:grid-cols-3">
+        <div className="bg-white px-4 py-4"><p className="text-[10px] font-semibold text-[#4C548F]">Supported</p><p className="mt-1 text-[20px] font-semibold text-[#3F6B4E]">$31,400</p><p className="mt-1 text-[10px] leading-4 text-[#4C548F]">Payout, settlement and ledger treatment agree.</p></div>
+        <div className="bg-white px-4 py-4"><p className="text-[10px] font-semibold text-[#4C548F]">Open</p><p className="mt-1 text-[20px] font-semibold text-[#944A4A]">$6,300</p><p className="mt-1 text-[10px] leading-4 text-[#4C548F]">$4,200 payment not verified + $2,100 incomplete evidence.</p></div>
+        <div className="bg-white px-4 py-4"><p className="text-[10px] font-semibold text-[#4C548F]">Action boundary</p><p className="mt-1 text-[12px] font-semibold text-[#515AA7]">Defined items justify follow-through.</p><p className="mt-1 text-[10px] leading-4 text-[#4C548F]">The full provider-reported baseline does not.</p></div>
+      </div>
+      <details className="border-t border-[#E1E2F2] bg-white px-5 py-3 sm:px-6"><summary className="cursor-pointer text-[11px] font-semibold text-[#424A92]">Analysis detail</summary><div className="space-y-3 pt-3 text-[11px] leading-5 text-[#4C548F]"><p>Margin starts with the provider-reported recovery, then separates what the connected records can actually carry into the financial position.</p><p>The supported paid amount is <strong>$31,400</strong>. The remaining <strong>$6,300</strong> stays visible as an unresolved position rather than being presented as recovered cash.</p><p>The <strong>$3,600</strong> offset, <strong>$2,100</strong> incomplete evidence boundary, and <strong>$4,200</strong> payment-verification gap each retain their own consequence for the next decision.</p></div></details>
     </section>
   );
 }
@@ -561,7 +540,7 @@ function ClassificationControl({ committed }: { committed: boolean }) {
   );
 }
 
-function ClassificationRegister() {
+function ClassificationRegister({ visibleCount, onClassifyNext, selectedDrillDown, onSelectDrillDown }: { visibleCount: number; onClassifyNext: () => void; selectedDrillDown: DrillDownId | null; onSelectDrillDown: (id: DrillDownId | null) => void }) {
   const rows = [
     ["Paid and reconciled", "$31,400", "Payout + ledger", "Supported and closed financially", "Durable record"],
     ["Approved, not verified", "$4,200", "Approval record", "May be payable, payment unverified", "Verification"],
@@ -572,37 +551,23 @@ function ClassificationRegister() {
 
   return (
     <section className="mt-5 overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
-      <div className="px-5 pb-4 pt-5 sm:px-6">
-        <div className="flex items-center gap-2">
-          <div>
-            <h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Evidence-state register</h2>
-            <p className="mt-1 text-[11px] text-[#969797]">Each state carries its own evidence basis and next state.</p>
-          </div>
-          <span className="text-[11px] font-medium text-[#9AA7B0]">5 states linked</span>
-          <div className="h-px flex-1 bg-[#DCE8EE]" />
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7EEF2] px-5 py-4 sm:px-6"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Evidence-state register</h2><p className="mt-1 text-[11px] text-[#969797]">Each state carries its own evidence basis and next state.</p></div><div className="flex items-center gap-3"><span className="text-[11px] font-medium text-[#9AA7B0]">{visibleCount} of 5 states linked</span>{visibleCount < 5 ? <button type="button" data-demo-target="classification-state-next" onClick={onClassifyNext} className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#DCE5EA] bg-[#F7FAFC] px-2.5 py-1.5 text-[10px] font-semibold text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Classify next state</button> : null}</div></header>
+      <div className="overflow-x-auto">
+        <div className="min-w-[820px]">
+          <div className="grid grid-cols-[minmax(190px,1.25fr)_90px_minmax(145px,1fr)_minmax(180px,1.2fr)_minmax(130px,0.9fr)] gap-3 bg-[#F7F9FA] px-5 py-2 text-[9px] font-semibold uppercase tracking-[0.06em] text-[#7C8991]"><span>State</span><span>Amount</span><span>Evidence basis</span><span>Financial meaning</span><span>Next state</span></div>
+          {rows.map(([state, amount, basis, meaning, next], index) => {
+            const styles = toneStyles[positionStates[index].tone];
+            const drillDownId: DrillDownId | null = index === 1 ? "unverified-cash" : index === 2 ? "reversal-offset" : index === 3 ? "incomplete-evidence" : index === 4 ? "no-action" : null;
+            return (
+              <details key={state} className="group border-t border-[#EDF1F3]" onToggle={(event) => { if (!drillDownId) return; if (event.currentTarget.open) onSelectDrillDown(drillDownId); else if (selectedDrillDown === drillDownId) onSelectDrillDown(null); }}>
+                <summary className="grid cursor-pointer list-none grid-cols-[minmax(190px,1.25fr)_90px_minmax(145px,1fr)_minmax(180px,1.2fr)_minmax(130px,0.9fr)] gap-3 px-5 py-3 text-[10px] leading-4 hover:bg-[#F8FBFC] [&::-webkit-details-marker]:hidden">
+                  <span className="flex items-center justify-between gap-2 font-semibold text-[#36404A]">{state}<span className="text-[#9AA7B0] transition-transform group-open:rotate-180">⌄</span></span><span style={{ color: styles.amount }} className="font-semibold">{amount}</span><span className="text-[#58656D]">{basis}</span><span className="text-[#666869]">{meaning}</span><span className="font-semibold text-[#515AA7]">{next}</span>
+                </summary>
+                <div className="border-t border-[#EDF1F3] bg-[#FBFCFD] px-5 py-3"><p className="text-[10px] leading-4 text-[#66737F]">{index === 0 ? "The classified states become the durable register." : `Next state follows ${rows[index - 1][0]} · ${rows[index - 1][4]}.`}</p><p className="mt-2 text-[10px] leading-4 text-[#58656D]">{positionStates[index].note}</p><p className="mt-1 text-[10px] leading-4 text-[#9AA7B0]">Evidence basis: {positionStates[index].evidence}</p>{drillDownId && selectedDrillDown === drillDownId ? <DrillDownPane drillDown={drillDowns[drillDownId]} onClose={() => onSelectDrillDown(null)} /> : null}</div>
+              </details>
+            );
+          })}
         </div>
-      </div>
-      <div className="relative px-5 pb-5 sm:px-6">
-        {rows.map(([state, amount, basis, meaning, next], index) => {
-          const styles = toneStyles[positionStates[index].tone];
-          return (
-            <article key={state} className="relative pl-5 sm:pl-6">
-              {index < rows.length - 1 ? <div className="absolute bottom-0 left-[1px] top-0 w-px bg-[#C9D6DE]" aria-hidden="true" /> : null}
-              <span className="absolute left-0 top-[22px] z-10 h-[2px] w-[2px] rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" />
-              <p className="pb-2 pt-1 text-[10px] leading-4 tracking-tight text-[#66737F]">{index === 0 ? "The classified states become the durable register." : `Next state follows ${rows[index - 1][0]} · ${rows[index - 1][4]}.`}</p>
-              <div className="rounded-[6px] border border-[#E7EEF2] bg-[#FCFDFE] px-3 py-3 sm:px-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h3 className="text-[11px] font-semibold tracking-tight text-[#36404A]"><span style={{ color: styles.amount }} className="mr-2 text-[13px] font-semibold tracking-tight">{amount}</span>{state}</h3>
-                </div>
-                <div className="mt-2 grid gap-2 text-[10px] leading-4 sm:grid-cols-3 sm:gap-4">
-                  <div><span className="block text-[#9AA7B0]">Evidence basis</span><span className="font-medium text-[#58656D]">{basis}</span></div>
-                  <div><span className="block text-[#9AA7B0]">Financial meaning</span><span className="text-[#666869]">{meaning}</span></div>
-                  <div><span className="block text-[#9AA7B0]">Next state</span><span className="font-semibold text-[#515AA7]">{next}</span></div>
-                </div>
-              </div>
-            </article>
-          );
-        })}
       </div>
     </section>
   );
@@ -613,6 +578,7 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
   const committed = flow.classifications.committed;
   const [visibleCount, setVisibleCount] = useState(1);
   const [selectedDrillDown, setSelectedDrillDown] = useState<DrillDownId | null>(null);
+  const [selectedRegisterDrillDown, setSelectedRegisterDrillDown] = useState<DrillDownId | null>(null);
   const [commitModalOpen, setCommitModalOpen] = useState(false);
 
   return (
@@ -620,52 +586,46 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
       <div className="h-full min-h-0 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
         <div className="mx-auto w-full max-w-[1120px]">
           <header className="border-b border-[#E4E4E4] pb-5">
-
-            <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial states</h1>
                 <p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title}</p>
+                <p className="mt-1 text-[10px] tracking-tight text-[#77797A]">{flow.caseFile.entity} · {flow.caseFile.marketplace} · Q1 2026 · Case {flow.caseFile.providerCaseId}</p>
               </div>
               <div className="flex flex-wrap items-center justify-end gap-2">
                 <span className="rounded-full bg-[#F0F4FF] px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#515AA7]">{committed ? "Position classified" : "Classification in progress"}</span>
                 <span className="text-[12px] font-semibold tracking-tight text-[#315F89]">Provider-reported recovery: $42,800</span>
               </div>
             </div>
-            <p className="mt-3 max-w-[730px] text-[12px] leading-5 text-[#77797A]">Margin-established position: each amount is classified by evidence state before any action is recommended.</p>
           </header>
 
+          <p className="mt-3 max-w-[900px] text-[11px] leading-5 text-[#77797A]">Margin-established position: each amount is classified by evidence state before any action is recommended.</p>
           <PositionEstablishedOverview reducedMotion={reducedMotion} />
-          <FinancialAnalysisSection />
-          <EstablishedPositionSection />
+
+          <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_270px]">
+            <ClassificationRegister visibleCount={visibleCount} onClassifyNext={() => setVisibleCount((count) => Math.min(count + 1, 5))} selectedDrillDown={selectedRegisterDrillDown} onSelectDrillDown={setSelectedRegisterDrillDown} />
+            <div className="space-y-4 lg:sticky lg:top-4">
+              <ClassificationControl committed={committed} />
+              <section className="rounded-[8px] border border-[#D4D8F0] bg-[#FAFAFF] px-4 py-4"><div className="flex items-start gap-2.5"><Info className="mt-0.5 h-4 w-4 shrink-0 text-[#5A61B9]" strokeWidth={1.8} /><div><h2 className="text-[12px] font-semibold tracking-tight text-[#424A92]">Position note</h2><p className="mt-1 text-[11px] font-semibold leading-5 tracking-tight text-[#424A92]">Approved does not mean paid. Paid does not mean reconciled.</p><p className="mt-1 text-[10px] leading-4 text-[#777A9B]">Margin preserves each state so the next action can be assigned without overstating the reported recovery.</p></div></div></section>
+            </div>
+          </div>
+
+          <PositionStatementPanel reducedMotion={reducedMotion} />
+          <details className="mt-4 rounded-[8px] border border-[#DCE8EE] bg-white px-4 py-3 sm:px-5"><summary className="cursor-pointer text-[11px] font-semibold text-[#36404A]">Established position detail</summary><div className="pt-3"><EstablishedPositionSection /></div></details>
           <ForensicEvidenceTrail compact />
           <FinancialPositionTimeline reducedMotion={reducedMotion} />
-          <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.78fr)]">
-            <section className="overflow-hidden rounded-[8px] border border-[#DCE8EE] bg-white">
-              <div className="px-5 pb-4 pt-5 sm:px-6">
-                <div className="mb-4 flex items-center gap-2"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Evidence classification detail</h2><p className="mt-1 text-[11px] text-[#969797]">States remain visible independently instead of being rolled into one outcome.</p></div><span className="text-[11px] font-medium text-[#9AA7B0]">{visibleCount} of 5 states linked</span><div className="h-px flex-1 bg-[#DCE8EE]" /></div>
-              </div>
-              <div className="relative px-5 pb-5 sm:px-6">
-                {positionStates.slice(0, 5).map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} onDrillDown={index === 1 ? () => setSelectedDrillDown("unverified-cash") : index === 2 ? () => setSelectedDrillDown("reversal-offset") : index === 3 ? () => setSelectedDrillDown("incomplete-evidence") : index === 4 ? () => setSelectedDrillDown("no-action") : undefined} />)}
-              </div>
-              {visibleCount < 5 ? <button type="button" data-demo-target="classification-state-next" onClick={() => setVisibleCount((count) => Math.min(count + 1, 5))} className="mt-4 inline-flex items-center gap-2 rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-[11px] font-semibold tracking-tight text-[#315F89]"><MousePointer2 className="h-3.5 w-3.5" />Classify next state</button> : null}
-              <div className="mt-3 rounded-[8px] border border-[#E5CACA] bg-[#FFF9F9] px-4 py-3">
-                <div className="flex items-center justify-between gap-3"><span className="text-[12px] font-semibold tracking-tight text-[#874A4A]">Open position requiring further evidence</span><span className="text-[17px] font-semibold tracking-tight text-[#944A4A]">$6,300</span></div>
-                <p className="mt-1 text-[10px] leading-4 text-[#905F5F]">$4,200 payment not verified + $2,100 incomplete evidence. Included within the $42,800 baseline; do not add it again.</p>
-              </div>
-            </section>
-            <ClassificationControl committed={committed} />
-          </div>
+          <FinancialAnalysisSection />
+
+          <details className="mt-5 rounded-[8px] border border-[#DCE8EE] bg-white px-4 py-3 sm:px-5"><summary className="cursor-pointer text-[11px] font-semibold text-[#36404A]">Evidence classification detail</summary><div className="mt-3 overflow-hidden rounded-[8px] border border-[#DCE8EE]">
+            <div className="px-4 pb-3 pt-4 sm:px-5"><div className="mb-3 flex items-center gap-2"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Evidence classification detail</h2><p className="mt-1 text-[11px] text-[#969797]">States remain visible independently instead of being rolled into one outcome.</p></div><span className="text-[11px] font-medium text-[#9AA7B0]">{visibleCount} of 5 states linked</span><div className="h-px flex-1 bg-[#DCE8EE]" /></div>
+            <div className="relative pb-2">{positionStates.slice(0, 5).map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={visibleCount} reducedMotion={reducedMotion} onDrillDown={index === 1 ? () => setSelectedDrillDown("unverified-cash") : index === 2 ? () => setSelectedDrillDown("reversal-offset") : index === 3 ? () => setSelectedDrillDown("incomplete-evidence") : index === 4 ? () => setSelectedDrillDown("no-action") : undefined} />)}</div>
+            <div className="mb-4 rounded-[8px] border border-[#E5CACA] bg-[#FFF9F9] px-4 py-3"><div className="flex items-center justify-between gap-3"><span className="text-[12px] font-semibold tracking-tight text-[#874A4A]">Open position requiring further evidence</span><span className="text-[17px] font-semibold tracking-tight text-[#944A4A]">$6,300</span></div><p className="mt-1 text-[10px] leading-4 text-[#905F5F]">$4,200 payment not verified + $2,100 incomplete evidence. Included within the $42,800 baseline; do not add it again.</p></div>
+            </div>
+          </div></details>
 
           <AnimatePresence mode="wait">{selectedDrillDown ? <DrillDownPane drillDown={drillDowns[selectedDrillDown]} onClose={() => setSelectedDrillDown(null)} /> : null}</AnimatePresence>
 
-          <ClassificationRegister />
-
-          <section className="mt-5 rounded-[8px] border border-[#D4D8F0] bg-[#FAFAFF] px-5 py-5 sm:px-6">
-            <div className="flex items-start gap-3"><Info className="mt-0.5 h-4 w-4 shrink-0 text-[#5A61B9]" strokeWidth={1.8} /><div><h2 className="text-[14px] font-semibold tracking-tight text-[#424A92]">Position note</h2><p className="mt-2 text-[12px] font-semibold leading-5 tracking-tight text-[#424A92]">Approved does not mean paid. Paid does not mean reconciled.</p><p className="mt-1 text-[11px] leading-5 text-[#777A9B]">Margin preserves each state so the next action can be assigned without overstating the reported recovery.</p></div></div>
-          </section>
-
-          <SceneCursorTarget scene={4} targetId="classification-commit" label="Commit classified position & lock register" completeLabel="Position classification committed" onBeforeCommit={() => { setCommitModalOpen(true); return false; }} />
-          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The reported number is now separated into financial states.</p>
+          <div className="sticky bottom-0 z-40 mt-5 border-t border-[#D4DDE3] bg-white/95 px-3 py-3 shadow-[0_-8px_24px_rgba(24,32,38,0.08)] backdrop-blur sm:px-5"><div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-semibold text-[#7C8991]">{committed ? "Position established" : "Classification in progress"}</p><p className="mt-0.5 text-[11px] text-[#4D4F5A]">{committed ? "Next: assign ownership to the defined unresolved items." : "The reported number is now separated into financial states."}</p></div><SceneCursorTarget scene={4} targetId="classification-commit" label="Commit classified position & lock register" completeLabel="Position classification committed" onBeforeCommit={() => { setCommitModalOpen(true); return false; }} /></div></div>
         </div>
       </div>
       {commitModalOpen ? <CommitClassificationModal onCancel={() => setCommitModalOpen(false)} onConfirm={() => { setCommitModalOpen(false); flow.commitScene(4); }} /> : null}
@@ -678,6 +638,8 @@ export default function DemoSceneFour({ embedded = false }: { embedded?: boolean
   const flow = useDemoFlow();
   const [visibleCount, setVisibleCount] = useState(embedded ? 0 : reducedMotion ? positionStates.length : 0);
   const [selectedDrillDown, setSelectedDrillDown] = useState<DrillDownId | null>(null);
+  const [selectedRegisterDrillDown, setSelectedRegisterDrillDown] = useState<DrillDownId | null>(null);
+  const [commitModalOpen, setCommitModalOpen] = useState(false);
 
   useEffect(() => {
     if (embedded) return;
@@ -704,35 +666,33 @@ export default function DemoSceneFour({ embedded = false }: { embedded?: boolean
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
             <PositionHeader complete={complete} reducedMotion={reducedMotion} title={flow.caseFile.title} />
+            <p className="mt-3 max-w-[900px] text-[11px] leading-5 text-[#77797A]">Margin-established position: each amount is classified by evidence state before any action is recommended.</p>
             <PositionEstablishedOverview reducedMotion={reducedMotion} />
-            <FinancialAnalysisSection />
-            <EstablishedPositionSection />
+            <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_270px]">
+              <ClassificationRegister visibleCount={effectiveVisibleCount} onClassifyNext={() => setVisibleCount((count) => Math.min(count + 1, 5))} selectedDrillDown={selectedRegisterDrillDown} onSelectDrillDown={setSelectedRegisterDrillDown} />
+              <div className="space-y-4 lg:sticky lg:top-4"><ClassificationControl committed={flow.classifications.committed} /><section className="rounded-[8px] border border-[#D4D8F0] bg-[#FAFAFF] px-4 py-4"><div className="flex items-start gap-2.5"><Info className="mt-0.5 h-4 w-4 shrink-0 text-[#5A61B9]" strokeWidth={1.8} /><div><h2 className="text-[12px] font-semibold tracking-tight text-[#424A92]">Position note</h2><p className="mt-1 text-[11px] font-semibold leading-5 tracking-tight text-[#424A92]">Approved does not mean paid. Paid does not mean reconciled.</p><p className="mt-1 text-[10px] leading-4 text-[#777A9B]">Margin preserves each state so the next action can be assigned without overstating the reported recovery.</p></div></div></section></div>
+            </div>
+            <PositionStatementPanel reducedMotion={reducedMotion} />
+            <details className="mt-4 rounded-[8px] border border-[#DCE8EE] bg-white px-4 py-3 sm:px-5"><summary className="cursor-pointer text-[11px] font-semibold text-[#36404A]">Established position detail</summary><div className="pt-3"><EstablishedPositionSection /></div></details>
             <ForensicEvidenceTrail />
             <FinancialPositionTimeline reducedMotion={reducedMotion} />
-            <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.78fr)]">
-              <Breakdown visibleCount={effectiveVisibleCount} reducedMotion={reducedMotion} onDrillDown={setSelectedDrillDown} />
-              <div className="space-y-5">
-                <Explanation visible={complete} reducedMotion={reducedMotion} />
-                <Summary visible={complete} reducedMotion={reducedMotion} />
-                <div className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
-                  <div className="flex items-center gap-2 border-b border-[#EEEEEE] pb-4"><Check className="h-4 w-4 text-[#3F6B4E]" strokeWidth={1.9} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Evidence state</h2></div>
-                  <p className="mt-4 text-[12px] leading-5 text-[#77797A]">Supported, actionable, examined, incomplete, and reversed states remain visible side by side.</p>
+            <FinancialAnalysisSection />
+            <details className="mt-5 rounded-[8px] border border-[#DCE8EE] bg-white px-4 py-3 sm:px-5">
+              <summary className="cursor-pointer text-[11px] font-semibold text-[#36404A]">Evidence classification detail</summary>
+              <div className="mt-3 overflow-hidden rounded-[8px] border border-[#DCE8EE]">
+                <div className="px-4 pb-3 pt-4 sm:px-5">
+                  <div className="mb-3 flex items-center gap-2"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Evidence classification detail</h2><p className="mt-1 text-[11px] text-[#969797]">States remain visible independently instead of being rolled into one outcome.</p></div><span className="text-[11px] font-medium text-[#9AA7B0]">{effectiveVisibleCount} of 5 states linked</span><div className="h-px flex-1 bg-[#DCE8EE]" /></div>
+                  <div className="relative pb-2">{positionStates.slice(0, 5).map((state, index) => <StateCard key={state.label} state={state} index={index} visibleCount={effectiveVisibleCount} reducedMotion={reducedMotion} onDrillDown={index === 1 ? () => setSelectedDrillDown("unverified-cash") : index === 2 ? () => setSelectedDrillDown("reversal-offset") : index === 3 ? () => setSelectedDrillDown("incomplete-evidence") : index === 4 ? () => setSelectedDrillDown("no-action") : undefined} />)}</div>
+                  <div className="mb-4 rounded-[8px] border border-[#E5CACA] bg-[#FFF9F9] px-4 py-3"><div className="flex items-center justify-between gap-3"><span className="text-[12px] font-semibold tracking-tight text-[#874A4A]">Open position requiring further evidence</span><span className="text-[17px] font-semibold tracking-tight text-[#944A4A]">$6,300</span></div><p className="mt-1 text-[10px] leading-4 text-[#905F5F]">$4,200 payment not verified + $2,100 incomplete evidence. Included within the $42,800 baseline; do not add it again.</p></div>
                 </div>
               </div>
-            </div>
+            </details>
             <AnimatePresence mode="wait">{selectedDrillDown ? <DrillDownPane drillDown={drillDowns[selectedDrillDown]} onClose={() => setSelectedDrillDown(null)} /> : null}</AnimatePresence>
-            {embedded ? (
-              <SceneCursorTarget
-                scene={4}
-                targetId="classification-commit"
-                label="Commit classified position"
-                completeLabel="Position classification committed"
-                onCommit={() => setVisibleCount(positionStates.length)}
-              />
-            ) : null}
+            <div className="sticky bottom-0 z-40 mt-5 border-t border-[#D4DDE3] bg-white/95 px-3 py-3 shadow-[0_-8px_24px_rgba(24,32,38,0.08)] backdrop-blur sm:px-5"><div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-semibold text-[#7C8991]">{flow.classifications.committed ? "Position established" : "Classification in progress"}</p><p className="mt-0.5 text-[11px] text-[#4D4F5A]">{flow.classifications.committed ? "Next: assign ownership to the defined unresolved items." : "The reported number is now separated into financial states."}</p></div><SceneCursorTarget scene={4} targetId="classification-commit" label="Commit classified position & lock register" completeLabel="Position classification committed" onBeforeCommit={() => { setCommitModalOpen(true); return false; }} /></div></div>
             <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">Calibrated certainty means the number can become smaller.</p>
           </div>
         </div>
+        {commitModalOpen ? <CommitClassificationModal onCancel={() => setCommitModalOpen(false)} onConfirm={() => { setCommitModalOpen(false); flow.commitScene(4); }} /> : null}
       </section>
     </main>
   );
