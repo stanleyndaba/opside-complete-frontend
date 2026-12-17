@@ -93,10 +93,6 @@ function CaseHeader({ revealedCount, reducedMotion, title, reportedAmount, embed
           <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Evidence lineage</h1>
           <p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{title}</p>
         </div>
-        <div className="rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-right">
-          <p className="text-[10px] text-[#78868D]">Provider-reported recovery</p>
-          <p className="mt-0.5 text-[16px] font-semibold tracking-tight text-[#315F89]">${reportedAmount.toLocaleString("en-US")}</p>
-        </div>
         <motion.div
           animate={complete ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#F4F4F4", color: "#77797A", borderColor: "#E5E5E5" }}
           transition={{ duration: reducedMotion ? 0 : 0.35 }}
@@ -178,9 +174,9 @@ function EvidenceChain({ revealedCount, reducedMotion }: { revealedCount: number
   );
 }
 
-function EvidenceTrailPrelude({ title, reportedAmount, onContinue, ready }: { title: string; reportedAmount: number; onContinue: () => void; ready: boolean }) {
+function EvidenceTrailPrelude({ title, onContinue, ready }: { title: string; onContinue: () => void; ready: boolean }) {
   return <motion.section data-scene3-focus="trail-map" key="trail-prelude" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="mx-auto w-full max-w-[1120px]">
-    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E4E4E4] pb-4"><div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Evidence lineage</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{title}</p></div><div className="rounded-[7px] border border-[#DCE5EA] bg-[#F7FAFC] px-3 py-2 text-right"><p className="text-[10px] text-[#78868D]">Provider-reported recovery</p><p className="mt-0.5 text-[16px] font-semibold tracking-tight text-[#315F89]">${reportedAmount.toLocaleString("en-US")}</p></div></div>
+    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E4E4E4] pb-4"><div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Evidence lineage</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{title}</p></div></div>
     <p className="mt-4 max-w-[760px] text-[12px] leading-5 text-[#77797A]">Margin connects the operational event to the financial records that establish what happened to the reported recovery.</p>
     <Trail />
     {ready && <div className="mt-4 flex justify-end border-t border-[#E4E4E4] pt-4"><button type="button" data-demo-target="trail-prelude-continue" onClick={onContinue} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Continue to evidence chain</button></div>}
@@ -359,7 +355,7 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
         {!embedded && <SceneFlowControls current={3} />}
         <div ref={viewportRef} className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-white px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <motion.div ref={cameraRef} animate={{ scale: embedded ? zoomScale : 1 }} transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: zoomOrigin }} className="mx-auto w-full max-w-[1120px]">
-            {trailPreludeVisible ? <EvidenceTrailPrelude title={caseFile.title} reportedAmount={caseFile.reportedAmount} ready={trailPreludeReady} onContinue={() => { setTrailPreludeVisible(false); setTrailPreludeReady(false); }} /> : <>
+            {trailPreludeVisible ? <EvidenceTrailPrelude title={caseFile.title} ready={trailPreludeReady} onContinue={() => { setTrailPreludeVisible(false); setTrailPreludeReady(false); }} /> : <>
             <CaseHeader revealedCount={revealedCount} reducedMotion={reducedMotion} title={caseFile.title} reportedAmount={caseFile.reportedAmount} embedded={embedded} proofVisible={proofVisible} postProofStage={postProofStage} onProofRequired={() => { setProofVisible(true); setProofComplete(false); }} />
             {postProofStage !== "idle" ? <>{postProofStage === "intake" ? <EvidenceIntakeStage stage="documents" /> : postProofStage === "register" ? <EvidenceRegisterStage /> : postProofStage === "reconciliation" ? <EvidenceMatchStage /> : <><ArtifactAnalysisStage onComplete={() => setDeterminationComplete(true)} />{determinationComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="evidence-continue" onClick={() => { setDeterminationComplete(false); setProofVisible(false); setProofComplete(false); setPostProofStage("idle"); setTrailPreludeVisible(true); setTrailPreludeReady(false); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Continue</button></div> : null}</>}</> : proofVisible ? <><div data-scene3-focus="proof-content"><ProofRequiredVisual demoMode workspaceNative onComplete={() => setProofComplete(true)} /></div>{proofComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="proof-collect" onClick={() => { setProofVisible(false); setProofComplete(false); setDeterminationComplete(false); setPostProofStage("intake"); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Collect</button></div> : null}</> : <><div className="mt-5 space-y-5">
               <ReconciliationNarrative visible={embedded || resultVisible} reducedMotion={reducedMotion} />
