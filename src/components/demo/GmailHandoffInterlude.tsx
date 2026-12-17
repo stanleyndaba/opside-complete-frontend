@@ -105,7 +105,7 @@ function GmailOpenedMessage() {
 }
 
 export function GmailInterface({ opened, onOpen }: { opened: boolean; onOpen: () => void }) {
-  return <div className="relative flex h-[720px] w-[1136px] shrink-0 overflow-hidden bg-white text-[#202124]"><GmailAppRail /><GmailNavigation /><section className="min-w-0 flex-1 bg-white"><GmailTopBar />{opened ? <><GmailMessageToolbar opened /><GmailOpenedMessage /></> : <><GmailMessageToolbar opened={false} /><GmailList onOpen={onOpen} /></>}</section></div>;
+  return <div className="relative flex h-[720px] w-[1136px] shrink-0 overflow-hidden rounded-[12px] border border-[#E0E3E7] bg-white text-[#202124] shadow-[0_12px_36px_rgba(32,33,36,0.12)]"><GmailAppRail /><GmailNavigation /><section className="min-w-0 flex-1 bg-white"><GmailTopBar />{opened ? <><GmailMessageToolbar opened /><GmailOpenedMessage /></> : <><GmailMessageToolbar opened={false} /><GmailList onOpen={onOpen} /></>}</section></div>;
 }
 
 export function GmailHandoffInterlude({ onComplete, playing, duration = 9000 }: { onComplete: () => void; playing: boolean; duration?: number }) {

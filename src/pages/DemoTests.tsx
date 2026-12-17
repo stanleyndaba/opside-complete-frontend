@@ -289,7 +289,7 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
 }
 
 function ExternalHandoffShell({ children }: { children: ReactNode }) {
-  return <main className="min-h-screen w-full overflow-auto bg-white text-[#18191a]"><div className="flex min-h-screen w-full items-center justify-center overflow-auto">{children}</div></main>;
+  return <main className="min-h-screen w-full overflow-auto bg-[#f2f3f3] px-3 pb-4 pt-10 text-[#18191a] sm:px-6 sm:pb-6 sm:pt-10 lg:px-10 lg:pb-10"><section className="mx-auto flex min-h-[calc(100vh-3.5rem)] w-full max-w-[1420px] items-center justify-center overflow-hidden rounded-[16px] border border-[#e1e1e1] bg-white shadow-[0_30px_80px_rgba(15,34,39,0.22)] sm:min-h-[calc(100vh-4rem)] lg:min-h-[calc(100vh-5rem)]"><div className="flex w-full min-w-0 items-center justify-center p-3 sm:p-4">{children}</div></section></main>;
 }
 
 function DemoControlBar({ sceneNumber, label, canProgress, paused, onProgress, onReplay, onPrevious, onPauseToggle }: { sceneNumber: number; label: string; canProgress: boolean; paused: boolean; onProgress: () => void; onReplay: () => void; onPrevious: () => void; onPauseToggle: () => void }) {
