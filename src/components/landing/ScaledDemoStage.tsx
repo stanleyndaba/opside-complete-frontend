@@ -4,19 +4,16 @@ export function ScaledDemoStage({
   children,
   designWidth = 900,
   designHeight = 520,
-  mobileNative = false,
 }: {
   children: React.ReactNode;
   designWidth?: number;
   designHeight?: number;
-  mobileNative?: boolean;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const [height, setHeight] = useState(designHeight);
   const [availableWidth, setAvailableWidth] = useState(designWidth);
-  const [sceneWidth, setSceneWidth] = useState(designWidth);
 
   useLayoutEffect(() => {
     const frame = frameRef.current;
@@ -25,11 +22,9 @@ export function ScaledDemoStage({
 
     const update = () => {
       const availableWidth = frame.getBoundingClientRect().width || frame.clientWidth || designWidth;
-      const nextSceneWidth = mobileNative && availableWidth < 768 ? availableWidth : designWidth;
-      const nextScale = Math.min(1, availableWidth / nextSceneWidth);
+      const nextScale = Math.min(1, availableWidth / designWidth);
       const nextHeight = Math.max(1, Math.ceil(scene.scrollHeight * nextScale));
       setAvailableWidth((current) => (current === availableWidth ? current : availableWidth));
-      setSceneWidth((current) => (current === nextSceneWidth ? current : nextSceneWidth));
       setScale((current) => (current === nextScale ? current : nextScale));
       setHeight((current) => (Math.abs(current - nextHeight) < 0.5 ? current : nextHeight));
     };
@@ -47,7 +42,7 @@ export function ScaledDemoStage({
       mutationObserver.disconnect();
       window.removeEventListener("resize", scheduleUpdate);
     };
-  }, [designWidth, mobileNative]);
+  }, [designWidth]);
 
   return (
     <div ref={frameRef} className="relative w-full min-w-0 overflow-hidden" style={{ height, width: "100%" }}>
@@ -55,8 +50,8 @@ export function ScaledDemoStage({
         ref={sceneRef}
         className="demo-visual-isolation absolute left-0 top-0 w-[900px]"
         style={{
-          width: sceneWidth,
-          left: Math.max(0, (availableWidth - sceneWidth * scale) / 2),
+          width: designWidth,
+          left: Math.max(0, (availableWidth - designWidth * scale) / 2),
           transform: `scale(${scale})`,
           transformOrigin: "top left",
         }}
