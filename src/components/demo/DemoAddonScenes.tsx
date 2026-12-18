@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Activity } from "lucide-react";
 import EvidenceRequired from "@/pages/EvidenceRequired";
@@ -71,7 +71,7 @@ function RoutinePlan() {
 
 function AddonContent({ id, onComplete }: { id: AddonSceneId; onComplete: () => void }) {
   switch (id) {
-    case "evidence-analysis": return <EvidenceAnalysisPanel onComplete={() => undefined} />;
+    case "evidence-analysis": return <EvidenceAnalysisPanel onComplete={onComplete} presentation />;
     case "audit-findings": return <AuditFindingsStage onComplete={() => undefined} />;
     case "activity-queue": return <ActivityQueue />;
     case "create-routine": return <CreateRoutine onComplete={onComplete} />;
@@ -89,9 +89,18 @@ function AddonContent({ id, onComplete }: { id: AddonSceneId; onComplete: () => 
 
 export function DemoAddonScene({ id, onComplete }: { id: AddonSceneId; onComplete: () => void }) {
   const reduceMotion = useReducedMotion();
+  const [evidenceRendered, setEvidenceRendered] = useState(false);
+  const [minimumDisplayElapsed, setMinimumDisplayElapsed] = useState(false);
+  const markEvidenceRendered = useCallback(() => setEvidenceRendered(true), []);
   useEffect(() => {
-    const timer = window.setTimeout(onComplete, reduceMotion ? 900 : durations[id]);
+    const timer = window.setTimeout(() => {
+      if (id === "evidence-analysis") setMinimumDisplayElapsed(true);
+      else onComplete();
+    }, reduceMotion ? 900 : durations[id]);
     return () => window.clearTimeout(timer);
   }, [id, onComplete, reduceMotion]);
-  return <AddonContent id={id} onComplete={onComplete} />;
+  useEffect(() => {
+    if (id === "evidence-analysis" && evidenceRendered && minimumDisplayElapsed) onComplete();
+  }, [evidenceRendered, id, minimumDisplayElapsed, onComplete]);
+  return <AddonContent id={id} onComplete={id === "evidence-analysis" ? markEvidenceRendered : onComplete} />;
 }

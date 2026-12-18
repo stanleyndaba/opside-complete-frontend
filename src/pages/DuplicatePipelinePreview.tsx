@@ -228,7 +228,7 @@ function FastDuplicateTypewriter({ text, onComplete }: { text: string; onComplet
   return <>{visibleText}{!reduceMotion && visibleText.length < text.length ? <span className="ml-0.5 inline-block h-[0.9em] w-px translate-y-[0.12em] bg-[#8A99A5]" aria-hidden="true" /> : null}</>;
 }
 
-export function EvidenceAnalysisPanel({ onComplete }: { onComplete: () => void }) {
+export function EvidenceAnalysisPanel({ onComplete, presentation = false }: { onComplete: () => void; presentation?: boolean }) {
   const reduceMotion = useReducedMotion();
   const [activeItem, setActiveItem] = useState(0);
   const highlightClasses: Record<string, string> = { yellow: 'bg-[#FFF1A8]', blue: 'bg-[#DDEBFF]', green: 'bg-[#DDF4E5]', purple: 'bg-[#E9DEFF]' };
@@ -247,22 +247,22 @@ export function EvidenceAnalysisPanel({ onComplete }: { onComplete: () => void }
     const typedContent = reduceMotion ? item.text : active ? <FastDuplicateTypewriter text={item.text} onComplete={advance} /> : index < activeItem ? item.text : null;
     const highlightComplete = reduceMotion || index < activeItem;
     const itemClass = item.kind === 'heading'
-      ? 'mt-2 font-google-sans text-[11.25px] leading-tight tracking-[-0.02em] text-[#191B20]'
+      ? `mt-2 font-google-sans ${presentation ? 'text-[36px]' : 'text-[11.25px]'} leading-tight tracking-[-0.02em] text-[#191B20]`
       : item.kind === 'final'
-        ? 'mt-2 text-[10.5px] leading-[1.5rem] text-[#191B20]'
+        ? `mt-2 ${presentation ? 'text-[27px] leading-[1.4]' : 'text-[10.5px] leading-[1.5rem]'} text-[#191B20]`
         : item.kind === 'list'
-          ? 'flex items-baseline gap-2 text-[10.5px] leading-[1.5rem] text-[#595E68]'
-          : 'text-[10.5px] leading-[1.5rem] text-[#595E68]';
+          ? `flex items-baseline gap-2 ${presentation ? 'text-[27px] leading-[1.4]' : 'text-[10.5px] leading-[1.5rem]'} text-[#595E68]`
+          : `${presentation ? 'text-[27px] leading-[1.4]' : 'text-[10.5px] leading-[1.5rem]'} text-[#595E68]`;
     return <motion.div key={`${item.text}-${index}`} initial={false} animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : 6 }} transition={reduceMotion ? { duration: 0 } : { duration: 0.18 }} className={itemClass}>
       {item.kind === 'list' ? <span className="text-[#8A99A3]">•</span> : null}
       {item.highlight ? <mark className={`rounded-[2px] px-0.5 font-normal text-[#30343B] [box-decoration-break:clone] ${highlightComplete ? highlightClasses[item.highlight] : 'bg-transparent'}`}>{typedContent}</mark> : typedContent}
     </motion.div>;
   };
 
-  return <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="bg-white px-1 py-1 sm:px-2">
-    <header className="pb-2.5"><p className="text-[11px] font-medium uppercase tracking-tight text-[#777A82]">Account review</p><h2 className="mt-1.5 max-w-2xl font-google-sans text-[15px] leading-[1.08] tracking-[-0.03em] text-[#191B20] sm:text-[18px]">The account position is being established</h2></header>
-    <section className="py-1" aria-live="polite"><div className="grid grid-cols-1 gap-x-8 gap-y-5 lg:grid-cols-2">{analysisColumns.map((column, columnIndex) => <div key={columnIndex} className="min-w-0 space-y-1">{column.map((item, itemIndex) => renderAnalysisItem(item, columnIndex === 0 ? itemIndex : itemIndex + 9))}</div>)}</div></section>
-    <p className="mt-2 text-[8px] leading-3 font-medium tracking-tight text-[#8A99A5]">{analysisComplete ? 'Analysis complete · loading the governed case positions next.' : 'Margin is reading the supplied account position and separating supported evidence from unresolved signal.'}</p>
+  return <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={presentation ? 'flex min-h-[900px] w-full flex-col justify-center bg-white px-[88px] py-[72px]' : 'bg-white px-1 py-1 sm:px-2'}>
+    <header className={presentation ? 'pb-10' : 'pb-2.5'}><p className={presentation ? 'text-[22px] font-medium uppercase tracking-[0.12em] text-[#777A82]' : 'text-[11px] font-medium uppercase tracking-tight text-[#777A82]'}>Account review</p><h2 className={`mt-3 max-w-5xl font-google-sans ${presentation ? 'text-[48px]' : 'text-[15px] sm:text-[18px]'} leading-[1.08] tracking-[-0.03em] text-[#191B20]`}>The account position is being established</h2></header>
+    <section className={presentation ? 'py-5' : 'py-1'} aria-live="polite"><div className={`grid grid-cols-1 ${presentation ? 'gap-x-10 gap-y-7' : 'gap-x-8 gap-y-5'} lg:grid-cols-2`}>{analysisColumns.map((column, columnIndex) => <div key={columnIndex} className={presentation ? 'min-w-0 space-y-5' : 'min-w-0 space-y-1'}>{column.map((item, itemIndex) => renderAnalysisItem(item, columnIndex === 0 ? itemIndex : itemIndex + 9))}</div>)}</div></section>
+    <p className={presentation ? 'mt-8 text-[18px] leading-7 font-medium tracking-tight text-[#8A99A5]' : 'mt-2 text-[8px] leading-3 font-medium tracking-tight text-[#8A99A5]'}>{analysisComplete ? 'Analysis complete · loading the governed case positions next.' : 'Margin is reading the supplied account position and separating supported evidence from unresolved signal.'}</p>
   </motion.div>;
 }
 
