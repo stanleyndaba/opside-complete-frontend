@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Activity,
@@ -43,6 +43,8 @@ import { SlackHandoffInterlude } from "@/components/demo/SlackHandoffInterlude";
 import { financeControlSlackContext, settlementReviewSlackContext } from "@/components/demo/SlackHandoffContexts";
 import { ReportGenerationStage } from "@/components/report-generation";
 import { ScaledDemoStage } from "@/components/landing/ScaledDemoStage";
+import { DemoAddonScene } from "@/components/demo/DemoAddonScenes";
+import { addonSceneLabels, type AddonSceneId } from "@/components/demo/DemoAddonSceneCatalog";
 
 type SceneComponent = (props: { embedded?: boolean }) => ReactElement;
 type SceneDefinition = { number: number; route: string; parent: string; component: SceneComponent };
@@ -71,6 +73,16 @@ const sceneDefinitions: SceneDefinition[] = [
   { number: 9, route: "/demo-scene-nine", parent: "Close records", component: DemoSceneNine },
   { number: 10, route: "/demo-scene-ten", parent: "Dispositions", component: DemoSceneTen },
 ];
+
+const preIntroAddons: AddonSceneId[] = ["evidence-analysis", "audit-findings"];
+const sceneAddons: Partial<Record<number, AddonSceneId[]>> = {
+  1: ["activity-queue", "create-routine", "routine-plan", "all-routines", "implementing-routine"],
+  3: ["proof-required", "evidence-required"],
+  4: ["analysis-workspace"],
+  6: ["building-controls"],
+  8: ["reconciled-outcome"],
+  9: ["recovery-position"],
+};
 
 const sceneByNumber = Object.fromEntries(sceneDefinitions.map((scene) => [scene.number, scene])) as Record<number, SceneDefinition>;
 
@@ -388,6 +400,7 @@ function DemoTestsFlow() {
   const [openingStatementComplete, setOpeningStatementComplete] = useState(false);
   const [statementComplete, setStatementComplete] = useState(false);
   const [sceneNineInterludeComplete, setSceneNineInterludeComplete] = useState(false);
+  const [addonProgress, setAddonProgress] = useState<Record<string, number>>({});
   const sceneZeroProgress = useRef<() => void>(() => undefined);
   const queryScene = Number(new URLSearchParams(location.search).get("scene"));
   const requestedScene = queryScene >= 1 && queryScene <= sceneDefinitions.length ? queryScene : flow.currentScene;
@@ -408,10 +421,28 @@ function DemoTestsFlow() {
   const showGmailEvidence = sceneNumber === 3 && !completedEvidenceSource;
   const showFinanceHandoff = sceneNumber === 6 && completedHandoff !== "finance";
   const showApprovalHandoff = sceneNumber === 7 && completedHandoff !== "approval";
-  const displayMode = showClosingStatement ? "closing-statement" : showStatement ? `statement-${sceneNumber}` : showSceneNineInterlude ? "scene-nine-report-generation" : showIntroduction ? "introduction" : showGmailHandoff ? "gmail-handoff" : showGmailEvidence ? "gmail-evidence" : showFinanceHandoff ? "finance-handoff" : showApprovalHandoff ? "approval-handoff" : `margin-scene-${sceneNumber}`;
-  const controlLabel = showClosingStatement ? "Closing statement" : showOpeningStatement ? "Opening statement" : showStatement ? "Between-scene statement" : showSceneNineInterlude ? "Preparing the close record" : showIntroduction ? "Introduction · Scene 0" : showGmailHandoff ? "Gmail handoff" : showGmailEvidence ? "Gmail evidence" : showFinanceHandoff ? "Slack handoff" : showApprovalHandoff ? "Slack approval" : `Scene ${sceneNumber} · ${sceneWorkspaceLabel}`;
+  const addonSlot = sceneNumber === 1 && openingStatementComplete && !introductionComplete
+    ? "pre-intro"
+    : sceneNumber === 1 && introductionComplete && statementComplete
+      ? "scene-1"
+      : statementComplete && !showStatement
+        ? `scene-${sceneNumber}`
+        : null;
+  const addonQueue = addonSlot === "pre-intro" ? preIntroAddons : sceneAddons[sceneNumber] ?? [];
+  const currentAddonIndex = addonSlot ? addonProgress[addonSlot] ?? 0 : 0;
+  const activeAddon = addonSlot && currentAddonIndex < addonQueue.length ? addonQueue[currentAddonIndex] : null;
+  const advanceAddon = useCallback(() => {
+    if (!addonSlot) return;
+    setAddonProgress((current) => ({ ...current, [addonSlot]: (current[addonSlot] ?? 0) + 1 }));
+  }, [addonSlot]);
+  const displayMode = showClosingStatement ? "closing-statement" : activeAddon ? `addon-${addonSlot}-${activeAddon}` : showStatement ? `statement-${sceneNumber}` : showSceneNineInterlude ? "scene-nine-report-generation" : showIntroduction ? "introduction" : showGmailHandoff ? "gmail-handoff" : showGmailEvidence ? "gmail-evidence" : showFinanceHandoff ? "finance-handoff" : showApprovalHandoff ? "approval-handoff" : `margin-scene-${sceneNumber}`;
+  const controlLabel = showClosingStatement ? "Closing statement" : activeAddon ? `Add-on · ${addonSceneLabels[activeAddon]}` : showOpeningStatement ? "Opening statement" : showStatement ? "Between-scene statement" : showSceneNineInterlude ? "Preparing the close record" : showIntroduction ? "Introduction · Scene 0" : showGmailHandoff ? "Gmail handoff" : showGmailEvidence ? "Gmail evidence" : showFinanceHandoff ? "Slack handoff" : showApprovalHandoff ? "Slack approval" : `Scene ${sceneNumber} · ${sceneWorkspaceLabel}`;
 
   const progress = () => {
+    if (activeAddon) {
+      advanceAddon();
+      return;
+    }
     if (showOpeningStatement) {
       setOpeningStatementComplete(true);
       return;
@@ -491,11 +522,11 @@ function DemoTestsFlow() {
 
   return (
     <div className="relative min-h-screen w-full bg-white">
-      <PresentationController sceneNumber={sceneNumber} blocked={showOpeningStatement || showStatement || showClosingStatement || showIntroduction || showGmailHandoff || showGmailEvidence || showFinanceHandoff || showApprovalHandoff} />
-      <DemoControlBar sceneNumber={sceneNumber} label={controlLabel} canProgress={!showClosingStatement && !showSceneNineInterlude} paused={flow.playback.status === "paused"} onProgress={progress} onReplay={replay} onPrevious={previous} onPauseToggle={pauseToggle} />
+      <PresentationController sceneNumber={sceneNumber} blocked={Boolean(activeAddon) || showOpeningStatement || showStatement || showClosingStatement || showIntroduction || showGmailHandoff || showGmailEvidence || showFinanceHandoff || showApprovalHandoff} />
+      <DemoControlBar sceneNumber={sceneNumber} label={controlLabel} canProgress={!showClosingStatement && (!showSceneNineInterlude || Boolean(activeAddon))} paused={flow.playback.status === "paused"} onProgress={progress} onReplay={replay} onPrevious={previous} onPauseToggle={pauseToggle} />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={displayMode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-          {showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance={false} onContinue={() => undefined} /> : showOpeningStatement ? <DemoStatementScreen opening statement="Recovered in the provider’s report. Unproven in Finance’s books." autoAdvance={false} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={String(sceneNumber)} betweenScene autoAdvance={DEMO_AUTO_PLAYBACK_ENABLED && sceneNumber <= 2} onContinue={() => setStatementComplete(true)} /> : showSceneNineInterlude ? <ReportGenerationStage onComplete={() => setSceneNineInterludeComplete(true)} /> : showIntroduction ? <DemoTestsShell sceneNumber={sceneNumber} activeWorkspace="Close exceptions" stageLabel="Scene 0 · Introduction"><SceneZeroIntroduction onInvestigate={() => setIntroductionComplete(true)} registerProgress={(handler) => { sceneZeroProgress.current = handler; }} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
+          {showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance={false} onContinue={() => undefined} /> : showOpeningStatement ? <DemoStatementScreen opening statement="Recovered in the provider’s report. Unproven in Finance’s books." autoAdvance={false} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={String(sceneNumber)} betweenScene autoAdvance={DEMO_AUTO_PLAYBACK_ENABLED && sceneNumber <= 2} onContinue={() => setStatementComplete(true)} /> : activeAddon ? <DemoAddonScene id={activeAddon} onComplete={advanceAddon} /> : showSceneNineInterlude ? <ReportGenerationStage onComplete={() => setSceneNineInterludeComplete(true)} /> : showIntroduction ? <DemoTestsShell sceneNumber={sceneNumber} activeWorkspace="Close exceptions" stageLabel="Scene 0 · Introduction"><SceneZeroIntroduction onInvestigate={() => setIntroductionComplete(true)} registerProgress={(handler) => { sceneZeroProgress.current = handler; }} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
         </motion.div>
       </AnimatePresence>
     </div>
