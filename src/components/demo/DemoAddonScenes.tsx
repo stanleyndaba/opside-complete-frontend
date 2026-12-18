@@ -71,7 +71,7 @@ function RoutinePlan() {
 
 function AddonContent({ id, onComplete }: { id: AddonSceneId; onComplete: () => void }) {
   switch (id) {
-    case "evidence-analysis": return <EvidenceAnalysisPanel onComplete={onComplete} presentation />;
+    case "evidence-analysis": return <EvidenceAnalysisPanel onComplete={onComplete} presentation fullVersion />;
     case "audit-findings": return <AuditFindingsStage onComplete={() => undefined} />;
     case "activity-queue": return <ActivityQueue />;
     case "create-routine": return <CreateRoutine onComplete={onComplete} />;

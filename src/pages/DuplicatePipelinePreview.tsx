@@ -172,6 +172,32 @@ cards.resolved.push(...makeAdditionalCards("RFD-164", "resolved", "Recovered", [
     { kind: 'paragraph', text: 'This is not one bounded event. The records establish a portfolio-level control position.', highlight: 'green' },
   ];
 
+  const fullAnalysisItems = [
+    { kind: 'paragraph', text: 'Coverage established across 124,860 orders, 1,842 shipments, 7,630 returns, 31,940 fee records, and 28,600 inventory movements across 8 settlement periods.', highlight: 'yellow' },
+    { kind: 'paragraph', text: 'The operating population spans 4 marketplaces and 3 legal entities, with 1,126 affected records across 318 SKUs.', highlight: 'blue' },
+    { kind: 'paragraph', text: 'This is not one bounded event. The records establish a portfolio-level control position.', highlight: 'green' },
+    { kind: 'heading', text: 'Financial pattern' },
+    { kind: 'heading', text: 'Portfolio-level finding' },
+    { kind: 'paragraph', text: 'Inbound receiving variances recur across multiple settlement periods and marketplaces. The population requires event-level entitlement, evidence testing, settlement reconciliation, and entity attribution before recovery treatment is determined.', highlight: 'purple' },
+    { kind: 'list', text: '10 March 2026 — 17 affected units across two related shipments; the receiving and inventory records diverge after the same supplier delivery', highlight: 'blue' },
+    { kind: 'list', text: '24 March 2026 — 9 affected units across one shipment; the settlement record does not reconcile to the receiving quantity', highlight: 'green' },
+    { kind: 'list', text: '9 April and 22 April 2026 — 11 affected units across two shipments; settlement attribution remains unresolved', highlight: 'purple' },
+    { kind: 'paragraph', text: 'The Audit separates independent financial events from duplicate records, recurring control failures, and already-accounted-for activity.' },
+    { kind: 'heading', text: 'What this means for the operation' },
+    { kind: 'paragraph', text: 'A single recovery workflow can address one supported event. It does not establish whether the same control failure is recurring across the account.' },
+    { kind: 'paragraph', text: 'Margin distinguishes an isolated event from a repeated exposure pattern, then connects the pattern to the relevant marketplace, entity, settlement period, and evidence population.' },
+    { kind: 'final', text: 'The Audit determines whether the business needs a defined recovery, recurring examination, or an enterprise control boundary.', highlight: 'blue' },
+    { kind: 'heading', text: 'Evidence and control position' },
+    { kind: 'paragraph', text: 'Margin has separated the reviewed population into supported, partially supported, settlement-pending, and unresolved positions. Supported records can move to controlled preparation; positions without sufficient evidence remain visible but are not counted as recoverable.' },
+    { kind: 'paragraph', text: 'Current control population:', highlight: 'green' },
+    { kind: 'paragraph', text: '$184,200 indicated exposure · $88,200 evidence-ready · $96,000 requiring evidence or settlement review · 14 source gaps requiring additional documentation.' },
+    { kind: 'paragraph', text: 'Unverified conditions remain unresolved — they are not counted as recovered, recoverable, or cleared.' },
+    { kind: 'heading', text: 'Why the operating route matters' },
+    { kind: 'paragraph', text: 'The Audit has established a population that requires more than a single bounded recovery and more than an ungoverned recurring queue.' },
+    { kind: 'paragraph', text: 'The recommended next step is an Enterprise Control Pilot to establish ownership, evidence operations, approval points, and financial close requirements.' },
+    { kind: 'paragraph', text: 'If the population is narrower than the enterprise boundary requires, Margin routes it to Recover Once or Recovery Workspace instead.' },
+  ];
+
   const auditFindings = [
     ['Population boundary established', 'The review covers 124,860 orders, 1,842 inbound and removal movements, 7,630 returns, 31,940 fee records, and 28,600 inventory movements across eight settlement periods, establishing the full population against which exceptions and recoveries are tested.', ['124,860 orders', '1,842 movements', 'eight settlement periods']],
     ['Entity and marketplace scope resolved', 'The source population is attributed across four marketplaces, three legal entities, and 318 active SKUs, with merchant, marketplace, fulfilment-centre, and settlement identifiers normalized before analysis so records are not compared across incompatible scopes.', ['four marketplaces', 'three legal entities', '318 active SKUs']],
@@ -228,11 +254,12 @@ function FastDuplicateTypewriter({ text, onComplete }: { text: string; onComplet
   return <>{visibleText}{!reduceMotion && visibleText.length < text.length ? <span className="ml-0.5 inline-block h-[0.9em] w-px translate-y-[0.12em] bg-[#8A99A5]" aria-hidden="true" /> : null}</>;
 }
 
-export function EvidenceAnalysisPanel({ onComplete, presentation = false }: { onComplete: () => void; presentation?: boolean }) {
+export function EvidenceAnalysisPanel({ onComplete, presentation = false, fullVersion = false }: { onComplete: () => void; presentation?: boolean; fullVersion?: boolean }) {
   const reduceMotion = useReducedMotion();
   const [activeItem, setActiveItem] = useState(0);
   const highlightClasses: Record<string, string> = { yellow: 'bg-[#FFF1A8]', blue: 'bg-[#DDEBFF]', green: 'bg-[#DDF4E5]', purple: 'bg-[#E9DEFF]' };
-  const analysisComplete = reduceMotion || activeItem >= analysisItems.length;
+  const contentItems = fullVersion ? fullAnalysisItems : analysisItems;
+  const analysisComplete = reduceMotion || activeItem >= contentItems.length;
   useEffect(() => {
     if (analysisComplete) onComplete();
   }, [analysisComplete, onComplete]);
@@ -240,8 +267,8 @@ export function EvidenceAnalysisPanel({ onComplete, presentation = false }: { on
     if (reduceMotion) return;
     window.setTimeout(() => setActiveItem((current) => current + 1), 80);
   };
-  const analysisColumns = [analysisItems];
-  const renderAnalysisItem = (item: typeof analysisItems[number], index: number) => {
+  const analysisColumns = [contentItems];
+  const renderAnalysisItem = (item: typeof contentItems[number], index: number) => {
     const visible = reduceMotion || index <= activeItem;
     const active = reduceMotion || index === activeItem;
     const typedContent = reduceMotion ? item.text : active ? <FastDuplicateTypewriter text={item.text} onComplete={advance} /> : index < activeItem ? item.text : null;
@@ -260,7 +287,7 @@ export function EvidenceAnalysisPanel({ onComplete, presentation = false }: { on
   };
 
   return <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={presentation ? 'flex min-h-[900px] w-full flex-col justify-center bg-white px-[88px] py-[72px]' : 'bg-white px-1 py-1 sm:px-2'}>
-    <header className={presentation ? 'pb-10' : 'pb-2.5'}><p className={presentation ? 'text-[22px] font-medium uppercase tracking-[0.12em] text-[#777A82]' : 'text-[11px] font-medium uppercase tracking-tight text-[#777A82]'}>Account review</p><h2 className={`mt-3 max-w-5xl font-google-sans ${presentation ? 'text-[48px]' : 'text-[15px] sm:text-[18px]'} leading-[1.08] tracking-[-0.03em] text-[#191B20]`}>The account position is being established</h2></header>
+    <header className={presentation ? 'pb-10' : 'pb-2.5'}><p className={presentation ? 'text-[22px] font-medium uppercase tracking-[0.12em] text-[#777A82]' : 'text-[11px] font-medium uppercase tracking-tight text-[#777A82]'}>{presentation && fullVersion ? 'Illustrative audit population · decision-grade account position' : 'Account review'}</p><h2 className={`mt-3 max-w-5xl font-google-sans ${presentation ? 'text-[48px]' : 'text-[15px] sm:text-[18px]'} leading-[1.08] tracking-[-0.03em] text-[#191B20]`}>{presentation && fullVersion ? 'The analysis establishes the account’s operating position' : 'The account position is being established'}</h2></header>
     <section className={presentation ? 'py-5' : 'py-1'} aria-live="polite"><div className={`grid grid-cols-1 ${presentation ? 'gap-x-10 gap-y-7' : 'gap-x-8 gap-y-5'} lg:grid-cols-2`}>{analysisColumns.map((column, columnIndex) => <div key={columnIndex} className={presentation ? 'min-w-0 space-y-5' : 'min-w-0 space-y-1'}>{column.map((item, itemIndex) => renderAnalysisItem(item, columnIndex === 0 ? itemIndex : itemIndex + 9))}</div>)}</div></section>
     <p className={presentation ? 'mt-8 text-[18px] leading-7 font-medium tracking-tight text-[#8A99A5]' : 'mt-2 text-[8px] leading-3 font-medium tracking-tight text-[#8A99A5]'}>{analysisComplete ? 'Analysis complete · loading the governed case positions next.' : 'Margin is reading the supplied account position and separating supported evidence from unresolved signal.'}</p>
   </motion.div>;
