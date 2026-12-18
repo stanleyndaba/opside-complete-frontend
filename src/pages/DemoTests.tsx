@@ -74,11 +74,12 @@ const sceneDefinitions: SceneDefinition[] = [
   { number: 10, route: "/demo-scene-ten", parent: "Dispositions", component: DemoSceneTen },
 ];
 
-const preIntroAddons: AddonSceneId[] = ["evidence-analysis", "audit-findings"];
+const preIntroAddons: AddonSceneId[] = ["evidence-analysis"];
 const sceneAddons: Partial<Record<number, AddonSceneId[]>> = {
   1: ["activity-queue", "create-routine", "routine-plan", "all-routines", "implementing-routine"],
   3: ["proof-required", "evidence-required"],
   4: ["analysis-workspace"],
+  5: ["audit-findings"],
   6: ["building-controls"],
   8: ["reconciled-outcome"],
   9: ["recovery-position"],
