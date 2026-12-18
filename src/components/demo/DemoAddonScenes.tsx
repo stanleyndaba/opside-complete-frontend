@@ -90,8 +90,10 @@ function AddonContent({ id, onComplete }: { id: AddonSceneId; onComplete: () => 
 export function DemoAddonScene({ id, onComplete }: { id: AddonSceneId; onComplete: () => void }) {
   const reduceMotion = useReducedMotion();
   useEffect(() => {
+    if (id === "evidence-analysis") return;
     const timer = window.setTimeout(onComplete, reduceMotion ? 900 : durations[id]);
     return () => window.clearTimeout(timer);
   }, [id, onComplete, reduceMotion]);
+  if (id === "evidence-analysis") return <EvidenceAnalysisPanel onComplete={onComplete} />;
   return <AddonContent id={id} onComplete={onComplete} />;
 }
