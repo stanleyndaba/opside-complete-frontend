@@ -6,6 +6,7 @@ import {
   ChevronDown,
   CircleHelp,
   Clock3,
+  FileText,
   Flag,
   Folder,
   Inbox,
