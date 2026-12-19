@@ -484,14 +484,10 @@ function IntakeWorkspace({ onOpenCase }: { onOpenCase: () => void }) {
 
 function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => void }) {
   const flow = useDemoFlow();
-  const reducedMotion = useReducedMotion() ?? false;
   const viewportRef = useRef<HTMLElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<"all" | "available" | "attention">("all");
   const [showProcessed, setShowProcessed] = useState(false);
-  const [zoomStage, setZoomStage] = useState<"rest" | "overview" | "question" | "available" | "settlement" | "attention" | "processed">("rest");
-  const [zoomOrigin, setZoomOrigin] = useState("50% 0%");
   const [cursor, setCursor] = useState<{ left: number; top: number; key: number } | null>(null);
   const records = [
     { reference: "Q1-FBA-0001", title: "Provider recovery report", summary: "The provider reports $42,800 recovered, but the amount remains a reported position until the payout and ledger path is established.", source: "Provider report", scope: "Avenrow Commerce Group · Amazon US · Q1", state: "Reported", status: "Open", tone: "blue", movement: "Reported position", readiness: "Financial basis pending", detail: "Provider-reported recovery" },
@@ -511,8 +507,7 @@ function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => 
 
   useEffect(() => {
     const viewport = viewportRef.current;
-    const content = contentRef.current;
-    if (!viewport || !content) return;
+    if (!viewport) return;
     let cancelled = false;
     let cursorKey = 0;
     const wait = (duration: number) => new Promise<void>((resolve) => window.setTimeout(resolve, duration));
@@ -536,23 +531,6 @@ function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => 
       const desiredTop = selector.includes("review-boundary") ? viewRect.bottom - rect.height - 24 : viewRect.top + viewport.clientHeight * 0.38 - rect.height / 2;
       await scrollTo(viewport.scrollTop + rect.top - desiredTop, duration);
     };
-    const focus = (selector: string, stage: Exclude<typeof zoomStage, "rest">) => {
-      const target = viewport.querySelector<HTMLElement>(selector);
-      const frame = content.getBoundingClientRect();
-      if (target && frame.width && frame.height) {
-        const rect = target.getBoundingClientRect();
-        const stageScale = stage === "overview" ? 2.65 : stage === "question" ? 2.55 : stage === "available" || stage === "attention" || stage === "processed" ? 2.8 : 2.5;
-        const targetX = rect.left + rect.width / 2 - frame.left;
-        const targetY = rect.top + rect.height / 2 - frame.top;
-        const viewportRect = viewport.getBoundingClientRect();
-        const centerX = viewportRect.left + viewport.clientWidth / 2 - frame.left;
-        const centerY = viewportRect.top + viewport.clientHeight * 0.38 - frame.top;
-        const originX = (stageScale * targetX - centerX) / (stageScale - 1);
-        const originY = (stageScale * targetY - centerY) / (stageScale - 1);
-        setZoomOrigin(`${(originX / frame.width) * 100}% ${(originY / frame.height) * 100}%`);
-      }
-      setZoomStage(stage);
-    };
     const clickWithCursor = async (selector: string) => {
       const target = viewport.querySelector<HTMLButtonElement>(selector);
       if (!target) return;
@@ -565,48 +543,22 @@ function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => 
       setCursor(null);
     };
     const run = async () => {
-      focus('[data-demo-zoom="overview"]', "overview");
-      await wait(1500);
-      if (cancelled) return;
-      setZoomStage("rest");
-      await wait(750);
-
-      await scrollTargetIntoView('[data-demo-zoom="question"]');
-      focus('[data-demo-zoom="question"]', "question");
-      await wait(1500);
-      if (cancelled) return;
-      setZoomStage("rest");
-      await wait(750);
+      await scrollTargetIntoView('[data-demo-scroll="question"]');
 
       await scrollTargetIntoView('[data-demo-target="intake-filter-available"]');
-      focus('[data-demo-target="intake-filter-available"]', "available");
       await clickWithCursor('[data-demo-target="intake-filter-available"]');
       if (cancelled) return;
-      setZoomStage("rest");
-      await wait(750);
 
-      await scrollTargetIntoView('[data-demo-zoom="settlement-record"]', 800);
-      focus('[data-demo-zoom="settlement-record"]', "settlement");
-      await wait(1500);
-      if (cancelled) return;
+      await scrollTargetIntoView('[data-demo-scroll="settlement-record"]', 800);
       await scrollTo(viewport.scrollHeight - viewport.clientHeight, 1500);
-      await wait(500);
-      setZoomStage("rest");
-      await wait(750);
 
       await scrollTargetIntoView('[data-demo-target="intake-filter-attention"]');
-      focus('[data-demo-target="intake-filter-attention"]', "attention");
       await clickWithCursor('[data-demo-target="intake-filter-attention"]');
       if (cancelled) return;
-      setZoomStage("rest");
-      await wait(750);
 
       await scrollTargetIntoView('[data-demo-target="intake-show-processed"]');
-      focus('[data-demo-target="intake-show-processed"]', "processed");
       await clickWithCursor('[data-demo-target="intake-show-processed"]');
       if (cancelled) return;
-      setZoomStage("rest");
-      await wait(750);
       await scrollTo(viewport.scrollHeight - viewport.clientHeight, 1250);
       await scrollTargetIntoView('[data-demo-target="review-boundary"]', 650);
       await clickWithCursor('[data-demo-target="review-boundary"]');
@@ -618,13 +570,11 @@ function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => 
   const toneClass = (tone: string) => tone === "red" ? "bg-[#FFF1F2] text-[#A23A3A]" : tone === "blue" ? "bg-[#EFF6FF] text-[#1769AA]" : "bg-[#EEF9F3] text-[#26704E]";
   const markerClass = (tone: string) => tone === "red" ? "bg-[#A23A3A]" : tone === "blue" ? "bg-[#0B74DE]" : "bg-[#4F8067]";
 
-  const zoomScale = zoomStage === "overview" ? 2.65 : zoomStage === "question" ? 2.55 : zoomStage === "available" || zoomStage === "attention" || zoomStage === "processed" ? 2.8 : zoomStage === "settlement" ? 2.5 : 1;
-
   return (
     <main ref={viewportRef} className="relative h-full min-h-0 w-full overflow-x-hidden overflow-y-auto bg-white text-[#182026]">
-      <motion.div ref={contentRef} animate={{ scale: zoomScale }} transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: zoomOrigin }} className="mx-auto min-w-[760px] max-w-[1280px] px-4 py-4 sm:min-w-0 sm:px-6 sm:py-6">
+      <div className="mx-auto min-w-[760px] max-w-[1280px] px-4 py-4 sm:min-w-0 sm:px-6 sm:py-6">
         <section aria-label="Q1 financial position review register" className="overflow-visible bg-transparent p-0">
-          <header data-demo-zoom="overview" className="mb-4 border-b border-[#E5ECEF] pb-4">
+          <header className="mb-4 border-b border-[#E5ECEF] pb-4">
             <h1 className="font-google-sans max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Investigation basis</h1>
             <p className="mt-1 max-w-4xl text-[11px] leading-5 tracking-tight text-[#66737F]">Margin is testing the provider-reported recovery against the underlying Amazon event, settlement, payout, and ledger evidence.</p>
           </header>
@@ -637,7 +587,7 @@ function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => 
             </div>
           </div>
 
-          <div data-demo-zoom="question" className="mt-5 border-y border-[#DCE6EB] py-5 sm:py-6">
+          <div data-demo-scroll="question" className="mt-5 border-y border-[#DCE6EB] py-5 sm:py-6">
             <p className="max-w-5xl text-[14px] font-normal leading-[1.4] tracking-[-0.015em] text-[#182026] sm:text-[17px] sm:leading-[1.45]">The current question is whether the provider-reported <span className="font-semibold text-[#0B74DE]">$42,800</span> can be supported as paid, reconciled, reversed, or unresolved.</p>
             <p className="mt-3 max-w-4xl text-[11px] leading-5 tracking-tight text-[#66737F] sm:text-[12px] sm:leading-6">The missing payout detail prevents the investigation from establishing that position.</p>
           </div>
@@ -652,7 +602,7 @@ function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => 
           </div>
 
           <div className="mt-5">
-            {visibleRecords.map((record, index) => <article key={record.reference} data-demo-zoom={record.reference === "Q1-FBA-0002" ? "settlement-record" : undefined} className="relative grid grid-cols-[24px_minmax(0,1fr)] gap-4 py-4 text-[12px] sm:grid-cols-[26px_minmax(0,1fr)]">
+            {visibleRecords.map((record, index) => <article key={record.reference} data-demo-scroll={record.reference === "Q1-FBA-0002" ? "settlement-record" : undefined} className="relative grid grid-cols-[24px_minmax(0,1fr)] gap-4 py-4 text-[12px] sm:grid-cols-[26px_minmax(0,1fr)]">
               {index < visibleRecords.length - 1 ? <span className="absolute bottom-[-1px] left-[11px] top-[54px] w-px bg-[#C9D6DE] sm:left-[12px]" aria-hidden="true" /> : null}
               <span className={`relative z-10 ml-[9px] mt-2 h-1 w-1 rounded-full ${markerClass(record.tone)}`} aria-label={`${record.state} record`} />
               <div className="min-w-0">
@@ -670,8 +620,8 @@ function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => 
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5ECEF] pt-4"><p className="text-[10px] font-medium tracking-tight text-[#7B8A97]">Read-only investigation register. Nothing submits from this scene.</p>{onAddonComplete ? <button type="button" data-demo-target="review-boundary" onClick={onAddonComplete} className="relative inline-flex min-h-10 items-center gap-2 rounded-[8px] border border-[#18191A] bg-[#18191A] px-4 py-2 text-[12px] font-semibold tracking-tight text-white transition-colors hover:bg-[#303233]">Open review boundary</button> : <SceneCursorTarget scene={1} label="Open review boundary" targetId="review-boundary" completeLabel="Review boundary opened" />}</div>
         </section>
-      </motion.div>
-      {cursor ? <motion.span key={cursor.key} aria-hidden="true" initial={{ opacity: 0, x: 22, y: 17, scale: 0.8 }} animate={{ opacity: [0, 1, 1, 1, 0], x: [22, 0, 0, 0, 0], y: [17, 0, 0, 0, 0], scale: [0.8, 1, 1, 0.84, 1] }} transition={{ duration: 1.1, times: [0, 0.2, 0.68, 0.88, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none fixed z-50" style={{ left: cursor.left, top: cursor.top }}><MousePointer2 className="h-6 w-6 fill-white stroke-[#18191A] drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]" strokeWidth={1.25} /></motion.span> : null}
+      </div>
+      {cursor ? <motion.span key={cursor.key} aria-hidden="true" initial={{ opacity: 0, x: 22, y: 17 }} animate={{ opacity: [0, 1, 1, 1, 0], x: [22, 0, 0, 0, 0], y: [17, 0, 0, 0, 0] }} transition={{ duration: 1.1, times: [0, 0.2, 0.68, 0.88, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none fixed z-50" style={{ left: cursor.left, top: cursor.top }}><MousePointer2 className="h-6 w-6 fill-white stroke-[#18191A] drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]" strokeWidth={1.25} /></motion.span> : null}
     </main>
   );
 }
