@@ -443,7 +443,7 @@ function DemoTestsFlow() {
     setAddonProgress((current) => ({ ...current, [addonSlot]: (current[addonSlot] ?? 0) + 1 }));
   }, [addonProgress, addonQueue.length, addonSlot, flow, navigate, sceneNumber]);
   const displayMode = showClosingStatement ? "closing-statement" : activeAddon ? `addon-${addonSlot}-${activeAddon}` : showStatement ? `statement-${sceneNumber}` : showSceneNineInterlude ? "scene-nine-report-generation" : showIntroduction ? "introduction" : showGmailHandoff ? "gmail-handoff" : showGmailEvidence ? "gmail-evidence" : showFinanceHandoff ? "finance-handoff" : showApprovalHandoff ? "slack-approval" : `margin-scene-${sceneNumber}`;
-  const controlLabel = showClosingStatement ? "Closing statement" : activeAddon ? `Add-on · ${addonSceneLabels[activeAddon]}` : showOpeningStatement ? "Opening statement" : showStatement ? `Between-scene statement` : showSceneNineInterlude ? "Preparing the close record" : showIntroduction ? "Introduction · Scene 0" : showGmailHandoff ? "Gmail handoff" : showGmailEvidence ? "Gmail evidence" : showFinanceHandoff ? "Slack handoff" : showApprovalHandoff ? "Slack approval" : `Scene ${sceneNumber} · ${sceneWorkspaceLabel}`;
+  const controlLabel = showClosingStatement ? "Closing statement" : activeAddon ? `Add-on · ${addonSceneLabels[activeAddon]}` : showOpeningStatement ? "Opening statement" : showStatement ? `Between-scene statement` : showSceneNineInterlude ? "Preparing the close record" : showIntroduction ? "Introduction · Scene 0" : showGmailHandoff ? "Gmail inbox" : showGmailEvidence ? "Gmail evidence" : showFinanceHandoff ? "Slack handoff" : showApprovalHandoff ? "Slack approval" : `Scene ${sceneNumber} · ${sceneWorkspaceLabel}`;
 
   const progress = () => {
     if (activeAddon) {

@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect } from "react";
 import {
   Archive,
   ArrowLeft,
@@ -13,7 +12,6 @@ import {
   Mail,
   Menu,
   MoreHorizontal,
-  MousePointer2,
   PenLine,
   Reply,
   Search,
@@ -93,7 +91,7 @@ function GmailMessageToolbar({ opened }: { opened: boolean }) {
 }
 
 function GmailList({ onOpen }: { onOpen: () => void }) {
-  return <div className="flex min-h-0 flex-1 flex-col"><div className="flex h-[50px] shrink-0 items-center gap-5 border-b border-[#E5E7EA] px-5"><div className="flex h-[34px] items-center rounded-[6px] border border-[#9AA7B5] bg-white text-[13px]"><span className="bg-[#D8E7FF] px-4 py-2 font-medium">Mail</span><span className="border-l border-[#B8BEC5] px-4 py-2">Conversations</span><span className="hidden border-l border-[#B8BEC5] px-4 py-2 lg:block">Spaces</span></div>{["From", "Any time", "Has attachment", "To", "Is unread"].map((filter) => <div key={filter} className="hidden h-[34px] shrink-0 items-center gap-2 rounded-[7px] border border-[#AAB2BA] bg-white px-3 text-[13px] text-[#3C4043] xl:flex">{filter}<ChevronDown className="h-3.5 w-3.5" /></div>)}</div><div className="min-h-0 flex-1 divide-y divide-[#E4E7EA] overflow-y-auto">{originalInboxMessages.map((row, index) => <button type="button" key={`${row.sender}-${row.subject}`} onClick={index === 0 ? onOpen : undefined} data-demo-target={index === 0 ? "gmail-open-amazon-case" : undefined} className={`flex h-[40px] w-full items-center gap-4 border-b border-[#E4E7EA] px-5 text-left text-[13px] tracking-tight ${row.bold ? "font-semibold text-[#202124]" : "text-[#4A5359]"}`}><span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border border-[#A7AFB5]" /><Star className="h-[17px] w-[17px] shrink-0 text-[#9AA2A7]" strokeWidth={1.6} /><span className="w-[190px] shrink-0 truncate">{row.sender}</span><span className="shrink-0 rounded-[4px] bg-[#E8EAED] px-2 py-0.5 text-[11px] font-normal text-[#59636A]">Inbox</span><span className="min-w-0 truncate">{row.subject}</span></button>)}</div></div>;
+  return <div className="flex min-h-0 flex-1 flex-col"><div className="flex h-[50px] shrink-0 items-center gap-5 border-b border-[#E5E7EA] px-5"><div className="flex h-[34px] items-center rounded-[6px] border border-[#9AA7B5] bg-white text-[13px]"><span className="bg-[#D8E7FF] px-4 py-2 font-medium">Mail</span><span className="border-l border-[#B8BEC5] px-4 py-2">Conversations</span><span className="hidden border-l border-[#B8BEC5] px-4 py-2 lg:block">Spaces</span></div>{["From", "Any time", "Has attachment", "To", "Is unread"].map((filter) => <div key={filter} className="hidden h-[34px] shrink-0 items-center gap-2 rounded-[7px] border border-[#AAB2BA] bg-white px-3 text-[13px] text-[#3C4043] xl:flex">{filter}<ChevronDown className="h-3.5 w-3.5" /></div>)}</div><div className="min-h-0 flex-1 divide-y divide-[#E4E7EA] overflow-y-auto">{originalInboxMessages.map((row, index) => <button type="button" key={`${row.sender}-${row.subject}`} onClick={onOpen} data-demo-target={index === 0 ? "gmail-open-amazon-case" : undefined} className={`flex h-[40px] w-full items-center gap-4 border-b border-[#E4E7EA] px-5 text-left text-[13px] tracking-tight ${row.bold ? "font-semibold text-[#202124]" : "text-[#4A5359]"}`}><span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border border-[#A7AFB5]" /><Star className="h-[17px] w-[17px] shrink-0 text-[#9AA2A7]" strokeWidth={1.6} /><span className="w-[190px] shrink-0 truncate">{row.sender}</span><span className="shrink-0 rounded-[4px] bg-[#E8EAED] px-2 py-0.5 text-[11px] font-normal text-[#59636A]">Inbox</span><span className="min-w-0 truncate">{row.subject}</span></button>)}</div></div>;
 }
 
 function EvidenceCard() {
@@ -110,12 +108,8 @@ export function GmailInterface({ opened, onOpen }: { opened: boolean; onOpen: ()
 }
 
 export function GmailHandoffInterlude({ onComplete, playing, duration = 9000 }: { onComplete: () => void; playing: boolean; duration?: number }) {
-  const reduceMotion = useReducedMotion();
-  const [opened, setOpened] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => { const timer = window.setInterval(() => { if (playing || !DEMO_AUTO_PLAYBACK_ENABLED) setElapsed((value) => value + 100); }, 100); return () => window.clearInterval(timer); }, [playing]);
-  useEffect(() => { if (!opened && elapsed >= (reduceMotion ? 800 : 2200)) setOpened(true); }, [elapsed, opened, reduceMotion]);
-  useEffect(() => { if (opened && elapsed >= duration + (reduceMotion ? 0 : 2200)) onComplete(); }, [duration, elapsed, onComplete, opened, reduceMotion]);
-  const cursorPhase = reduceMotion || elapsed >= 1400 ? "selected" : elapsed >= 350 ? "moving" : "idle";
-  return <div className="flex h-full min-h-[520px] w-full items-center justify-center" aria-label="Gmail evidence source handoff"><AnimatePresence mode="wait" initial={false}>{!opened ? <motion.div key="gmail-list" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: 0.35 }} className="relative h-full w-full"><GmailInterface opened={false} onOpen={() => setOpened(true)} /><motion.span aria-hidden="true" animate={cursorPhase === "idle" ? { left: "17%", top: "104%" } : cursorPhase === "moving" ? { left: "54%", top: "45%" } : { left: "54%", top: "47%" }} transition={{ duration: reduceMotion ? 0 : 1.05, ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute z-20 text-[#182026] drop-shadow-[0_5px_6px_rgba(24,32,38,0.2)]"><MousePointer2 className="h-8 w-8 fill-white stroke-[1.8] sm:h-10 sm:w-10" /></motion.span></motion.div> : <motion.div key="gmail-opened" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }} className="h-full w-full"><GmailInterface opened onOpen={() => undefined} /></motion.div>}</AnimatePresence></div>;
+  useEffect(() => { if (elapsed >= duration) onComplete(); }, [duration, elapsed, onComplete]);
+  return <div className="flex h-full min-h-[520px] w-full items-center justify-center" aria-label="Opened Gmail evidence message"><GmailInterface opened onOpen={() => undefined} /></div>;
 }
