@@ -34,6 +34,16 @@ const routineTypes = [
   "Evidence sufficiency and exception monitoring",
 ];
 
+const investigationControls = [
+  { name: "Investigation boundary", state: "Scope defined", action: "Review scope" },
+  { name: "Source permissions", state: "Access confirmed", action: "Review access" },
+  { name: "Evidence lineage", state: "Required for every finding", action: "Review lineage" },
+  { name: "Financial trail reconciliation", state: "Ready for examination", action: "Review trail" },
+  { name: "Duplicate and adjustment testing", state: "Included", action: "Review tests" },
+  { name: "Uncertainty and evidence gaps", state: "Must remain visible", action: "Review gaps" },
+  { name: "Decision authority", state: "Approval boundary set", action: "Review authority" },
+];
+
 export function RoutineLibrary({ reduceMotion }: { reduceMotion: boolean }) {
   const [visibleCount, setVisibleCount] = useState(0);
   const [createdCount, setCreatedCount] = useState(0);
@@ -70,20 +80,20 @@ export function AllRoutines({ reduceMotion }: { reduceMotion: boolean }) {
 
   useEffect(() => {
     if (reduceMotion) {
-      setVisibleCount(routineTypes.length);
+      setVisibleCount(investigationControls.length);
       return;
     }
     setVisibleCount(0);
-    const timers = routineTypes.map((_, index) => window.setTimeout(() => setVisibleCount(index + 1), 180 + index * 180));
+    const timers = investigationControls.map((_, index) => window.setTimeout(() => setVisibleCount(index + 1), 180 + index * 180));
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [reduceMotion]);
 
   return <motion.main key="all-routines" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.34, ease: [0.22, 1, 0.36, 1] }} className="min-h-screen bg-white px-5 py-8 font-google-sans text-[#182026] sm:px-10 sm:py-12 lg:px-16 lg:py-16">
     <div className="mx-auto max-w-[980px]">
-      <div className="mb-8 sm:mb-10"><h1 className="text-[20px] font-medium tracking-[-0.045em] sm:text-[30px]">All Routines</h1></div>
-      <div className="grid grid-cols-[minmax(0,1fr)_148px] border-b border-[#E5E7E7] pb-3 text-[10px] font-medium tracking-tight text-[#8B857F] sm:grid-cols-[minmax(0,1fr)_172px] sm:text-[11px]"><span>Routine Type</span><span>Saved Routine</span></div>
+      <div className="mb-7 sm:mb-8"><h1 className="text-[20px] font-medium tracking-[-0.045em] sm:text-[30px]">Investigation controls prepared</h1><p className="mt-2 max-w-[680px] text-[11px] leading-5 text-[#77716B] sm:text-[13px]">The investigation’s scope, evidence rules, and approval boundaries are staged before source review begins.</p></div>
+      <div className="grid grid-cols-[minmax(0,1fr)_120px_132px] border-b border-[#E5E7E7] pb-3 text-[9px] font-medium tracking-tight text-[#8B857F] sm:grid-cols-[minmax(0,1fr)_190px_172px] sm:text-[11px]"><span>Investigation control</span><span>Control state</span><span>Next action</span></div>
       <div className="divide-y divide-[#ECEEEE]">
-        {routineTypes.map((routine, index) => index < visibleCount ? <motion.div key={routine} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }} className="relative grid min-h-[52px] grid-cols-[minmax(0,1fr)_148px] items-center gap-4 py-3 text-[11px] sm:grid-cols-[minmax(0,1fr)_172px] sm:py-3.5 sm:text-[13px]"><span className="min-w-0 pr-3 text-[#36404A]">{routine}</span><button type="button" className="relative inline-flex w-fit items-center gap-1.5 rounded-[6px] bg-[#F05A3C] px-3 py-2 text-[10px] font-semibold tracking-tight text-white transition-colors hover:bg-[#D9472D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F05A3C]/35 focus-visible:ring-offset-2 sm:px-3.5 sm:text-[11px]">Review Routine <span aria-hidden="true">→</span>{index === 0 && visibleCount === routineTypes.length && !reduceMotion ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 26, y: 22 }} animate={{ opacity: [0, 1, 1, 0], x: [26, 2, 2, 10], y: [22, 3, 3, 9] }} transition={{ delay: 1.2, duration: 1.15, times: [0, 0.22, 0.72, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute left-1/2 top-1/2 z-20 text-[#182026] drop-shadow-[0_3px_4px_rgba(24,32,38,0.2)]"><MousePointer2 className="h-6 w-6 fill-white stroke-[1.8]" /></motion.span> : null}</button></motion.div> : null)}
+        {investigationControls.map((control, index) => index < visibleCount ? <motion.div key={control.name} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }} className="relative grid min-h-[52px] grid-cols-[minmax(0,1fr)_120px_132px] items-center gap-3 py-3 text-[10px] sm:grid-cols-[minmax(0,1fr)_190px_172px] sm:gap-4 sm:py-3.5 sm:text-[13px]"><span className="min-w-0 pr-1 text-[#36404A]">{control.name}</span><span className="min-w-0 pr-1 text-[9px] leading-4 text-[#77716B] sm:text-[11px]">{control.state}</span><button type="button" className="relative inline-flex w-fit items-center gap-1 rounded-[6px] bg-[#F05A3C] px-2.5 py-2 text-[9px] font-semibold tracking-tight text-white transition-colors hover:bg-[#D9472D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F05A3C]/35 focus-visible:ring-offset-2 sm:gap-1.5 sm:px-3.5 sm:text-[11px]">{control.action} <span aria-hidden="true">→</span>{index === 0 && visibleCount === investigationControls.length && !reduceMotion ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 26, y: 22 }} animate={{ opacity: [0, 1, 1, 0], x: [26, 2, 2, 10], y: [22, 3, 3, 9] }} transition={{ delay: 1.2, duration: 1.15, times: [0, 0.22, 0.72, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute left-1/2 top-1/2 z-20 text-[#182026] drop-shadow-[0_3px_4px_rgba(24,32,38,0.2)]"><MousePointer2 className="h-6 w-6 fill-white stroke-[1.8]" /></motion.span> : null}</button></motion.div> : null)}
       </div>
     </div>
   </motion.main>;
