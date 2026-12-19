@@ -629,13 +629,20 @@ function EmbeddedIntakeWorkspace() {
             <p className="mt-1 max-w-4xl text-[11px] leading-5 tracking-tight text-[#66737F]">Margin is testing the provider-reported recovery against the underlying Amazon event, settlement, payout, and ledger evidence.</p>
           </header>
 
-          <div className="space-y-1">
+          <div className="grid gap-x-8 gap-y-3 border-b border-[#E5ECEF] pb-4 sm:grid-cols-[minmax(0,1fr)_minmax(260px,0.72fr)] sm:items-end">
             <div className="text-[12px] font-medium tracking-tight text-[#182026]">Avenrow Commerce Group · Amazon US · ASIN B0MARGIN42 · January 1–March 31</div>
-            <div className="text-[11px] font-medium leading-5 text-[#0B74DE]">The reported recovery is recorded as a controlled investigation, not as settled cash. Each source is being tested against the same reimbursement question.</div>
-            <div className="text-[10px] font-medium text-[#4B5563]">Provider case 1842 · Account A · Read-only review · {availableCount} available source records · {missingCount} missing</div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium text-[#4B5563]">
+              <span>Provider case 1842 · Account A · Read-only review</span>
+              <span className="text-[#0B74DE]">{availableCount} available source records · {missingCount} missing</span>
+            </div>
           </div>
 
-          <div data-demo-zoom="question" className="mt-4 border-y border-[#E2E9EC] py-4 text-[10px] leading-5 tracking-tight text-[#66737F] sm:py-5 sm:text-[11px] sm:leading-6">The current question is whether the provider-reported <span className="font-semibold text-[#36404A]">$42,800</span> can be supported as paid, reconciled, reversed, or unresolved. The missing payout detail prevents the investigation from establishing that position.</div>
+          <div data-demo-zoom="question" className="mt-5 border-y border-[#DCE6EB] py-5 sm:py-6">
+            <p className="max-w-5xl text-[17px] font-normal leading-[1.35] tracking-[-0.025em] text-[#182026] sm:text-[21px] sm:leading-[1.4]">The current question is whether the provider-reported <span className="font-semibold text-[#0B74DE]">$42,800</span> can be supported as paid, reconciled, reversed, or unresolved.</p>
+            <p className="mt-3 max-w-4xl text-[11px] leading-5 tracking-tight text-[#66737F] sm:text-[12px] sm:leading-6">The missing payout detail prevents the investigation from establishing that position.</p>
+          </div>
+
+          <p className="mt-4 max-w-5xl border-l-2 border-[#0B74DE] pl-3 text-[11px] font-medium leading-5 text-[#1769AA] sm:pl-4">The reported recovery is recorded as a controlled investigation, not as settled cash. Each source is being tested against the same reimbursement question.</p>
 
           <div className="mt-4 flex max-w-[260px] items-center gap-2 rounded-[8px] border border-[#D8E3E8] bg-[#FBFCFD] px-3 h-9"><Search className="h-3.5 w-3.5 text-[#8A99A3]" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search investigation records" className="w-full bg-transparent text-[11px] tracking-tight outline-none placeholder:text-[#9AA7B0]" /></div>
           <div className="relative mt-3 flex flex-wrap items-center gap-2">
