@@ -370,32 +370,59 @@ function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase
   </div>;
 }
 
-function InvestigationSnapshot() {
-  const checks = [
-    { label: "Provider claim", status: "Reported", tone: "text-[#59666D]" },
-    { label: "Amazon settlement", status: "Unmatched", tone: "text-[#A45A16]" },
-    { label: "Cash & ledger", status: "Unconfirmed", tone: "text-[#A45A16]" },
-    { label: "Reversal & offset window", status: "Open", tone: "text-[#B34A43]" },
+function RecentlyResolvedExceptions() {
+  const [query, setQuery] = useState("");
+  const [areaFilter, setAreaFilter] = useState("All areas");
+  const [sortOrder, setSortOrder] = useState("newest");
+  const exceptions = [
+    { title: "Settlement variance reconciled", area: "Settlement", daysAgo: 2, resolution: "Matched the provider-reported result to an Amazon settlement batch and the corresponding ledger posting." },
+    { title: "Duplicate recovery claim excluded", area: "Provider", daysAgo: 4, resolution: "Linked the duplicate to the original provider case and excluded it from the recoverable population." },
+    { title: "Inbound receiving discrepancy closed", area: "Inventory", daysAgo: 6, resolution: "Compared carrier delivery with Amazon receiving records and documented the supported quantity adjustment." },
+    { title: "Referral-fee overcharge corrected", area: "Fees", daysAgo: 9, resolution: "Verified the fee schedule against transaction detail and matched the correction to the settlement period." },
+    { title: "Delayed refund matched", area: "Payout", daysAgo: 12, resolution: "Connected the later disbursement to its original order and assigned it to the correct close period." },
+    { title: "Post-reimbursement inventory offset reviewed", area: "Inventory", daysAgo: 16, resolution: "Traced the subsequent inventory movement to the original event and confirmed no offset remained open." },
+    { title: "Marketplace tax discrepancy classified", area: "Tax", daysAgo: 21, resolution: "Reconciled tax and marketplace settlement lines and documented the final accounting treatment." },
   ];
+  const areas = ["All areas", "Settlement", "Provider", "Inventory", "Fees", "Payout", "Tax"];
+  const normalizedQuery = query.trim().toLowerCase();
+  const visibleExceptions = exceptions
+    .filter((exception) => (areaFilter === "All areas" || exception.area === areaFilter)
+      && (!normalizedQuery || `${exception.title} ${exception.area} ${exception.resolution}`.toLowerCase().includes(normalizedQuery)))
+    .sort((a, b) => sortOrder === "newest" ? a.daysAgo - b.daysAgo : b.daysAgo - a.daysAgo);
 
   return <div className="min-h-full overflow-y-auto bg-[#FBFBFA] px-5 py-7 font-google-sans text-[#182026] sm:px-7 sm:py-9 lg:px-9">
     <div className="mx-auto w-full max-w-[1180px]">
-      <section aria-label="Investigation snapshot" className="max-w-[570px]">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#899398]">Investigation snapshot</p>
-        <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-[-0.03em] text-[#20282C] sm:text-[28px]">Q1 2026 recovery review</h1>
-        <p className="mt-2 text-[12px] leading-5 text-[#69757B]">Avenrow Commerce Group · Amazon US · Provider case 1842</p>
+      <section aria-label="Recently resolved exceptions" className="max-w-[760px]">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#899398]">Close management</p>
+        <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-[-0.03em] text-[#20282C] sm:text-[28px]">Recently resolved exceptions</h1>
+        <p className="mt-2 max-w-[640px] text-[12px] leading-5 text-[#69757B]">Closed exceptions stay searchable with the source evidence and treatment that supported each resolution.</p>
 
-        <div className="mt-7 flex items-end gap-7 border-b border-[#E2E7E8] pb-5">
-          <div><p className="text-[10px] font-medium text-[#818C91]">Provider-reported</p><p className="mt-1 text-[24px] font-semibold tracking-tight text-[#252A2C]">$42,800</p></div>
-          <div className="mb-1 h-9 w-px bg-[#E2E7E8]" />
-          <div><p className="text-[10px] font-medium text-[#818C91]">Verified to close</p><p className="mt-1 text-[17px] font-semibold tracking-tight text-[#B34A43]">$0</p></div>
+        <div className="mt-6 flex flex-wrap items-center gap-2.5">
+          <label className="flex h-10 min-w-[220px] flex-1 items-center gap-2 rounded-[6px] border border-[#DCE2E3] bg-white px-3 text-[#879196] sm:max-w-[390px]">
+            <Search className="h-3.5 w-3.5 shrink-0" />
+            <input aria-label="Search resolved exceptions" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search exceptions or resolution details" className="min-w-0 flex-1 bg-transparent text-[11px] text-[#374247] outline-none placeholder:text-[#9AA3A6]" />
+          </label>
+          <select aria-label="Filter exceptions by area" value={areaFilter} onChange={(event) => setAreaFilter(event.target.value)} className="h-10 rounded-[6px] border border-[#DCE2E3] bg-white px-3 text-[11px] text-[#4D585D] outline-none focus:border-[#AAB6B9]">
+            {areas.map((area) => <option key={area}>{area}</option>)}
+          </select>
+          <select aria-label="Sort exceptions" value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} className="h-10 rounded-[6px] border border-[#DCE2E3] bg-white px-3 text-[11px] text-[#4D585D] outline-none focus:border-[#AAB6B9]">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
         </div>
 
-        <div className="divide-y divide-[#E7EBEC]">
-          {checks.map((check) => <div key={check.label} className="flex items-center justify-between gap-4 py-3"><span className="text-[12px] text-[#4D585D]">{check.label}</span><span className={`text-[11px] font-semibold ${check.tone}`}>{check.status}</span></div>)}
+        <p className="mt-4 text-[10px] text-[#899398]">{visibleExceptions.length} {visibleExceptions.length === 1 ? "exception" : "exceptions"}</p>
+        <div className="mt-1">
+          {visibleExceptions.map((exception) => <article key={exception.title} className="border-b border-[#E2E7E8] py-4 last:border-b-0">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <h2 className="text-[13px] font-semibold tracking-tight text-[#273136]">{exception.title}</h2>
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#64806F]"><CheckCircle2 className="h-3 w-3" />Resolved</span>
+            </div>
+            <p className="mt-1 text-[10px] text-[#899398]">{exception.area} · Resolved {exception.daysAgo} days ago</p>
+            <p className="mt-2 max-w-[680px] text-[11px] leading-5 text-[#657176]">{exception.resolution}</p>
+          </article>)}
+          {visibleExceptions.length === 0 ? <p className="border-b border-[#E2E7E8] py-8 text-[12px] text-[#69757B]">No resolved exceptions match those filters.</p> : null}
         </div>
-
-        <p className="mt-4 border-l-2 border-[#C9D0D2] pl-3 text-[11px] leading-5 text-[#69757B]"><span className="font-semibold text-[#394247]">Next check:</span> Match payout detail to the settlement, bank receipt, and accounting ledger.</p>
       </section>
     </div>
   </div>;
@@ -404,7 +431,7 @@ function InvestigationSnapshot() {
 function InboxView({ phase, reducedMotion, embedded, onOpenCase, onExpandNotification, onOpenWorkspace, sceneZero = false }: { phase: ScenePhase; reducedMotion: boolean; embedded: boolean; onOpenCase: () => void; onExpandNotification?: () => void; onOpenWorkspace?: () => void; sceneZero?: boolean }) {
   return (
     <div className="relative min-h-[calc(100vh-68px)] flex-1">
-      {(!sceneZero || phase === "workspace-focus" || phase === "workspace-hold" || phase === "workspace-retract" || phase === "workspace-see-more-focus" || phase === "workspace-click") ? <NotificationWorkspace phase={phase} onOpenCase={onOpenCase} sceneZero={sceneZero} /> : <InvestigationSnapshot />}
+      {(!sceneZero || phase === "workspace-focus" || phase === "workspace-hold" || phase === "workspace-retract" || phase === "workspace-see-more-focus" || phase === "workspace-click") ? <NotificationWorkspace phase={phase} onOpenCase={onOpenCase} sceneZero={sceneZero} /> : <RecentlyResolvedExceptions />}
       <AnimatePresence>{phase === "notification-open" || phase === "notification-focus" || phase === "notification-expand" || phase === "notification-expanded" || phase === "notification-click" || phase === "notification-review-focus" || phase === "notification-open-click" ? <NotificationPanel phase={phase} expanded={phase === "notification-click" || phase === "notification-expanded" || phase === "notification-review-focus" || phase === "notification-open-click"} onExpand={onExpandNotification} onOpenWorkspace={onOpenWorkspace} /> : null}</AnimatePresence>
     </div>
   );
