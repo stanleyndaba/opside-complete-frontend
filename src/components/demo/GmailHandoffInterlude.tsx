@@ -6,7 +6,6 @@ import {
   ChevronDown,
   CircleHelp,
   Clock3,
-  FileText,
   Flag,
   Folder,
   Inbox,
@@ -14,7 +13,6 @@ import {
   Menu,
   MoreHorizontal,
   MousePointer2,
-  Paperclip,
   PenLine,
   Reply,
   Search,
@@ -27,17 +25,26 @@ import {
 import { DEMO_AUTO_PLAYBACK_ENABLED } from "@/components/demo/DemoFlowContext";
 
 const originalInboxMessages = [
+  { sender: "Amazon Seller Support", subject: "RE:[CASE 19822888381] Inventory lost in FBA warehouse", bold: true },
+  { sender: "seller.service05@amazon.com", subject: "[Case ID:19823932021] *Your Help Needed* Inventory lost in FBA warehouse", bold: true },
+  { sender: "Amazon Seller Support", subject: "RE:[CASE 19823788511] Inventory lost in FBA warehouse — To contact us again", bold: true },
+  { sender: "seller.service05@amazon.com", subject: "[Case ID:19822888381] *Your Help Needed* Inventory lost in FBA warehouse", bold: true },
+  { sender: "Amazon Seller Support", subject: "RE:[CASE 19823932021] Inventory lost in FBA warehouse — To contact us again", bold: true },
+  { sender: "seller.service05@amazon.com", subject: "[Case ID:19823788511] *Your Help Needed* Inventory lost in FBA warehouse", bold: true },
+  { sender: "seller.service05@amazon.com", subject: "[Case ID:19823788511] *Your Case Resolved* Inventory lost in FBA warehouse", bold: true },
+  { sender: "Amazon Seller Support", subject: "RE:[CASE 19822888381] Inventory lost in FBA warehouse — response received", bold: true },
+  { sender: "seller.service05@amazon.com", subject: "[Case ID:19822888381] *Your Help Needed* Inventory lost in FBA warehouse", bold: true },
+  { sender: "Amazon Seller Support", subject: "RE:[CASE 19824203951] Inventory lost in FBA warehouse — To contact us again", bold: true },
+  { sender: "seller.service05@amazon.com", subject: "[Case ID:19823932021] *Your Help Needed* Inventory lost in FBA warehouse", bold: true },
+  { sender: "Amazon Seller Support", subject: "RE:[CASE 19823788511] Inventory lost in FBA warehouse — evidence received", bold: true },
+  { sender: "seller.service05@amazon.com", subject: "[Case ID:19824203951] *Your Help Needed* Inventory lost in FBA warehouse", bold: true },
+  { sender: "Amazon Seller Support", subject: "RE:[CASE 19822888381] Inventory lost in FBA warehouse — case update", bold: true },
+  { sender: "seller.service05@amazon.com", subject: "[Case ID:19823788511] *Your Help Needed* Inventory lost in FBA warehouse", bold: true },
+  { sender: "Amazon Seller Support", subject: "RE:[CASE 19823932021] Inventory lost in FBA warehouse — case update", bold: false },
+  { sender: "seller.service05@amazon.com", subject: "[Case ID:19822888381] *Your Help Needed* Inventory lost in FBA warehouse", bold: false },
   { sender: "Atom Squares Reporting", subject: "Q1 2026 FBA Recovery Summary — Avenrow Commerce Group", bold: true },
-  { sender: "Atom Squares Reporting", subject: "RE: Q1 2026 FBA Recovery Summary — Missing Settlement Batch", bold: true },
-  { sender: "Atom Squares Reporting", subject: "Case 19822888381 · Shipment FBA18QZ7M4K2 (ONT8)", bold: true },
-  { sender: "Atom Squares Reporting", subject: "RE: Q1 2026 FBA Recovery Summary — Payout detail", bold: true },
-  { sender: "Atom Squares Reporting", subject: "Q1 recovery schedule and provider fee baseline", bold: false },
-  { sender: "Atom Squares Reporting", subject: "Case 1842 · FBA recovery supporting records", bold: false },
-  { sender: "Atom Squares Reporting", subject: "Approval confirmation and case history", bold: true },
-  { sender: "Atom Squares Reporting", subject: "Follow-up: Q1 settlement and reversal review", bold: true },
-  { sender: "Atom Squares Reporting", subject: "Provider recovery report attachments", bold: false },
-  { sender: "Atom Squares Reporting", subject: "Settlement period breakdown requested", bold: false },
-  { sender: "Atom Squares Reporting", subject: "RE: Q1 recovery claim status", bold: false },
+  { sender: "Atom Squares Reporting", subject: "RE: Q1 recovery claim — payout detail remains outstanding", bold: true },
+  { sender: "Atom Squares Reporting", subject: "Case 1842 · Provider recovery report attachments", bold: false },
 ];
 
 function GmailAppRail() {
@@ -89,16 +96,12 @@ function GmailList({ onOpen }: { onOpen: () => void }) {
 }
 
 function EvidenceCard() {
-  const facts = [["Case ID", "1842"], ["Review period", "January 1–March 31, 2026"], ["Evidence boundary", "Amazon US"], ["Reported recovery", "$42,800"], ["Payment position", "$4,200"], ["Current state", "Payment not verified"]];
-  return <div className="mt-7 rounded-[6px] border border-[#DDE6F0] bg-[#F7FAFE] p-4"><div className="flex items-center justify-between gap-4"><p className="text-[10px] font-semibold text-[#6A7782]">Provider recovery report · captured context</p><span className="rounded-full bg-[#FFF1C7] px-2.5 py-1 text-[10px] font-semibold text-[#8A5A00]">Action required</span></div><div className="mt-3 grid grid-cols-3 gap-x-6 gap-y-3">{facts.map(([label, value]) => <div key={label}><p className="text-[10px] text-[#7A858C]">{label}</p><p className="mt-0.5 text-[12px] font-semibold tracking-tight text-[#26333A]">{value}</p></div>)}</div></div>;
-}
-
-function AttachmentCard({ name, detail, tone }: { name: string; detail: string; tone: "red" | "green" }) {
-  return <div className="flex w-[218px] items-center gap-2.5 rounded-[6px] border border-[#DDE2E7] bg-white p-2.5"><span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] ${tone === "green" ? "bg-[#E6F4EA] text-[#188038]" : "bg-[#FCE8E6] text-[#D93025]"}`}><FileText className="h-4 w-4" strokeWidth={2} /></span><span className="min-w-0"><span className="block truncate text-[11px] font-medium text-[#3C4043]">{name}</span><span className="mt-0.5 block truncate text-[10px] text-[#7A8389]">{detail}</span></span></div>;
+  const facts = [["Provider case", "1842"], ["Review period", "January 1–March 31, 2026"], ["Evidence boundary", "Amazon US"], ["Claimed recovery", "$42,800"], ["Payout detail", "Outstanding"], ["Current state", "Unverified"]];
+  return <div className="mt-7 rounded-[6px] border border-[#DDE6F0] bg-[#F7FAFE] p-4"><div className="flex items-center justify-between gap-4"><p className="text-[10px] font-semibold text-[#6A7782]">Margin-linked Q1 case context · separate from Amazon’s email</p><span className="rounded-full bg-[#FFF1C7] px-2.5 py-1 text-[10px] font-semibold text-[#8A5A00]">Unverified</span></div><div className="mt-3 grid grid-cols-3 gap-x-6 gap-y-3">{facts.map(([label, value]) => <div key={label}><p className="text-[10px] text-[#7A858C]">{label}</p><p className="mt-0.5 text-[12px] font-semibold tracking-tight text-[#26333A]">{value}</p></div>)}</div><p className="mt-3 text-[11px] leading-5 text-[#59636B]">The provider-reported $42,800 is not proof of payment, reconciliation, or closure; payout and settlement evidence remain to be checked.</p></div>;
 }
 
 function GmailOpenedMessage() {
-  return <article aria-label="Open Atom Squares provider recovery email" className="min-h-0 flex-1 overflow-y-auto px-8 py-7"><div className="flex items-start justify-between gap-5"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h1 className="text-[24px] font-normal leading-tight tracking-[-0.025em] text-[#202124]">Q1 2026 FBA Recovery Summary — Case 1842</h1><span className="rounded-[3px] bg-[#E8F0FE] px-2 py-1 text-[10px] font-medium text-[#1967D2]">Inbox</span></div><div className="mt-5 flex items-start gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#232F3E] text-[12px] font-semibold text-white">a</div><div className="min-w-0 text-[13px] leading-5 text-[#5F6368]"><p><strong className="font-semibold text-[#202124]">Atom Squares Reporting</strong> <span className="text-[#7A8389]">&lt;claims@atomsquares.io&gt;</span></p><p>to Avenrow Commerce Group · <button type="button" className="text-[#5F6368] underline decoration-dotted underline-offset-2">details</button></p></div></div></div><div className="flex shrink-0 items-center gap-4 text-[#6B7378]"><span className="text-[12px]">Q1 2026</span><Star className="h-5 w-5" strokeWidth={1.6} /><Reply className="h-5 w-5" strokeWidth={1.7} /></div></div><EvidenceCard /><div className="mt-7 max-w-[790px] text-[13px] leading-6 text-[#3C4043]"><p>Hello Avenrow Commerce Group,</p><p className="mt-4">Our Q1 recovery report records a provider-reported baseline of <strong>$42,800</strong> for January 1–March 31, 2026 under case <strong>1842</strong>.</p><p className="mt-4">The report references the attached schedule and case history. It is an operational claim only: the reported amount is not yet established as reconciled cash, and no commission basis should be treated as approved until Amazon settlement and ledger records are checked.</p><p className="mt-4">The source-record review still requires:</p><ul className="mt-2 list-disc space-y-1 pl-5"><li>Case and SKU references connected to the underlying shipment.</li><li>Settlement period and payout detail, including the missing $2,100 schedule.</li><li>Cash clearing and any later reversal or offset, including the $3,600 position.</li></ul><p className="mt-4">The provider report is captured as an unverified baseline. Please do not treat this email as proof of payment, reconciliation, or closure.</p><p className="mt-4">Thank you,<br /><strong>Atom Squares Reporting</strong><br />Provider recovery reporting</p></div><div className="mt-8 border-t border-[#E5E7EA] pt-5"><div className="flex items-center justify-between"><p className="text-[11px] font-medium text-[#6B7378]">Attachments · 3</p><button type="button" className="flex items-center gap-1.5 text-[11px] font-medium text-[#1967D2]"><Paperclip className="h-3.5 w-3.5" />Download all</button></div><div className="mt-3 flex flex-wrap gap-3"><AttachmentCard name="AtomSquares-Q1-2026-Recovery-Summary.csv" detail="Case 1842 · Provider report" tone="red" /><AttachmentCard name="Case-19822888381-notes.pdf" detail="Provider response · Context only" tone="green" /><AttachmentCard name="Payout-detail-request.txt" detail="Settlement gap · Not attached" tone="red" /></div></div><div className="mt-7 flex gap-3 pb-4"><button type="button" className="flex h-10 items-center gap-2 rounded-[5px] border border-[#C7CED5] bg-white px-5 text-[12px] font-medium text-[#3C4043]"><Reply className="h-4 w-4" />Reply</button><button type="button" className="flex h-10 items-center gap-2 rounded-[5px] border border-[#C7CED5] bg-white px-5 text-[12px] font-medium text-[#3C4043]"><MoreHorizontal className="h-4 w-4" />Forward</button></div></article>;
+  return <article aria-label="Open Amazon Seller Support email" className="min-h-0 flex-1 overflow-y-auto px-8 py-7"><div className="flex items-start justify-between gap-5"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h1 className="text-[24px] font-normal leading-tight tracking-[-0.025em] text-[#202124]">RE:[CASE 19822888381] Inventory lost in FBA warehouse</h1><span className="rounded-[3px] bg-[#E8F0FE] px-2 py-1 text-[10px] font-medium text-[#1967D2]">Inbox</span></div><div className="mt-5 flex items-start gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#232F3E] text-[12px] font-semibold text-white">A</div><div className="min-w-0 text-[13px] leading-5 text-[#5F6368]"><p><strong className="font-semibold text-[#202124]">Amazon Seller Support</strong> <span className="text-[#7A8389]">&lt;seller.service05@amazon.com&gt;</span></p><p>to Avenrow Commerce Group · <button type="button" className="text-[#5F6368] underline decoration-dotted underline-offset-2">details</button></p></div></div></div><div className="flex shrink-0 items-center gap-4 text-[#6B7378]"><span className="text-[12px]">Case 19822888381</span><Star className="h-5 w-5" strokeWidth={1.6} /><Reply className="h-5 w-5" strokeWidth={1.7} /></div></div><div className="mt-7 max-w-[790px] text-[13px] leading-6 text-[#3C4043]"><p>Hello from Amazon Selling Partner Support,</p><p className="mt-4">We have reviewed your inquiry regarding missing inventory in Amazon’s fulfillment network.</p><p className="mt-4">To investigate this matter further, we need additional information from you. Please provide the following details:</p><ul className="mt-2 list-disc space-y-1 pl-5"><li>The specific ASIN(s) affected by the inventory discrepancy.</li><li>Any supporting documentation you mentioned, such as shipment IDs, tracking information, or inventory reconciliation reports.</li><li>A detailed description of the discrepancy you have identified.</li></ul><p className="mt-4">We will keep your case open for 48 hours to allow you time to gather and provide this information. Once we receive these details, we will proceed with the investigation and assist you accordingly.</p><p className="mt-4">Regards,<br /><strong>Amazon Seller Support</strong></p></div><EvidenceCard /><div className="mt-7 flex gap-3 border-t border-[#E5E7EA] pt-5 pb-4"><button type="button" className="flex h-10 items-center gap-2 rounded-[5px] border border-[#C7CED5] bg-white px-5 text-[12px] font-medium text-[#3C4043]"><Reply className="h-4 w-4" />Reply</button><button type="button" className="flex h-10 items-center gap-2 rounded-[5px] border border-[#C7CED5] bg-white px-5 text-[12px] font-medium text-[#3C4043]"><MoreHorizontal className="h-4 w-4" />Forward</button></div></article>;
 }
 
 export function GmailInterface({ opened, onOpen }: { opened: boolean; onOpen: () => void }) {
