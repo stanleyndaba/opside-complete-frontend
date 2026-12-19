@@ -35,13 +35,13 @@ const durations: Record<AddonSceneId, number> = {
 };
 
 const activityItems = [
-  "Settlement variance requiring review",
-  "Inbound receiving discrepancy",
-  "Returns awaiting financial attribution",
-  "Reimbursement case follow-up",
-  "FBA fee and surcharge check",
-  "Inventory movement reconciliation",
-  "Payout ledger attribution",
+  "Can the provider’s $42,800 claim be traced to Amazon reimbursement IDs?",
+  "Do those reimbursement IDs map to Case 1842 and the underlying shipment events?",
+  "Do shipment, receiving, and inventory records reconcile at the unit level?",
+  "Can each supported event be followed into a specific settlement batch and credit line?",
+  "Does the settlement credit trace through payout records to the bank and general ledger?",
+  "Do later reversals, offsets, or duplicate credits break the trail—or change the Q1 balance?",
+  "Which links in the evidence chain remain missing before Finance can recognize the recovery?",
 ];
 
 function ActivityQueue() {
@@ -52,12 +52,12 @@ function ActivityQueue() {
     const timer = window.setInterval(() => setActive((value) => (value + 1) % activityItems.length), 1050);
     return () => window.clearInterval(timer);
   }, [reduceMotion]);
-  return <main className="flex min-h-screen items-center justify-center bg-white px-4 py-10 font-google-sans text-[#182026] sm:px-8"><div className="relative h-[430px] w-full max-w-[720px]" aria-label="Activity queue">{activityItems.map((item, index) => {
+  return <main className="flex min-h-screen items-center justify-center bg-white px-4 py-10 font-google-sans text-[#182026] sm:px-8"><div className="relative h-[600px] w-full max-w-[720px]" aria-label="Activity queue">{activityItems.map((item, index) => {
     const raw = (index - active + activityItems.length) % activityItems.length;
     const slot = raw > 3 ? raw - activityItems.length : raw;
     const distance = Math.abs(slot);
     const center = slot === 0;
-    return <motion.div key={item} initial={false} animate={{ top: `calc(50% + ${slot * 50}px)`, width: `${center ? 100 : distance === 1 ? 86 : distance === 2 ? 72 : 58}%`, opacity: center ? 1 : distance === 1 ? 0.58 : distance === 2 ? 0.32 : 0.16 }} transition={{ duration: reduceMotion ? 0 : 0.82, ease: [0.22, 1, 0.36, 1] }} className={`absolute left-1/2 flex min-h-[56px] -translate-x-1/2 -translate-y-1/2 items-center gap-3 px-5 text-[13px] tracking-tight sm:min-h-[64px] sm:px-8 sm:text-[17px] ${center ? "z-10 bg-white text-[#182026] shadow-[0_8px_22px_rgba(73,62,52,0.06)]" : "bg-[#F2F0EE] text-[#77716B]"}`}><Activity className="h-3 w-3 shrink-0" /><span className="truncate">{item}</span></motion.div>;
+    return <motion.div key={item} initial={false} animate={{ top: `calc(50% + ${slot * 76}px)`, width: `${center ? 100 : distance === 1 ? 86 : distance === 2 ? 72 : 58}%`, opacity: center ? 1 : distance === 1 ? 0.58 : distance === 2 ? 0.32 : 0.16 }} transition={{ duration: reduceMotion ? 0 : 0.82, ease: [0.22, 1, 0.36, 1] }} className={`absolute left-1/2 flex min-h-[62px] -translate-x-1/2 -translate-y-1/2 items-center gap-3 px-5 text-[12px] leading-[1.35] tracking-tight sm:min-h-[72px] sm:px-8 sm:text-[15px] ${center ? "z-10 bg-white text-[#182026] shadow-[0_8px_22px_rgba(73,62,52,0.06)]" : "bg-[#F2F0EE] text-[#77716B]"}`}><Activity className="h-3 w-3 shrink-0" /><span className="whitespace-normal">{item}</span></motion.div>;
   })}</div></main>;
 }
 
