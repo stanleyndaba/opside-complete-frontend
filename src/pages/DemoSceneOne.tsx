@@ -638,7 +638,7 @@ function EmbeddedIntakeWorkspace() {
           </div>
 
           <div data-demo-zoom="question" className="mt-5 border-y border-[#DCE6EB] py-5 sm:py-6">
-            <p className="max-w-5xl text-[17px] font-normal leading-[1.35] tracking-[-0.025em] text-[#182026] sm:text-[21px] sm:leading-[1.4]">The current question is whether the provider-reported <span className="font-semibold text-[#0B74DE]">$42,800</span> can be supported as paid, reconciled, reversed, or unresolved.</p>
+            <p className="max-w-5xl text-[14px] font-normal leading-[1.4] tracking-[-0.015em] text-[#182026] sm:text-[17px] sm:leading-[1.45]">The current question is whether the provider-reported <span className="font-semibold text-[#0B74DE]">$42,800</span> can be supported as paid, reconciled, reversed, or unresolved.</p>
             <p className="mt-3 max-w-4xl text-[11px] leading-5 tracking-tight text-[#66737F] sm:text-[12px] sm:leading-6">The missing payout detail prevents the investigation from establishing that position.</p>
           </div>
 
