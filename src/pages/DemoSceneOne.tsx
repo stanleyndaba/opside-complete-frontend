@@ -370,10 +370,41 @@ function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase
   </div>;
 }
 
+function InvestigationSnapshot() {
+  const checks = [
+    { label: "Provider claim", status: "Reported", tone: "text-[#59666D]" },
+    { label: "Amazon settlement", status: "Unmatched", tone: "text-[#A45A16]" },
+    { label: "Cash & ledger", status: "Unconfirmed", tone: "text-[#A45A16]" },
+    { label: "Reversal & offset window", status: "Open", tone: "text-[#B34A43]" },
+  ];
+
+  return <div className="min-h-full overflow-y-auto bg-[#FBFBFA] px-5 py-7 font-google-sans text-[#182026] sm:px-7 sm:py-9 lg:px-9">
+    <div className="mx-auto w-full max-w-[1180px]">
+      <section aria-label="Investigation snapshot" className="max-w-[570px]">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#899398]">Investigation snapshot</p>
+        <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-[-0.03em] text-[#20282C] sm:text-[28px]">Q1 2026 recovery review</h1>
+        <p className="mt-2 text-[12px] leading-5 text-[#69757B]">Avenrow Commerce Group · Amazon US · Provider case 1842</p>
+
+        <div className="mt-7 flex items-end gap-7 border-b border-[#E2E7E8] pb-5">
+          <div><p className="text-[10px] font-medium text-[#818C91]">Provider-reported</p><p className="mt-1 text-[24px] font-semibold tracking-tight text-[#252A2C]">$42,800</p></div>
+          <div className="mb-1 h-9 w-px bg-[#E2E7E8]" />
+          <div><p className="text-[10px] font-medium text-[#818C91]">Verified to close</p><p className="mt-1 text-[17px] font-semibold tracking-tight text-[#B34A43]">$0</p></div>
+        </div>
+
+        <div className="divide-y divide-[#E7EBEC]">
+          {checks.map((check) => <div key={check.label} className="flex items-center justify-between gap-4 py-3"><span className="text-[12px] text-[#4D585D]">{check.label}</span><span className={`text-[11px] font-semibold ${check.tone}`}>{check.status}</span></div>)}
+        </div>
+
+        <p className="mt-4 border-l-2 border-[#C9D0D2] pl-3 text-[11px] leading-5 text-[#69757B]"><span className="font-semibold text-[#394247]">Next check:</span> Match payout detail to the settlement, bank receipt, and accounting ledger.</p>
+      </section>
+    </div>
+  </div>;
+}
+
 function InboxView({ phase, reducedMotion, embedded, onOpenCase, onExpandNotification, onOpenWorkspace, sceneZero = false }: { phase: ScenePhase; reducedMotion: boolean; embedded: boolean; onOpenCase: () => void; onExpandNotification?: () => void; onOpenWorkspace?: () => void; sceneZero?: boolean }) {
   return (
     <div className="relative min-h-[calc(100vh-68px)] flex-1">
-      {(!sceneZero || phase === "workspace-focus" || phase === "workspace-hold" || phase === "workspace-retract" || phase === "workspace-see-more-focus" || phase === "workspace-click") ? <NotificationWorkspace phase={phase} onOpenCase={onOpenCase} sceneZero={sceneZero} /> : <div className="min-h-full flex-1 bg-white" />}
+      {(!sceneZero || phase === "workspace-focus" || phase === "workspace-hold" || phase === "workspace-retract" || phase === "workspace-see-more-focus" || phase === "workspace-click") ? <NotificationWorkspace phase={phase} onOpenCase={onOpenCase} sceneZero={sceneZero} /> : <InvestigationSnapshot />}
       <AnimatePresence>{phase === "notification-open" || phase === "notification-focus" || phase === "notification-expand" || phase === "notification-expanded" || phase === "notification-click" || phase === "notification-review-focus" || phase === "notification-open-click" ? <NotificationPanel phase={phase} expanded={phase === "notification-click" || phase === "notification-expanded" || phase === "notification-review-focus" || phase === "notification-open-click"} onExpand={onExpandNotification} onOpenWorkspace={onOpenWorkspace} /> : null}</AnimatePresence>
     </div>
   );
