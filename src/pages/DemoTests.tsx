@@ -76,7 +76,7 @@ const sceneDefinitions: SceneDefinition[] = [
 
 const preIntroAddons: AddonSceneId[] = [];
 const sceneAddons: Partial<Record<number, AddonSceneId[]>> = {
-  1: ["activity-queue", "create-routine", "investigation-basis", "all-routines", "implementing-routine"],
+  1: ["activity-queue", "create-routine", "investigation-basis", "routine-plan", "all-routines", "implementing-routine"],
   3: ["proof-required", "evidence-required"],
   4: ["analysis-workspace"],
   5: ["audit-findings"],
