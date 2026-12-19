@@ -165,9 +165,9 @@ export function IntroductionScene({ onInvestigate }: IntroductionSceneProps = {}
       key={`notification-${stage}`}
       ref={notificationRef}
       aria-label="Financial question notification"
-      initial={{ opacity: 0, y: -42, scale: 0.985 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 18, scale: 0.985 }}
+      initial={{ opacity: 0, y: -42 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 18 }}
       transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
       className="relative w-full bg-white px-3 py-3 font-google-sans text-[#182026] sm:px-8 sm:py-5"
     >
