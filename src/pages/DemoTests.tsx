@@ -74,7 +74,7 @@ const sceneDefinitions: SceneDefinition[] = [
   { number: 10, route: "/demo-scene-ten", parent: "Dispositions", component: DemoSceneTen },
 ];
 
-const preIntroAddons: AddonSceneId[] = ["evidence-analysis"];
+const preIntroAddons: AddonSceneId[] = [];
 const sceneAddons: Partial<Record<number, AddonSceneId[]>> = {
   1: ["activity-queue", "create-routine", "routine-plan", "all-routines", "implementing-routine"],
   3: ["proof-required", "evidence-required"],
@@ -309,7 +309,7 @@ function ExternalHandoffShell({ children }: { children: ReactNode }) {
 function DemoControlBar({ sceneNumber, label, canProgress, paused, onProgress, onReplay, onPrevious, onPauseToggle }: { sceneNumber: number; label: string; canProgress: boolean; paused: boolean; onProgress: () => void; onReplay: () => void; onPrevious: () => void; onPauseToggle: () => void }) {
   return <div className="pointer-events-none absolute inset-x-0 top-0 z-[100] flex justify-center px-3 pt-2 font-google-sans">
     <div className="pointer-events-auto flex w-full max-w-[720px] items-center justify-between gap-3 rounded-[9px] border border-[#D9DDDF] bg-white/95 px-3 py-2 shadow-[0_5px_18px_rgba(24,32,38,0.1)] backdrop-blur-sm sm:px-4">
-      <div className="min-w-0"><p className="truncate text-[10px] font-semibold text-[#8A9296]">Scene {sceneNumber} of 10</p>{label ? <p className="truncate text-[11px] font-medium text-[#313638]">{label}</p> : null}</div>
+      <div className="min-w-0"><p className="truncate text-[10px] font-semibold text-[#8A9296]">Scene {sceneNumber} of 10</p><p className="truncate text-[11px] font-medium text-[#313638]">{label}</p></div>
       <div className="flex shrink-0 items-center gap-1.5">
         <button type="button" onClick={onPrevious} disabled={sceneNumber <= 1} className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-[#D9DDDF] bg-white px-2.5 text-[10px] font-semibold text-[#596164] transition hover:border-[#9DA5A8] disabled:cursor-not-allowed disabled:opacity-35" aria-label="Previous scene"><ChevronLeft className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Prev scene</span></button>
         <button type="button" onClick={onReplay} className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-[#D9DDDF] bg-white px-2.5 text-[10px] font-semibold text-[#596164] transition hover:border-[#9DA5A8]" aria-label="Replay scene"><RotateCcw className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Replay scene</span></button>
@@ -436,8 +436,8 @@ function DemoTestsFlow() {
     if (!addonSlot) return;
     setAddonProgress((current) => ({ ...current, [addonSlot]: (current[addonSlot] ?? 0) + 1 }));
   }, [addonSlot]);
-  const displayMode = showClosingStatement ? "closing-statement" : activeAddon ? `addon-${addonSlot}-${activeAddon}` : showStatement ? `statement-${sceneNumber}` : showSceneNineInterlude ? "scene-nine-report-generation" : showIntroduction ? "introduction" : showGmailHandoff ? "gmail-handoff" : showGmailEvidence ? "gmail-evidence" : showFinanceHandoff ? "finance-handoff" : showApprovalHandoff ? "approval-handoff" : `margin-scene-${sceneNumber}`;
-  const controlLabel = showClosingStatement ? "Closing statement" : activeAddon ? activeAddon === "evidence-analysis" ? "" : `Add-on · ${addonSceneLabels[activeAddon]}` : showOpeningStatement ? "Opening statement" : showStatement ? "Between-scene statement" : showSceneNineInterlude ? "Preparing the close record" : showIntroduction ? "Introduction · Scene 0" : showGmailHandoff ? "Gmail handoff" : showGmailEvidence ? "Gmail evidence" : showFinanceHandoff ? "Slack handoff" : showApprovalHandoff ? "Slack approval" : `Scene ${sceneNumber} · ${sceneWorkspaceLabel}`;
+  const displayMode = showClosingStatement ? "closing-statement" : activeAddon ? `addon-${addonSlot}-${activeAddon}` : showStatement ? `statement-${sceneNumber}` : showSceneNineInterlude ? "scene-nine-report-generation" : showIntroduction ? "introduction" : showGmailHandoff ? "gmail-handoff" : showGmailEvidence ? "gmail-evidence" : showFinanceHandoff ? "finance-handoff" : showApprovalHandoff ? "slack-approval" : `margin-scene-${sceneNumber}`;
+  const controlLabel = showClosingStatement ? "Closing statement" : activeAddon ? `Add-on · ${addonSceneLabels[activeAddon]}` : showOpeningStatement ? "Opening statement" : showStatement ? `Between-scene statement` : showSceneNineInterlude ? "Preparing the close record" : showIntroduction ? "Introduction · Scene 0" : showGmailHandoff ? "Gmail handoff" : showGmailEvidence ? "Gmail evidence" : showFinanceHandoff ? "Slack handoff" : showApprovalHandoff ? "Slack approval" : `Scene ${sceneNumber} · ${sceneWorkspaceLabel}`;
 
   const progress = () => {
     if (activeAddon) {
