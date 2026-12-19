@@ -112,33 +112,36 @@ export function RoutineWorkspace() {
   </div></motion.main>;
 }
 
+const investigationPreparationSteps = [
+  "Locking the approved investigation boundary",
+  "Confirming access to permitted sources",
+  "Requiring source lineage for each finding",
+  "Connecting the case to shipment, receiving, inventory, settlement, payout, and ledger records",
+  "Enabling duplicate-credit, reversal, and offset checks",
+  "Preserving missing or conflicting evidence as unresolved",
+  "Holding filing, posting, and closure behind approval",
+  "Investigation configured · controlled source review ready",
+];
+
 export function ImplementingRoutine({ reduceMotion }: { reduceMotion: boolean }) {
-  const implementationSteps = [
-    "Establishing financial position",
-    "Reviewing files",
-    "Checking variance",
-    "Reconciling source records",
-    "Validating supporting evidence",
-    "Preparing routine controls",
-  ];
   const [step, setStep] = useState(0);
 
   useEffect(() => {
     if (reduceMotion) {
-      setStep(implementationSteps.length - 1);
+      setStep(investigationPreparationSteps.length - 1);
       return;
     }
     setStep(0);
-    const timers = implementationSteps.map((_, index) => window.setTimeout(() => setStep(index), 420 + index * 720));
+    const timers = investigationPreparationSteps.map((_, index) => window.setTimeout(() => setStep(index), 420 + index * 720));
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [reduceMotion]);
 
   return <motion.main key="implementing-routine" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reduceMotion ? 0 : 0.42 }} className="flex min-h-screen items-center justify-center bg-white px-5 py-12 font-google-sans text-[#182026] sm:px-10">
     <div className="flex w-full max-w-[520px] flex-col items-center text-center">
       <motion.div className="h-5 w-5 rounded-full bg-[radial-gradient(circle_at_32%_28%,#A9E9FF_0%,#78D8F5_28%,#F59ACB_72%,#F277B8_100%)] shadow-[0_0_10px_rgba(143,207,246,0.64),0_0_16px_rgba(242,119,184,0.28)]" animate={{ x: [0, -3, 3, -2, 0], y: [0, 2, -2, 1, 0], scale: [1, 0.94, 1.07, 0.97, 1], rotate: [0, -6, 6, -3, 0] }} transition={{ duration: 1.15, repeat: Infinity, ease: "easeInOut" }} />
-      <h1 className="mt-4 text-[20px] font-medium tracking-[-0.035em] sm:text-[28px]">Implementing Routine</h1>
+      <h1 className="mt-4 text-[20px] font-medium tracking-[-0.035em] sm:text-[28px]">Preparing the Investigation</h1>
       <AnimatePresence mode="wait">
-        <motion.p key={implementationSteps[step]} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: reduceMotion ? 0 : 0.28 }} className="mt-2 text-[11px] text-[#77716B] sm:text-[13px]">{implementationSteps[step]}</motion.p>
+        <motion.p key={investigationPreparationSteps[step]} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: reduceMotion ? 0 : 0.28 }} className="mt-2 text-[11px] text-[#77716B] sm:text-[13px]">{investigationPreparationSteps[step]}</motion.p>
       </AnimatePresence>
     </div>
   </motion.main>;
