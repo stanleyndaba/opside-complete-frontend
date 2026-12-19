@@ -76,7 +76,7 @@ const sceneDefinitions: SceneDefinition[] = [
 
 const preIntroAddons: AddonSceneId[] = [];
 const sceneAddons: Partial<Record<number, AddonSceneId[]>> = {
-  1: ["activity-queue", "create-routine", "all-routines", "implementing-routine"],
+  1: ["activity-queue", "create-routine", "investigation-basis", "all-routines", "implementing-routine"],
   3: ["proof-required", "evidence-required"],
   4: ["analysis-workspace"],
   5: ["audit-findings"],
@@ -434,8 +434,14 @@ function DemoTestsFlow() {
   const activeAddon = addonSlot && currentAddonIndex < addonQueue.length ? addonQueue[currentAddonIndex] : null;
   const advanceAddon = useCallback(() => {
     if (!addonSlot) return;
+    const index = addonProgress[addonSlot] ?? 0;
+    if (addonSlot === "scene-1" && index >= addonQueue.length - 1) {
+      flow.commitScene(sceneNumber);
+      navigate(`/demo-tests?scene=${sceneNumber + 1}`);
+      return;
+    }
     setAddonProgress((current) => ({ ...current, [addonSlot]: (current[addonSlot] ?? 0) + 1 }));
-  }, [addonSlot]);
+  }, [addonProgress, addonQueue.length, addonSlot, flow, navigate, sceneNumber]);
   const displayMode = showClosingStatement ? "closing-statement" : activeAddon ? `addon-${addonSlot}-${activeAddon}` : showStatement ? `statement-${sceneNumber}` : showSceneNineInterlude ? "scene-nine-report-generation" : showIntroduction ? "introduction" : showGmailHandoff ? "gmail-handoff" : showGmailEvidence ? "gmail-evidence" : showFinanceHandoff ? "finance-handoff" : showApprovalHandoff ? "slack-approval" : `margin-scene-${sceneNumber}`;
   const controlLabel = showClosingStatement ? "Closing statement" : activeAddon ? `Add-on · ${addonSceneLabels[activeAddon]}` : showOpeningStatement ? "Opening statement" : showStatement ? `Between-scene statement` : showSceneNineInterlude ? "Preparing the close record" : showIntroduction ? "Introduction · Scene 0" : showGmailHandoff ? "Gmail handoff" : showGmailEvidence ? "Gmail evidence" : showFinanceHandoff ? "Slack handoff" : showApprovalHandoff ? "Slack approval" : `Scene ${sceneNumber} · ${sceneWorkspaceLabel}`;
 

@@ -16,6 +16,7 @@ import {
   ImplementingRoutine,
   RoutineLibrary,
 } from "@/pages/Routine";
+import DemoSceneOne from "@/pages/DemoSceneOne";
 import type { AddonSceneId } from "./DemoAddonSceneCatalog";
 
 const durations: Record<AddonSceneId, number> = {
@@ -23,6 +24,7 @@ const durations: Record<AddonSceneId, number> = {
   "audit-findings": 10000,
   "activity-queue": 6500,
   "create-routine": 5500,
+  "investigation-basis": 40000,
   "routine-plan": 9000,
   "all-routines": 9000,
   "implementing-routine": 8000,
@@ -85,6 +87,7 @@ function AddonContent({ id, onComplete }: { id: AddonSceneId; onComplete: () => 
     case "audit-findings": return <AuditFindingsStage onComplete={() => undefined} />;
     case "activity-queue": return <ActivityQueue />;
     case "create-routine": return <CreateRoutine onComplete={onComplete} />;
+    case "investigation-basis": return <DemoSceneOne embedded onAddonComplete={onComplete} />;
     case "routine-plan": return <RoutinePlan />;
     case "all-routines": return <AllRoutines reduceMotion={false} />;
     case "implementing-routine": return <ImplementingRoutine reduceMotion={false} />;
@@ -105,7 +108,7 @@ export function DemoAddonScene({ id, onComplete }: { id: AddonSceneId; onComplet
   useEffect(() => {
     const timer = window.setTimeout(() => {
       if (id === "evidence-analysis") setMinimumDisplayElapsed(true);
-      else onComplete();
+      else if (id !== "investigation-basis") onComplete();
     }, reduceMotion ? 900 : durations[id]);
     return () => window.clearTimeout(timer);
   }, [id, onComplete, reduceMotion]);

@@ -3,6 +3,7 @@ export type AddonSceneId =
   | "audit-findings"
   | "activity-queue"
   | "create-routine"
+  | "investigation-basis"
   | "routine-plan"
   | "all-routines"
   | "implementing-routine"
@@ -18,6 +19,7 @@ export const addonSceneLabels: Record<AddonSceneId, string> = {
   "audit-findings": "Audit findings",
   "activity-queue": "Activity Queue",
   "create-routine": "Create Routine",
+  "investigation-basis": "Investigation Basis",
   "routine-plan": "Routine Plan",
   "all-routines": "All Routines",
   "implementing-routine": "Implementing routine",

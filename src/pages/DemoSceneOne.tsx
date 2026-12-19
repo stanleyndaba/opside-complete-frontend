@@ -482,7 +482,7 @@ function IntakeWorkspace({ onOpenCase }: { onOpenCase: () => void }) {
   </div></div>;
 }
 
-function EmbeddedIntakeWorkspace() {
+function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => void }) {
   const flow = useDemoFlow();
   const reducedMotion = useReducedMotion() ?? false;
   const viewportRef = useRef<HTMLElement>(null);
@@ -668,7 +668,7 @@ function EmbeddedIntakeWorkspace() {
             {visibleRecords.length === 0 ? <div className="px-6 py-20 text-center text-[12px] tracking-tight text-[#7B8A97]">No investigation records match this search.</div> : null}
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5ECEF] pt-4"><p className="text-[10px] font-medium tracking-tight text-[#7B8A97]">Read-only investigation register. Nothing submits from this scene.</p><SceneCursorTarget scene={1} label="Open review boundary" targetId="review-boundary" completeLabel="Review boundary opened" /></div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5ECEF] pt-4"><p className="text-[10px] font-medium tracking-tight text-[#7B8A97]">Read-only investigation register. Nothing submits from this scene.</p>{onAddonComplete ? <button type="button" data-demo-target="review-boundary" onClick={onAddonComplete} className="relative inline-flex min-h-10 items-center gap-2 rounded-[8px] border border-[#18191A] bg-[#18191A] px-4 py-2 text-[12px] font-semibold tracking-tight text-white transition-colors hover:bg-[#303233]">Open review boundary</button> : <SceneCursorTarget scene={1} label="Open review boundary" targetId="review-boundary" completeLabel="Review boundary opened" />}</div>
         </section>
       </motion.div>
       {cursor ? <motion.span key={cursor.key} aria-hidden="true" initial={{ opacity: 0, x: 22, y: 17, scale: 0.8 }} animate={{ opacity: [0, 1, 1, 1, 0], x: [22, 0, 0, 0, 0], y: [17, 0, 0, 0, 0], scale: [0.8, 1, 1, 0.84, 1] }} transition={{ duration: 1.1, times: [0, 0.2, 0.68, 0.88, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none fixed z-50" style={{ left: cursor.left, top: cursor.top }}><MousePointer2 className="h-6 w-6 fill-white stroke-[#18191A] drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]" strokeWidth={1.25} /></motion.span> : null}
@@ -676,7 +676,7 @@ function EmbeddedIntakeWorkspace() {
   );
 }
 
-export default function DemoSceneOne({ embedded = false }: { embedded?: boolean }) {
+export default function DemoSceneOne({ embedded = false, onAddonComplete }: { embedded?: boolean; onAddonComplete?: () => void }) {
   const reducedMotion = useReducedMotion() ?? false;
   const flow = useDemoFlow();
   const [phase, setPhase] = useState<ScenePhase>(reducedMotion && !embedded ? "detail" : "inbox");
@@ -696,7 +696,7 @@ export default function DemoSceneOne({ embedded = false }: { embedded?: boolean 
   const isDetail = phase === "detail";
   const badge = phase === "inbox" ? "4" : "5+";
 
-  if (embedded) return <EmbeddedIntakeWorkspace />;
+  if (embedded) return <EmbeddedIntakeWorkspace onAddonComplete={onAddonComplete} />;
 
   return (
     <main className={embedded ? "demo-tests-google-sans h-full min-h-0 w-full overflow-hidden bg-white text-[#18191A]" : "demo-tests-google-sans min-h-screen overflow-x-hidden bg-white px-3 py-3 text-[#18191A] sm:px-6 sm:py-6 lg:px-10 lg:py-10"}>
