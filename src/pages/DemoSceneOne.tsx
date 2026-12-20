@@ -215,10 +215,15 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
     <div className="mx-auto w-full max-w-[1180px]">
       <div className="bg-white">
         <div className="px-4 py-4 sm:px-7 sm:py-6 lg:px-10 lg:py-8">
-          <div className="border-b border-[#E2E6E8] pb-5">
-        <h1 className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Unresolved Question</h1>
-        <p className="mt-3 max-w-[860px] text-[13px] leading-6 text-[#667074]">{recoveryServiceName} logged a $42,800 recovery result 3 days ago. Until the underlying Amazon reimbursement, settlement disbursement, and post-payout reversal window are verified, this remains a provider claim—not a closeable ledger position.</p>
-      </div>
+          <div className="sticky top-0 z-20 -mx-4 border-b border-[#E2E6E8] bg-white px-4 pb-5 pt-2 sm:-mx-7 sm:px-7 lg:-mx-10 lg:px-10">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h1 className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Unresolved Question</h1>
+                <p className="mt-3 max-w-[860px] text-[13px] leading-6 text-[#667074]">{recoveryServiceName} logged a $42,800 recovery result 3 days ago. Until the underlying Amazon reimbursement, settlement disbursement, and post-payout reversal window are verified, this remains a provider claim—not a closeable ledger position.</p>
+              </div>
+              <button type="button" onClick={onGetInvestigationBasis} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Get investigation basis</button>
+            </div>
+          </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-[#69757B]"><span>{recoveryServiceName}</span><span className="text-[#B4BABD]">·</span><span>Logged 3 days ago</span><span className="text-[#B4BABD]">·</span><span>Avenrow Commerce Group · Amazon US · Q1 2026</span></div>
 
@@ -244,7 +249,7 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
         <aside className="px-1 py-2 sm:px-2"><p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Case context</p><div className="mt-4 space-y-3 text-[12px]"><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Provider case</span><span className="font-semibold tracking-tight text-[#252A2C]">1842</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">ASIN</span><span className="font-semibold tracking-tight text-[#252A2C]">B0MARGIN42</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Reported amount</span><span className="font-semibold tracking-tight text-[#252A2C]">$42,800</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Verified close</span><span className="font-semibold tracking-tight text-[#B34A43]">$0 pending</span></div></div></aside>
       </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E6E8] pt-5"><p className="max-w-[650px] text-[12px] leading-5 text-[#667074]">Trace the event trail to bind the claim to Amazon settlement, cash, ledger, and reversal evidence.</p><div className="flex flex-wrap items-center gap-2"><button type="button" onClick={onGetInvestigationBasis} className="inline-flex items-center gap-2 rounded-[7px] border border-[#D8E0E3] bg-white px-4 py-2.5 text-[12px] font-semibold text-[#30383C] transition hover:bg-[#F6F8F8]">Get investigation basis</button><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="relative inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Trace &amp; Reconcile Event Trail <ArrowRight className="h-3.5 w-3.5" />{ctaCursor ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 22, y: 16 }} animate={{ opacity: [0, 1, 1, 1, 0], x: [22, 0, 0, 0, 0], y: [16, 0, 0, 0, 0] }} transition={{ duration: 1.3, times: [0, 0.2, 0.68, 0.88, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute right-3 top-1/2 z-20 -translate-y-1/2"><MousePointer2 className="h-6 w-6 fill-white stroke-[#18191A] drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]" strokeWidth={1.25} /></motion.span> : null}</button></div></div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E6E8] pt-5"><p className="max-w-[650px] text-[12px] leading-5 text-[#667074]">Trace the event trail to bind the claim to Amazon settlement, cash, ledger, and reversal evidence.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="relative inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Trace &amp; Reconcile Event Trail <ArrowRight className="h-3.5 w-3.5" />{ctaCursor ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 22, y: 16 }} animate={{ opacity: [0, 1, 1, 1, 0], x: [22, 0, 0, 0, 0], y: [16, 0, 0, 0, 0] }} transition={{ duration: 1.3, times: [0, 0.2, 0.68, 0.88, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute right-3 top-1/2 z-20 -translate-y-1/2"><MousePointer2 className="h-6 w-6 fill-white stroke-[#18191A] drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]" strokeWidth={1.25} /></motion.span> : null}</button></div>
         </div>
       </div>
     </div>
