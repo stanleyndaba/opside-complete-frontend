@@ -317,27 +317,17 @@ export function SceneZeroIntroduction({ onInvestigate, onGetInvestigationBasis, 
   });
 
   useEffect(() => {
-    if (!DEMO_AUTO_PLAYBACK_ENABLED || startInDetail) return;
-    if (reducedMotion) return;
-    const timeline: Array<[number, ScenePhase]> = [
-      [550, "notification-open"],
-      [1350, "notification-expand"],
-      [3200, "notification-review-focus"],
-      [4400, "notification-open-click"],
-      [5500, "workspace-focus"],
-      [7000, "workspace-hold"],
-      [8500, "workspace-retract"],
-      [9200, "workspace-see-more-focus"],
-      [10200, "workspace-click"],
-    ];
-    const timers = timeline.map(([delay, nextPhase]) => window.setTimeout(() => setPhase(nextPhase), delay));
-    return () => timers.forEach(window.clearTimeout);
-  }, [reducedMotion, startInDetail]);
-
-  useEffect(() => {
-    if (DEMO_AUTO_PLAYBACK_ENABLED || reducedMotion || startInDetail) return;
-    const nextPhase: Partial<Record<ScenePhase, { phase: ScenePhase; delay: number }>> = {
-      inbox: { phase: "notification-open", delay: 550 },
+    if (reducedMotion || startInDetail) return;
+    const nextPhase: Partial<Record<ScenePhase, { phase: ScenePhase; delay: number }>> = DEMO_AUTO_PLAYBACK_ENABLED ? {
+      "notification-open": { phase: "notification-expand", delay: 800 },
+      "notification-click": { phase: "notification-review-focus", delay: 1150 },
+      "notification-review-focus": { phase: "notification-open-click", delay: 1200 },
+      "notification-open-click": { phase: "workspace-focus", delay: 1100 },
+      "workspace-focus": { phase: "workspace-hold", delay: 1500 },
+      "workspace-hold": { phase: "workspace-retract", delay: 1500 },
+      "workspace-retract": { phase: "workspace-see-more-focus", delay: 700 },
+      "workspace-see-more-focus": { phase: "workspace-click", delay: 1000 },
+    } : {
       "notification-open": { phase: "notification-expand", delay: 850 },
       "notification-focus": { phase: "notification-click", delay: 1050 },
       "notification-click": { phase: "notification-review-focus", delay: 1350 },
@@ -372,7 +362,7 @@ export function SceneZeroIntroduction({ onInvestigate, onGetInvestigationBasis, 
 
   const showInspectionCursor = DEMO_AUTO_PLAYBACK_ENABLED || phase === "inbox" || phase === "notification-open" || phase === "notification-expand" || phase === "notification-focus" || phase === "notification-click" || phase === "notification-review-focus" || phase === "workspace-see-more-focus" || phase === "workspace-click";
 
-  return <main className="relative h-full min-h-0 w-full overflow-hidden bg-white text-[#18191A]">{showInspectionCursor ? <Cursor phase={phase} reducedMotion={reducedMotion} /> : null}<AnimatePresence mode="wait"><>{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} onGetInvestigationBasis={onGetInvestigationBasis} skipAutoSequence={startInDetail} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key={phase.startsWith("workspace-") ? "workspace" : "inbox"} initial={reducedMotion ? false : { opacity: 1 }} animate={{ scale: 1 }} transition={{ duration: reducedMotion ? 0 : phase === "workspace-focus" ? 0.8 : 0.45, ease: [0.22, 1, 0.36, 1] }} exit={{ opacity: 0, scale: 1.012 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} onExpandNotification={() => setPhase("notification-click")} onOpenWorkspace={() => setPhase("workspace-focus")} /></motion.div>}</></AnimatePresence></main>;
+  return <main className="relative h-full min-h-0 w-full overflow-hidden bg-white text-[#18191A]">{showInspectionCursor ? <Cursor phase={phase} reducedMotion={reducedMotion} /> : null}<AnimatePresence mode="wait"><>{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} onGetInvestigationBasis={onGetInvestigationBasis} skipAutoSequence={startInDetail} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key={phase.startsWith("workspace-") ? "workspace" : "inbox"} initial={reducedMotion ? false : { opacity: 1 }} animate={{ scale: 1 }} transition={{ duration: reducedMotion ? 0 : phase === "workspace-focus" ? 0.8 : 0.45, ease: [0.22, 1, 0.36, 1] }} exit={{ opacity: 0, scale: 1.012 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} onExpandNotification={() => setPhase("notification-click")} onOpenWorkspace={() => setPhase("workspace-focus")} onWorkspaceBuilt={() => setPhase((current) => current === "inbox" ? "notification-open" : current)} /></motion.div>}</></AnimatePresence></main>;
 }
 
 function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase: ScenePhase; onOpenCase: () => void; sceneZero?: boolean }) {
@@ -412,10 +402,20 @@ function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase
   </div>;
 }
 
-function RecentlyResolvedExceptions() {
+function RecentlyResolvedExceptions({ onBuildComplete }: { onBuildComplete: () => void }) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const completionRef = useRef(onBuildComplete);
+  completionRef.current = onBuildComplete;
+  const reducedMotion = useReducedMotion() ?? false;
   const [query, setQuery] = useState("");
   const [areaFilter, setAreaFilter] = useState("All areas");
   const [sortOrder, setSortOrder] = useState("newest");
+  const [showDetails, setShowDetails] = useState(false);
+  const [zoomHeading, setZoomHeading] = useState(false);
+  const [zoomOrigin, setZoomOrigin] = useState("0px 0px");
+  const [zoomScrollPadding, setZoomScrollPadding] = useState(0);
   const exceptions = [
     { title: "Settlement variance reconciled", area: "Settlement", daysAgo: 2, resolution: "Matched the provider-reported result to an Amazon settlement batch and the corresponding ledger posting." },
     { title: "Duplicate recovery claim excluded", area: "Provider", daysAgo: 4, resolution: "Linked the duplicate to the original provider case and excluded it from the recoverable population." },
@@ -432,14 +432,76 @@ function RecentlyResolvedExceptions() {
       && (!normalizedQuery || `${exception.title} ${exception.area} ${exception.resolution}`.toLowerCase().includes(normalizedQuery)))
     .sort((a, b) => sortOrder === "newest" ? a.daysAgo - b.daysAgo : b.daysAgo - a.daysAgo);
 
-  return <div className="min-h-full overflow-y-auto bg-[#FBFBFA] px-5 py-7 font-google-sans text-[#182026] sm:px-7 sm:py-9 lg:px-9">
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    let cancelled = false;
+    const wait = (duration: number) => new Promise<void>((resolve) => window.setTimeout(resolve, duration));
+    const scrollViewportToBottom = (duration: number) => new Promise<void>((resolve) => {
+      const start = viewport.scrollTop;
+      const target = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+      const distance = target - start;
+      const started = performance.now();
+      const tick = (now: number) => {
+        if (cancelled) { resolve(); return; }
+        const progress = Math.min(1, (now - started) / duration);
+        const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+        viewport.scrollTop = start + distance * eased;
+        if (progress < 1) requestAnimationFrame(tick); else resolve();
+      };
+      requestAnimationFrame(tick);
+    });
+    const run = async () => {
+      if (reducedMotion) {
+        setShowDetails(true);
+        completionRef.current();
+        return;
+      }
+      await wait(900);
+      if (cancelled) return;
+      setShowDetails(true);
+      await wait(1900);
+      if (cancelled) return;
+      const content = contentRef.current;
+      const heading = headingRef.current;
+      if (content && heading) {
+        const contentRect = content.getBoundingClientRect();
+        const headingRect = heading.getBoundingClientRect();
+        setZoomOrigin(`${headingRect.left - contentRect.left}px ${headingRect.top - contentRect.top}px`);
+        setZoomScrollPadding(Math.max(480, content.scrollHeight * 0.8));
+      }
+      await wait(40);
+      if (cancelled) return;
+      setZoomHeading(true);
+      await wait(800);
+      if (cancelled) return;
+      await wait(450);
+      if (cancelled) return;
+      await scrollViewportToBottom(2200);
+      if (cancelled) return;
+      setZoomHeading(false);
+      setZoomScrollPadding(0);
+      await wait(800);
+      if (cancelled) return;
+      await wait(1000);
+      if (!cancelled) completionRef.current();
+    };
+    void run();
+    return () => { cancelled = true; };
+  }, [reducedMotion]);
+
+  return <div ref={viewportRef} className="h-full min-h-0 overflow-x-hidden overflow-y-auto bg-[#FBFBFA] font-google-sans text-[#182026]">
+    <motion.div ref={contentRef} animate={{ scale: zoomHeading ? 2 : 1 }} transition={{ duration: reducedMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: zoomOrigin, paddingBottom: zoomScrollPadding }} className="min-h-full px-5 py-7 sm:px-7 sm:py-9 lg:px-9">
     <div className="mx-auto w-full max-w-[1180px]">
       <section aria-label="Recently resolved exceptions" className="max-w-[760px]">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#899398]">Close management</p>
-        <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-[-0.03em] text-[#20282C] sm:text-[28px]">Recently resolved exceptions</h1>
-        <p className="mt-2 max-w-[640px] text-[12px] leading-5 text-[#69757B]">Closed exceptions stay searchable with the source evidence and treatment that supported each resolution.</p>
+        <motion.div initial={reducedMotion ? false : { opacity: 0, y: 9 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.42, ease: [0.22, 1, 0.36, 1] }}>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#899398]">Close management</p>
+          <h1 ref={headingRef} className="mt-2 text-[23px] font-semibold leading-tight tracking-[-0.03em] text-[#20282C] sm:text-[28px]">Recently resolved exceptions</h1>
+          <p className="mt-2 max-w-[640px] text-[12px] leading-5 text-[#69757B]">Closed exceptions stay searchable with the source evidence and treatment that supported each resolution.</p>
+        </motion.div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-2.5">
+        <motion.div initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: showDetails ? 1 : 0, y: showDetails ? 0 : 10 }} transition={{ duration: reducedMotion ? 0 : 0.34, ease: [0.22, 1, 0.36, 1] }} aria-hidden={!showDetails} className={`mt-6 ${showDetails ? "" : "pointer-events-none"}`}>
+        <div className="flex flex-wrap items-center gap-2.5">
           <label className="flex h-10 min-w-[220px] flex-1 items-center gap-2 rounded-[6px] border border-[#DCE2E3] bg-white px-3 text-[#879196] sm:max-w-[390px]">
             <Search className="h-3.5 w-3.5 shrink-0" />
             <input aria-label="Search resolved exceptions" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search exceptions or resolution details" className="min-w-0 flex-1 bg-transparent text-[11px] text-[#374247] outline-none placeholder:text-[#9AA3A6]" />
@@ -455,25 +517,27 @@ function RecentlyResolvedExceptions() {
 
         <p className="mt-4 text-[10px] text-[#899398]">{visibleExceptions.length} {visibleExceptions.length === 1 ? "exception" : "exceptions"}</p>
         <div className="mt-1">
-          {visibleExceptions.map((exception) => <article key={exception.title} className="border-b border-[#E2E7E8] py-4 last:border-b-0">
+          {visibleExceptions.map((exception, index) => <motion.article key={exception.title} initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: showDetails ? 1 : 0, y: showDetails ? 0 : 10 }} transition={{ duration: reducedMotion ? 0 : 0.28, delay: reducedMotion || !showDetails ? 0 : index * 0.1, ease: [0.22, 1, 0.36, 1] }} className="border-b border-[#E2E7E8] py-4 last:border-b-0">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <h2 className="text-[13px] font-semibold tracking-tight text-[#273136]">{exception.title}</h2>
               <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#64806F]"><CheckCircle2 className="h-3 w-3" />Resolved</span>
             </div>
             <p className="mt-1 text-[10px] text-[#899398]">{exception.area} · Resolved {exception.daysAgo} days ago</p>
             <p className="mt-2 max-w-[680px] text-[11px] leading-5 text-[#657176]">{exception.resolution}</p>
-          </article>)}
+          </motion.article>)}
           {visibleExceptions.length === 0 ? <p className="border-b border-[#E2E7E8] py-8 text-[12px] text-[#69757B]">No resolved exceptions match those filters.</p> : null}
         </div>
+        </motion.div>
       </section>
     </div>
+    </motion.div>
   </div>;
 }
 
-function InboxView({ phase, reducedMotion, embedded, onOpenCase, onExpandNotification, onOpenWorkspace, sceneZero = false }: { phase: ScenePhase; reducedMotion: boolean; embedded: boolean; onOpenCase: () => void; onExpandNotification?: () => void; onOpenWorkspace?: () => void; sceneZero?: boolean }) {
+function InboxView({ phase, reducedMotion, embedded, onOpenCase, onExpandNotification, onOpenWorkspace, onWorkspaceBuilt, sceneZero = false }: { phase: ScenePhase; reducedMotion: boolean; embedded: boolean; onOpenCase: () => void; onExpandNotification?: () => void; onOpenWorkspace?: () => void; onWorkspaceBuilt?: () => void; sceneZero?: boolean }) {
   return (
-    <div className="relative min-h-[calc(100vh-68px)] flex-1">
-      {(!sceneZero || phase === "workspace-focus" || phase === "workspace-hold" || phase === "workspace-retract" || phase === "workspace-see-more-focus" || phase === "workspace-click") ? <NotificationWorkspace phase={phase} onOpenCase={onOpenCase} sceneZero={sceneZero} /> : <RecentlyResolvedExceptions />}
+    <div className={sceneZero ? "relative h-full min-h-0 flex-1" : "relative min-h-[calc(100vh-68px)] flex-1"}>
+      {(!sceneZero || phase === "workspace-focus" || phase === "workspace-hold" || phase === "workspace-retract" || phase === "workspace-see-more-focus" || phase === "workspace-click") ? <NotificationWorkspace phase={phase} onOpenCase={onOpenCase} sceneZero={sceneZero} /> : <RecentlyResolvedExceptions onBuildComplete={onWorkspaceBuilt ?? (() => undefined)} />}
       <AnimatePresence>{phase === "notification-open" || phase === "notification-focus" || phase === "notification-expand" || phase === "notification-expanded" || phase === "notification-click" || phase === "notification-review-focus" || phase === "notification-open-click" ? <NotificationPanel phase={phase} expanded={phase === "notification-click" || phase === "notification-expanded" || phase === "notification-review-focus" || phase === "notification-open-click"} onExpand={onExpandNotification} onOpenWorkspace={onOpenWorkspace} /> : null}</AnimatePresence>
     </div>
   );
