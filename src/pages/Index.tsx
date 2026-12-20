@@ -258,7 +258,7 @@ const integrationFieldLayout = [
   ["dropbox", false], ["claude", true], ["netsuite", false], ["settlements", false], ["sftp", true],
   ["edi", false], ["carrier", true],
 ] as const;
-function AccountingIntegrationField() {
+export function AccountingIntegrationField({ carouselOnAllScreens = false }: { carouselOnAllScreens?: boolean } = {}) {
   const sources = new Map(accountingSources.map((source) => [source.id, source]));
   const mobileRows = [integrationFieldLayout.slice(0, 8), integrationFieldLayout.slice(8, 15), integrationFieldLayout.slice(15)];
   const renderTile = (id: (typeof integrationFieldLayout)[number][0], index: number, keyPrefix: string, hidden = false) => {
@@ -272,7 +272,7 @@ function AccountingIntegrationField() {
   };
   return (
     <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.12 }} className="order-1 min-w-0 lg:order-2">
-      <div className="space-y-3 overflow-hidden py-2 lg:hidden" aria-label="Connected systems">
+      <div className={`space-y-3 overflow-hidden py-2 ${carouselOnAllScreens ? "" : "lg:hidden"}`} aria-label="Connected systems">
         {mobileRows.map((row, rowIndex) => (
           <div key={`mobile-integration-row-${rowIndex}`} className="integration-mobile-marquee" role="list">
             <div className={`integration-mobile-marquee-track ${rowIndex === 1 ? "integration-mobile-marquee-track-left" : "integration-mobile-marquee-track-right"}`}>
@@ -281,9 +281,9 @@ function AccountingIntegrationField() {
           </div>
         ))}
       </div>
-      <div className="hidden grid-cols-5 place-items-center gap-5 py-4 lg:grid">
+      {!carouselOnAllScreens ? <div className="hidden grid-cols-5 place-items-center gap-5 py-4 lg:grid">
         {integrationFieldLayout.map(([id], index) => renderTile(id, index, "desktop"))}
-      </div>
+      </div> : null}
     </motion.div>
   );
 }

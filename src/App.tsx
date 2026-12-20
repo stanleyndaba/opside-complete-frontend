@@ -91,6 +91,7 @@ const SystemErrorPreview = lazy(() => import("./pages/SystemErrorPreview"));
 const StripeCallback = lazy(() => import("./pages/StripeCallback"));
 const Careers = lazy(() => import("./pages/Careers"));
 const Docs = lazy(() => import("./pages/Docs"));
+const ErpSystems = lazy(() => import("./pages/ErpSystems"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Security = lazy(() => import("./pages/Security"));
 const BlogProviderAccountability = lazy(() => import("./pages/BlogProviderAccountability"));
@@ -444,6 +445,7 @@ const App = () => (
                         <Route path="/seller-approval-filing" element={<SellerApprovalFiling />} />
                         <Route path="/evidence-backed-recovery-case-preparation" element={<EvidenceBackedRecoveryCasePreparation />} />
                         <Route path="/integration-connectors" element={<IntegrationConnectors />} />
+                        <Route path="/erp-systems" element={<ErpSystems />} />
                         <Route path="/terms" element={<Terms />} />
                         <Route path="/refund-policy" element={<RefundPolicy />} />
                         <Route path="/contact" element={<Contact />} />
