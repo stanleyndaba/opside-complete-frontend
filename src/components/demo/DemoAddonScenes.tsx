@@ -17,6 +17,7 @@ import {
   RoutineLibrary,
 } from "@/pages/Routine";
 import DemoSceneOne from "@/pages/DemoSceneOne";
+import { ErpSystemsScene } from "./ErpSystemsScene";
 import type { AddonSceneId } from "./DemoAddonSceneCatalog";
 
 const durations: Record<AddonSceneId, number> = {
@@ -34,6 +35,7 @@ const durations: Record<AddonSceneId, number> = {
   "building-controls": 11000,
   "reconciled-outcome": 12000,
   "recovery-position": 9000,
+  "erp-systems": 6000,
 };
 
 const activityItems = [
@@ -120,6 +122,7 @@ function AddonContent({ id, onComplete }: { id: AddonSceneId; onComplete: () => 
     case "building-controls": return <RoutineLibrary reduceMotion={false} />;
     case "reconciled-outcome": return <ReconciledAnomalies cards={__previewRecords} />;
     case "recovery-position": return <RecoveryPositionStage />;
+    case "erp-systems": return <ErpSystemsScene onComplete={onComplete} />;
   }
 }
 
@@ -131,7 +134,7 @@ export function DemoAddonScene({ id, onComplete }: { id: AddonSceneId; onComplet
   useEffect(() => {
     const timer = window.setTimeout(() => {
       if (id === "evidence-analysis") setMinimumDisplayElapsed(true);
-      else if (id !== "investigation-basis" && id !== "routine-plan" && id !== "all-routines") onComplete();
+      else if (id !== "investigation-basis" && id !== "routine-plan" && id !== "all-routines" && id !== "erp-systems") onComplete();
     }, reduceMotion ? 900 : durations[id]);
     return () => window.clearTimeout(timer);
   }, [id, onComplete, reduceMotion]);

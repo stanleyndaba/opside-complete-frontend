@@ -12,7 +12,8 @@ export type AddonSceneId =
   | "analysis-workspace"
   | "building-controls"
   | "reconciled-outcome"
-  | "recovery-position";
+  | "recovery-position"
+  | "erp-systems";
 
 export const addonSceneLabels: Record<AddonSceneId, string> = {
   "evidence-analysis": "Evidence analysis",
@@ -29,4 +30,5 @@ export const addonSceneLabels: Record<AddonSceneId, string> = {
   "building-controls": "Building Controls",
   "reconciled-outcome": "Reconciled outcome",
   "recovery-position": "Recovery position",
+  "erp-systems": "ERP systems",
 };
