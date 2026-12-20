@@ -221,7 +221,7 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
                 <h1 className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Unresolved Question</h1>
                 <p className="mt-3 max-w-[860px] text-[13px] leading-6 text-[#667074]">{recoveryServiceName} logged a $42,800 recovery result 3 days ago. Until the underlying Amazon reimbursement, settlement disbursement, and post-payout reversal window are verified, this remains a provider claim—not a closeable ledger position.</p>
               </div>
-              <button type="button" onClick={onGetInvestigationBasis} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Get investigation basis</button>
+              <button type="button" onClick={onGetInvestigationBasis} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#F0F0F0] px-4 py-2.5 text-[12px] font-semibold text-[#18191A] transition hover:bg-[#E5E5E5]">Get investigation basis</button>
             </div>
           </div>
 
