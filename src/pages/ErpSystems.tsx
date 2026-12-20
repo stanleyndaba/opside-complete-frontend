@@ -6,12 +6,13 @@ export default function ErpSystems() {
   const text = "Designed to work alongside your Amazon reports, Bank/ERP systems, accounting platform and warehouse systems.";
   const reduceMotion = useReducedMotion() ?? false;
   const fadeDuration = reduceMotion ? 0 : 0.6;
+  const blankDuration = reduceMotion ? 0 : 500;
   const [carouselVisible, setCarouselVisible] = useState(false);
   const [textVisible, setTextVisible] = useState(false);
 
   useEffect(() => {
-    const textStartDelay = fadeDuration * 1000 + 250;
-    setCarouselVisible(true);
+    const textStartDelay = blankDuration + fadeDuration * 1000 + 250;
+    const showCarouselTimer = window.setTimeout(() => setCarouselVisible(true), blankDuration);
     const showTextTimer = window.setTimeout(() => setTextVisible(true), textStartDelay);
     const hideTextTimer = window.setTimeout(() => setTextVisible(false), textStartDelay + fadeDuration * 1000 + 1500);
     const hideCarouselTimer = window.setTimeout(
@@ -19,11 +20,12 @@ export default function ErpSystems() {
       textStartDelay + fadeDuration * 2000 + 1500 + 700,
     );
     return () => {
+      window.clearTimeout(showCarouselTimer);
       window.clearTimeout(showTextTimer);
       window.clearTimeout(hideTextTimer);
       window.clearTimeout(hideCarouselTimer);
     };
-  }, [fadeDuration]);
+  }, [blankDuration, fadeDuration]);
 
   return (
     <main className="flex min-h-screen items-center overflow-hidden bg-[#F3F2EF]">
@@ -44,7 +46,7 @@ export default function ErpSystems() {
             transition={{ duration: fadeDuration, ease: [0.22, 1, 0.36, 1] }}
             aria-hidden={!carouselVisible}
           >
-            <AccountingIntegrationField carouselOnAllScreens softTileBorders />
+            <AccountingIntegrationField carouselOnAllScreens softTileBorders fadeEntranceOnly />
           </motion.div>
         </section>
       </div>
