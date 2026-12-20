@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { AccountingIntegrationField } from "./Index";
 
 export default function ErpSystems() {
-  const text = "Designed to work alongside your Bank/ERP, accounting platform, warehouse systems and Amazon reports.";
+  const text = "Designed to work alongside your Amazon reports, Bank/ERP systems, accounting platform and warehouse systems.";
   const reduceMotion = useReducedMotion() ?? false;
   const [visibleText, setVisibleText] = useState(reduceMotion ? text : "");
 
@@ -36,7 +36,7 @@ export default function ErpSystems() {
           <motion.span aria-hidden="true" className="ml-0.5 inline-block h-[0.9em] w-px translate-y-[0.12em] bg-[#182026]" animate={reduceMotion ? undefined : { opacity: [1, 0, 1] }} transition={{ duration: 0.86, repeat: Infinity, ease: "linear" }} />
         </p>
         <section aria-label="Connected systems carousel" className="w-full">
-          <AccountingIntegrationField carouselOnAllScreens />
+          <AccountingIntegrationField carouselOnAllScreens softTileBorders />
         </section>
       </div>
     </main>

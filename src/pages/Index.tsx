@@ -258,14 +258,14 @@ const integrationFieldLayout = [
   ["dropbox", false], ["claude", true], ["netsuite", false], ["settlements", false], ["sftp", true],
   ["edi", false], ["carrier", true],
 ] as const;
-export function AccountingIntegrationField({ carouselOnAllScreens = false }: { carouselOnAllScreens?: boolean } = {}) {
+export function AccountingIntegrationField({ carouselOnAllScreens = false, softTileBorders = false }: { carouselOnAllScreens?: boolean; softTileBorders?: boolean } = {}) {
   const sources = new Map(accountingSources.map((source) => [source.id, source]));
   const mobileRows = [integrationFieldLayout.slice(0, 8), integrationFieldLayout.slice(8, 15), integrationFieldLayout.slice(15)];
   const renderTile = (id: (typeof integrationFieldLayout)[number][0], index: number, keyPrefix: string, hidden = false) => {
     const source = sources.get(id);
     if (!source) return null;
     return (
-      <motion.div key={`${keyPrefix}-${source.id}-${index}`} initial={{ opacity: 0, scale: 0.86 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ ...revealProps.transition, delay: 0.12 + index * 0.035 }} className="flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-[12px] bg-[#ECEAE6] shadow-[0_10px_24px_rgba(44,55,63,0.06)] sm:h-[72px] sm:w-[72px]" title={hidden ? undefined : source.name} aria-label={hidden ? undefined : source.name} aria-hidden={hidden || undefined}>
+      <motion.div key={`${keyPrefix}-${source.id}-${index}`} initial={{ opacity: 0, scale: 0.86 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ ...revealProps.transition, delay: 0.12 + index * 0.035 }} className={`flex h-[64px] w-[64px] shrink-0 items-center justify-center rounded-[12px] ${softTileBorders ? "border border-[#D8D6D1]" : ""} bg-[#ECEAE6] shadow-[0_10px_24px_rgba(44,55,63,0.06)] sm:h-[72px] sm:w-[72px]`} title={hidden ? undefined : source.name} aria-label={hidden ? undefined : source.name} aria-hidden={hidden || undefined}>
         {source.src ? <img src={source.src} alt={hidden ? "" : source.name} className={`h-9 w-9 object-contain sm:h-10 sm:w-10 ${source.id === "linear" ? "rounded-[5px]" : ""}`} /> : source.icon === "edi" ? <FileInput className="h-8 w-8 text-[#0F9F9A] sm:h-9 sm:w-9" aria-hidden="true" /> : <Truck className="h-8 w-8 text-[#D97706] sm:h-9 sm:w-9" aria-hidden="true" />}
       </motion.div>
     );
