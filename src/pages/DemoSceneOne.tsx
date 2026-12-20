@@ -265,16 +265,15 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
 
       <div className="mt-7">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3"><div><p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Event Components Under Review</p><p className="mt-1 text-[12px] text-[#7A858A]">Margin has isolated the event boundary and is tracing where the financial trail stops.</p></div><span data-demo-target="scene-zero-position" className="rounded-full bg-[#FFF1F0] px-2.5 py-1 text-[10px] font-semibold text-[#B34A43]">Position unestablished</span></div>
-        <div className="relative mt-6 space-y-1 pl-1 sm:space-y-2">
-          <span aria-hidden="true" className="absolute bottom-5 left-[10px] top-2 w-px bg-[#D7DBDC]" />
-          {components.map((item, index) => <div key={item.title} className={`relative flex items-start gap-4 pb-3 sm:gap-8 sm:pb-4 ${index % 2 === 1 ? "pl-5 sm:pl-[50px]" : ""}`}>
-            <span aria-hidden="true" className="relative z-10 mt-2 h-[19px] w-[19px] shrink-0 rounded-full border border-[#B9C0C2] bg-white sm:h-[23px] sm:w-[23px]" />
-            <div className="min-w-0 flex-1 border-b border-[#E5E9EB] pb-4 pt-1 sm:pb-5">
-              <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-                <div className="min-w-0"><p className="text-[13px] font-semibold tracking-tight text-[#252A2C]">{item.title}</p><p className="mt-1 text-[11px] text-[#7A858A]">{item.scope}</p></div>
-                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${item.tone}`}>{item.status}</span>
-              </div>
-              <p className="mt-2 max-w-[900px] text-[12px] leading-5 text-[#667074]">{item.detail}</p>
+        <div className="mt-6 space-y-4 sm:space-y-5">
+          {components.map((item) => <div key={item.title} className="min-w-0">
+            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+              <p className="text-[13px] font-semibold tracking-tight text-[#252A2C]">{item.title}</p>
+              <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${item.tone}`}>{item.status}</span>
+            </div>
+            <div className="ml-3 mt-1.5 space-y-1.5 sm:ml-4">
+              <p className="text-[11px] text-[#7A858A]">{item.scope}</p>
+              <p className="max-w-[900px] text-[12px] leading-5 text-[#667074]">{item.detail}</p>
             </div>
           </div>)}
         </div>
