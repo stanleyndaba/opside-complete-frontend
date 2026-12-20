@@ -406,6 +406,7 @@ function RecentlyResolvedExceptions({ onBuildComplete }: { onBuildComplete: () =
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const originalEndRef = useRef<HTMLElement>(null);
   const completionRef = useRef(onBuildComplete);
   completionRef.current = onBuildComplete;
   const reducedMotion = useReducedMotion() ?? false;
@@ -424,6 +425,12 @@ function RecentlyResolvedExceptions({ onBuildComplete }: { onBuildComplete: () =
     { title: "Delayed refund matched", area: "Payout", daysAgo: 12, resolution: "Connected the later disbursement to its original order and assigned it to the correct close period." },
     { title: "Post-reimbursement inventory offset reviewed", area: "Inventory", daysAgo: 16, resolution: "Traced the subsequent inventory movement to the original event and confirmed no offset remained open." },
     { title: "Marketplace tax discrepancy classified", area: "Tax", daysAgo: 21, resolution: "Reconciled tax and marketplace settlement lines and documented the final accounting treatment." },
+    { title: "Duplicate FBA recovery receivable reversed", area: "Settlement", daysAgo: 27, resolution: "Matched Amazon reimbursement event IDs to settlement activity, the provider invoice, and the GL subledger; confirmed part of the claimed principal had already been credited and reversed the duplicate receivable." },
+    { title: "Reserve release assigned to the correct close period", area: "Payout", daysAgo: 33, resolution: "Matched the Amazon reserve release to settlement and bank value dates, moved recognition out of the initiation period, and reversed the premature quarter-end accrual." },
+    { title: "Aged-inventory fee tier transition recalculated", area: "Fees", daysAgo: 39, resolution: "Rebuilt the effective-dated aged-inventory rate test from Amazon fee statements and monthly age bands, isolating a tier-transition overcharge from recurring storage expense." },
+    { title: "CAD settlement FX variance separated from claim principal", area: "Settlement", daysAgo: 45, resolution: "Bridged the USD reimbursement claim to the CAD settlement and functional-currency ledger at the settlement-date rate, separating realized FX from recovery principal." },
+    { title: "FBA disposal adjustment excluded from duplicate recovery exposure", area: "Inventory", daysAgo: 52, resolution: "Matched the removal-order quantity to the subsequent FBA inventory adjustment and cost-basis posting, confirming the disposal was already reflected and was not a second recoverable loss." },
+    { title: "Provider success-fee accrual recalculated on net proceeds", area: "Provider", daysAgo: 60, resolution: "Recomputed the contractual fee against eligible Amazon proceeds after refunds, reversals, and offsets, then released the excess accrual tied to a payout that had not been issued." },
   ];
   const areas = ["All areas", "Settlement", "Provider", "Inventory", "Fees", "Payout", "Tax"];
   const normalizedQuery = query.trim().toLowerCase();
@@ -437,9 +444,13 @@ function RecentlyResolvedExceptions({ onBuildComplete }: { onBuildComplete: () =
     if (!viewport) return;
     let cancelled = false;
     const wait = (duration: number) => new Promise<void>((resolve) => window.setTimeout(resolve, duration));
-    const scrollViewportToBottom = (duration: number) => new Promise<void>((resolve) => {
+    const scrollViewportToOriginalEnd = (duration: number) => new Promise<void>((resolve) => {
       const start = viewport.scrollTop;
-      const target = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+      const anchor = originalEndRef.current;
+      const viewportRect = viewport.getBoundingClientRect();
+      const target = anchor
+        ? Math.max(0, viewport.scrollTop + anchor.getBoundingClientRect().bottom - viewportRect.bottom)
+        : Math.max(0, viewport.scrollHeight - viewport.clientHeight);
       const distance = target - start;
       const started = performance.now();
       const tick = (now: number) => {
@@ -460,7 +471,7 @@ function RecentlyResolvedExceptions({ onBuildComplete }: { onBuildComplete: () =
       await wait(900);
       if (cancelled) return;
       setShowDetails(true);
-      await wait(1900);
+      await wait(2500);
       if (cancelled) return;
       const content = contentRef.current;
       const heading = headingRef.current;
@@ -477,7 +488,7 @@ function RecentlyResolvedExceptions({ onBuildComplete }: { onBuildComplete: () =
       if (cancelled) return;
       await wait(450);
       if (cancelled) return;
-      await scrollViewportToBottom(2200);
+      await scrollViewportToOriginalEnd(2200);
       if (cancelled) return;
       setZoomHeading(false);
       setZoomScrollPadding(0);
@@ -517,7 +528,7 @@ function RecentlyResolvedExceptions({ onBuildComplete }: { onBuildComplete: () =
 
         <p className="mt-4 text-[10px] text-[#899398]">{visibleExceptions.length} {visibleExceptions.length === 1 ? "exception" : "exceptions"}</p>
         <div className="mt-1">
-          {visibleExceptions.map((exception, index) => <motion.article key={exception.title} initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: showDetails ? 1 : 0, y: showDetails ? 0 : 10 }} transition={{ duration: reducedMotion ? 0 : 0.28, delay: reducedMotion || !showDetails ? 0 : index * 0.1, ease: [0.22, 1, 0.36, 1] }} className="border-b border-[#E2E7E8] py-4 last:border-b-0">
+          {visibleExceptions.map((exception, index) => <motion.article key={exception.title} ref={exception.title === "Marketplace tax discrepancy classified" ? originalEndRef : undefined} initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: showDetails ? 1 : 0, y: showDetails ? 0 : 10 }} transition={{ duration: reducedMotion ? 0 : 0.28, delay: reducedMotion || !showDetails ? 0 : index * 0.1, ease: [0.22, 1, 0.36, 1] }} className="border-b border-[#E2E7E8] py-4 last:border-b-0">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <h2 className="text-[13px] font-semibold tracking-tight text-[#273136]">{exception.title}</h2>
               <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#64806F]"><CheckCircle2 className="h-3 w-3" />Resolved</span>
