@@ -128,7 +128,7 @@ function NotificationPanel({ phase, expanded, onExpand, onOpenWorkspace }: { pha
   );
 }
 
-function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate: () => void; registerProgress: (handler: () => void) => void }) {
+function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSequence, registerProgress }: { onInvestigate: () => void; onGetInvestigationBasis: () => void; skipAutoSequence?: boolean; registerProgress: (handler: () => void) => void }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const [ctaCursor, setCtaCursor] = useState(false);
   const ctaFired = useRef(false);
@@ -139,6 +139,7 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
   });
 
   useEffect(() => {
+    if (skipAutoSequence) return;
     const viewport = viewportRef.current;
     if (!viewport) return;
     const scrollTo = (top: number, duration = 1000) => new Promise<void>((resolve) => {
@@ -176,7 +177,7 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
     };
     void run();
     return () => { cancelled = true; };
-  }, []);
+  }, [skipAutoSequence]);
 
   const components = [
     {
@@ -243,16 +244,16 @@ function SceneZeroReadView({ onInvestigate, registerProgress }: { onInvestigate:
         <aside className="px-1 py-2 sm:px-2"><p className="text-[11px] font-semibold tracking-tight text-[#68757C]">Case context</p><div className="mt-4 space-y-3 text-[12px]"><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Provider case</span><span className="font-semibold tracking-tight text-[#252A2C]">1842</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">ASIN</span><span className="font-semibold tracking-tight text-[#252A2C]">B0MARGIN42</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Reported amount</span><span className="font-semibold tracking-tight text-[#252A2C]">$42,800</span></div><div className="flex justify-between gap-4"><span className="text-[#7A858A]">Verified close</span><span className="font-semibold tracking-tight text-[#B34A43]">$0 pending</span></div></div></aside>
       </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E6E8] pt-5"><p className="max-w-[650px] text-[12px] leading-5 text-[#667074]">Trace the event trail to bind the claim to Amazon settlement, cash, ledger, and reversal evidence.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="relative inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Trace &amp; Reconcile Event Trail <ArrowRight className="h-3.5 w-3.5" />{ctaCursor ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 22, y: 16 }} animate={{ opacity: [0, 1, 1, 1, 0], x: [22, 0, 0, 0, 0], y: [16, 0, 0, 0, 0] }} transition={{ duration: 1.3, times: [0, 0.2, 0.68, 0.88, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute right-3 top-1/2 z-20 -translate-y-1/2"><MousePointer2 className="h-6 w-6 fill-white stroke-[#18191A] drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]" strokeWidth={1.25} /></motion.span> : null}</button></div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E6E8] pt-5"><p className="max-w-[650px] text-[12px] leading-5 text-[#667074]">Trace the event trail to bind the claim to Amazon settlement, cash, ledger, and reversal evidence.</p><div className="flex flex-wrap items-center gap-2"><button type="button" onClick={onGetInvestigationBasis} className="inline-flex items-center gap-2 rounded-[7px] border border-[#D8E0E3] bg-white px-4 py-2.5 text-[12px] font-semibold text-[#30383C] transition hover:bg-[#F6F8F8]">Get investigation basis</button><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="relative inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Trace &amp; Reconcile Event Trail <ArrowRight className="h-3.5 w-3.5" />{ctaCursor ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 22, y: 16 }} animate={{ opacity: [0, 1, 1, 1, 0], x: [22, 0, 0, 0, 0], y: [16, 0, 0, 0, 0] }} transition={{ duration: 1.3, times: [0, 0.2, 0.68, 0.88, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute right-3 top-1/2 z-20 -translate-y-1/2"><MousePointer2 className="h-6 w-6 fill-white stroke-[#18191A] drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]" strokeWidth={1.25} /></motion.span> : null}</button></div></div>
         </div>
       </div>
     </div>
     </motion.div>
   </div>;
 }
-export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onInvestigate: () => void; registerProgress: (handler: () => void) => void }) {
+export function SceneZeroIntroduction({ onInvestigate, onGetInvestigationBasis, startInDetail = false, registerProgress }: { onInvestigate: () => void; onGetInvestigationBasis: () => void; startInDetail?: boolean; registerProgress: (handler: () => void) => void }) {
   const reducedMotion = useReducedMotion() ?? false;
-  const [phase, setPhase] = useState<ScenePhase>(reducedMotion ? "detail" : "inbox");
+  const [phase, setPhase] = useState<ScenePhase>(reducedMotion || startInDetail ? "detail" : "inbox");
   const readViewProgress = useRef<() => void>(() => undefined);
 
   const advance = () => {
@@ -275,7 +276,7 @@ export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onI
   });
 
   useEffect(() => {
-    if (!DEMO_AUTO_PLAYBACK_ENABLED) return;
+    if (!DEMO_AUTO_PLAYBACK_ENABLED || startInDetail) return;
     if (reducedMotion) return;
     const timeline: Array<[number, ScenePhase]> = [
       [550, "notification-open"],
@@ -290,10 +291,10 @@ export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onI
     ];
     const timers = timeline.map(([delay, nextPhase]) => window.setTimeout(() => setPhase(nextPhase), delay));
     return () => timers.forEach(window.clearTimeout);
-  }, [reducedMotion]);
+  }, [reducedMotion, startInDetail]);
 
   useEffect(() => {
-    if (DEMO_AUTO_PLAYBACK_ENABLED || reducedMotion) return;
+    if (DEMO_AUTO_PLAYBACK_ENABLED || reducedMotion || startInDetail) return;
     const nextPhase: Partial<Record<ScenePhase, { phase: ScenePhase; delay: number }>> = {
       inbox: { phase: "notification-open", delay: 550 },
       "notification-open": { phase: "notification-expand", delay: 850 },
@@ -310,7 +311,7 @@ export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onI
     if (!transition) return;
     const timer = window.setTimeout(() => setPhase(transition.phase), transition.delay);
     return () => window.clearTimeout(timer);
-  }, [phase, reducedMotion]);
+  }, [phase, reducedMotion, startInDetail]);
 
   useEffect(() => {
     if (reducedMotion || phase !== "notification-expand") return;
@@ -330,7 +331,7 @@ export function SceneZeroIntroduction({ onInvestigate, registerProgress }: { onI
 
   const showInspectionCursor = DEMO_AUTO_PLAYBACK_ENABLED || phase === "inbox" || phase === "notification-open" || phase === "notification-expand" || phase === "notification-focus" || phase === "notification-click" || phase === "notification-review-focus" || phase === "workspace-see-more-focus" || phase === "workspace-click";
 
-  return <main className="relative h-full min-h-0 w-full overflow-hidden bg-white text-[#18191A]">{showInspectionCursor ? <Cursor phase={phase} reducedMotion={reducedMotion} /> : null}<AnimatePresence mode="wait"><>{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key={phase.startsWith("workspace-") ? "workspace" : "inbox"} initial={reducedMotion ? false : { opacity: 1 }} animate={{ scale: 1 }} transition={{ duration: reducedMotion ? 0 : phase === "workspace-focus" ? 0.8 : 0.45, ease: [0.22, 1, 0.36, 1] }} exit={{ opacity: 0, scale: 1.012 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} onExpandNotification={() => setPhase("notification-click")} onOpenWorkspace={() => setPhase("workspace-focus")} /></motion.div>}</></AnimatePresence></main>;
+  return <main className="relative h-full min-h-0 w-full overflow-hidden bg-white text-[#18191A]">{showInspectionCursor ? <Cursor phase={phase} reducedMotion={reducedMotion} /> : null}<AnimatePresence mode="wait"><>{phase === "detail" ? <SceneZeroReadView key="read" onInvestigate={onInvestigate} onGetInvestigationBasis={onGetInvestigationBasis} skipAutoSequence={startInDetail} registerProgress={(handler) => { readViewProgress.current = handler; }} /> : <motion.div key={phase.startsWith("workspace-") ? "workspace" : "inbox"} initial={reducedMotion ? false : { opacity: 1 }} animate={{ scale: 1 }} transition={{ duration: reducedMotion ? 0 : phase === "workspace-focus" ? 0.8 : 0.45, ease: [0.22, 1, 0.36, 1] }} exit={{ opacity: 0, scale: 1.012 }} className="flex h-full min-h-0 flex-col"><InboxView phase={phase} reducedMotion={reducedMotion} embedded sceneZero onOpenCase={() => setPhase("detail")} onExpandNotification={() => setPhase("notification-click")} onOpenWorkspace={() => setPhase("workspace-focus")} /></motion.div>}</></AnimatePresence></main>;
 }
 
 function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase: ScenePhase; onOpenCase: () => void; sceneZero?: boolean }) {
