@@ -75,27 +75,89 @@ export function RoutineLibrary({ reduceMotion }: { reduceMotion: boolean }) {
   </motion.main>;
 }
 
-export function AllRoutines({ reduceMotion }: { reduceMotion: boolean }) {
+export function AllRoutines({ reduceMotion, onComplete }: { reduceMotion: boolean; onComplete?: () => void }) {
   const [visibleCount, setVisibleCount] = useState(0);
+  const [zoomed, setZoomed] = useState(false);
+  const [zoomOrigin, setZoomOrigin] = useState("150px 230px");
+  const [exiting, setExiting] = useState(false);
+  const viewportRef = useRef<HTMLElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const firstActionRef = useRef<HTMLButtonElement>(null);
+  const completionRef = useRef(onComplete);
+
+  useEffect(() => { completionRef.current = onComplete; }, [onComplete]);
 
   useEffect(() => {
-    if (reduceMotion) {
-      setVisibleCount(investigationControls.length);
-      return;
-    }
-    setVisibleCount(0);
-    const timers = investigationControls.map((_, index) => window.setTimeout(() => setVisibleCount(index + 1), 180 + index * 180));
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
+    let cancelled = false;
+    let scrollFrame = 0;
+    const timers: number[] = [];
+    const wait = (duration: number) => new Promise<void>((resolve) => {
+      timers.push(window.setTimeout(resolve, duration));
+    });
+    const scrollToBottom = () => new Promise<void>((resolve) => {
+      const viewport = viewportRef.current;
+      if (!viewport) { resolve(); return; }
+      const start = viewport.scrollTop;
+      const distance = viewport.scrollHeight - viewport.clientHeight - start;
+      const started = performance.now();
+      const tick = (now: number) => {
+        if (cancelled) return;
+        const progress = Math.min(1, (now - started) / 1250);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        viewport.scrollTop = start + distance * eased;
+        if (progress < 1) scrollFrame = requestAnimationFrame(tick);
+        else resolve();
+      };
+      scrollFrame = requestAnimationFrame(tick);
+    });
+
+    const run = async () => {
+      setVisibleCount(0);
+      setZoomed(false);
+      setExiting(false);
+      for (let index = 0; index < investigationControls.length; index += 1) {
+        await wait(reduceMotion ? 0 : 230);
+        if (cancelled) return;
+        setVisibleCount(index + 1);
+      }
+      await wait(reduceMotion ? 0 : 320);
+      await wait(1000);
+      if (cancelled) return;
+
+      const content = contentRef.current?.getBoundingClientRect();
+      const action = firstActionRef.current?.getBoundingClientRect();
+      if (content && action) setZoomOrigin(`${action.left - content.left + action.width / 2}px ${action.top - content.top + action.height / 2}px`);
+      setZoomed(true);
+      await wait(reduceMotion ? 0 : 700);
+      if (cancelled) return;
+      await scrollToBottom();
+      if (cancelled) return;
+      await wait(350);
+      setZoomed(false);
+      await wait(reduceMotion ? 0 : 700);
+      await wait(1000);
+      if (cancelled) return;
+      setExiting(true);
+      await wait(reduceMotion ? 120 : 650);
+      if (!cancelled) completionRef.current?.();
+    };
+
+    void run();
+    return () => {
+      cancelled = true;
+      timers.forEach(window.clearTimeout);
+      if (scrollFrame) cancelAnimationFrame(scrollFrame);
+    };
   }, [reduceMotion]);
 
-  return <motion.main key="all-routines" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.34, ease: [0.22, 1, 0.36, 1] }} className="min-h-screen bg-white px-5 py-8 font-google-sans text-[#182026] sm:px-10 sm:py-12 lg:px-16 lg:py-16">
-    <div className="mx-auto max-w-[840px]">
+  return <motion.main ref={viewportRef} key="all-routines" initial={{ opacity: 0, y: 18 }} animate={exiting ? { opacity: 0, y: -22 } : { opacity: 1, y: 0 }} transition={{ duration: exiting ? 0.48 : reduceMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }} className="h-screen overflow-x-hidden overflow-y-auto bg-white px-5 py-8 font-google-sans text-[#182026] sm:px-10 sm:py-12 lg:px-16 lg:py-16">
+    <motion.div ref={contentRef} animate={{ scale: zoomed ? 2.15 : 1 }} transition={{ duration: reduceMotion ? 0 : 0.62, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: zoomOrigin }} className="mx-auto max-w-[840px]">
       <div className="mb-7 sm:mb-8"><h1 className="text-[20px] font-medium tracking-[-0.045em] sm:text-[30px]">Investigation controls prepared</h1><p className="mt-2 max-w-[680px] text-[11px] leading-5 text-[#77716B] sm:text-[13px]">The investigation’s scope, evidence rules, and approval boundaries are staged before source review begins.</p></div>
       <div className="grid grid-cols-[108px_minmax(0,1fr)] border-b border-[#E5E7E7] pb-3 text-[9px] font-medium tracking-tight text-[#8B857F] sm:grid-cols-[150px_minmax(0,1fr)] sm:text-[11px]"><span>Next action</span><span>Investigation control</span></div>
       <div className="divide-y divide-[#ECEEEE]">
-        {investigationControls.map((control, index) => index < visibleCount ? <motion.div key={control.name} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }} className="relative grid min-h-[60px] grid-cols-[108px_minmax(0,1fr)] items-center gap-3 py-3 text-[10px] sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-4 sm:py-3.5 sm:text-[13px]"><button type="button" className="relative inline-flex w-fit items-center gap-1 rounded-[6px] bg-[#F05A3C] px-2.5 py-2 text-[9px] font-semibold tracking-tight text-white transition-colors hover:bg-[#D9472D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F05A3C]/35 focus-visible:ring-offset-2 sm:gap-1.5 sm:px-3.5 sm:text-[11px]">{control.action} <span aria-hidden="true">→</span>{index === 0 && visibleCount === investigationControls.length && !reduceMotion ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 26, y: 22 }} animate={{ opacity: [0, 1, 1, 0], x: [26, 2, 2, 10], y: [22, 3, 3, 9] }} transition={{ delay: 1.2, duration: 1.15, times: [0, 0.22, 0.72, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute left-1/2 top-1/2 z-20 text-[#182026] drop-shadow-[0_3px_4px_rgba(24,32,38,0.2)]"><MousePointer2 className="h-6 w-6 fill-white stroke-[1.8]" /></motion.span> : null}</button><div className="min-w-0"><p className="text-[10px] font-medium text-[#36404A] sm:text-[13px]">{control.name}</p><p className="mt-1 text-[9px] leading-4 text-[#77716B] sm:text-[11px]">{control.state}</p></div></motion.div> : null)}
+        {investigationControls.map((control, index) => index < visibleCount ? <motion.div key={control.name} initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={exiting ? { opacity: 0, y: -12 } : { opacity: 1, y: 0 }} transition={{ duration: exiting ? 0.2 : reduceMotion ? 0 : 0.3, delay: exiting ? (investigationControls.length - index - 1) * 0.055 : 0, ease: [0.22, 1, 0.36, 1] }} className="relative grid min-h-[60px] grid-cols-[108px_minmax(0,1fr)] items-center gap-3 py-3 text-[10px] sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-4 sm:py-3.5 sm:text-[13px]"><button ref={index === 0 ? firstActionRef : undefined} type="button" className="relative inline-flex w-fit items-center gap-1 rounded-[6px] bg-[#E9ECEC] px-2.5 py-2 text-[9px] font-semibold tracking-tight text-[#20282C] transition-colors hover:bg-[#DDE1E2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#AEB8BA]/45 focus-visible:ring-offset-2 sm:gap-1.5 sm:px-3.5 sm:text-[11px]">{control.action} <span aria-hidden="true">→</span>{index === 0 && visibleCount === investigationControls.length && !reduceMotion ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 26, y: 22 }} animate={{ opacity: [0, 1, 1, 0], x: [26, 2, 2, 10], y: [22, 3, 3, 9] }} transition={{ delay: 1.2, duration: 1.15, times: [0, 0.22, 0.72, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute left-1/2 top-1/2 z-20 text-[#182026] drop-shadow-[0_3px_4px_rgba(24,32,38,0.2)]"><MousePointer2 className="h-6 w-6 fill-white stroke-[1.8]" /></motion.span> : null}</button><div className="min-w-0"><p className="text-[10px] font-medium text-[#36404A] sm:text-[13px]">{control.name}</p><p className="mt-1 text-[9px] leading-4 text-[#77716B] sm:text-[11px]">{control.state}</p></div></motion.div> : null)}
       </div>
-    </div>
+    </motion.div>
   </motion.main>;
 }
 

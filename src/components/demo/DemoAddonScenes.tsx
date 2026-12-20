@@ -112,7 +112,7 @@ function AddonContent({ id, onComplete }: { id: AddonSceneId; onComplete: () => 
     case "create-routine": return <CreateRoutine onComplete={onComplete} />;
     case "investigation-basis": return <DemoSceneOne embedded onAddonComplete={onComplete} />;
     case "routine-plan": return <RoutinePlan onComplete={onComplete} />;
-    case "all-routines": return <AllRoutines reduceMotion={false} />;
+    case "all-routines": return <AllRoutines reduceMotion={false} onComplete={onComplete} />;
     case "implementing-routine": return <ImplementingRoutine reduceMotion={false} />;
     case "proof-required": return <ProofRequiredStage onComplete={() => undefined} />;
     case "evidence-required": return <EvidenceRequired showSearch={false} showSidebar={false} flat />;
@@ -131,7 +131,7 @@ export function DemoAddonScene({ id, onComplete }: { id: AddonSceneId; onComplet
   useEffect(() => {
     const timer = window.setTimeout(() => {
       if (id === "evidence-analysis") setMinimumDisplayElapsed(true);
-      else if (id !== "investigation-basis" && id !== "routine-plan") onComplete();
+      else if (id !== "investigation-basis" && id !== "routine-plan" && id !== "all-routines") onComplete();
     }, reduceMotion ? 900 : durations[id]);
     return () => window.clearTimeout(timer);
   }, [id, onComplete, reduceMotion]);
