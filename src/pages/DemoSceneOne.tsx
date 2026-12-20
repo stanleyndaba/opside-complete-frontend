@@ -130,21 +130,37 @@ function NotificationPanel({ phase, expanded, onExpand, onOpenWorkspace }: { pha
 
 function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSequence, registerProgress }: { onInvestigate: () => void; onGetInvestigationBasis: () => void; skipAutoSequence?: boolean; registerProgress: (handler: () => void) => void }) {
   const viewportRef = useRef<HTMLDivElement>(null);
-  const [ctaCursor, setCtaCursor] = useState(false);
-  const ctaFired = useRef(false);
+  const basisButtonRef = useRef<HTMLButtonElement>(null);
+  const transitionTimer = useRef<number | null>(null);
+  const [ctaCursor, setCtaCursor] = useState<{ left: number; top: number } | null>(null);
+  const [camera, setCamera] = useState<"normal" | "heading" | "basis-button" | "zoom-out">("normal");
   const progressReadView = () => onInvestigate();
 
   useEffect(() => {
     registerProgress(progressReadView);
   });
 
+  const openInvestigationBasis = () => {
+    if (transitionTimer.current !== null) return;
+    setCtaCursor(null);
+    setCamera("zoom-out");
+    transitionTimer.current = window.setTimeout(() => {
+      transitionTimer.current = null;
+      onGetInvestigationBasis();
+    }, 700);
+  };
+
+  useEffect(() => () => {
+    if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current);
+  }, []);
+
   useEffect(() => {
     if (skipAutoSequence) return;
     const viewport = viewportRef.current;
     if (!viewport) return;
-    const scrollTo = (top: number, duration = 1000) => new Promise<void>((resolve) => {
+    const scrollToBottom = (duration = 1400) => new Promise<void>((resolve) => {
       const start = viewport.scrollTop;
-      const distance = top - start;
+      const distance = viewport.scrollHeight - viewport.clientHeight - start;
       const started = performance.now();
       const tick = (now: number) => {
         const progress = Math.min(1, (now - started) / duration);
@@ -157,23 +173,28 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
     let cancelled = false;
     const wait = (duration: number) => new Promise<void>((resolve) => window.setTimeout(resolve, duration));
     const run = async () => {
-      await wait(550);
-      if (cancelled) return;
-      await scrollTo(viewport.scrollHeight - viewport.clientHeight, 1250);
-      await wait(300);
-      if (cancelled) return;
-      await scrollTo(0, 550);
-      await scrollTo(viewport.scrollHeight - viewport.clientHeight, 1250);
-      await wait(250);
-      if (cancelled) return;
       await wait(1000);
       if (cancelled) return;
-      setCtaCursor(true);
+      setCamera("heading");
+      await wait(500);
+      if (cancelled) return;
+      await scrollToBottom();
+      if (cancelled) return;
+      setCamera("normal");
       await wait(1000);
-      if (!cancelled && !ctaFired.current) {
-        ctaFired.current = true;
-        viewport.querySelector<HTMLButtonElement>('[data-demo-target="scene-zero-investigate"]')?.click();
+      if (cancelled) return;
+      setCamera("basis-button");
+      await wait(750);
+      if (cancelled) return;
+      const button = basisButtonRef.current;
+      if (button) {
+        const rect = button.getBoundingClientRect();
+        const viewportRect = viewport.getBoundingClientRect();
+        setCtaCursor({ left: rect.left - viewportRect.left + viewport.scrollLeft + rect.width * 0.5, top: rect.top - viewportRect.top + viewport.scrollTop + rect.height * 0.55 });
       }
+      await wait(750);
+      if (cancelled) return;
+      basisButtonRef.current?.click();
     };
     void run();
     return () => { cancelled = true; };
@@ -210,18 +231,18 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
     },
   ];
 
-  return <div ref={viewportRef} className="h-full min-h-0 overflow-x-hidden overflow-y-auto bg-white">
-    <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="min-h-full bg-white px-3 py-5 font-google-sans text-[#182026] sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+  return <div ref={viewportRef} className="relative h-full min-h-0 overflow-x-hidden overflow-y-auto bg-white">
+    <motion.div initial={{ opacity: 0, y: 14, scale: 1 }} animate={{ opacity: 1, y: 0, scale: camera === "heading" ? 1.65 : camera === "basis-button" ? 2 : 1 }} style={{ transformOrigin: camera === "heading" ? "0% 0%" : camera === "basis-button" ? "100% 100%" : "50% 50%" }} transition={{ duration: camera === "normal" ? 0.55 : 0.7, ease: [0.22, 1, 0.36, 1] }} className="min-h-full bg-white px-3 py-5 font-google-sans text-[#182026] sm:px-6 sm:py-8 lg:px-10 lg:py-10">
     <div className="mx-auto w-full max-w-[1180px]">
       <div className="bg-white">
         <div className="px-4 py-4 sm:px-7 sm:py-6 lg:px-10 lg:py-8">
           <div className="sticky top-0 z-20 -mx-4 border-b border-[#E2E6E8] bg-white px-4 pb-5 pt-2 sm:-mx-7 sm:px-7 lg:-mx-10 lg:px-10">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h1 className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Unresolved Question</h1>
+                <h1 data-demo-target="unresolved-question-heading" className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Unresolved Question</h1>
                 <p className="mt-3 max-w-[860px] text-[13px] leading-6 text-[#667074]">{recoveryServiceName} logged a $42,800 recovery result 3 days ago. Until the underlying Amazon reimbursement, settlement disbursement, and post-payout reversal window are verified, this remains a provider claim—not a closeable ledger position.</p>
               </div>
-              <button type="button" onClick={onGetInvestigationBasis} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#F0F0F0] px-4 py-2.5 text-[12px] font-semibold text-[#18191A] transition hover:bg-[#E5E5E5]">Get investigation basis</button>
+              <button ref={basisButtonRef} type="button" data-demo-target="get-investigation-basis" onClick={openInvestigationBasis} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#F0F0F0] px-4 py-2.5 text-[12px] font-semibold text-[#18191A] transition hover:bg-[#E5E5E5]">Get investigation basis</button>
             </div>
           </div>
 
@@ -254,6 +275,7 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
       </div>
     </div>
     </motion.div>
+    {ctaCursor ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 34, y: 22 }} animate={{ opacity: [0, 1, 1, 1], x: [34, 0, 0, 0], y: [22, 0, 0, 0], scale: [0.82, 1, 1, 0.82] }} transition={{ duration: 0.72, times: [0, 0.55, 0.8, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute z-[100]" style={{ left: ctaCursor.left, top: ctaCursor.top }}><MousePointer2 className="h-7 w-7 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]" strokeWidth={1.25} /></motion.span> : null}
   </div>;
 }
 export function SceneZeroIntroduction({ onInvestigate, onGetInvestigationBasis, startInDetail = false, registerProgress }: { onInvestigate: () => void; onGetInvestigationBasis: () => void; startInDetail?: boolean; registerProgress: (handler: () => void) => void }) {
@@ -364,7 +386,7 @@ function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase
     <div className="border-b border-[#DCE8EE] bg-white px-5 py-7 sm:px-7 lg:px-9 lg:py-8">
       <div className="mx-auto max-w-[1180px]">
         <div className="flex items-start justify-between gap-4">
-          <div><h1 className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Unresolved Question</h1><p className="mt-2.5 max-w-xl text-[13px] leading-6 text-[#66737F]">Review the reported recovery, connected evidence, and the financial questions that must be answered before close.</p></div>
+          <div><h1 data-demo-target="unresolved-question-heading" className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Unresolved Question</h1><p className="mt-2.5 max-w-xl text-[13px] leading-6 text-[#66737F]">Review the reported recovery, connected evidence, and the financial questions that must be answered before close.</p></div>
           <button type="button" className="hidden h-9 items-center gap-2 rounded-md border border-[#DCE8EE] bg-white px-3 text-[12px] font-medium tracking-tight text-[#4D5B66] sm:inline-flex"><Settings2 className="h-3.5 w-3.5" /> Preferences</button>
         </div>
       </div>
