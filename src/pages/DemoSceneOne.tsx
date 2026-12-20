@@ -130,9 +130,12 @@ function NotificationPanel({ phase, expanded, onExpand, onOpenWorkspace }: { pha
 
 function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSequence, registerProgress }: { onInvestigate: () => void; onGetInvestigationBasis: () => void; skipAutoSequence?: boolean; registerProgress: (handler: () => void) => void }) {
   const viewportRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const basisButtonRef = useRef<HTMLButtonElement>(null);
   const transitionTimer = useRef<number | null>(null);
   const [ctaCursor, setCtaCursor] = useState<{ left: number; top: number } | null>(null);
+  const [basisOrigin, setBasisOrigin] = useState("100% 0%");
+  const [zoomScrollPadding, setZoomScrollPadding] = useState(0);
   const [camera, setCamera] = useState<"normal" | "heading" | "basis-button" | "zoom-out">("normal");
   const progressReadView = () => onInvestigate();
 
@@ -158,9 +161,9 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
     if (skipAutoSequence) return;
     const viewport = viewportRef.current;
     if (!viewport) return;
-    const scrollToBottom = (duration = 1400) => new Promise<void>((resolve) => {
+    const scrollViewportTo = (top: number, duration = 1400) => new Promise<void>((resolve) => {
       const start = viewport.scrollTop;
-      const distance = viewport.scrollHeight - viewport.clientHeight - start;
+      const distance = top - start;
       const started = performance.now();
       const tick = (now: number) => {
         const progress = Math.min(1, (now - started) / duration);
@@ -175,14 +178,26 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
     const run = async () => {
       await wait(1000);
       if (cancelled) return;
+      const headingZoomContent = contentRef.current;
+      if (headingZoomContent) setZoomScrollPadding(headingZoomContent.scrollHeight * 0.65);
       setCamera("heading");
-      await wait(500);
+      await wait(750);
       if (cancelled) return;
-      await scrollToBottom();
+      await scrollViewportTo(viewport.scrollHeight - viewport.clientHeight);
       if (cancelled) return;
       setCamera("normal");
+      setZoomScrollPadding(0);
+      await scrollViewportTo(0, 900);
+      if (cancelled) return;
       await wait(1000);
       if (cancelled) return;
+      const buttonBeforeZoom = basisButtonRef.current;
+      const content = contentRef.current;
+      if (buttonBeforeZoom && content) {
+        const buttonRect = buttonBeforeZoom.getBoundingClientRect();
+        const contentRect = content.getBoundingClientRect();
+        setBasisOrigin(`${buttonRect.left + buttonRect.width / 2 - contentRect.left}px ${buttonRect.top + buttonRect.height / 2 - contentRect.top}px`);
+      }
       setCamera("basis-button");
       await wait(750);
       if (cancelled) return;
@@ -232,11 +247,11 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
   ];
 
   return <div ref={viewportRef} className="relative h-full min-h-0 overflow-x-hidden overflow-y-auto bg-white">
-    <motion.div initial={{ opacity: 0, y: 14, scale: 1 }} animate={{ opacity: 1, y: 0, scale: camera === "heading" ? 1.65 : camera === "basis-button" ? 2 : 1 }} style={{ transformOrigin: camera === "heading" ? "0% 0%" : camera === "basis-button" ? "100% 100%" : "50% 50%" }} transition={{ duration: camera === "normal" ? 0.55 : 0.7, ease: [0.22, 1, 0.36, 1] }} className="min-h-full bg-white px-3 py-5 font-google-sans text-[#182026] sm:px-6 sm:py-8 lg:px-10 lg:py-10">
+    <motion.div ref={contentRef} initial={{ opacity: 0, y: 14, scale: 1 }} animate={{ opacity: 1, y: 0, scale: camera === "heading" ? 1.65 : camera === "basis-button" ? 2 : 1 }} style={{ transformOrigin: camera === "heading" ? "0% 0%" : camera === "basis-button" ? basisOrigin : "50% 50%", paddingBottom: zoomScrollPadding }} transition={{ duration: camera === "normal" ? 0.55 : 0.7, ease: [0.22, 1, 0.36, 1] }} className="min-h-full bg-white px-3 py-5 font-google-sans text-[#182026] sm:px-6 sm:py-8 lg:px-10 lg:py-10">
     <div className="mx-auto w-full max-w-[1180px]">
       <div className="bg-white">
         <div className="px-4 py-4 sm:px-7 sm:py-6 lg:px-10 lg:py-8">
-          <div className="sticky top-0 z-20 -mx-4 border-b border-[#E2E6E8] bg-white px-4 pb-5 pt-2 sm:-mx-7 sm:px-7 lg:-mx-10 lg:px-10">
+          <div className="-mx-4 border-b border-[#E2E6E8] bg-white px-4 pb-5 pt-2 sm:-mx-7 sm:px-7 lg:-mx-10 lg:px-10">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <h1 data-demo-target="unresolved-question-heading" className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Unresolved Question</h1>
