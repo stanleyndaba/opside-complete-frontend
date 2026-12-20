@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Activity } from "lucide-react";
+import { Activity, Check } from "lucide-react";
 import EvidenceRequired from "@/pages/EvidenceRequired";
 import {
   AuditFindingsStage,
@@ -67,18 +67,41 @@ function CreateRoutine({ onComplete }: { onComplete: () => void }) {
   return <main className="flex min-h-screen items-center justify-center bg-white px-5 font-google-sans"><button type="button" onClick={onComplete} className="rounded-[22px] bg-[#111111] px-8 py-4 text-[16px] font-semibold text-white shadow-[0_12px_24px_rgba(17,17,17,0.12)]">+ Prepare Investigation</button></main>;
 }
 
-function RoutinePlan() {
+const integrityControls = [
+  ["Define the investigation boundary", "Confirm the marketplace, legal entity, case or event, and review period before examining records."],
+  ["Confirm source permissions", "Use only approved sources and permitted access; don’t change source-system records."],
+  ["Establish evidence lineage", "Keep every finding traceable to its supporting source record."],
+  ["Reconcile the financial trail", "Connect the case and event to shipment, receiving, inventory, settlement, payout, and ledger records."],
+  ["Test for duplicates and adjustments", "Check for duplicate credits, reversals, offsets, and amounts already accounted for."],
+  ["Preserve uncertainty", "Keep missing, conflicting, or incomplete evidence unresolved; don’t fill gaps by assumption."],
+  ["Hold the decision boundary", "Prepare findings for review; don’t file, post, or close without the required approval."],
+];
+
+function RoutinePlan({ onComplete }: { onComplete: () => void }) {
   const reduceMotion = useReducedMotion();
-  const controls = [
-    ["Define the investigation boundary", "Confirm the marketplace, legal entity, case or event, and review period before examining records."],
-    ["Confirm source permissions", "Use only approved sources and permitted access; don’t change source-system records."],
-    ["Establish evidence lineage", "Keep every finding traceable to its supporting source record."],
-    ["Reconcile the financial trail", "Connect the case and event to shipment, receiving, inventory, settlement, payout, and ledger records."],
-    ["Test for duplicates and adjustments", "Check for duplicate credits, reversals, offsets, and amounts already accounted for."],
-    ["Preserve uncertainty", "Keep missing, conflicting, or incomplete evidence unresolved; don’t fill gaps by assumption."],
-    ["Hold the decision boundary", "Prepare findings for review; don’t file, post, or close without the required approval."],
-  ];
-  return <main className="min-h-screen bg-white px-5 py-8 font-google-sans text-[#182026] sm:px-10 sm:py-10"><div className="mx-auto max-w-[1040px]"><p className="text-[10px] font-medium uppercase tracking-tight text-[#8B857F]">Investigation setup</p><h1 className="mt-2 text-[25px] font-medium tracking-tight sm:text-[32px]">Investigation Integrity Controls</h1><p className="mt-2 max-w-[760px] text-[12px] leading-5 text-[#77716B]">Before examination begins, the investigation establishes its scope, source boundaries, evidence rules, and decision controls.</p><div className="mt-6 grid gap-3 sm:grid-cols-2" aria-label="Progressive investigation integrity controls">{controls.map(([title, body], index) => <motion.article key={title} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 0.35, delay: reduceMotion ? 0 : index * 0.48 }} className="min-h-[92px] rounded-[10px] bg-[#F1F2F2] p-4 sm:p-5"><p className="text-[11px] font-semibold tracking-tight text-[#36404A]">{title}</p><p className="mt-2 text-[11px] leading-[1.45] text-[#59636B]">{body}</p></motion.article>)}</div></div></main>;
+  const [visibleCount, setVisibleCount] = useState(0);
+  const [checkedCount, setCheckedCount] = useState(0);
+  const [exiting, setExiting] = useState(false);
+
+  useEffect(() => {
+    const timers: number[] = [];
+    const pointDelay = reduceMotion ? 0 : 310;
+    const checkDelay = reduceMotion ? 0 : 280;
+    let elapsed = 0;
+
+    integrityControls.forEach((_, index) => {
+      timers.push(window.setTimeout(() => setVisibleCount(index + 1), elapsed));
+      elapsed += pointDelay;
+      timers.push(window.setTimeout(() => setCheckedCount(index + 1), elapsed));
+      elapsed += checkDelay;
+    });
+
+    timers.push(window.setTimeout(() => setExiting(true), elapsed + 1000));
+    timers.push(window.setTimeout(onComplete, elapsed + 1320));
+    return () => timers.forEach(window.clearTimeout);
+  }, [onComplete, reduceMotion]);
+
+  return <main className="flex min-h-screen items-center bg-white px-5 py-8 font-google-sans text-[#182026] sm:px-10 sm:py-10"><motion.div animate={exiting ? { opacity: 0, y: -28 } : { opacity: 1, y: 0 }} transition={{ duration: exiting ? 0.28 : 0.35, ease: [0.22, 1, 0.36, 1] }} className="mx-auto w-full max-w-[1040px]"><p className="text-[10px] font-medium uppercase tracking-tight text-[#8B857F]">Investigation setup</p><h1 className="mt-2 text-[25px] font-medium tracking-tight sm:text-[32px]">Investigation Integrity Controls</h1><p className="mt-2 max-w-[760px] text-[12px] leading-5 text-[#77716B]">Before examination begins, the investigation establishes its scope, source boundaries, evidence rules, and decision controls.</p><div className="mt-6 max-w-[780px]" aria-label="Progressive investigation integrity controls">{integrityControls.slice(0, visibleCount).map(([title, body], index) => <motion.article key={title} initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={exiting ? { opacity: 0, y: -10 } : { opacity: 1, y: 0 }} transition={{ duration: exiting ? 0.2 : reduceMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }} className="flex items-start gap-3 border-b border-[#E7E9E9] bg-white py-3.5 last:border-b-0 sm:gap-4 sm:py-4"><span aria-hidden="true" className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[#34845A] text-white"><Check className={`h-3 w-3 transition-opacity duration-150 ${checkedCount > index ? "opacity-100" : "opacity-0"}`} strokeWidth={3} /></span><div className="min-w-0"><p className="text-[12px] font-semibold tracking-tight text-[#20282C]">{title}</p><p className="mt-1 text-[11px] leading-[1.5] text-[#30383C]">{body}</p></div></motion.article>)}</div></motion.div></main>;
 }
 
 function AddonContent({ id, onComplete }: { id: AddonSceneId; onComplete: () => void }) {
@@ -88,7 +111,7 @@ function AddonContent({ id, onComplete }: { id: AddonSceneId; onComplete: () => 
     case "activity-queue": return <ActivityQueue />;
     case "create-routine": return <CreateRoutine onComplete={onComplete} />;
     case "investigation-basis": return <DemoSceneOne embedded onAddonComplete={onComplete} />;
-    case "routine-plan": return <RoutinePlan />;
+    case "routine-plan": return <RoutinePlan onComplete={onComplete} />;
     case "all-routines": return <AllRoutines reduceMotion={false} />;
     case "implementing-routine": return <ImplementingRoutine reduceMotion={false} />;
     case "proof-required": return <ProofRequiredStage onComplete={() => undefined} />;
@@ -108,7 +131,7 @@ export function DemoAddonScene({ id, onComplete }: { id: AddonSceneId; onComplet
   useEffect(() => {
     const timer = window.setTimeout(() => {
       if (id === "evidence-analysis") setMinimumDisplayElapsed(true);
-      else if (id !== "investigation-basis") onComplete();
+      else if (id !== "investigation-basis" && id !== "routine-plan") onComplete();
     }, reduceMotion ? 900 : durations[id]);
     return () => window.clearTimeout(timer);
   }, [id, onComplete, reduceMotion]);
