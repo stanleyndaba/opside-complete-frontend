@@ -661,33 +661,33 @@ function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => 
 
   return (
     <main ref={viewportRef} className="relative h-full min-h-0 w-full overflow-x-hidden overflow-y-auto bg-white text-[#182026]">
-      <div className="mx-auto min-w-[760px] max-w-[1280px] px-4 py-4 sm:min-w-0 sm:px-6 sm:py-6">
+      <div className="mx-auto min-w-[760px] max-w-[1280px] px-4 py-4 font-google-sans sm:min-w-0 sm:px-6 sm:py-6">
         <section aria-label="Q1 financial position review register" className="overflow-visible bg-transparent p-0">
           <header className="mb-4 border-b border-[#E5ECEF] pb-4">
             <h1 className="font-google-sans max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Investigation basis</h1>
-            <p className="mt-1 max-w-4xl text-[11px] leading-5 tracking-tight text-[#66737F]">Margin is testing the provider-reported recovery against the underlying Amazon event, settlement, payout, and ledger evidence.</p>
+            <p className="mt-3 max-w-4xl text-[13px] leading-6 text-[#667074]">Margin is testing the provider-reported recovery against the underlying Amazon event, settlement, payout, and ledger evidence.</p>
           </header>
 
           <div className="grid gap-x-8 gap-y-3 border-b border-[#E5ECEF] pb-4 sm:grid-cols-[minmax(0,1fr)_minmax(260px,0.72fr)] sm:items-end">
-            <div className="text-[12px] font-medium tracking-tight text-[#182026]">Avenrow Commerce Group · Amazon US · ASIN B0MARGIN42 · January 1–March 31</div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium text-[#4B5563]">
+            <div className="text-[12px] text-[#69757B]">Avenrow Commerce Group · Amazon US · ASIN B0MARGIN42 · January 1–March 31</div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#69757B]">
               <span>Provider case 1842 · Account A · Read-only review</span>
-              <span className="text-[#0B74DE]">{availableCount} available source records · {missingCount} missing</span>
+              <span className="font-semibold text-[#0B74DE]">{availableCount} available source records · {missingCount} missing</span>
             </div>
           </div>
 
           <div data-demo-scroll="question" className="mt-5 border-y border-[#DCE6EB] py-5 sm:py-6">
-            <p className="max-w-5xl text-[14px] font-normal leading-[1.4] tracking-[-0.015em] text-[#182026] sm:text-[17px] sm:leading-[1.45]">The current question is whether the provider-reported <span className="font-semibold text-[#0B74DE]">$42,800</span> can be supported as paid, reconciled, reversed, or unresolved.</p>
-            <p className="mt-3 max-w-4xl text-[11px] leading-5 tracking-tight text-[#66737F] sm:text-[12px] sm:leading-6">The missing payout detail prevents the investigation from establishing that position.</p>
+            <p className="max-w-5xl text-[13px] font-normal leading-6 text-[#667074]">The current question is whether the provider-reported <span className="font-semibold text-[#0B74DE]">$42,800</span> can be supported as paid, reconciled, reversed, or unresolved.</p>
+            <p className="mt-3 max-w-4xl text-[13px] leading-6 text-[#667074]">The missing payout detail prevents the investigation from establishing that position.</p>
           </div>
 
-          <p className="mt-4 max-w-5xl border-l-2 border-[#0B74DE] pl-3 text-[11px] font-medium leading-5 text-[#1769AA] sm:pl-4">The reported recovery is recorded as a controlled investigation, not as settled cash. Each source is being tested against the same reimbursement question.</p>
+          <p className="mt-4 max-w-5xl border-l-2 border-[#0B74DE] pl-3 text-[13px] font-medium leading-6 text-[#1769AA] sm:pl-4">The reported recovery is recorded as a controlled investigation, not as settled cash. Each source is being tested against the same reimbursement question.</p>
 
-          <div className="mt-4 flex max-w-[260px] items-center gap-2 rounded-[8px] border border-[#D8E3E8] bg-[#FBFCFD] px-3 h-9"><Search className="h-3.5 w-3.5 text-[#8A99A3]" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search investigation records" className="w-full bg-transparent text-[11px] tracking-tight outline-none placeholder:text-[#9AA7B0]" /></div>
+          <div className="mt-4 flex max-w-[300px] items-center gap-2 rounded-[8px] border border-[#D8E3E8] bg-[#FBFCFD] px-3 h-10"><Search className="h-3.5 w-3.5 text-[#8A99A3]" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search investigation records" className="w-full bg-transparent text-[12px] outline-none placeholder:text-[#9AA7B0]" /></div>
           <div className="relative mt-3 flex flex-wrap items-center gap-2">
-            {(["all", "available", "attention"] as const).map((filter) => <button key={filter} type="button" data-demo-target={filter === "available" ? "intake-filter-available" : filter === "attention" ? "intake-filter-attention" : undefined} onClick={() => setActiveFilter(filter)} className={`rounded-[5px] border px-3 py-1.5 text-[10px] font-medium tracking-tight transition-colors ${activeFilter === filter ? "border-[#0B74DE] bg-[#EFF6FF] text-[#1769AA]" : "border-[#E9E9EC] bg-white text-[#66737F] hover:bg-[#FAFAFB]"}`}>{filter === "all" ? "All records" : filter === "available" ? "Available evidence" : "Needs attention"}</button>)}
-            <button type="button" data-demo-target="intake-show-processed" onClick={() => setShowProcessed((current) => !current)} className="rounded-[5px] border border-[#E9E9EC] bg-white px-3 py-1.5 text-[10px] font-medium tracking-tight text-[#66737F]">{showProcessed ? "Hide processed" : "Show processed"}</button>
-            <button type="button" className="inline-flex items-center rounded-[5px] border border-[#E9E9EC] bg-white px-3 py-1.5 text-[10px] font-medium tracking-tight text-[#66737F] hover:bg-[#FAFAFB]"><Download className="mr-2 h-3 w-3" />Export investigation</button>
+            {(["all", "available", "attention"] as const).map((filter) => <button key={filter} type="button" data-demo-target={filter === "available" ? "intake-filter-available" : filter === "attention" ? "intake-filter-attention" : undefined} onClick={() => setActiveFilter(filter)} className={`rounded-[5px] border px-3 py-1.5 text-[12px] font-medium transition-colors ${activeFilter === filter ? "border-[#0B74DE] bg-[#EFF6FF] text-[#1769AA]" : "border-[#E9E9EC] bg-white text-[#66737F] hover:bg-[#FAFAFB]"}`}>{filter === "all" ? "All records" : filter === "available" ? "Available evidence" : "Needs attention"}</button>)}
+            <button type="button" data-demo-target="intake-show-processed" onClick={() => setShowProcessed((current) => !current)} className="rounded-[5px] border border-[#E9E9EC] bg-white px-3 py-1.5 text-[12px] font-medium text-[#66737F]">{showProcessed ? "Hide processed" : "Show processed"}</button>
+            <button type="button" className="inline-flex items-center rounded-[5px] border border-[#E9E9EC] bg-white px-3 py-1.5 text-[12px] font-medium text-[#66737F] hover:bg-[#FAFAFB]"><Download className="mr-2 h-3 w-3" />Export investigation</button>
           </div>
 
           <div className="mt-5">
@@ -695,19 +695,19 @@ function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => 
               {index < visibleRecords.length - 1 ? <span className="absolute bottom-[-1px] left-[11px] top-[54px] w-px bg-[#C9D6DE] sm:left-[12px]" aria-hidden="true" /> : null}
               <span className={`relative z-10 ml-[9px] mt-2 h-1 w-1 rounded-full ${markerClass(record.tone)}`} aria-label={`${record.state} record`} />
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1"><p className="font-semibold tracking-tight text-[#182026]">{record.reference} · {record.title}</p><span className={`inline-flex rounded-full px-2 py-0.5 text-[8px] font-bold tracking-tight ${toneClass(record.tone)}`}>{record.state}</span></div>
-                <p className="mt-1 text-[10px] tracking-tight text-[#9CA3AF]">{record.source} · {record.scope}</p>
-                <p className="mt-2 text-[11px] font-semibold tracking-tight text-[#36404A]">{record.detail}: {record.summary}</p>
-                <p className="mt-2 text-[11px] font-bold leading-4 tracking-tight text-[#111827]">{record.movement} · {record.readiness}</p>
-                <p className="mt-1 text-[11px] leading-4 text-[#66737F]">Evidence lineage: <span className="font-semibold text-[#36404A]">{record.source}</span> — this record remains attached to the investigation and its financial question.</p>
-                <p className="mt-1 text-[11px] leading-4 text-[#66737F]">Control decision: {record.state === "Missing" ? "Hold the position until the payout source is supplied and matched." : record.state === "Reported" ? "Keep the provider amount visible without treating it as reconciled cash." : "Keep the source connected while Margin tests the reimbursement relationship."}</p>
-                <div className="mt-2 flex flex-wrap items-center gap-3"><span className="text-[11px] font-semibold tracking-tight text-[#36404A]">Next controlled step: {record.state === "Missing" ? "Resolve payout evidence gap" : record.state === "Reported" ? "Open review boundary" : "Test evidence relationship"}</span></div>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1"><p className="text-[13px] font-semibold tracking-tight text-[#252A2C]">{record.reference} · {record.title}</p><span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-semibold ${toneClass(record.tone)}`}>{record.state}</span></div>
+                <p className="mt-1 text-[11px] text-[#7A858A]">{record.source} · {record.scope}</p>
+                <p className="mt-2 text-[12px] font-semibold text-[#36404A]">{record.detail}: {record.summary}</p>
+                <p className="mt-2 text-[12px] font-semibold leading-5 text-[#36404A]">{record.movement} · {record.readiness}</p>
+                <p className="mt-1 text-[12px] leading-5 text-[#667074]">Evidence lineage: <span className="font-semibold text-[#36404A]">{record.source}</span> — this record remains attached to the investigation and its financial question.</p>
+                <p className="mt-1 text-[12px] leading-5 text-[#667074]">Control decision: {record.state === "Missing" ? "Hold the position until the payout source is supplied and matched." : record.state === "Reported" ? "Keep the provider amount visible without treating it as reconciled cash." : "Keep the source connected while Margin tests the reimbursement relationship."}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-3"><span className="text-[12px] font-semibold text-[#36404A]">Next controlled step: {record.state === "Missing" ? "Resolve payout evidence gap" : record.state === "Reported" ? "Open review boundary" : "Test evidence relationship"}</span></div>
               </div>
             </article>)}
-            {visibleRecords.length === 0 ? <div className="px-6 py-20 text-center text-[12px] tracking-tight text-[#7B8A97]">No investigation records match this search.</div> : null}
+            {visibleRecords.length === 0 ? <div className="px-6 py-20 text-center text-[12px] text-[#7B8A97]">No investigation records match this search.</div> : null}
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5ECEF] pt-4"><p className="text-[10px] font-medium tracking-tight text-[#7B8A97]">Read-only investigation register. Nothing submits from this scene.</p>{onAddonComplete ? <button type="button" data-demo-target="review-boundary" onClick={onAddonComplete} className="relative inline-flex min-h-10 items-center gap-2 rounded-[8px] border border-[#18191A] bg-[#18191A] px-4 py-2 text-[12px] font-semibold tracking-tight text-white transition-colors hover:bg-[#303233]">Open review boundary</button> : <SceneCursorTarget scene={1} label="Open review boundary" targetId="review-boundary" completeLabel="Review boundary opened" />}</div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5ECEF] pt-4"><p className="text-[12px] font-medium text-[#7A858A]">Read-only investigation register. Nothing submits from this scene.</p>{onAddonComplete ? <button type="button" data-demo-target="review-boundary" onClick={onAddonComplete} className="relative inline-flex min-h-10 items-center gap-2 rounded-[8px] border border-[#18191A] bg-[#18191A] px-4 py-2 text-[12px] font-semibold text-white transition-colors hover:bg-[#303233]">Open review boundary</button> : <SceneCursorTarget scene={1} label="Open review boundary" targetId="review-boundary" completeLabel="Review boundary opened" />}</div>
         </section>
       </div>
       {cursor ? <motion.span key={cursor.key} aria-hidden="true" initial={{ opacity: 0, x: 22, y: 17 }} animate={{ opacity: [0, 1, 1, 1, 0], x: [22, 0, 0, 0, 0], y: [17, 0, 0, 0, 0] }} transition={{ duration: 1.1, times: [0, 0.2, 0.68, 0.88, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none fixed z-50" style={{ left: cursor.left, top: cursor.top }}><MousePointer2 className="h-6 w-6 fill-white stroke-[#18191A] drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]" strokeWidth={1.25} /></motion.span> : null}
