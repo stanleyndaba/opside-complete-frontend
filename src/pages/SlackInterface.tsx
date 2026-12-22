@@ -65,7 +65,7 @@ export type SlackDemoContext = {
   messages: Array<{ author: string; initials: string; color: string; text: string; avatar?: string; time?: string; documents?: string[] }>;
 };
 
-export function SlackInterface({ embedded = false, handoffShell = false, context, visibleMessageCount, scrollToBottomKey = 0 }: { embedded?: boolean; handoffShell?: boolean; context?: SlackDemoContext; visibleMessageCount?: number; scrollToBottomKey?: number }) {
+export function SlackInterface({ embedded = false, handoffShell = false, context, visibleMessageCount, scrollToBottomKey = 0, focusScale = 1 }: { embedded?: boolean; handoffShell?: boolean; context?: SlackDemoContext; visibleMessageCount?: number; scrollToBottomKey?: number; focusScale?: number }) {
   const workspaceName = context?.workspaceName ?? 'Northstar Commerce';
   const activeChannel = context?.activeChannel ?? 'recovery-operations';
   const channelDescription = context?.channelDescription ?? 'Evidence-backed recovery handoff';
@@ -169,7 +169,7 @@ export function SlackInterface({ embedded = false, handoffShell = false, context
             </div>
           </aside>
 
-          <div className="flex min-w-0 flex-1 flex-col bg-white">
+          <motion.div animate={{ scale: focusScale }} transition={{ duration: focusScale === 1 ? 1.05 : 1.1, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: '0 0' }} className="flex min-w-0 flex-1 flex-col overflow-hidden bg-white">
             <header className="flex h-9 shrink-0 items-center justify-between border-b border-[#ece8eb] px-4 sm:h-10 sm:px-5">
               <div className="flex min-w-0 items-center gap-2">
                 <h1 className="truncate text-[11px] font-bold text-[#25232a] sm:text-[12px]"><span className="mr-1 text-[#55515a]">#</span>{activeChannel}</h1>
@@ -231,7 +231,7 @@ export function SlackInterface({ embedded = false, handoffShell = false, context
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
     </main>
