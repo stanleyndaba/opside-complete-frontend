@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Archive,
   ArrowLeft,
@@ -12,6 +13,8 @@ import {
   Mail,
   Menu,
   MoreHorizontal,
+  MousePointer2,
+  Paperclip,
   PenLine,
   Reply,
   Search,
