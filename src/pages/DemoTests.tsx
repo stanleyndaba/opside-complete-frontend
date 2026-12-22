@@ -321,16 +321,16 @@ function DemoControlBar({ sceneNumber, label, canProgress, paused, onProgress, o
 }
 
 const demoStatements: Record<number, { first: string; second: string }> = {
-  1: { first: "The close exception becomes a", second: "financial question." },
-  2: { first: "The boundary is fixed", second: "before the investigation spreads." },
-  3: { first: "The reported outcome is traced", second: "across the connected record." },
-  4: { first: "The headline is separated into", second: "states Finance can count." },
-  5: { first: "The position is written from", second: "evidence, not assumption." },
-  6: { first: "Every unresolved amount receives an owner", second: "and a closure condition." },
-  7: { first: "The finding enters the team’s", second: "operating rhythm." },
-  8: { first: "The work advances", second: "without moving decision authority." },
-  9: { first: "The position remains intact", second: "after the investigation ends." },
-  10: { first: "The established position determines", second: "the next justified action." },
+  1: { first: "The number is visible.", second: "The explanation is not." },
+  2: { first: "The records exist.", second: "The answer is spread across them." },
+  3: { first: "Finance should not have to rebuild the trail every time.", second: "The investigation needs a defined path." },
+  4: { first: "A reported recovery is not a close-ready position.", second: "The underlying records have to prove what happened." },
+  5: { first: "What the records support becomes clear.", second: "What remains open receives an owner." },
+  6: { first: "The next action is defined.", second: "Decision authority stays with Finance." },
+  7: { first: "The work leaves the inbox and spreadsheet.", second: "The position becomes visible to the people responsible for it." },
+  8: { first: "The close does not need another status update.", second: "It needs an answer the records can support." },
+  9: { first: "Know what happened.", second: "Know what remains." },
+  10: { first: "Know what to do next.", second: "With the position still intact." },
 };
 
 function DemoStatementScreen({ statement, opening = false, closing = false, betweenScene = false, autoAdvance, onContinue }: { statement: string; opening?: boolean; closing?: boolean; betweenScene?: boolean; autoAdvance: boolean; onContinue: () => void }) {
@@ -338,7 +338,7 @@ function DemoStatementScreen({ statement, opening = false, closing = false, betw
   const fullStatement = betweenScene
     ? `${demoStatements[Number(statement)].first} ${demoStatements[Number(statement)].second}`
     : opening
-      ? "Recovered in the provider’s report. Unproven in Finance’s books."
+      ? "You have the number. You still have to prove it."
       : statement;
   const [typedStatement, setTypedStatement] = useState(reduceMotion ? fullStatement : "");
 
