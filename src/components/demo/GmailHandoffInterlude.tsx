@@ -102,6 +102,12 @@ function EvidenceCard() {
   return <div className="mt-7 rounded-[6px] border border-[#DDE6F0] bg-[#F7FAFE] p-4"><div className="flex items-center justify-between gap-4"><p className="text-[10px] font-semibold text-[#6A7782]">Margin-linked Q1 case context · separate from Amazon’s email</p><span className="rounded-full bg-[#FFF1C7] px-2.5 py-1 text-[10px] font-semibold text-[#8A5A00]">Unverified</span></div><div className="mt-3 grid grid-cols-3 gap-x-6 gap-y-3">{facts.map(([label, value]) => <div key={label}><p className="text-[10px] text-[#7A858C]">{label}</p><p className="mt-0.5 text-[12px] font-semibold tracking-tight text-[#26333A]">{value}</p></div>)}</div><p className="mt-3 text-[11px] leading-5 text-[#59636B]">The provider-reported $42,800 is not proof of payment, reconciliation, or closure; payout and settlement evidence remain to be checked.</p></div>;
 }
 
+function AttachmentCard({ name, detail, tone }: { name: string; detail: string; tone: "red" | "green" }) {
+  const Icon = tone === "green" ? Folder : FileText;
+  const toneClass = tone === "green" ? "bg-[#E7F4EA] text-[#25803C]" : "bg-[#FCE8E6] text-[#B3261E]";
+  return <div className="flex w-[218px] items-center gap-2.5 rounded-[6px] border border-[#DDE2E7] bg-white p-2.5"><span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] ${toneClass}`}><Icon className="h-4 w-4" /></span><span className="min-w-0"><span className="block truncate text-[11px] font-medium text-[#3C4043]">{name}</span><span className="mt-0.5 block truncate text-[10px] text-[#7A8389]">{detail}</span></span></div>;
+}
+
 function GmailOpenedMessage({ phase }: { phase: "heading" | "scroll" | "return" }) {
   const articleRef = useRef<HTMLElement | null>(null);
 
