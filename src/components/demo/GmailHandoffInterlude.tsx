@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Archive,
   ArrowLeft,
@@ -99,17 +99,79 @@ function EvidenceCard() {
   return <div className="mt-7 rounded-[6px] border border-[#DDE6F0] bg-[#F7FAFE] p-4"><div className="flex items-center justify-between gap-4"><p className="text-[10px] font-semibold text-[#6A7782]">Margin-linked Q1 case context · separate from Amazon’s email</p><span className="rounded-full bg-[#FFF1C7] px-2.5 py-1 text-[10px] font-semibold text-[#8A5A00]">Unverified</span></div><div className="mt-3 grid grid-cols-3 gap-x-6 gap-y-3">{facts.map(([label, value]) => <div key={label}><p className="text-[10px] text-[#7A858C]">{label}</p><p className="mt-0.5 text-[12px] font-semibold tracking-tight text-[#26333A]">{value}</p></div>)}</div><p className="mt-3 text-[11px] leading-5 text-[#59636B]">The provider-reported $42,800 is not proof of payment, reconciliation, or closure; payout and settlement evidence remain to be checked.</p></div>;
 }
 
-function GmailOpenedMessage() {
-  return <article aria-label="Open Amazon Seller Support email" className="min-h-0 flex-1 overflow-y-auto px-8 py-7"><div className="flex items-start justify-between gap-5"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h1 className="text-[24px] font-normal leading-tight tracking-[-0.025em] text-[#202124]">RE:[CASE 19822888381] Inventory lost in FBA warehouse</h1><span className="rounded-[3px] bg-[#E8F0FE] px-2 py-1 text-[10px] font-medium text-[#1967D2]">Inbox</span></div><div className="mt-5 flex items-start gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#232F3E] text-[12px] font-semibold text-white">A</div><div className="min-w-0 text-[13px] leading-5 text-[#5F6368]"><p><strong className="font-semibold text-[#202124]">Amazon Seller Support</strong> <span className="text-[#7A8389]">&lt;seller.service05@amazon.com&gt;</span></p><p>to Avenrow Commerce Group · <button type="button" className="text-[#5F6368] underline decoration-dotted underline-offset-2">details</button></p></div></div></div><div className="flex shrink-0 items-center gap-4 text-[#6B7378]"><span className="text-[12px]">Case 19822888381</span><Star className="h-5 w-5" strokeWidth={1.6} /><Reply className="h-5 w-5" strokeWidth={1.7} /></div></div><div className="mt-7 max-w-[790px] text-[13px] leading-6 text-[#3C4043]"><p>Hello from Amazon Selling Partner Support,</p><p className="mt-4">We have reviewed your inquiry regarding missing inventory in Amazon’s fulfillment network.</p><p className="mt-4">To investigate this matter further, we need additional information from you. Please provide the following details:</p><ul className="mt-2 list-disc space-y-1 pl-5"><li>The specific ASIN(s) affected by the inventory discrepancy.</li><li>Any supporting documentation you mentioned, such as shipment IDs, tracking information, or inventory reconciliation reports.</li><li>A detailed description of the discrepancy you have identified.</li></ul><p className="mt-4">We will keep your case open for 48 hours to allow you time to gather and provide this information. Once we receive these details, we will proceed with the investigation and assist you accordingly.</p><p className="mt-4">Regards,<br /><strong>Amazon Seller Support</strong></p></div><EvidenceCard /><div className="mt-7 flex gap-3 border-t border-[#E5E7EA] pt-5 pb-4"><button type="button" className="flex h-10 items-center gap-2 rounded-[5px] border border-[#C7CED5] bg-white px-5 text-[12px] font-medium text-[#3C4043]"><Reply className="h-4 w-4" />Reply</button><button type="button" className="flex h-10 items-center gap-2 rounded-[5px] border border-[#C7CED5] bg-white px-5 text-[12px] font-medium text-[#3C4043]"><MoreHorizontal className="h-4 w-4" />Forward</button></div></article>;
+function GmailOpenedMessage({ phase }: { phase: "heading" | "scroll" | "return" }) {
+  const articleRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const article = articleRef.current;
+    if (!article) return;
+    if (phase === "heading") {
+      article.scrollTop = 0;
+      return;
+    }
+    if (phase !== "scroll") return;
+    const start = article.scrollTop;
+    const target = article.scrollHeight - article.clientHeight;
+    const startedAt = performance.now();
+    const duration = 1150;
+    let frame = 0;
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - startedAt) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      article.scrollTop = start + (target - start) * eased;
+      if (progress < 1) frame = window.requestAnimationFrame(step);
+    };
+    frame = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(frame);
+  }, [phase]);
+
+  return <article ref={articleRef} aria-label="Open Atom Squares provider recovery email" className="h-[608px] overflow-y-auto px-8 py-7"><div className="flex items-start justify-between gap-5"><div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h1 className="text-[24px] font-normal leading-tight tracking-[-0.025em] text-[#202124]">Q1 2026 FBA Recovery Summary — Case 1842</h1><span className="rounded-[3px] bg-[#E8F0FE] px-2 py-1 text-[10px] font-medium text-[#1967D2]">Inbox</span></div><div className="mt-5 flex items-start gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#232F3E] text-[12px] font-semibold text-white">a</div><div className="min-w-0 text-[13px] leading-5 text-[#5F6368]"><p><strong className="font-semibold text-[#202124]">Atom Squares Reporting</strong> <span className="text-[#7A8389]">&lt;claims@atomsquares.io&gt;</span></p><p>to Avenrow Commerce Group · <button type="button" className="text-[#5F6368] underline decoration-dotted underline-offset-2">details</button></p></div></div></div><div className="flex shrink-0 items-center gap-4 text-[#6B7378]"><span className="text-[12px]">Q1 2026</span><Star className="h-5 w-5" strokeWidth={1.6} /><Reply className="h-5 w-5" strokeWidth={1.7} /></div></div><EvidenceCard /><div className="mt-7 max-w-[790px] text-[13px] leading-6 text-[#3C4043]"><p>Hello Avenrow Commerce Group,</p><p className="mt-4">Our Q1 recovery report records a provider-reported baseline of <strong>$42,800</strong> for January 1–March 31, 2026 under case <strong>1842</strong>.</p><p className="mt-4">The report references the attached schedule and case history. It is an operational claim only: the reported amount is not yet established as reconciled cash, and no commission basis should be treated as approved until Amazon settlement and ledger records are checked.</p><p className="mt-4">The source-record review still requires:</p><ul className="mt-2 list-disc space-y-1 pl-5"><li>Case and SKU references connected to the underlying shipment.</li><li>Settlement period and payout detail, including the missing $2,100 schedule.</li><li>Cash clearing and any later reversal or offset, including the $3,600 position.</li></ul><p className="mt-4">The provider report is captured as an unverified baseline. Please do not treat this email as proof of payment, reconciliation, or closure.</p><p className="mt-4">Thank you,<br /><strong>Atom Squares Reporting</strong><br />Provider recovery reporting</p></div><div className="mt-8 border-t border-[#E5E7EA] pt-5"><div className="flex items-center justify-between"><p className="text-[11px] font-medium text-[#6B7378]">Attachments · 3</p><button type="button" className="flex items-center gap-1.5 text-[11px] font-medium text-[#1967D2]"><Paperclip className="h-3.5 w-3.5" />Download all</button></div><div className="mt-3 flex flex-wrap gap-3"><AttachmentCard name="AtomSquares-Q1-2026-Recovery-Summary.csv" detail="Case 1842 · Provider report" tone="red" /><AttachmentCard name="Case-19822888381-notes.pdf" detail="Provider response · Context only" tone="green" /><AttachmentCard name="Payout-detail-request.txt" detail="Settlement gap · Not attached" tone="red" /></div></div><div className="mt-7 flex gap-3 pb-4"><button type="button" className="flex h-10 items-center gap-2 rounded-[5px] border border-[#C7CED5] bg-white px-5 text-[12px] font-medium text-[#3C4043]"><Reply className="h-4 w-4" />Reply</button><button type="button" className="flex h-10 items-center gap-2 rounded-[5px] border border-[#C7CED5] bg-white px-5 text-[12px] font-medium text-[#3C4043]"><MoreHorizontal className="h-4 w-4" />Forward</button></div></article>;
 }
 
-export function GmailInterface({ opened, onOpen }: { opened: boolean; onOpen: () => void }) {
-  return <div className="relative mx-auto flex h-full min-h-[520px] w-full max-w-[1420px] overflow-hidden rounded-[16px] border border-[#E0E3E7] bg-white text-[#202124] shadow-[0_30px_80px_rgba(32,34,36,0.22)]"><GmailAppRail /><GmailNavigation /><section className="flex min-h-0 min-w-0 flex-1 flex-col bg-white"><GmailTopBar /><GmailMessageToolbar opened={opened} />{opened ? <GmailOpenedMessage /> : <GmailList onOpen={onOpen} />}</section></div>;
+export function GmailInterface({ opened, onOpen, openedPhase = "heading" }: { opened: boolean; onOpen: () => void; openedPhase?: "heading" | "scroll" | "return" }) {
+  return <div className="relative flex h-[720px] w-[1136px] shrink-0 overflow-hidden bg-white text-[#202124]"><GmailAppRail /><GmailNavigation /><section className="min-w-0 flex-1 bg-white"><GmailTopBar />{opened ? <><GmailMessageToolbar opened /><GmailOpenedMessage phase={openedPhase} /></> : <><GmailMessageToolbar opened={false} /><GmailList onOpen={onOpen} /></>}</section></div>;
 }
 
 export function GmailHandoffInterlude({ onComplete, playing, duration = 9000 }: { onComplete: () => void; playing: boolean; duration?: number }) {
+  const reduceMotion = useReducedMotion();
+  const [opened, setOpened] = useState(false);
   const [elapsed, setElapsed] = useState(0);
-  useEffect(() => { const timer = window.setInterval(() => { if (playing || !DEMO_AUTO_PLAYBACK_ENABLED) setElapsed((value) => value + 100); }, 100); return () => window.clearInterval(timer); }, [playing]);
-  useEffect(() => { if (elapsed >= duration) onComplete(); }, [duration, elapsed, onComplete]);
-  return <div className="flex h-full min-h-[520px] w-full items-center justify-center" aria-label="Opened Gmail evidence message"><GmailInterface opened onOpen={() => undefined} /></div>;
+  const openedAt = 2300;
+  const openedElapsed = Math.max(0, elapsed - openedAt);
+  const listIsFocused = !opened && elapsed >= 650;
+  const listIsPressed = !opened && elapsed >= 1850;
+  const openedPhase: "heading" | "scroll" | "return" = openedElapsed < 1800 ? "heading" : openedElapsed < 3100 ? "scroll" : "return";
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (playing || !DEMO_AUTO_PLAYBACK_ENABLED) setElapsed((value) => value + 100);
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [playing]);
+
+  useEffect(() => {
+    if (!opened && elapsed >= openedAt) setOpened(true);
+  }, [elapsed, opened]);
+
+  useEffect(() => {
+    if (opened && elapsed >= duration + openedAt) onComplete();
+  }, [duration, elapsed, onComplete, opened]);
+
+  const cursorPhase = reduceMotion || listIsPressed ? "pressed" : listIsFocused ? "moving" : "idle";
+  const listScale = listIsFocused ? 2.35 : 1;
+  const openScale = openedPhase === "return" ? 1 : 2.25;
+
+  return <div className="flex min-h-[720px] w-full items-center justify-center overflow-x-auto bg-white" aria-label="Gmail evidence source handoff">
+    <AnimatePresence mode="wait" initial={false}>
+      {!opened ? <motion.div key="gmail-list" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0, scale: listScale }} exit={{ opacity: 0, scale: 1 }} transition={{ opacity: { duration: 0.35 }, x: { duration: 0.35 }, scale: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } }} style={{ transformOrigin: "57% 22%" }} className="relative h-[720px] w-[1136px] shrink-0">
+        <GmailInterface opened={false} onOpen={() => setOpened(true)} />
+        <motion.span aria-hidden="true" animate={cursorPhase === "idle" ? { left: "17%", top: "104%" } : { left: "57%", top: "23%" }} transition={{ duration: reduceMotion ? 0 : 1.05, ease: [0.22, 1, 0.36, 1] }} className={`pointer-events-none absolute z-20 text-[#182026] drop-shadow-[0_5px_6px_rgba(24,32,38,0.2)] ${cursorPhase === "pressed" ? "scale-95" : ""}`}>
+          <MousePointer2 className="h-8 w-8 fill-white stroke-[1.8] sm:h-10 sm:w-10" />
+          {cursorPhase === "pressed" && <motion.span initial={{ opacity: 0, scale: 0.45 }} animate={{ opacity: [0, 0.9, 0], scale: [0.45, 1.2, 1.65] }} transition={{ duration: 0.55 }} className="absolute -left-2 -top-2 h-10 w-10 rounded-full border border-[#0B74DE]/65" />}
+        </motion.span>
+      </motion.div> : <motion.div key="gmail-opened" initial={{ opacity: 0, scale: 1 }} animate={{ opacity: 1, scale: openScale }} exit={{ opacity: 0, scale: 1 }} transition={{ opacity: { duration: 0.38 }, scale: { duration: openedPhase === "return" ? 0.9 : 1.05, ease: [0.22, 1, 0.36, 1] } }} style={{ transformOrigin: "57% 13%" }} className="h-[720px] w-[1136px] shrink-0">
+        <GmailInterface opened onOpen={() => undefined} openedPhase={openedPhase} />
+      </motion.div>}
+    </AnimatePresence>
+  </div>;
 }
