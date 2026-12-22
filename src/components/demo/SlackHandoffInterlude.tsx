@@ -50,10 +50,15 @@ export function SlackHandoffInterlude({ context, onComplete, playing, label, det
   }, [playing, selected]);
   useEffect(() => { if (selected && elapsed >= slackDuration) onComplete(); }, [elapsed, onComplete, selected, slackDuration]);
 
+  const messageCount = selected ? Math.min(context.messages.length, elapsed < 500 ? 0 : Math.floor((elapsed - 500) / 1000) + 1) : 0;
+  const buildComplete = messageCount >= context.messages.length;
+  const zoomed = selected && (!buildComplete || elapsed < 6200);
+  const zoomScale = zoomed ? 2.15 : 1;
+
   return (
     <div className="relative h-full w-full">
       <AnimatePresence mode="wait" initial={false}>
-        {selected ? <motion.div key="slack" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }} className="h-full w-full"><SlackInterface embedded handoffShell context={context} /></motion.div> : <motion.div key="selection" initial={{ opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 18 }} transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }} className="h-full w-full"><SlackAppSelection playing={playing} onComplete={() => setSelected(true)} /></motion.div>}
+        {selected ? <motion.div key="slack" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -18 }} transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }} className="flex h-full w-full items-center justify-center overflow-hidden"><motion.div animate={{ scale: zoomScale }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: "31% 31%" }} className="h-full w-full shrink-0"><SlackInterface embedded handoffShell context={context} visibleMessageCount={messageCount} scrollToBottomKey={messageCount} /></motion.div></motion.div> : <motion.div key="selection" initial={{ opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 18 }} transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }} className="h-full w-full"><SlackAppSelection playing={playing} onComplete={() => setSelected(true)} /></motion.div>}
       </AnimatePresence>
     </div>
   );

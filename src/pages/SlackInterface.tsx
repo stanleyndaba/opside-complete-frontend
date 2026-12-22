@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { AtSign, Headphones, MoreHorizontal, Paperclip, Pencil, Plus, Search, Send, Smile, Sparkles } from 'lucide-react';
 
@@ -17,7 +19,7 @@ const directMessages = [
   { name: 'Customer operations', initials: 'CO', color: '#5da5cf', avatar: '/demo-headshot-operations.png', status: 'away' },
   { name: 'Controller · Financial Control', initials: 'FC', color: '#b56bc1', status: 'online' },
   { name: 'Recovery Owner', initials: 'RO', color: '#77a86e', status: 'offline' },
-  { name: 'Margin', initials: 'M', color: '#d47767', avatar: '/demo-headshot-margin.png', status: 'online' },
+  { name: 'Margin', initials: 'M', color: '#d47767', status: 'online' },
   { name: 'Marginbot', initials: 'M', color: '#7b5a8f', status: 'online' },
 ];
 
@@ -63,11 +65,21 @@ export type SlackDemoContext = {
   messages: Array<{ author: string; initials: string; color: string; text: string; avatar?: string; time?: string; documents?: string[] }>;
 };
 
-export function SlackInterface({ embedded = false, handoffShell = false, context }: { embedded?: boolean; handoffShell?: boolean; context?: SlackDemoContext }) {
+export function SlackInterface({ embedded = false, handoffShell = false, context, visibleMessageCount, scrollToBottomKey = 0 }: { embedded?: boolean; handoffShell?: boolean; context?: SlackDemoContext; visibleMessageCount?: number; scrollToBottomKey?: number }) {
   const workspaceName = context?.workspaceName ?? 'Northstar Commerce';
   const activeChannel = context?.activeChannel ?? 'recovery-operations';
   const channelDescription = context?.channelDescription ?? 'Evidence-backed recovery handoff';
-  const visibleMessages = context?.messages ?? messages;
+  const allMessages = context?.messages ?? messages;
+  const visibleMessages = visibleMessageCount === undefined ? allMessages : allMessages.slice(0, visibleMessageCount);
+  const messageHistoryRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const history = messageHistoryRef.current;
+    if (!history || scrollToBottomKey === 0) return;
+    const frame = window.requestAnimationFrame(() => {
+      history.scrollTo({ top: history.scrollHeight, behavior: 'smooth' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [scrollToBottomKey, visibleMessages.length]);
   usePageMeta({
     title: embedded ? 'Super Demo | Margin' : 'Team Handoff | Margin',
     description: embedded ? 'Margin’s full-length operating narrative.' : 'A Slack-style recovery operations handoff for a governed Margin investigation.',
@@ -169,7 +181,7 @@ export function SlackInterface({ embedded = false, handoffShell = false, context
             </header>
 
             <div className="relative flex min-h-0 flex-1 flex-col">
-              <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5" aria-label="Channel message history">
+              <div ref={messageHistoryRef} className="flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5" aria-label="Channel message history">
                 <div className="mb-4 flex items-center gap-3 text-[9px] text-[#aaa5ac]">
                   <span className="h-px flex-1 bg-[#eee9ed]" />
                   <span>Today</span>
@@ -177,7 +189,7 @@ export function SlackInterface({ embedded = false, handoffShell = false, context
                 </div>
                 <div className="space-y-4">
                   {visibleMessages.map((message, index) => (
-                    <article key={`${message.author}-${index}`} className="flex gap-2.5">
+                    <motion.article key={`${message.author}-${index}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }} className="flex gap-2.5">
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[5px] text-[9px] font-bold text-white" style={{ backgroundColor: message.color }}>{message.avatar ? <img src={message.avatar} alt={`${message.author} avatar`} className="h-full w-full object-cover" /> : message.initials}</div>
                       <div className="min-w-0 pt-0.5">
                         <div className="flex items-baseline gap-2">
@@ -187,7 +199,7 @@ export function SlackInterface({ embedded = false, handoffShell = false, context
                           <p className="mt-0.5 max-w-[690px] text-[10px] leading-[1.55] text-[#4e4a52] sm:text-[11px]">{message.text}</p>
                           {message.documents?.length ? <div className="mt-1.5 flex flex-wrap gap-1.5">{message.documents.map((document) => <span key={document} className="rounded-[3px] bg-[#f6f2f7] px-1.5 py-1 text-[8px] font-medium text-[#6b4671] sm:text-[9px]">{document}</span>)}</div> : null}
                       </div>
-                    </article>
+                    </motion.article>
                   ))}
                   <p className="flex items-center gap-2 text-[9px] font-medium tracking-tight text-[#26704e]"><span className="h-1.5 w-1.5 rounded-full bg-[#26704e]" />Investigation carried by Margin · Decision rights retained by Finance</p>
                 </div>
