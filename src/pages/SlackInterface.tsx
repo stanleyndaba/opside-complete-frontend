@@ -169,7 +169,7 @@ export function SlackInterface({ embedded = false, handoffShell = false, context
             </div>
           </aside>
 
-          <motion.div animate={{ scale: focusScale }} transition={{ duration: focusScale === 1 ? 1.05 : 1.1, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: '0 0' }} className="flex min-w-0 flex-1 flex-col overflow-hidden bg-white">
+          <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-white">
             <header className="flex h-9 shrink-0 items-center justify-between border-b border-[#ece8eb] px-4 sm:h-10 sm:px-5">
               <div className="flex min-w-0 items-center gap-2">
                 <h1 className="truncate text-[11px] font-bold text-[#25232a] sm:text-[12px]"><span className="mr-1 text-[#55515a]">#</span>{activeChannel}</h1>
@@ -181,7 +181,8 @@ export function SlackInterface({ embedded = false, handoffShell = false, context
             </header>
 
             <div className="relative flex min-h-0 flex-1 flex-col">
-              <div ref={messageHistoryRef} className="flex-1 overflow-y-auto px-4 py-4 sm:px-5 sm:py-5" aria-label="Channel message history">
+              <motion.div animate={{ scale: focusScale }} transition={{ duration: focusScale === 1 ? 1.05 : 1.1, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: '0 0' }} className="min-h-0 flex-1 overflow-hidden">
+              <div ref={messageHistoryRef} className="h-full overflow-y-auto px-4 py-4 sm:px-5 sm:py-5" aria-label="Channel message history">
                 <div className="mb-4 flex items-center gap-3 text-[9px] text-[#aaa5ac]">
                   <span className="h-px flex-1 bg-[#eee9ed]" />
                   <span>Today</span>
@@ -204,6 +205,7 @@ export function SlackInterface({ embedded = false, handoffShell = false, context
                   <p className="flex items-center gap-2 text-[9px] font-medium tracking-tight text-[#26704e]"><span className="h-1.5 w-1.5 rounded-full bg-[#26704e]" />Investigation carried by Margin · Decision rights retained by Finance</p>
                 </div>
               </div>
+              </motion.div>
 
               <div className="px-4 pb-3 sm:px-5 sm:pb-4">
                 <div className="overflow-hidden rounded-[4px] border border-[#d4d1d5] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] focus-within:border-[#7c3b80] focus-within:ring-1 focus-within:ring-[#7c3b80]/20">
@@ -231,7 +233,7 @@ export function SlackInterface({ embedded = false, handoffShell = false, context
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
     </main>
