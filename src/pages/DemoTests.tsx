@@ -338,7 +338,7 @@ function DemoStatementScreen({ statement, opening = false, closing = false, betw
   const fullStatement = betweenScene
     ? `${demoStatements[Number(statement)].first} ${demoStatements[Number(statement)].second}`
     : opening
-      ? "You have the number. You still have to prove it."
+      ? "The number is already in the report. The work of proving it is still yours."
       : statement;
   const [typedStatement, setTypedStatement] = useState(reduceMotion ? fullStatement : "");
 
