@@ -406,7 +406,7 @@ function RecentlyResolvedExceptions({ onBuildComplete }: { onBuildComplete: () =
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const originalEndRef = useRef<HTMLElement>(null);
+  const scrollStopRef = useRef<HTMLElement>(null);
   const completionRef = useRef(onBuildComplete);
   completionRef.current = onBuildComplete;
   const reducedMotion = useReducedMotion() ?? false;
@@ -444,9 +444,9 @@ function RecentlyResolvedExceptions({ onBuildComplete }: { onBuildComplete: () =
     if (!viewport) return;
     let cancelled = false;
     const wait = (duration: number) => new Promise<void>((resolve) => window.setTimeout(resolve, duration));
-    const scrollViewportToOriginalEnd = (duration: number) => new Promise<void>((resolve) => {
+    const scrollViewportToPartialStop = (duration: number) => new Promise<void>((resolve) => {
       const start = viewport.scrollTop;
-      const anchor = originalEndRef.current;
+      const anchor = scrollStopRef.current;
       const viewportRect = viewport.getBoundingClientRect();
       const target = anchor
         ? Math.max(0, viewport.scrollTop + anchor.getBoundingClientRect().bottom - viewportRect.bottom)
@@ -479,16 +479,18 @@ function RecentlyResolvedExceptions({ onBuildComplete }: { onBuildComplete: () =
         const contentRect = content.getBoundingClientRect();
         const headingRect = heading.getBoundingClientRect();
         setZoomOrigin(`${headingRect.left - contentRect.left}px ${headingRect.top - contentRect.top}px`);
-        setZoomScrollPadding(Math.max(480, content.scrollHeight * 0.8));
+        setZoomScrollPadding(Math.max(1100, content.scrollHeight * 2.6));
       }
       await wait(40);
       if (cancelled) return;
       setZoomHeading(true);
       await wait(800);
       if (cancelled) return;
-      await wait(450);
+      await wait(1100);
       if (cancelled) return;
-      await scrollViewportToOriginalEnd(2200);
+      await scrollViewportToPartialStop(2400);
+      if (cancelled) return;
+      await wait(700);
       if (cancelled) return;
       setZoomHeading(false);
       setZoomScrollPadding(0);
@@ -502,7 +504,7 @@ function RecentlyResolvedExceptions({ onBuildComplete }: { onBuildComplete: () =
   }, [reducedMotion]);
 
   return <div ref={viewportRef} className="h-full min-h-0 overflow-x-hidden overflow-y-auto bg-[#FBFBFA] font-google-sans text-[#182026]">
-    <motion.div ref={contentRef} animate={{ scale: zoomHeading ? 2 : 1 }} transition={{ duration: reducedMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: zoomOrigin, paddingBottom: zoomScrollPadding }} className="min-h-full px-5 py-7 sm:px-7 sm:py-9 lg:px-9">
+    <motion.div ref={contentRef} animate={{ scale: zoomHeading ? 4 : 1 }} transition={{ duration: reducedMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: zoomOrigin, paddingBottom: zoomScrollPadding }} className="min-h-full px-5 py-7 sm:px-7 sm:py-9 lg:px-9">
     <div className="mx-auto w-full max-w-[1180px]">
       <section aria-label="Recently resolved exceptions" className="max-w-[760px]">
         <motion.div initial={reducedMotion ? false : { opacity: 0, y: 9 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.42, ease: [0.22, 1, 0.36, 1] }}>
@@ -528,7 +530,7 @@ function RecentlyResolvedExceptions({ onBuildComplete }: { onBuildComplete: () =
 
         <p className="mt-4 text-[10px] text-[#899398]">{visibleExceptions.length} {visibleExceptions.length === 1 ? "exception" : "exceptions"}</p>
         <div className="mt-1">
-          {visibleExceptions.map((exception, index) => <motion.article key={exception.title} ref={exception.title === "Marketplace tax discrepancy classified" ? originalEndRef : undefined} initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: showDetails ? 1 : 0, y: showDetails ? 0 : 10 }} transition={{ duration: reducedMotion ? 0 : 0.28, delay: reducedMotion || !showDetails ? 0 : index * 0.1, ease: [0.22, 1, 0.36, 1] }} className="border-b border-[#E2E7E8] py-4 last:border-b-0">
+          {visibleExceptions.map((exception, index) => <motion.article key={exception.title} ref={exception.title === "Delayed refund matched" ? scrollStopRef : undefined} initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: showDetails ? 1 : 0, y: showDetails ? 0 : 10 }} transition={{ duration: reducedMotion ? 0 : 0.28, delay: reducedMotion || !showDetails ? 0 : index * 0.1, ease: [0.22, 1, 0.36, 1] }} className="border-b border-[#E2E7E8] py-4 last:border-b-0">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <h2 className="text-[13px] font-semibold tracking-tight text-[#273136]">{exception.title}</h2>
               <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#64806F]"><CheckCircle2 className="h-3 w-3" />Resolved</span>
