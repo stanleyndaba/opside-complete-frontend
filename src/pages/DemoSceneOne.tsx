@@ -568,8 +568,8 @@ function RecentlyResolvedExceptions({ onBuildComplete }: { onBuildComplete: () =
         <div className="mt-1">
           {visibleExceptions.map((exception, index) => <motion.article key={exception.title} ref={exception.title === "Provider success-fee accrual recalculated on net proceeds" ? lastExceptionRef : undefined} initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: showDetails ? 1 : 0, y: showDetails ? 0 : 10 }} transition={{ duration: reducedMotion ? 0 : 0.28, delay: reducedMotion || !showDetails ? 0 : index * 0.1, ease: [0.22, 1, 0.36, 1] }} className="border-b border-[#E2E7E8] py-4 last:border-b-0">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-              <h2 className="text-[13px] font-semibold tracking-tight text-[#273136]">{exception.title}</h2>
               <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#64806F]"><CheckCircle2 className="h-3 w-3" />Resolved</span>
+              <h2 className="text-[13px] font-semibold tracking-tight text-[#273136]">{exception.title}</h2>
             </div>
             <p className="mt-1 text-[10px] text-[#899398]">{exception.area} · Resolved {exception.daysAgo} days ago</p>
             <p className="mt-2 max-w-[680px] text-[11px] leading-5 text-[#657176]">{exception.resolution}</p>
