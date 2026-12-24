@@ -107,7 +107,7 @@ function NotificationPanel({ phase, expanded, onExpand, onOpenWorkspace }: { pha
       <div className="border-b border-[#E7E7E7] px-4 py-3">
         <div className="flex items-center justify-between">
           <span className="text-[12px] font-semibold tracking-tight text-[#18191A]">Notifications</span>
-          <span className="text-[10px] font-medium text-[#8A8D8F]">1 new</span>
+          <span className="inline-flex items-center rounded-full bg-[#F04444] px-2 py-0.5 text-[10px] font-semibold leading-4 text-white shadow-sm">1 new</span>
         </div>
       </div>
       <div className="p-2">
