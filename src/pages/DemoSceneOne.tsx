@@ -503,7 +503,7 @@ function RecentlyResolvedExceptions({ onBuildComplete }: { onBuildComplete: () =
     return () => { cancelled = true; };
   }, [reducedMotion]);
 
-  return <div ref={viewportRef} className="h-full min-h-0 overflow-x-hidden overflow-y-auto bg-[#FBFBFA] font-google-sans text-[#182026]">
+  return <div ref={viewportRef} style={{ height: "min(48rem, calc(100vh - 14rem))", minHeight: 320 }} className="h-full min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain bg-[#FBFBFA] font-google-sans text-[#182026]">
     <motion.div ref={contentRef} animate={{ scale: zoomHeading ? 4 : 1 }} transition={{ duration: reducedMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: zoomOrigin, paddingBottom: zoomScrollPadding }} className="min-h-full px-5 py-7 sm:px-7 sm:py-9 lg:px-9">
     <div className="mx-auto w-full max-w-[1180px]">
       <section aria-label="Recently resolved exceptions" className="max-w-[760px]">
