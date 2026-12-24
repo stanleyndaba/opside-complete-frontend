@@ -1,18 +1,12 @@
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowDown,
-  ArrowRight,
-  Banknote,
   Boxes,
   CheckCircle2,
   ClipboardCheck,
   Database,
   FileCheck2,
-  GitBranch,
   Landmark,
-  ShieldCheck,
-  Waypoints,
-  Workflow,
   type LucideIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -30,19 +24,6 @@ const sources: Source[] = [
   { name: "ERP & accounting", detail: "Ledger · chart of accounts · close", icon: ClipboardCheck, logos: [{ src: "/quickbooks.png", alt: "QuickBooks" }, { src: "/xero.png", alt: "Xero" }] },
   { name: "Warehouse & 3PL", detail: "Receiving · inventory · carrier events", icon: Boxes },
   { name: "Evidence channels", detail: "Email · case records · shared files", icon: FileCheck2, logos: [{ src: "/gmailicon.png", alt: "Gmail" }, { src: "/Driveboy.png", alt: "Google Drive" }] },
-];
-
-const orchestrationSteps = [
-  "Scope the relevant records",
-  "Link evidence to the originating event",
-  "Reconcile amounts, timing and treatment",
-  "Keep the finding and next decision connected",
-];
-
-const outcomes: { name: string; detail: string; icon: LucideIcon }[] = [
-  { name: "Evidence-linked position", detail: "What is supported, unresolved or still missing", icon: ClipboardCheck },
-  { name: "Controlled next action", detail: "A specific request, review or authorized step", icon: ShieldCheck },
-  { name: "Traceable financial outcome", detail: "From source event through settlement and ledger", icon: GitBranch },
 ];
 
 function SourceRow({ source, index, reduceMotion }: { source: Source; index: number; reduceMotion: boolean }) {
@@ -83,8 +64,7 @@ export default function OrchestrationView() {
 
         <section className="mx-auto w-full max-w-[1180px] flex-1 py-9 sm:py-12 lg:py-14" aria-labelledby="orchestration-title">
           <div className="mx-auto mb-8 max-w-[820px] text-center sm:mb-10">
-            <motion.p initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#66777C]">A connected operating layer</motion.p>
-            <motion.h1 id="orchestration-title" initial={reduceMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: reduceMotion ? 0 : 0.06 }} className="mx-auto mt-3 max-w-[760px] font-lora text-[34px] font-normal leading-[1.04] tracking-[-0.045em] text-[#202B30] sm:text-[46px] md:text-[54px]">
+            <motion.h1 id="orchestration-title" initial={reduceMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: reduceMotion ? 0 : 0.06 }} className="mx-auto mt-0 max-w-[760px] font-lora text-[34px] font-normal leading-[1.04] tracking-[-0.045em] text-[#202B30] sm:text-[46px] md:text-[54px]">
               Designed to work alongside your existing systems.
             </motion.h1>
             <motion.p initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: reduceMotion ? 0 : 0.14 }} className="mx-auto mt-4 max-w-[680px] text-[13px] leading-6 text-[#627176] sm:text-[15px] sm:leading-7">
@@ -98,62 +78,38 @@ export default function OrchestrationView() {
               <span className="hidden items-center gap-1.5 rounded-full border border-[#DDE8E3] bg-[#F4F8F5] px-2.5 py-1.5 text-[9px] font-semibold text-[#557467] sm:inline-flex"><CheckCircle2 className="h-3 w-3" />Existing systems stay in place</span>
             </div>
 
-            <div className="relative grid items-center gap-5 lg:grid-cols-[minmax(0,1fr)_250px_minmax(0,1fr)] lg:gap-8">
+            <div className="relative grid items-center gap-7 lg:grid-cols-[minmax(0,1.25fr)_minmax(260px,0.75fr)] lg:gap-12">
               <div className="relative z-10 space-y-2.5">
                 <p className="mb-2 pl-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#879397]">Your existing environment</p>
                 {sources.map((source, index) => <SourceRow key={source.name} source={source} index={index} reduceMotion={reduceMotion} />)}
               </div>
 
-              <div className="relative z-10 order-first lg:order-none">
+              <div className="relative z-10 flex min-h-[150px] items-center justify-center lg:min-h-[380px]">
                 <motion.div
                   initial={reduceMotion ? false : { opacity: 0, scale: 0.72, y: 20 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 180, damping: 18, delay: 0.32 }}
-                  className="relative mx-auto max-w-[420px] overflow-hidden rounded-[22px] border border-[#CDD8D7] bg-white p-4 shadow-[0_15px_42px_rgba(30,48,55,0.12)] lg:max-w-none lg:p-4"
+                  className="relative flex min-h-[142px] w-full max-w-[340px] items-center justify-center overflow-hidden rounded-[26px] border border-[#CDD8D7] bg-white px-6 py-8 shadow-[0_15px_42px_rgba(30,48,55,0.12)] lg:min-h-[190px]"
                 >
-                  <motion.div aria-hidden="true" animate={reduceMotion ? undefined : { opacity: [0.2, 0.5, 0.2], scale: [0.96, 1.035, 0.96] }} transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }} className="pointer-events-none absolute -inset-2 rounded-[26px] border border-[#A9C5C4]/70" />
-                  <div className="relative flex items-center gap-3 border-b border-[#E8ECEB] pb-3">
-                    <motion.div initial={reduceMotion ? false : { scale: 0.6, rotate: -8 }} animate={{ scale: 1, rotate: 0 }} transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 230, damping: 14, delay: 0.53 }} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F1F4F3] p-2.5 shadow-inner">
+                  <motion.div aria-hidden="true" animate={reduceMotion ? undefined : { opacity: [0.2, 0.5, 0.2], scale: [0.96, 1.035, 0.96] }} transition={{ duration: 3.8, repeat: Infinity, ease: "easeInOut" }} className="pointer-events-none absolute -inset-2 rounded-[30px] border border-[#A9C5C4]/70" />
+                  <div className="relative flex items-center gap-4">
+                    <motion.div initial={reduceMotion ? false : { scale: 0.6, rotate: -8 }} animate={{ scale: 1, rotate: 0 }} transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 230, damping: 14, delay: 0.53 }} className="flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-2xl bg-[#F1F4F3] p-3.5 shadow-inner">
                       <img src="/logoimagetwo.png" alt="" className="h-full w-full object-contain" />
                     </motion.div>
-                    <div><p className="font-lora text-[24px] leading-none tracking-[-0.04em] text-[#1F292D]">Margin</p><p className="mt-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#748286]">Evidence orchestration</p></div>
+                    <p className="font-lora text-[34px] leading-none tracking-[-0.045em] text-[#1F292D]">Margin</p>
                   </div>
-                  <div className="relative py-3">
-                    {orchestrationSteps.map((step, index) => <motion.div key={step} initial={reduceMotion ? false : { opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.32, delay: reduceMotion ? 0 : 0.68 + index * 0.1 }} className="flex min-h-[34px] items-center gap-2.5">
-                      <span className={`flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full text-[9px] font-bold ${index === 3 ? "bg-[#E7F0EC] text-[#4E7768]" : "bg-[#F1F4F4] text-[#708083]"}`}>{index === 3 ? <CheckCircle2 className="h-3 w-3" /> : index + 1}</span>
-                      <span className="text-[10px] leading-4 text-[#526167]">{step}</span>
-                    </motion.div>)}
-                  </div>
-                  <div className="relative flex items-center gap-2 rounded-lg bg-[#F5F7F6] px-2.5 py-2 text-[9px] font-medium text-[#69777B]"><Waypoints className="h-3.5 w-3.5 text-[#58766C]" />Source-to-outcome trace retained</div>
                 </motion.div>
               </div>
 
-              <div className="relative z-10 space-y-2.5">
-                <p className="mb-2 pl-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#879397]">What your team can use</p>
-                {outcomes.map((outcome, index) => {
-                  const Icon = outcome.icon;
-                  return <motion.div key={outcome.name} initial={reduceMotion ? false : { opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.42, delay: reduceMotion ? 0 : 0.46 + index * 0.1 }} className="flex min-h-[83px] items-center gap-3 rounded-xl border border-[#DDE5E2] bg-white px-4 py-3 shadow-[0_3px_12px_rgba(33,48,55,0.035)]">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EDF4F1] text-[#55786A]"><Icon className="h-[17px] w-[17px]" strokeWidth={1.7} /></span>
-                    <span><span className="block text-[12px] font-semibold text-[#29373C]">{outcome.name}</span><span className="mt-1 block text-[10px] leading-4 text-[#78868A]">{outcome.detail}</span></span>
-                  </motion.div>;
-                })}
-                <div className="hidden min-h-[68px] items-center gap-3 rounded-xl border border-dashed border-[#E1E6E5] px-4 py-3 lg:flex"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F5F6F5] text-[#718085]"><Banknote className="h-[17px] w-[17px]" /></span><span><span className="block text-[11px] font-semibold text-[#657276]">Finance keeps the decision</span><span className="mt-1 block text-[10px] text-[#8A9699]">Review, challenge, approve or hold</span></span></div>
-              </div>
-
               <svg className="pointer-events-none absolute inset-0 z-0 hidden h-full w-full lg:block" viewBox="0 0 1000 520" preserveAspectRatio="none" fill="none" aria-hidden="true">
-                <path d="M285 72 C390 72 390 260 500 260 M285 178 C390 178 400 260 500 260 M285 260 H500 M285 342 C390 342 400 260 500 260 M285 448 C390 448 390 260 500 260" stroke="#C9D5D3" strokeWidth="1.4" strokeDasharray="4 7" />
-                <path d="M500 260 C610 260 610 110 715 110 M500 260 C610 260 610 260 715 260 M500 260 C610 260 610 410 715 410" stroke="#BFD2CA" strokeWidth="1.5" strokeDasharray="4 7" />
-                {[0, 1, 2].map((particle) => <motion.circle key={particle} r="4" fill={particle === 1 ? "#245BFF" : "#5D8A79"} animate={reduceMotion ? undefined : { cx: [310, 500, 700], cy: [260, 260, 260], opacity: [0, 1, 1, 0] }} transition={{ duration: 2.8, delay: particle * 0.82, repeat: Infinity, ease: "linear" }} />)}
+                <path d="M565 72 C650 72 660 260 755 260 M565 178 C650 178 670 260 755 260 M565 260 H755 M565 342 C650 342 670 260 755 260 M565 448 C650 448 660 260 755 260" stroke="#C9D5D3" strokeWidth="1.4" strokeDasharray="4 7" />
+                {[0, 1, 2].map((particle) => <motion.circle key={particle} r="4" fill={particle === 1 ? "#245BFF" : "#5D8A79"} animate={reduceMotion ? undefined : { cx: [565, 650, 755], cy: [260, 250, 260], opacity: [0, 1, 1, 0] }} transition={{ duration: 2.8, delay: particle * 0.82, repeat: Infinity, ease: "linear" }} />)}
               </svg>
             </div>
 
-            <div className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-[#E7EBEA] bg-white/80 px-4 py-3 text-center text-[10px] leading-4 text-[#758286] sm:mt-6 sm:text-[11px]">
-              <Workflow className="hidden h-4 w-4 shrink-0 text-[#688074] sm:block" />
-              <span>Not another disconnected system. One accountable path from operational event to financial closure.</span>
-            </div>
             <div className="mt-4 flex items-center justify-between gap-4 text-[9px] text-[#8B9699]">
               <span>Read-only access is the starting point where supported.</span>
-              <span className="hidden items-center gap-1 sm:inline-flex"><ArrowRight className="h-3 w-3" />Relevance before access</span>
+              <span className="hidden sm:inline-flex">Relevance before access</span>
             </div>
           </div>
         </section>
