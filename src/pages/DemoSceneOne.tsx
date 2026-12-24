@@ -490,7 +490,7 @@ function RecentlyResolvedExceptions({ onBuildComplete }: { onBuildComplete: () =
       if (cancelled) return;
       await scrollViewportToLastException(4800);
       if (cancelled) return;
-      await wait(700);
+      await wait(1500);
       if (cancelled) return;
       setZoomHeading(false);
       setZoomScrollPadding(0);
