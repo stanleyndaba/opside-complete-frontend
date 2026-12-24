@@ -13,7 +13,6 @@ import {
   Mail,
   Menu,
   MoreHorizontal,
-  MousePointer2,
   Paperclip,
   PenLine,
   Reply,
@@ -25,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { DEMO_AUTO_PLAYBACK_ENABLED } from "@/components/demo/DemoFlowContext";
+import { YouCursor as MousePointer2 } from "@/components/demo/YouCursor";
 
 const originalInboxMessages = [
   { sender: "Amazon Seller Support", subject: "RE:[CASE 19822888381] Inventory lost in FBA warehouse", bold: true },

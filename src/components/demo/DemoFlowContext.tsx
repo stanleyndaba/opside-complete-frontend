@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useReducer, useState, type MouseEvent, type ReactNode } from "react";
-import { MousePointer2 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
+import { YouCursor as MousePointer2 } from "@/components/demo/YouCursor";
 
 export type DemoStage =
   | "reported"

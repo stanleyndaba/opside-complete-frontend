@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Check, MousePointer2, Star } from "lucide-react";
+import { ArrowRight, Check, Star } from "lucide-react";
+import { YouCursor as MousePointer2 } from "@/components/demo/YouCursor";
 
 type ThreadMessage = {
   direction: "inbound" | "outbound";

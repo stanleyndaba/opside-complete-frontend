@@ -8,12 +8,12 @@ import {
   Database,
   FileText,
   Landmark,
-  MousePointer2,
   ReceiptText,
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { YouCursor as MousePointer2 } from '@/components/demo/YouCursor';
 
 const sources = [
   { name: 'Provider recovery report', icon: FileText },

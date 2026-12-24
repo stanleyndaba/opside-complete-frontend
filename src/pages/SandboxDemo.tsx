@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { MousePointer2 } from "lucide-react";
+import { YouCursor as MousePointer2 } from "@/components/demo/YouCursor";
 import EvidenceRequired from "./EvidenceRequired";
 import {
   FinancialAnalysisWorkspace,

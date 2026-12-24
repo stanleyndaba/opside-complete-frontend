@@ -1,7 +1,8 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, Check, ChevronRight, CircleDot, FileText, MousePointer2, Search, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, CircleDot, FileText, Search, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useRef, useState } from "react";
+import { YouCursor as MousePointer2 } from "@/components/demo/YouCursor";
 
 type InspectionStage = "overview" | "focus" | "zoomed" | "scrolling" | "retracting" | "expanded";
 

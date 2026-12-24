@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { MousePointer2 } from "lucide-react";
 import { SlackInterface, type SlackDemoContext } from "@/pages/SlackInterface";
 import { DEMO_AUTO_PLAYBACK_ENABLED } from "@/components/demo/DemoFlowContext";
+import { YouCursor as MousePointer2 } from "@/components/demo/YouCursor";
 
 function SlackAppSelection({ onComplete, playing }: { onComplete: () => void; playing: boolean }) {
   const reduceMotion = useReducedMotion();

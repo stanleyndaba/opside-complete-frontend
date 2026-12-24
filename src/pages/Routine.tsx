@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Archive, CalendarDays, Check, ChevronDown, Database, Files, Layers3, ListChecks, MousePointer2, Search, SlidersHorizontal } from "lucide-react";
+import { Archive, CalendarDays, Check, ChevronDown, Database, Files, Layers3, ListChecks, Search, SlidersHorizontal } from "lucide-react";
 import EvidenceRequired from "./EvidenceRequired";
 import RecoverOnce from "./RecoverOnce";
+import { YouCursor as MousePointer2 } from "@/components/demo/YouCursor";
 
 const routineItems = [
   "Drafted 18 review agendas",

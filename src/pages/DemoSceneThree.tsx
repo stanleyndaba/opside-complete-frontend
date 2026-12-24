@@ -1,8 +1,9 @@
-import { Check, Mail, MousePointer2, Search, Store } from "lucide-react";
+import { Check, Mail, Search, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
+import { YouCursor as MousePointer2 } from "@/components/demo/YouCursor";
 import { ProofRequiredVisual } from "@/components/landing/ProofRequiredVisual";
 import { ArtifactAnalysisStage, EvidenceIntakeStage, EvidenceMatchStage, EvidenceRegisterStage } from "@/pages/DuplicatePipelinePreview";
 import Trail from "./Trail";

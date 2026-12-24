@@ -1,8 +1,9 @@
-import { ArrowLeft, ArrowRight, Bell, Building2, CalendarDays, CheckCircle2, ChevronDown, Download, CircleAlert, Clock3, FileText, LockKeyhole, Mail, MousePointer2, Search, Settings2, Store } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bell, Building2, CalendarDays, CheckCircle2, ChevronDown, Download, CircleAlert, Clock3, FileText, LockKeyhole, Mail, Search, Settings2, Store } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DEMO_AUTO_PLAYBACK_ENABLED, SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
+import { YouCursor as MousePointer2 } from "@/components/demo/YouCursor";
 
 const sourceLabels = [
   "Provider recovery report",

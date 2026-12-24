@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { MousePointer2 } from "lucide-react";
 import { DEMO_AUTO_PLAYBACK_ENABLED } from "@/components/demo/DemoFlowContext";
 import { GmailInterface } from "@/components/demo/GmailHandoffInterlude";
+import { YouCursor as MousePointer2 } from "@/components/demo/YouCursor";
 
 const OPENED_AT = 2500;
 const FOCUS_AT = 650;

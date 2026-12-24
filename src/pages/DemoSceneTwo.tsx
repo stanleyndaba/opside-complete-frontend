@@ -1,8 +1,9 @@
-import { BookOpen, Check, Mail, MousePointer2, Search, Store } from "lucide-react";
+import { BookOpen, Check, Mail, Search, Store } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { DEMO_AUTO_PLAYBACK_ENABLED, SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
+import { YouCursor as MousePointer2 } from "@/components/demo/YouCursor";
 import { EvidenceReviewOnly } from "@/pages/EvidenceRequired";
 import { FinancialResolutionWorkflow } from "./Routine";
 

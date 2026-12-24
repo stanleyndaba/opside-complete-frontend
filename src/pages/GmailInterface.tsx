@@ -1,9 +1,9 @@
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { HeroInboxVisual } from '@/components/landing/HeroInboxVisual';
 import { motion } from 'framer-motion';
-import { MousePointer2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useRef } from 'react';
+import { YouCursor as MousePointer2 } from '@/components/demo/YouCursor';
 
 export default function GmailInterface() {
   const navigate = useNavigate();

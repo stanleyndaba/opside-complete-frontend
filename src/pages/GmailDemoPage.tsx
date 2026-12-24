@@ -1,9 +1,9 @@
 import { motion } from 'framer-motion';
-import { MousePointer2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { HeroInboxVisual } from '@/components/landing/HeroInboxVisual';
+import { YouCursor as MousePointer2 } from '@/components/demo/YouCursor';
 import OpenGmailInterface from './OpenGmailInterface';
 
 type GmailDemoMode = 'inbox' | 'message';
