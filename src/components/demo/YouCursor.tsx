@@ -10,19 +10,19 @@ type YouCursorProps = {
 
 const cursorSizes = {
   small: {
-    wrapper: "h-9 w-11",
-    pointer: "h-4 w-4",
-    badge: "left-[11px] top-[17px] px-1.5 py-[2px] text-[8px]",
+    wrapper: "h-12 w-[58px]",
+    pointer: "h-5 w-5",
+    badge: "left-[14px] top-[20px] px-2 py-[3px] text-[10px]",
   },
   medium: {
-    wrapper: "h-14 w-16",
-    pointer: "h-7 w-7",
-    badge: "left-[18px] top-[28px] px-3 py-1 text-[11px]",
+    wrapper: "h-[72px] w-[92px]",
+    pointer: "h-10 w-10",
+    badge: "left-[26px] top-[40px] px-3.5 py-1.5 text-[14px]",
   },
   large: {
-    wrapper: "h-16 w-20",
-    pointer: "h-9 w-9",
-    badge: "left-[24px] top-[36px] px-3 py-1 text-[12px]",
+    wrapper: "h-[88px] w-[112px]",
+    pointer: "h-[52px] w-[52px]",
+    badge: "left-[34px] top-[52px] px-4 py-2 text-[16px]",
   },
 } as const;
 
