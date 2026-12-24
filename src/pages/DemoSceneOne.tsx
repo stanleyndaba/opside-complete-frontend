@@ -254,7 +254,7 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
           <div className="-mx-4 border-b border-[#E2E6E8] bg-white px-4 pb-5 pt-2 sm:-mx-7 sm:px-7 lg:-mx-10 lg:px-10">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h1 data-demo-target="unresolved-question-heading" className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Unresolved Question</h1>
+                <h1 data-demo-target="unresolved-question-heading" className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Unresolved Financial Matter</h1>
                 <p className="mt-3 max-w-[860px] text-[13px] leading-6 text-[#667074]">{recoveryServiceName} logged a $42,800 recovery result 3 days ago. Until the underlying Amazon reimbursement, settlement disbursement, and post-payout reversal window are verified, this remains a provider claim—not a closeable ledger position.</p>
               </div>
               <button ref={basisButtonRef} type="button" data-demo-target="get-investigation-basis" onClick={openInvestigationBasis} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#F0F0F0] px-4 py-2.5 text-[12px] font-semibold text-[#18191A] transition hover:bg-[#E5E5E5]">Get investigation basis</button>
@@ -390,7 +390,7 @@ function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase
     <div className="border-b border-[#DCE8EE] bg-white px-5 py-7 sm:px-7 lg:px-9 lg:py-8">
       <div className="mx-auto max-w-[1180px]">
         <div className="flex items-start justify-between gap-4">
-          <div><h1 data-demo-target="unresolved-question-heading" className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Unresolved Question</h1><p className="mt-2.5 max-w-xl text-[13px] leading-6 text-[#66737F]">Review the reported recovery, connected evidence, and the financial questions that must be answered before close.</p></div>
+          <div><h1 data-demo-target="unresolved-question-heading" className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Unresolved Financial Matters</h1><p className="mt-2.5 max-w-xl text-[13px] leading-6 text-[#66737F]">Review the reported recovery, connected evidence, and the financial questions that must be answered before close.</p></div>
           <button type="button" className="hidden h-9 items-center gap-2 rounded-md border border-[#DCE8EE] bg-white px-3 text-[12px] font-medium tracking-tight text-[#4D5B66] sm:inline-flex"><Settings2 className="h-3.5 w-3.5" /> Preferences</button>
         </div>
       </div>
