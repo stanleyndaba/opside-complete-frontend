@@ -59,7 +59,7 @@ function SourceCard({ source, reduceMotion }: { source: Source; reduceMotion: bo
         initial={reduceMotion ? false : { opacity: 0, x: 28, scale: 0.94 }}
         animate={{ opacity: 1, x: 0, scale: 1 }}
         transition={{ delay: reduceMotion ? 0 : source.delay, duration: reduceMotion ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="flex min-h-[62px] items-center gap-2.5 rounded-xl border border-[#E3E8E9] bg-white/95 px-2.5 py-2 shadow-[0_6px_18px_rgba(24,32,38,0.055)] sm:min-h-[68px] sm:gap-3 sm:px-3.5 sm:py-2.5"
+        className="flex min-h-[62px] items-center gap-2.5 rounded-xl bg-white/95 px-2.5 py-2 shadow-[0_6px_18px_rgba(24,32,38,0.055)] sm:min-h-[68px] sm:gap-3 sm:px-3.5 sm:py-2.5"
       >
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F1F4F4] text-[#586A70] sm:h-9 sm:w-9"><Icon className="h-4 w-4 sm:h-[17px] sm:w-[17px]" strokeWidth={1.7} /></span>
         <span className="min-w-0 flex-1">
@@ -95,9 +95,6 @@ export default function OrchestrationView() {
             <motion.h1 id="orchestration-title" initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }} className="font-lora text-[25px] font-normal leading-tight tracking-[-0.04em] text-[#202B30] sm:text-[32px]">
               Designed to work alongside your existing systems.
             </motion.h1>
-            <p className="mx-auto mt-2 max-w-[650px] text-[11px] leading-5 text-[#758186] sm:text-[12px]">
-              Margin connects relevant records across Amazon, your bank, ERP and warehouse environment—without replacing the systems already doing their jobs.
-            </p>
           </div>
 
           <div className="relative mx-auto h-[min(720px,calc(100svh-210px))] min-h-[560px] w-full max-w-6xl" aria-label="Five source categories connect to the Margin platform hub">
@@ -115,24 +112,17 @@ export default function OrchestrationView() {
             </svg>
 
             <div className="absolute z-50 -translate-x-1/2 -translate-y-1/2" style={{ left: `${marginNode.x}%`, top: `${marginNode.y}%` }}>
-              <motion.div initial={reduceMotion ? false : { opacity: 0, scale: 0.82 }} animate={{ opacity: 1, scale: reduceMotion ? 1 : [1, 1, 1.07, 1] }} transition={{ opacity: { delay: reduceMotion ? 0 : 0.12, duration: 0.45 }, scale: { delay: reduceMotion ? 0 : 2.6, duration: 0.8 } }} className="flex h-[68px] w-[138px] items-center justify-center gap-2 rounded-2xl border border-[#D1D5DB] bg-white/95 shadow-[0_8px_24px_rgba(24,32,38,0.08)] sm:h-[88px] sm:w-[180px] sm:gap-4">
-                <img src="/logoimagetwo.png" alt="" className="h-7 w-[58px] object-contain sm:h-9 sm:w-[76px]" />
-                <span className="font-lora text-[22px] tracking-[-0.04em] text-[#202B30] sm:text-[28px]">Margin</span>
+              <motion.div initial={reduceMotion ? false : { opacity: 0, scale: 0.82 }} animate={{ opacity: 1, scale: reduceMotion ? 1 : [1, 1, 1.07, 1] }} transition={{ opacity: { delay: reduceMotion ? 0 : 0.12, duration: 0.45 }, scale: { delay: reduceMotion ? 0 : 2.6, duration: 0.8 } }} className="flex h-[56px] w-[118px] items-center justify-center gap-1.5 rounded-2xl bg-white/90 shadow-[0_6px_18px_rgba(24,32,38,0.06)] sm:h-[72px] sm:w-[154px] sm:gap-3">
+                <img src="/logoimagetwo.png" alt="" className="h-6 w-[48px] object-contain sm:h-8 sm:w-[64px]" />
+                <span className="font-lora text-[19px] tracking-[-0.04em] text-[#202B30] sm:text-[24px]">Margin</span>
               </motion.div>
             </div>
 
             {sources.map((source) => <SourceCard key={source.id} source={source} reduceMotion={reduceMotion} />)}
           </div>
 
-          <div className="mt-3 flex items-center justify-between gap-4 border-t border-[#E8ECEB] pt-3 text-[9px] text-[#8B9699]">
-            <span>Read-only access is the starting point where supported.</span>
-            <span className="hidden sm:inline-flex">Relevance before access</span>
-          </div>
         </section>
 
-        <footer className="flex items-center justify-center border-t border-[#E3E8E7] pt-3 text-[9px] text-[#899497]">
-          Concept preview · /orchestration-view
-        </footer>
       </div>
     </main>
   );
