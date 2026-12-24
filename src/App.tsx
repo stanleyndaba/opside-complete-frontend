@@ -19,6 +19,7 @@ import { usePrivateRouteRobots } from "@/hooks/usePrivateRouteRobots";
 import { AnalyticsRouteTracker } from "@/components/AnalyticsRouteTracker";
 import { PublicSiteInstrumentation } from "@/components/analytics/PublicSiteInstrumentation";
 import Index from "./pages/Index";
+import OrchestrationView from "./pages/OrchestrationView";
 import DuplicatePipelinePreviewPage from "./pages/DuplicatePipelinePreview";
 import Routine from "./pages/Routine";
 import SandboxDemo from "./pages/SandboxDemo";
@@ -381,6 +382,7 @@ const App = () => (
                         <Route path='/speak-to-sales' element={<SpeakToSales />} />
                         <Route path='/talk-to-sales' element={<SpeakToSales />} />
                         <Route path='/positioning-preview' element={<PositioningPreview />} />
+                        <Route path='/orchestration-view' element={<OrchestrationView />} />
                         <Route path='/filing-pipeline-preview' element={<FilingPipelinePreview />} />
                         <Route path='/duplicate-pipeline-preview' element={<DuplicatePipelinePreviewPage />} />
                         <Route path='/routine' element={<Routine />} />
