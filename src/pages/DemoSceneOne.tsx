@@ -456,8 +456,7 @@ function RecentlyResolvedExceptions({ onBuildComplete }: { onBuildComplete: () =
       const tick = (now: number) => {
         if (cancelled) { resolve(); return; }
         const progress = Math.min(1, (now - started) / duration);
-        const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-        viewport.scrollTop = start + distance * eased;
+        viewport.scrollTop = start + distance * progress;
         if (progress < 1) requestAnimationFrame(tick); else resolve();
       };
       requestAnimationFrame(tick);
