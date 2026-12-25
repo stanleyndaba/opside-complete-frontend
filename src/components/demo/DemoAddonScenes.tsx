@@ -6,9 +6,7 @@ import {
   AuditFindingsStage,
   EvidenceAnalysisPanel,
   ProofRequiredStage,
-  ReconciledAnomalies,
   RecoveryPositionStage,
-  __previewRecords,
 } from "@/pages/DuplicatePipelinePreview";
 import {
   AllRoutines,
@@ -33,7 +31,6 @@ const durations: Record<AddonSceneId, number> = {
   "evidence-required": 9000,
   "analysis-workspace": 12000,
   "building-controls": 11000,
-  "reconciled-outcome": 12000,
   "recovery-position": 9000,
   "erp-systems": 18200,
 };
@@ -120,7 +117,6 @@ function AddonContent({ id, onComplete }: { id: AddonSceneId; onComplete: () => 
     case "evidence-required": return <EvidenceRequired showSearch={false} showSidebar={false} flat />;
     case "analysis-workspace": return <FinancialAnalysisWorkspace reduceMotion={false} />;
     case "building-controls": return <RoutineLibrary reduceMotion={false} />;
-    case "reconciled-outcome": return <ReconciledAnomalies cards={__previewRecords} />;
     case "recovery-position": return <RecoveryPositionStage />;
     case "erp-systems": return <ErpSystemsScene onComplete={onComplete} />;
   }

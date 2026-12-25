@@ -81,7 +81,6 @@ const sceneAddons: Partial<Record<number, AddonSceneId[]>> = {
   4: ["analysis-workspace"],
   5: ["audit-findings"],
   6: ["building-controls"],
-  8: ["reconciled-outcome"],
   9: ["recovery-position"],
 };
 
