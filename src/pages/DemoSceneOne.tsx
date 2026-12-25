@@ -260,9 +260,9 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
   ];
 
   return <div ref={viewportRef} className="relative h-full min-h-0 overflow-x-hidden overflow-y-auto bg-white">
-    <motion.div ref={contentRef} initial={{ opacity: 0, y: 14, scale: 1 }} animate={{ opacity: 1, y: 0, scale: camera === "heading" ? 1.65 : camera === "basis-button" ? 2 : 1 }} style={{ transformOrigin: camera === "heading" ? "0% 0%" : camera === "basis-button" ? basisOrigin : "50% 50%", paddingBottom: zoomScrollPadding }} transition={{ duration: camera === "normal" ? 0.55 : 0.7, ease: [0.22, 1, 0.36, 1] }} className="min-h-full bg-white px-3 py-5 font-google-sans text-[#182026] sm:px-6 sm:py-8 lg:px-10 lg:py-10">
-    <div className="mx-auto w-full max-w-[1180px]">
-      <div className="bg-white">
+    <motion.div ref={contentRef} initial={{ opacity: 0, y: 14, scale: 1 }} animate={{ opacity: 1, y: 0, scale: camera === "heading" ? 1.65 : camera === "basis-button" ? 2 : 1 }} style={{ transformOrigin: camera === "heading" ? "0% 0%" : camera === "basis-button" ? basisOrigin : "50% 50%", paddingBottom: zoomScrollPadding }} transition={{ duration: camera === "normal" ? 0.55 : 0.7, ease: [0.22, 1, 0.36, 1] }} className="min-h-full bg-white px-4 py-4 font-google-sans text-[#182026] sm:px-6 sm:py-6 lg:px-10 lg:py-8">
+      <div className="mx-auto w-full max-w-[1180px]">
+        <div className="bg-white">
         <div className="px-4 py-4 sm:px-7 sm:py-6 lg:px-10 lg:py-8">
           <div className="-mx-4 border-b border-[#E2E6E8] bg-white px-4 pb-5 pt-2 sm:-mx-7 sm:px-7 lg:-mx-10 lg:px-10">
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -274,9 +274,9 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
             </div>
           </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-[#69757B]"><span>{recoveryServiceName}</span><span className="text-[#B4BABD]">·</span><span>Logged 3 days ago</span><span className="text-[#B4BABD]">·</span><span>Avenrow Commerce Group · Amazon US · Q1 2026</span></div>
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[#E5ECEF] pb-4 text-[12px] text-[#69757B]"><span>{recoveryServiceName}</span><span className="text-[#B4BABD]">·</span><span>Logged 3 days ago</span><span className="text-[#B4BABD]">·</span><span>Avenrow Commerce Group · Amazon US · Q1 2026</span></div>
 
-      <section aria-label="Close decision summary" className="mt-6 rounded-[10px] border border-[#DCE4E7] bg-[#F8FAFB] p-4 sm:p-5">
+      <section aria-label="Close decision summary" className="mt-5 border-y border-[#DCE4E7] bg-white py-5 sm:py-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#68757C]">Recommended close treatment</p><h2 className="mt-1 text-[18px] font-semibold tracking-tight text-[#252A2C] sm:text-[20px]">Hold outside Q1 close</h2><p className="mt-1 max-w-3xl text-[12px] leading-5 text-[#667074]">The provider-reported recovery is not yet substantiated as settled cash or a ledger position.</p></div>
           <span data-demo-target="scene-zero-position" className="rounded-full bg-[#FFF1F0] px-2.5 py-1 text-[10px] font-semibold text-[#B34A43]">Position unestablished</span>
@@ -288,13 +288,13 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
         </div>
       </section>
 
-      <section aria-label="Source-to-ledger evidence trail" className="mt-7 overflow-hidden rounded-[10px] border border-[#E1E7E9] bg-white">
+      <section aria-label="Source-to-ledger evidence trail" className="mt-6 overflow-hidden border-y border-[#E1E7E9] bg-white">
         <div className="border-b border-[#E7ECEE] px-4 py-4 sm:px-5">
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#68757C]">Reconciliation workpaper</p>
           <div className="mt-1 flex flex-wrap items-end justify-between gap-2"><div><h2 className="text-[17px] font-semibold tracking-tight text-[#252A2C]">Source-to-ledger evidence trail</h2><p className="mt-1 text-[12px] leading-5 text-[#7A858A]">What is established, where the chain breaks, and the proof required to clear each stage.</p></div><span className="text-[10px] font-medium text-[#7A858A]">Case 1842 · ASIN B0MARGIN42</span></div>
         </div>
         <div className="divide-y divide-[#E7ECEE]">
-          {components.map((item, index) => <article key={item.title} className="grid gap-3 px-4 py-4 sm:grid-cols-[38px_minmax(0,1fr)] sm:px-5">
+          {components.map((item, index) => <article key={item.title} className="grid gap-3 px-4 py-4 sm:grid-cols-[38px_minmax(0,1fr)] sm:px-5 lg:grid-cols-[38px_minmax(0,1fr)]">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F1F4F5] text-[10px] font-semibold text-[#58656B]">{String(index + 1).padStart(2, "0")}</span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1"><div><h3 className="text-[13px] font-semibold tracking-tight text-[#252A2C]">{item.title}</h3><p className="mt-0.5 text-[10px] text-[#7A858A]">{item.scope}</p></div><span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${item.tone}`}>{item.status}</span></div>
@@ -307,7 +307,7 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
         </div>
       </section>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(270px,0.9fr)]">
+      <div className="mt-5 grid gap-4">
         <section aria-label="Close control decision" className="rounded-[10px] border border-[#E1E7E9] bg-white p-4 sm:p-5">
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#68757C]">Control decision</p>
           <h2 className="mt-1 text-[15px] font-semibold tracking-tight text-[#252A2C]">Do not treat the claim as recovered cash yet</h2>
@@ -772,14 +772,14 @@ function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => 
 
   return (
     <main ref={viewportRef} className="relative h-full min-h-0 w-full overflow-x-hidden overflow-y-auto bg-white text-[#182026]">
-      <div className="mx-auto min-w-[760px] max-w-[1280px] px-4 py-4 font-google-sans sm:min-w-0 sm:px-6 sm:py-6">
+      <div className="mx-auto min-w-0 max-w-[1120px] px-3 py-5 font-google-sans sm:px-6 sm:py-7 lg:px-10 lg:py-8">
         <section aria-label="Q1 financial position review register" className="overflow-visible bg-transparent p-0">
           <header className="mb-4 border-b border-[#E5ECEF] pb-4">
             <h1 className="font-google-sans max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Investigation basis</h1>
             <p className="mt-3 max-w-4xl text-[13px] leading-6 text-[#667074]">Margin is testing the provider-reported recovery against the underlying Amazon event, settlement, payout, and ledger evidence.</p>
           </header>
 
-          <div className="grid gap-x-8 gap-y-3 border-b border-[#E5ECEF] pb-4 sm:grid-cols-[minmax(0,1fr)_minmax(260px,0.72fr)] sm:items-end">
+          <div className="mt-4 grid gap-x-8 gap-y-3 rounded-[9px] border border-[#DCE4E7] bg-[#F8FAFB] px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(260px,0.72fr)] sm:items-end">
             <div className="text-[12px] text-[#69757B]">Avenrow Commerce Group · Amazon US · ASIN B0MARGIN42 · January 1–March 31</div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#69757B]">
               <span>Provider case 1842 · Account A · Read-only review</span>
@@ -787,12 +787,12 @@ function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => 
             </div>
           </div>
 
-          <div data-demo-scroll="question" className="mt-5 border-y border-[#DCE6EB] py-5 sm:py-6">
+          <div data-demo-scroll="question" className="mt-5 rounded-[10px] border border-[#DCE4E7] bg-white px-4 py-4 sm:px-5 sm:py-5">
             <p className="max-w-5xl text-[13px] font-normal leading-6 text-[#667074]">The current question is whether the provider-reported <span className="font-semibold text-[#0B74DE]">$42,800</span> can be supported as paid, reconciled, reversed, or unresolved.</p>
             <p className="mt-3 max-w-4xl text-[13px] leading-6 text-[#667074]">The missing payout detail prevents the investigation from establishing that position.</p>
           </div>
 
-          <p className="mt-4 max-w-5xl border-l-2 border-[#0B74DE] pl-3 text-[13px] font-medium leading-6 text-[#1769AA] sm:pl-4">The reported recovery is recorded as a controlled investigation, not as settled cash. Each source is being tested against the same reimbursement question.</p>
+          <p className="mt-4 max-w-5xl rounded-[8px] border border-[#D7E4EA] bg-[#F6FAFC] px-4 py-3 text-[13px] font-medium leading-6 text-[#1769AA]">The reported recovery is recorded as a controlled investigation, not as settled cash. Each source is being tested against the same reimbursement question.</p>
 
           <div className="mt-4 flex max-w-[300px] items-center gap-2 rounded-[8px] border border-[#D8E3E8] bg-[#FBFCFD] px-3 h-10"><Search className="h-3.5 w-3.5 text-[#8A99A3]" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search investigation records" className="w-full bg-transparent text-[12px] outline-none placeholder:text-[#9AA7B0]" /></div>
           <div className="relative mt-3 flex flex-wrap items-center gap-2">
@@ -801,8 +801,8 @@ function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => 
             <button type="button" className="inline-flex items-center rounded-[5px] border border-[#E9E9EC] bg-white px-3 py-1.5 text-[12px] font-medium text-[#66737F] hover:bg-[#FAFAFB]"><Download className="mr-2 h-3 w-3" />Export investigation</button>
           </div>
 
-          <div className="mt-5">
-            {visibleRecords.map((record, index) => <article key={record.reference} data-demo-scroll={record.reference === "Q1-FBA-0002" ? "settlement-record" : undefined} className="relative grid grid-cols-[24px_minmax(0,1fr)] gap-4 py-4 text-[12px] sm:grid-cols-[26px_minmax(0,1fr)]">
+          <div className="mt-5 overflow-hidden rounded-[10px] border border-[#E1E7E9] bg-white shadow-[0_1px_2px_rgba(24,32,38,0.03)]">
+            {visibleRecords.map((record, index) => <article key={record.reference} data-demo-scroll={record.reference === "Q1-FBA-0002" ? "settlement-record" : undefined} className="relative grid grid-cols-[24px_minmax(0,1fr)] gap-4 border-b border-[#E7ECEE] px-4 py-4 text-[12px] last:border-b-0 sm:grid-cols-[38px_minmax(0,1fr)] sm:px-5">
               {index < visibleRecords.length - 1 ? <span className="absolute bottom-[-1px] left-[11px] top-[54px] w-px bg-[#C9D6DE] sm:left-[12px]" aria-hidden="true" /> : null}
               <span className={`relative z-10 ml-[9px] mt-2 h-1 w-1 rounded-full ${markerClass(record.tone)}`} aria-label={`${record.state} record`} />
               <div className="min-w-0">
