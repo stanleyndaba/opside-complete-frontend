@@ -278,12 +278,12 @@ function CommitClassificationModal({ onCancel, onConfirm }: { onCancel: () => vo
 }
 
 const forensicTrail = [
-  { label: "Provider report", detail: "Reported recovery · $42,800 provider baseline", tone: "bg-[#EEF3F5] text-[#315F89]" },
-  { label: "Operational event", detail: "Inventory movement · receiving delta", tone: "bg-[#F4F4F4] text-[#596164]" },
-  { label: "Amazon decision", detail: "Case 1842 · approval record", tone: "bg-[#F0F4FF] text-[#515AA7]" },
-  { label: "Settlement and payout", detail: "Settlement line · cash path", tone: "bg-[#EEF7F0] text-[#3F6B4E]" },
-  { label: "Reversal check", detail: "Reconciliation hold", tone: "bg-[#FFF4E8] text-[#97662F]" },
-  { label: "Ledger treatment", detail: "Reversal check · ledger treatment", tone: "bg-[#EEF3F5] text-[#596164]" },
+  { label: "Provider report", detail: "Reported recovery · $42,800 provider baseline" },
+  { label: "Operational event", detail: "Inventory movement · receiving delta" },
+  { label: "Amazon decision", detail: "Case 1842 · approval record" },
+  { label: "Settlement and payout", detail: "Settlement line · cash path" },
+  { label: "Reversal check", detail: "Reconciliation hold" },
+  { label: "Ledger treatment", detail: "Reversal check · ledger treatment" },
 ];
 
 const forensicBranches = [
@@ -308,16 +308,16 @@ function ForensicEvidenceTrail({ compact = false }: { compact?: boolean }) {
         </div>
       </div>
       <div className="px-5 py-5 sm:px-6">
-        <div className="flex flex-col gap-2 md:flex-row md:items-stretch">
-          {forensicTrail.map((node, index) => (
-            <div key={node.label} className="flex items-center gap-2 md:min-w-0 md:flex-1">
-              <div className={`min-w-0 flex-1 rounded-[7px] px-3 py-2.5 ${node.tone}`}>
-                <p className="text-[10px] font-semibold tracking-tight">{node.label}</p>
-                <p className="mt-1 text-[10px] leading-4 opacity-80">{node.detail}</p>
-              </div>
-              {index < forensicTrail.length - 1 ? <span className="hidden h-px flex-1 border-t border-dashed border-[#AAB9C1] md:block" aria-hidden="true" /> : null}
-            </div>
-          ))}
+        <div className="border-y border-[#AABBC5]">
+          <div className="hidden grid-cols-[minmax(180px,0.8fr)_minmax(0,1.7fr)] border-b border-[#DCE5EA] bg-[#F7F9FA] px-4 py-2 text-[9px] font-semibold uppercase tracking-[0.08em] text-[#7C8991] sm:grid"><span>Evidence stage</span><span>Record / treatment</span></div>
+          <ol aria-label="Financial evidence chain" className="divide-y divide-[#EDF1F3]">
+            {forensicTrail.map((node) => (
+              <li key={node.label} className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(180px,0.8fr)_minmax(0,1.7fr)] sm:items-center sm:gap-5">
+                <h3 className="text-[11px] font-semibold tracking-tight text-[#36404A]"><span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-[#7C8991] align-middle" aria-hidden="true" />{node.label}</h3>
+                <p className="pl-[14px] text-[10px] leading-4 text-[#66737F] sm:pl-0">{node.detail}</p>
+              </li>
+            ))}
+          </ol>
         </div>
         <div className="mt-5 grid gap-2 border-t border-dashed border-[#D7E0E5] pt-4">
           {forensicBranches.map(([amount, state, basis, consequence], index) => (
