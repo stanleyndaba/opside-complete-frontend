@@ -302,10 +302,15 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
           <div><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#68757C]">Recommended close treatment</p><h2 className="mt-1 text-[18px] font-semibold tracking-tight text-[#252A2C] sm:text-[20px]">Hold outside Q1 close</h2><p className="mt-1 max-w-3xl text-[12px] leading-5 text-[#667074]">The provider-reported recovery is not yet substantiated as settled cash or a ledger position.</p></div>
           <span data-demo-target="scene-zero-position" className="rounded-full bg-[#FFF1F0] px-2.5 py-1 text-[10px] font-semibold text-[#B34A43]">Position unestablished</span>
         </div>
-        <div className="mt-4 grid gap-2 sm:grid-cols-3">
-          <div className="rounded-[7px] border border-[#E4EAED] bg-white px-3 py-2.5"><p className="text-[10px] font-medium text-[#7A858A]">Provider-reported</p><p className="mt-0.5 text-[18px] font-semibold tracking-tight text-[#252A2C]">$42,800</p></div>
-          <div className="rounded-[7px] border border-[#E4EAED] bg-white px-3 py-2.5"><p className="text-[10px] font-medium text-[#7A858A]">Verified close position</p><p className="mt-0.5 text-[18px] font-semibold tracking-tight text-[#B34A43]">$0</p></div>
-          <div className="rounded-[7px] border border-[#E4EAED] bg-white px-3 py-2.5"><p className="text-[10px] font-medium text-[#7A858A]">Held out of Q1 close</p><p className="mt-0.5 text-[18px] font-semibold tracking-tight text-[#252A2C]">$42,800</p></div>
+        <div className="mt-4 overflow-hidden border-y border-[#DCE4E7]">
+          <table aria-label="Q1 close position schedule" className="w-full border-collapse text-left text-[12px]">
+            <thead><tr className="border-b border-[#DCE4E7] text-[9px] font-semibold uppercase tracking-[0.12em] text-[#7A858A]"><th scope="col" className="py-2 pr-4 font-semibold">Position</th><th scope="col" className="w-[120px] py-2 text-right font-semibold">Amount</th></tr></thead>
+            <tbody>
+              <tr className="border-b border-[#E7ECEE]"><th scope="row" className="py-2.5 pr-4 text-left font-medium text-[#566268]">Provider-reported</th><td className="py-2.5 text-right font-semibold tabular-nums text-[#252A2C]">$42,800</td></tr>
+              <tr className="border-b border-[#E7ECEE] bg-[#F8FAFB]"><th scope="row" className="py-2.5 pr-4 text-left font-semibold text-[#252A2C]">Verified close position</th><td className="py-2.5 text-right font-semibold tabular-nums text-[#B34A43]">$0</td></tr>
+              <tr><th scope="row" className="py-2.5 pr-4 text-left font-medium text-[#566268]">Held out of Q1 close</th><td className="py-2.5 text-right font-semibold tabular-nums text-[#252A2C]">$42,800</td></tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
