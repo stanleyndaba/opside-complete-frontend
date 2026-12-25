@@ -209,9 +209,17 @@ function ExecutiveTruthBlock({ visible, reducedMotion }: { visible: boolean; red
   ] as const;
   return (
     <motion.section initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }} transition={{ duration: reducedMotion ? 0 : 0.4 }} className="mt-7" aria-labelledby="executive-truth-title">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-[#DCE3E7] pb-3"><div><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#315F89]">Controller’s executive truth</p><h2 id="executive-truth-title" className="mt-1 text-[18px] font-semibold tracking-tight text-[#222526]">What this record settles immediately</h2></div><span className="text-[11px] font-semibold text-[#6D7478]">$42,800 = 100% accounted for</span></div>
-      <div className="grid grid-cols-1 divide-y divide-[#DCE3E7] border-b border-[#DCE3E7] sm:grid-cols-3 sm:divide-x sm:divide-y-0">{cards.map((card, index) => <article key={card.label} className={`py-4 ${index === 0 ? "pr-5" : index === cards.length - 1 ? "pl-5" : "sm:px-5"}`}><p className={`text-[10px] font-semibold ${card.tone === "green" ? "text-[#5E8068]" : card.tone === "amber" ? "text-[#97662F]" : "text-[#697277]"}`}>{card.label}</p><div className="mt-2 flex items-baseline gap-2"><p className={`text-[26px] font-semibold tracking-tight ${card.tone === "green" ? "text-[#45684E]" : card.tone === "amber" ? "text-[#8D612F]" : "text-[#4D5A61]"}`}>{card.amount}</p><span className="text-[11px] font-medium text-[#7C8589]">{card.share}</span></div><p className="mt-2 max-w-[360px] text-[11px] leading-5 text-[#59676F]">{card.detail}</p></article>)}</div>
-      <p className="mt-4 text-[12px] font-semibold tracking-tight text-[#343637]">Every dollar is accounted for. Not every dollar is recognized as recovered cash.</p>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-[#DCE3E7] pb-3"><div><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#68777F]">Controller’s executive truth</p><h2 id="executive-truth-title" className="mt-1 text-[18px] font-semibold tracking-tight text-[#222526]">What this record settles immediately</h2></div><span className="text-[11px] font-semibold tabular-nums text-[#59676F]">$42,800 = 100% accounted for</span></div>
+      <div className="overflow-hidden border-y border-[#C9D2D6]">
+        <div className="hidden grid-cols-[minmax(0,1.15fr)_110px_64px_minmax(0,1.8fr)] gap-4 border-b border-[#C9D2D6] py-2 text-[9px] font-semibold uppercase tracking-[0.1em] text-[#758087] sm:grid"><span>Classification</span><span className="text-right">Amount</span><span className="text-right">Share</span><span>Q1 treatment and basis</span></div>
+        {cards.map((card) => <article key={card.label} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-b border-[#E7EBED] py-3.5 last:border-b-0 sm:grid-cols-[minmax(0,1.15fr)_110px_64px_minmax(0,1.8fr)] sm:items-center sm:gap-4">
+          <p className="text-[11px] font-semibold leading-4 text-[#36434A]">{card.label}</p>
+          <p className="text-right text-[17px] font-semibold tabular-nums tracking-tight text-[#26353D] sm:text-right">{card.amount}</p>
+          <p className="col-start-2 row-start-2 text-right text-[10px] font-medium tabular-nums text-[#758087] sm:col-start-auto sm:row-start-auto sm:text-right">{card.share}</p>
+          <p className="col-span-2 text-[10px] leading-4 text-[#59676F] sm:col-span-1">{card.detail}</p>
+        </article>)}
+      </div>
+      <p className="mt-4 border-l-2 border-[#73838B] pl-3 text-[12px] font-semibold leading-5 tracking-tight text-[#343637]">Every dollar is accounted for. Not every dollar is recognized as recovered cash.</p>
     </motion.section>
   );
 }
@@ -237,12 +245,13 @@ function ReconciliationLedger({ visible, reducedMotion }: { visible: boolean; re
 function DecisionBoundary() {
   return (
     <section className="mt-8" aria-labelledby="position-decision-title">
-      <div className="border-t border-[#DCE3E7] pt-4"><p className="text-[10px] font-semibold uppercase tracking-[0.11em] text-[#648094]">Decision boundary</p><h2 id="position-decision-title" className="mt-1 text-[16px] font-semibold tracking-tight text-[#343637]">What Finance can safely conclude now</h2></div>
-      <div className="mt-4 grid sm:grid-cols-2">
-        <div className="border-b border-[#DCE3E7] py-4 sm:border-b-0 sm:pr-6"><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#5E8068]">Recognize</p><p className="mt-2 text-[19px] font-semibold tracking-tight text-[#45684E]">$31,400</p><p className="mt-1 text-[11px] leading-5 text-[#45684E]">$31,400 is supported as paid and reconciled for Q1 recognition and fee-basis validation.</p></div>
-        <div className="py-4 sm:border-l sm:border-[#BFC9CF] sm:pl-6"><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#97662F]">Hold</p><p className="mt-2 text-[19px] font-semibold tracking-tight text-[#8D612F]">$6,300</p><p className="mt-1 text-[11px] leading-5 text-[#8D612F]">$6,300 remains outside the closeable position until payout or missing evidence is established.</p></div>
+      <div className="border-t border-[#C9D2D6] pt-4"><p className="text-[10px] font-semibold uppercase tracking-[0.11em] text-[#68777F]">Decision boundary</p><h2 id="position-decision-title" className="mt-1 text-[16px] font-semibold tracking-tight text-[#343637]">What Finance can safely conclude now</h2></div>
+      <div className="mt-4 overflow-hidden border-y border-[#C9D2D6]">
+        <div className="hidden grid-cols-[110px_110px_minmax(0,1fr)] gap-4 border-b border-[#C9D2D6] py-2 text-[9px] font-semibold uppercase tracking-[0.1em] text-[#758087] sm:grid"><span>Treatment</span><span className="text-right">Amount</span><span>Finance conclusion</span></div>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-b border-[#E7EBED] py-3.5 sm:grid-cols-[110px_110px_minmax(0,1fr)] sm:items-center sm:gap-4"><p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#59676F]">Recognize</p><p className="text-right text-[17px] font-semibold tabular-nums tracking-tight text-[#26353D]">$31,400</p><p className="col-span-2 text-[10px] leading-4 text-[#59676F] sm:col-span-1">$31,400 is supported as paid and reconciled for Q1 recognition and fee-basis validation.</p></div>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 py-3.5 sm:grid-cols-[110px_110px_minmax(0,1fr)] sm:items-center sm:gap-4"><p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#59676F]">Hold</p><p className="text-right text-[17px] font-semibold tabular-nums tracking-tight text-[#26353D]">$6,300</p><p className="col-span-2 text-[10px] leading-4 text-[#59676F] sm:col-span-1">$6,300 remains outside the closeable position until payout or missing evidence is established.</p></div>
       </div>
-      <div className="border-t border-[#DCE3E7] py-4"><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#6D7478]">Change condition</p><p className="mt-1 text-[11px] leading-5 text-[#59676F]">The position changes only when connected payout, settlement, reversal, ledger, or source evidence changes the classification.</p></div>
+      <div className="mt-4 grid gap-x-6 gap-y-1 border-t border-[#E7EBED] py-4 sm:grid-cols-[150px_minmax(0,1fr)]"><p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#758087]">Change condition</p><p className="text-[10px] leading-5 text-[#59676F]">The position changes only when connected payout, settlement, reversal, ledger, or source evidence changes the classification.</p></div>
     </section>
   );
 }
