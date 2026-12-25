@@ -85,8 +85,8 @@ const carouselCategoryCards = sources.map((source, index) => ({
 }));
 const connectionIcons = accountingSources.map((integration, index) => ({
   ...integration,
-  x: 5 + (index % 4) * 9,
-  y: 10 + Math.floor(index / 4) * 16,
+  x: 7.25 + (index % 4) * 7.5,
+  y: 17.5 + Math.floor(index / 4) * 13,
   delay: 0.25 + index * 0.055,
 }));
 const erpHub: Point = { x: 45, y: 50 };
