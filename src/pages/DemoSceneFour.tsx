@@ -360,15 +360,16 @@ function FinancialPositionTimeline({ reducedMotion }: { reducedMotion: boolean }
         <h2 className="mt-1 text-[16px] font-semibold tracking-tight text-[#18191A]">How the financial position formed</h2>
         <p className="mt-2 max-w-[820px] text-[11px] leading-5 text-[#6D797F]">Follow the chain from the provider’s report to the position Margin can carry forward. Each step states what was examined and what changed in the financial treatment.</p>
       </div>
-      <ol className="relative space-y-0 px-5 py-5 sm:px-6">
-        <div className="absolute bottom-8 left-[38px] top-8 w-px bg-[#C9D6DE] sm:left-[42px]" aria-hidden="true" />
+      <ol className="relative px-5 py-5 sm:px-6">
+        <span className="absolute bottom-8 left-[28px] top-8 w-px bg-[#E1E5E7] sm:left-[30px]" aria-hidden="true" />
         {financialPositionTimeline.map((item, index) => (
-          <motion.li key={item.step} initial={reducedMotion ? false : { opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: reducedMotion ? 0 : 0.32, delay: reducedMotion ? 0 : index * 0.035 }} className="relative flex gap-3 pb-4 last:pb-0 sm:gap-4">
-            <div className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#B9D2E5] bg-white text-[9px] font-semibold text-[#315F89] sm:h-7 sm:w-7">{item.step}</div>
-            <details className="min-w-0 flex-1 rounded-[7px] border border-[#EDF1F3] bg-[#FCFDFE] px-3 py-3 sm:px-4">
-              <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden"><div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1"><h3 className="text-[11px] font-semibold tracking-tight text-[#36404A]">{item.title}</h3><p className="text-[10px] font-medium leading-4 text-[#4C5961]">{item.effect}</p></div></summary>
-              <div className="mt-2 border-t border-[#EDF1F3] pt-2"><p className="text-[11px] leading-5 text-[#59676F]">{item.description}</p><p className="mt-2 text-[10px] leading-4 text-[#8A969D]"><span className="font-semibold text-[#6D797F]">Evidence checked:</span> {item.evidence}</p></div>
-            </details>
+          <motion.li key={item.step} initial={reducedMotion ? false : { opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: reducedMotion ? 0 : 0.28, delay: reducedMotion ? 0 : index * 0.025 }} className="relative grid grid-cols-[18px_minmax(0,1fr)] gap-x-3 border-b border-[#EDF1F3] py-3 last:border-b-0 sm:grid-cols-[18px_minmax(0,1fr)] sm:gap-x-4 sm:py-3.5">
+            <span className="relative z-10 mt-1 flex h-[11px] w-[11px] items-center justify-center rounded-full bg-white text-[#858D92]" aria-hidden="true"><Check className="h-[9px] w-[9px]" strokeWidth={2.3} /></span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1"><h3 className="text-[11px] font-semibold tracking-tight text-[#36404A]">{item.title}</h3><p className="text-[10px] font-medium leading-4 text-[#4C5961]">{item.effect}</p></div>
+              <p className="mt-1 text-[10px] leading-4 text-[#66737F]">{item.description}</p>
+              <p className="mt-1 text-[9px] leading-4 text-[#8A969D]"><span className="font-semibold text-[#7C8991]">Evidence checked:</span> {item.evidence}</p>
+            </div>
           </motion.li>
         ))}
       </ol>
