@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { FileInput, Truck } from "lucide-react";
 
-const accountingSources = [
+export const accountingSources = [
   { id: "amazon", name: "Amazon SP-API", src: "/amazon-logo-transparent-circle.png", icon: null },
   { id: "edi", name: "3PL EDI", src: null, icon: "edi" },
   { id: "carrier", name: "Carrier events", src: null, icon: "carrier" },

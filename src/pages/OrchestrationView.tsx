@@ -5,11 +5,14 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Database,
+  FileInput,
   FileCheck2,
   Landmark,
+  Truck,
   type LucideIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { accountingSources } from "@/components/landing/AccountingIntegrationField";
 
 type Point = { x: number; y: number };
 type Source = {
@@ -51,10 +54,10 @@ function pathFrom(points: Point[]) {
   }).join(" ");
 }
 
-function SourceCard({ source, reduceMotion }: { source: Source; reduceMotion: boolean }) {
+function SourceCard({ source, reduceMotion, showLogos = true }: { source: Source; reduceMotion: boolean; showLogos?: boolean }) {
   const Icon = source.icon;
   return (
-    <div className="absolute z-30 -translate-x-1/2 -translate-y-1/2" style={{ left: `${source.x}%`, top: `${source.y}%`, width: "min(360px, calc(100vw - 190px))" }}>
+    <div className="absolute z-30 -translate-x-1/2 -translate-y-1/2" style={{ left: `${source.x}%`, top: `${source.y}%`, width: showLogos ? "min(360px, calc(100vw - 190px))" : "min(360px, calc(100vw - 230px))" }}>
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, x: 28, scale: 0.94 }}
         animate={{ opacity: 1, x: 0, scale: 1 }}
@@ -66,10 +69,95 @@ function SourceCard({ source, reduceMotion }: { source: Source; reduceMotion: bo
           <span className="block text-[10px] font-semibold leading-4 text-[#29373C] sm:text-[12px]">{source.name}</span>
           <span className="mt-0.5 block text-[8px] leading-3.5 text-[#78868A] sm:text-[10px] sm:leading-4">{source.detail}</span>
         </span>
-        {source.logos ? <span className="flex shrink-0 items-center gap-0.5 sm:gap-1" aria-label={source.logos.map((logo) => logo.alt).join(", ")}>
+        {showLogos && source.logos ? <span className="flex shrink-0 items-center gap-0.5 sm:gap-1" aria-label={source.logos.map((logo) => logo.alt).join(", ")}>
           {source.logos.map((logo) => <span key={logo.src} className="flex h-5 w-5 items-center justify-center rounded-md border border-[#EDF0F0] bg-white p-0.5 sm:h-7 sm:w-7 sm:p-1"><img src={logo.src} alt={logo.alt} className="h-full w-full object-contain" /></span>)}
         </span> : null}
       </motion.div>
+    </div>
+  );
+}
+
+const carouselCategoryCards = sources.map((source, index) => ({
+  ...source,
+  x: 82.5,
+  laneX: 60,
+  delay: 0.45 + index * 0.18,
+}));
+const connectionIcons = accountingSources.map((integration, index) => ({
+  ...integration,
+  x: 5 + (index % 4) * 9,
+  y: 10 + Math.floor(index / 4) * 16,
+  delay: 0.25 + index * 0.055,
+}));
+const erpHub: Point = { x: 45, y: 50 };
+const erpIntake: Point = { x: 51, y: 50 };
+const erpIconTrunkX = 40;
+const erpCardTrunkX = 60;
+
+function integrationRoute(integration: (typeof connectionIcons)[number]): Point[] {
+  return [
+    { x: integration.x + 2.6, y: integration.y },
+    { x: erpIconTrunkX, y: integration.y },
+    { x: erpIconTrunkX, y: erpHub.y },
+    erpIntake,
+    erpHub,
+  ];
+}
+
+function categoryRoute(source: Source): Point[] {
+  return [
+    { x: 64, y: source.y },
+    { x: erpCardTrunkX, y: source.y },
+    { x: erpCardTrunkX, y: erpHub.y },
+    erpIntake,
+    erpHub,
+  ];
+}
+
+export function CarouselOrchestrationDiagram({ className }: { className: string }) {
+  const reduceMotion = useReducedMotion() ?? false;
+
+  return (
+    <div className={`relative mx-auto ${className} w-full max-w-6xl`} aria-label="All connected systems flow through Margin to five platform categories">
+      <div className="absolute right-[3%] top-[2%] z-10 text-[9px] font-semibold uppercase tracking-[0.15em] text-[#899497] sm:right-[4%] sm:top-[1%]">Platform Sources</div>
+      <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1000 640" preserveAspectRatio="none" fill="none" aria-hidden="true">
+        <motion.path d={pathFrom([{ x: erpIconTrunkX, y: 10 }, { x: erpIconTrunkX, y: 90 }])} stroke="#D1D5DB" strokeWidth="1" initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 0.58 }} transition={{ delay: reduceMotion ? 0 : 0.35, duration: reduceMotion ? 0 : 0.8, ease: "easeOut" }} />
+        <motion.path d={pathFrom([{ x: erpCardTrunkX, y: 12 }, { x: erpCardTrunkX, y: 80 }])} stroke="#D1D5DB" strokeWidth="1" initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 0.48 }} transition={{ delay: reduceMotion ? 0 : 0.45, duration: reduceMotion ? 0 : 0.8, ease: "easeOut" }} />
+        <motion.path d={pathFrom([{ x: erpIconTrunkX, y: erpHub.y }, erpIntake, erpHub])} stroke="#B8C0CC" strokeWidth="1.2" initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 0.8 }} transition={{ delay: reduceMotion ? 0 : 0.6, duration: reduceMotion ? 0 : 0.7, ease: "easeOut" }} />
+        {connectionIcons.map((integration) => <motion.path key={`icon-path-${integration.id}`} d={pathFrom(integrationRoute(integration))} stroke="#CBD5E1" strokeWidth="0.9" initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 0.48 }} transition={{ delay: reduceMotion ? 0 : integration.delay, duration: reduceMotion ? 0 : 0.55, ease: "easeOut" }} />)}
+        {carouselCategoryCards.map((source) => <motion.path key={`category-path-${source.id}`} d={pathFrom(categoryRoute(source))} stroke="#CBD5E1" strokeWidth="1" initial={reduceMotion ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 0.58 }} transition={{ delay: reduceMotion ? 0 : source.delay + 0.2, duration: reduceMotion ? 0 : 0.8, ease: "easeOut" }} />)}
+        {connectionIcons.map((integration, index) => {
+          const route = integrationRoute(integration).map(percentPoint);
+          return <motion.circle key={`icon-pulse-${integration.id}`} r="3" fill={index % 3 === 0 ? "#548775" : "#7C97A4"} initial={{ opacity: 0 }} animate={reduceMotion ? undefined : { cx: route.map((point) => point.x), cy: route.map((point) => point.y), opacity: [0, 1, 1, 0] }} transition={{ duration: 5.8, delay: integration.delay + 0.8, repeat: Infinity, repeatDelay: 1.4, ease: "easeInOut" }} />;
+        })}
+        {carouselCategoryCards.map((source, index) => {
+          const route = categoryRoute(source).map(percentPoint);
+          return <motion.circle key={`card-pulse-${source.id}`} r="3.2" fill={index === 2 ? "#548775" : "#7C97A4"} initial={{ opacity: 0 }} animate={reduceMotion ? undefined : { cx: route.map((point) => point.x), cy: route.map((point) => point.y), opacity: [0, 1, 1, 0] }} transition={{ duration: 5.4, delay: source.delay + 1, repeat: Infinity, repeatDelay: 1.7, ease: "easeInOut" }} />;
+        })}
+        <circle cx={erpIconTrunkX * 10} cy={erpHub.y * 6.4} r="3.5" fill="white" stroke="#B8C0CC" strokeWidth="1" />
+        <circle cx={erpCardTrunkX * 10} cy={erpHub.y * 6.4} r="3.5" fill="white" stroke="#B8C0CC" strokeWidth="1" />
+        <circle cx={erpIntake.x * 10} cy={erpIntake.y * 6.4} r="4" fill="white" stroke="#9CA3AF" strokeWidth="1" />
+      </svg>
+
+      {connectionIcons.map((integration) => {
+        const Icon = integration.icon === "edi" ? FileInput : Truck;
+        return (
+          <div key={integration.id} className="absolute z-20 -translate-x-1/2 -translate-y-1/2" style={{ left: `${integration.x}%`, top: `${integration.y}%` }} title={integration.name} aria-label={integration.name}>
+            <motion.div initial={reduceMotion ? false : { opacity: 0, scale: 0.78, x: -8 }} animate={{ opacity: 1, scale: 1, x: 0 }} transition={{ delay: reduceMotion ? 0 : integration.delay, duration: reduceMotion ? 0 : 0.42, ease: [0.22, 1, 0.36, 1] }} className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E3E8E9] bg-white/95 shadow-[0_4px_12px_rgba(24,32,38,0.055)] sm:h-10 sm:w-10 sm:rounded-xl">
+              {integration.src ? <img src={integration.src} alt={integration.name} className="h-[62%] w-[62%] object-contain" /> : <Icon className={`h-4 w-4 sm:h-5 sm:w-5 ${integration.icon === "edi" ? "text-[#0F9F9A]" : "text-[#D97706]"}`} strokeWidth={1.7} aria-hidden="true" />}
+            </motion.div>
+          </div>
+        );
+      })}
+
+      <div className="absolute z-50 -translate-x-1/2 -translate-y-1/2" style={{ left: `${erpHub.x}%`, top: `${erpHub.y}%` }}>
+        <motion.div initial={reduceMotion ? false : { opacity: 0, scale: 0.82 }} animate={{ opacity: 1, scale: reduceMotion ? 1 : [1, 1, 1.07, 1] }} transition={{ opacity: { delay: reduceMotion ? 0 : 0.12, duration: 0.45 }, scale: { delay: reduceMotion ? 0 : 2.6, duration: 0.8 } }} className="flex h-[44px] w-[76px] items-center justify-center gap-1 rounded-xl bg-white/95 shadow-[0_6px_18px_rgba(24,32,38,0.07)] sm:h-[72px] sm:w-[154px] sm:gap-3 sm:rounded-2xl">
+          <img src="/logoimagetwo.png" alt="" className="h-5 w-[36px] object-contain sm:h-8 sm:w-[64px]" />
+          <span className="font-lora text-[15px] tracking-[-0.04em] text-[#202B30] sm:text-[24px]">Margin</span>
+        </motion.div>
+      </div>
+
+      {carouselCategoryCards.map((source) => <SourceCard key={source.id} source={source} reduceMotion={reduceMotion} showLogos={false} />)}
     </div>
   );
 }
