@@ -44,7 +44,7 @@ export type DemoFlowState = {
     reconciliationNote: string;
   };
   evidence: { connected: boolean; selectedItem: string; chainComplete: boolean };
-  classifications: { committed: boolean; items: Array<{ amount: number; label: string; state: string }> };
+  classifications: { committed: boolean; controllerNote: string; items: Array<{ amount: number; label: string; state: string }> };
   position: { established: boolean; closure: "not-complete" | "verified" };
   actions: { assigned: boolean; approved: boolean; register: Array<{ amount: number; owner: string; nextAction: string }> };
   verification: { committed: boolean; supportedPaid: number; unresolved: number };
@@ -53,7 +53,7 @@ export type DemoFlowState = {
 };
 
 type DemoFlowAction =
-  | { type: "commit-scene"; scene: number }
+  | { type: "commit-scene"; scene: number; controllerNote?: string }
   | { type: "mark-exported" }
   | { type: "mark-shared" }
   | { type: "start-next-step" }
@@ -100,6 +100,7 @@ const initialState: DemoFlowState = {
   evidence: { connected: false, selectedItem: "FBA inventory reimbursement — Q1", chainComplete: false },
   classifications: {
     committed: false,
+    controllerNote: "",
     items: [
       { amount: 31400, label: "Paid and reconciled", state: "supported" },
       { amount: 4200, label: "Approved, payment not verified", state: "action-required" },
@@ -149,7 +150,7 @@ function reducer(state: DemoFlowState, action: DemoFlowAction): DemoFlowState {
     completedScenes,
     stage: stageByScene[scene],
     evidence: scene === 3 ? { ...state.evidence, connected: true, chainComplete: true } : state.evidence,
-    classifications: scene === 4 ? { ...state.classifications, committed: true } : state.classifications,
+    classifications: scene === 4 ? { ...state.classifications, committed: true, controllerNote: action.controllerNote ?? state.classifications.controllerNote } : state.classifications,
     position: scene === 5 ? { established: true, closure: "not-complete" } : state.position,
     actions: scene === 6 ? { ...state.actions, assigned: true } : scene === 7 ? { ...state.actions, assigned: true, approved: true } : state.actions,
     verification: scene === 8 ? { ...state.verification, committed: true } : state.verification,
@@ -159,7 +160,7 @@ function reducer(state: DemoFlowState, action: DemoFlowAction): DemoFlowState {
 
 type DemoFlowContextValue = DemoFlowState & {
   isManaged: boolean;
-  commitScene: (scene: number) => void;
+  commitScene: (scene: number, controllerNote?: string) => void;
   canEnterScene: (scene: number) => boolean;
   markExported: () => void;
   markShared: () => void;
@@ -182,7 +183,7 @@ export function DemoFlowProvider({ children }: { children: ReactNode }) {
   const value = useMemo<DemoFlowContextValue>(() => ({
     ...state,
     isManaged: true,
-    commitScene: (scene) => dispatch({ type: "commit-scene", scene }),
+    commitScene: (scene, controllerNote) => dispatch({ type: "commit-scene", scene, controllerNote }),
     canEnterScene: (scene) => scene <= state.currentScene,
     markExported: () => dispatch({ type: "mark-exported" }),
     markShared: () => dispatch({ type: "mark-shared" }),
@@ -221,11 +222,11 @@ export function useDemoFlow() {
   } satisfies DemoFlowContextValue;
 }
 
-export function SceneCursorTarget({ scene, label, completeLabel, onCommit, onBeforeCommit, targetId }: { scene: number; label: string; completeLabel?: string; onCommit?: () => void; onBeforeCommit?: () => boolean; targetId?: string }) {
+export function SceneCursorTarget({ scene, label, completeLabel, onCommit, onBeforeCommit, targetId, isComplete = false }: { scene: number; label: string; completeLabel?: string; onCommit?: () => void; onBeforeCommit?: () => boolean; targetId?: string; isComplete?: boolean }) {
   const reducedMotion = useReducedMotion() ?? false;
   const flow = useDemoFlow();
   const unlocked = !flow.isManaged || flow.currentScene === scene;
-  const complete = flow.completedScenes.includes(scene);
+  const complete = isComplete || flow.completedScenes.includes(scene);
   const commit = (event: MouseEvent<HTMLButtonElement>) => {
     if (!unlocked || complete || !event.currentTarget.isConnected) return;
     if (onBeforeCommit && !onBeforeCommit()) return;
