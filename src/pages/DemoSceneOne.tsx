@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DEMO_AUTO_PLAYBACK_ENABLED, SceneCursorTarget, useDemoFlow } from "@/components/demo/DemoFlowContext";
 import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 import { YouCursor as MousePointer2 } from "@/components/demo/YouCursor";
+import { ProofRequiredVisual } from "@/components/landing/ProofRequiredVisual";
 
 const sourceLabels = [
   "Provider recovery report",
@@ -133,7 +134,9 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const basisButtonRef = useRef<HTMLButtonElement>(null);
+  const [openEvidenceIndex, setOpenEvidenceIndex] = useState<number | null>(null);
   const transitionTimer = useRef<number | null>(null);
+  const autoSequenceCancelledRef = useRef(false);
   const [ctaCursor, setCtaCursor] = useState<{ left: number; top: number } | null>(null);
   const [basisOrigin, setBasisOrigin] = useState("100% 0%");
   const [zoomScrollPadding, setZoomScrollPadding] = useState(0);
@@ -153,6 +156,21 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
       onGetInvestigationBasis();
     }, 700);
   };
+  const openRequiredEvidence = (index: number) => {
+    autoSequenceCancelledRef.current = true;
+    setCamera("normal");
+    setZoomScrollPadding(0);
+    setCtaCursor(null);
+    setOpenEvidenceIndex((current) => current === index ? null : index);
+  };
+
+  useEffect(() => {
+    if (openEvidenceIndex === null) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(`required-evidence-${openEvidenceIndex}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [openEvidenceIndex]);
 
   useEffect(() => () => {
     if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current);
@@ -160,13 +178,17 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
 
   useEffect(() => {
     if (skipAutoSequence) return;
+    autoSequenceCancelledRef.current = false;
     const viewport = viewportRef.current;
     if (!viewport) return;
+    let cancelled = false;
+    const shouldStop = () => cancelled || autoSequenceCancelledRef.current;
     const scrollViewportTo = (top: number, duration = 1400) => new Promise<void>((resolve) => {
       const start = viewport.scrollTop;
       const distance = top - start;
       const started = performance.now();
       const tick = (now: number) => {
+        if (shouldStop()) { resolve(); return; }
         const progress = Math.min(1, (now - started) / duration);
         const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - Math.pow(-2 * progress + 2, 3) / 2;
         viewport.scrollTop = start + distance * eased;
@@ -174,24 +196,23 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
       };
       requestAnimationFrame(tick);
     });
-    let cancelled = false;
     const wait = (duration: number) => new Promise<void>((resolve) => window.setTimeout(resolve, duration));
     const run = async () => {
       await wait(1000);
-      if (cancelled) return;
+      if (shouldStop()) return;
       const headingZoomContent = contentRef.current;
       if (headingZoomContent) setZoomScrollPadding(headingZoomContent.scrollHeight * 0.65);
       setCamera("heading");
       await wait(750);
-      if (cancelled) return;
+      if (shouldStop()) return;
       await scrollViewportTo(viewport.scrollHeight - viewport.clientHeight);
-      if (cancelled) return;
+      if (shouldStop()) return;
       setCamera("normal");
       setZoomScrollPadding(0);
       await scrollViewportTo(0, 900);
-      if (cancelled) return;
+      if (shouldStop()) return;
       await wait(1000);
-      if (cancelled) return;
+      if (shouldStop()) return;
       const buttonBeforeZoom = basisButtonRef.current;
       const content = contentRef.current;
       if (buttonBeforeZoom && content) {
@@ -201,7 +222,7 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
       }
       setCamera("basis-button");
       await wait(750);
-      if (cancelled) return;
+      if (shouldStop()) return;
       const button = basisButtonRef.current;
       if (button) {
         const rect = button.getBoundingClientRect();
@@ -209,7 +230,7 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
         setCtaCursor({ left: rect.left - viewportRect.left + viewport.scrollLeft + rect.width * 0.5, top: rect.top - viewportRect.top + viewport.scrollTop + rect.height * 0.55 });
       }
       await wait(750);
-      if (cancelled) return;
+      if (shouldStop()) return;
       basisButtonRef.current?.click();
     };
     void run();
@@ -294,14 +315,14 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
           <div className="mt-1 flex flex-wrap items-end justify-between gap-2"><div><h2 className="text-[17px] font-semibold tracking-tight text-[#252A2C]">Source-to-ledger evidence trail</h2><p className="mt-1 text-[12px] leading-5 text-[#7A858A]">What is established, where the chain breaks, and the proof required to clear each stage.</p></div><span className="text-[10px] font-medium text-[#7A858A]">Case 1842 · ASIN B0MARGIN42</span></div>
         </div>
         <div className="divide-y divide-[#E7ECEE]">
-          {components.map((item, index) => <article key={item.title} className="grid gap-3 px-4 py-4 sm:grid-cols-[38px_minmax(0,1fr)] sm:px-5 lg:grid-cols-[38px_minmax(0,1fr)]">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F1F4F5] text-[10px] font-semibold text-[#58656B]">{String(index + 1).padStart(2, "0")}</span>
+          {components.map((item, index) => <article key={item.title} className="grid gap-3 px-4 py-4 sm:px-5">
             <div className="min-w-0">
               <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1"><div><h3 className="text-[13px] font-semibold tracking-tight text-[#252A2C]">{item.title}</h3><p className="mt-0.5 text-[10px] text-[#7A858A]">{item.scope}</p></div><span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${item.tone}`}>{item.status}</span></div>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <div><p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#879398]">Current finding</p><p className="mt-1 text-[11px] leading-5 text-[#566268]">{item.detail}</p></div>
-                <div className="rounded-[6px] bg-[#F7F9FA] px-3 py-2"><p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#68757C]">Evidence required</p><p className="mt-1 text-[11px] leading-5 text-[#566268]">{item.evidenceRequired}</p></div>
+                <div className="rounded-[6px] bg-[#F7F9FA] px-3 py-2"><p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#68757C]">Evidence required</p><p className="mt-1 text-[11px] leading-5 text-[#566268]">{item.evidenceRequired}</p><button type="button" aria-expanded={openEvidenceIndex === index} aria-controls={`required-evidence-${index}`} onClick={() => openRequiredEvidence(index)} className="mt-3 inline-flex items-center rounded-[6px] bg-[#0B74DE] px-3 py-2 text-[11px] font-semibold text-white transition hover:bg-[#095EA9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B74DE]/40 focus-visible:ring-offset-2">Review required evidence</button></div>
               </div>
+              <AnimatePresence initial={false}>{openEvidenceIndex === index ? <motion.div id={`required-evidence-${index}`} key={`required-evidence-${item.title}`} initial={{ height: 0, opacity: 0, y: 8 }} animate={{ height: "auto", opacity: 1, y: 0 }} exit={{ height: 0, opacity: 0, y: 8 }} transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }} className="mt-4 overflow-hidden rounded-[8px] border border-[#D7E4EA] bg-white"><ProofRequiredVisual /></motion.div> : null}</AnimatePresence>
             </div>
           </article>)}
         </div>
