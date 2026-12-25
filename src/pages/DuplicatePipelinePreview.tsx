@@ -807,7 +807,7 @@ export function RecoveryPositionStage() {
     ['Not substantiated', '$32,800', '17.8%', 'Remains outside the claim position.'],
   ] as const;
 
-  return <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} aria-label="Recovery Position portfolio-level financial position" className="w-full px-0 py-8 sm:py-10">
+  return <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} aria-label="Recovery Position portfolio-level financial position" className="mx-auto w-full max-w-[1160px] px-3 py-6 sm:px-6 sm:py-8">
     <header className="border-b border-[#D8E0E3] pb-5">
       <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#586B75]">Portfolio-level control · financial position</p><span className="border-l-2 border-[#8B979D] pl-2 text-[9px] font-semibold uppercase tracking-[0.08em] text-[#68777F]">Illustrative demo data · separate from Avenrow Q1</span></div>
       <h2 className="mt-3 max-w-[850px] font-google-sans text-[23px] font-medium leading-tight tracking-[-0.025em] text-[#182026] sm:text-[30px]">One portfolio view. Distinct account positions, classified on evidence.</h2>
