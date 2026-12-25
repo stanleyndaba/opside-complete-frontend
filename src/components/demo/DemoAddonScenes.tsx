@@ -35,7 +35,7 @@ const durations: Record<AddonSceneId, number> = {
   "building-controls": 11000,
   "reconciled-outcome": 12000,
   "recovery-position": 9000,
-  "erp-systems": 6000,
+  "erp-systems": 18200,
 };
 
 const activityItems = [
