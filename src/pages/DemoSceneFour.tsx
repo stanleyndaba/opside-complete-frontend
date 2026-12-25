@@ -433,12 +433,27 @@ function PositionStatementPanel({ reducedMotion }: { reducedMotion: boolean }) {
 
 function FinancialAnalysisSection() {
   return (
-    <section className="mt-5 overflow-hidden rounded-[8px] border border-[#D4D8F0] bg-[#FAFAFF]">
-      <div className="border-b border-[#E1E2F2] px-5 py-4 sm:px-6"><p className="text-[10px] font-semibold text-[#656BA8]">Financial Analysis</p><h2 className="mt-1 text-[15px] font-semibold tracking-tight text-[#424A92]">Financial analysis</h2><p className="mt-1 text-[10px] leading-5 text-[#777A9B]">The position is deconstructed paragraph by paragraph so each conclusion remains connected to the evidence boundary that produced it.</p></div>
-      <div className="grid gap-px bg-[#E1E2F2] sm:grid-cols-3">
-        <div className="bg-white px-4 py-4"><p className="text-[10px] font-semibold text-[#4C548F]">Supported</p><p className="mt-1 text-[20px] font-semibold text-[#3F6B4E]">$31,400</p><p className="mt-1 text-[10px] leading-4 text-[#4C548F]">Payout, settlement and ledger treatment agree.</p></div>
-        <div className="bg-white px-4 py-4"><p className="text-[10px] font-semibold text-[#4C548F]">Open</p><p className="mt-1 text-[20px] font-semibold text-[#944A4A]">$6,300</p><p className="mt-1 text-[10px] leading-4 text-[#4C548F]">$4,200 payment not verified + $2,100 incomplete evidence.</p></div>
-        <div className="bg-white px-4 py-4"><p className="text-[10px] font-semibold text-[#4C548F]">Action boundary</p><p className="mt-1 text-[12px] font-semibold text-[#515AA7]">Defined items justify follow-through.</p><p className="mt-1 text-[10px] leading-4 text-[#4C548F]">The full provider-reported baseline does not.</p></div>
+    <section className="mt-5 overflow-hidden border-y border-[#AABBC5] bg-white">
+      <header className="border-b border-[#DCE5EA] px-4 py-4 sm:px-5">
+        <h2 className="text-[15px] font-semibold tracking-tight text-[#18191A]">Financial analysis</h2>
+        <p className="mt-1 max-w-[820px] text-[11px] leading-5 text-[#66737F]">The position is deconstructed paragraph by paragraph so each conclusion remains connected to the evidence boundary that produced it.</p>
+      </header>
+      <div className="divide-y divide-[#E7EEF2]" aria-label="Financial analysis summary">
+        <div className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(120px,0.75fr)_minmax(100px,0.5fr)_minmax(0,1.75fr)] sm:items-center sm:gap-5 sm:px-5">
+          <h3 className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#7C8991]">Supported</h3>
+          <p className="text-[17px] font-semibold tabular-nums tracking-tight text-[#3F6B4E]">$31,400</p>
+          <p className="text-[11px] leading-5 text-[#59676F]">Payout, settlement and ledger treatment agree.</p>
+        </div>
+        <div className="grid gap-1 bg-[#FCFAFA] px-4 py-3 sm:grid-cols-[minmax(120px,0.75fr)_minmax(100px,0.5fr)_minmax(0,1.75fr)] sm:items-center sm:gap-5 sm:px-5">
+          <h3 className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#7C8991]">Open</h3>
+          <p className="text-[17px] font-semibold tabular-nums tracking-tight text-[#944A4A]">$6,300</p>
+          <p className="text-[11px] leading-5 text-[#59676F]">$4,200 payment not verified + $2,100 incomplete evidence.</p>
+        </div>
+        <div className="grid gap-1 px-4 py-3 sm:grid-cols-[minmax(120px,0.75fr)_minmax(100px,0.5fr)_minmax(0,1.75fr)] sm:items-center sm:gap-5 sm:px-5">
+          <h3 className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#7C8991]">Action boundary</h3>
+          <p className="text-[11px] font-semibold leading-5 text-[#36404A]">Defined items justify follow-through.</p>
+          <p className="text-[11px] leading-5 text-[#59676F]">The full provider-reported baseline does not.</p>
+        </div>
       </div>
       <details className="border-t border-[#E1E2F2] bg-white px-5 py-3 sm:px-6"><summary className="cursor-pointer text-[11px] font-semibold text-[#424A92]">Analysis detail</summary><div className="space-y-3 pt-3 text-[11px] leading-5 text-[#4C548F]"><p>Margin starts with the provider-reported recovery, then separates what the connected records can actually carry into the financial position.</p><p>The supported paid amount is <strong>$31,400</strong>. The remaining <strong>$6,300</strong> stays visible as an unresolved position rather than being presented as recovered cash.</p><p>The <strong>$3,600</strong> offset, <strong>$2,100</strong> incomplete evidence boundary, and <strong>$4,200</strong> payment-verification gap each retain their own consequence for the next decision.</p></div></details>
     </section>
