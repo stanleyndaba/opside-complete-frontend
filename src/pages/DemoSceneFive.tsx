@@ -22,25 +22,19 @@ const positionStatements: PositionStatement[] = [
 ];
 
 const statementStyles = {
-  neutral: { border: "#E1E1E1", background: "#FCFCFC", dot: "#858787", text: "#4D4F50" },
-  cobalt: { border: "#BBD8F2", background: "#F8FBFE", dot: "#0B74DE", text: "#315F89" },
-  orange: { border: "#EBD1AE", background: "#FFFBF5", dot: "#C97823", text: "#8D612F" },
-  warning: { border: "#E5CACA", background: "#FFF9F9", dot: "#A45757", text: "#8B5555" },
+  neutral: { border: "#E1E1E1", background: "#FCFCFC", dot: "#858D92", text: "#36404A" },
+  cobalt: { border: "#E1E1E1", background: "#FCFCFC", dot: "#858D92", text: "#36404A" },
+  orange: { border: "#E1E1E1", background: "#FCFCFC", dot: "#858D92", text: "#36404A" },
+  warning: { border: "#E1E1E1", background: "#FCFCFC", dot: "#858D92", text: "#36404A" },
 };
 
 const confidenceRows = [
-  { label: "Position", value: "Supported with unresolved items", tone: "cobalt" },
-  { label: "Evidence completeness", value: "Partial", tone: "orange" },
-  { label: "Further action", value: "Justified for defined items", tone: "indigo" },
-  { label: "Closure", value: "Not complete", tone: "warning" },
-] as const;
-
-const confidenceStyles = {
-  cobalt: { border: "#C9DFF2", background: "#F8FBFE", dot: "#0B74DE", value: "#315F89" },
-  orange: { border: "#EBD1AE", background: "#FFFBF5", dot: "#C97823", value: "#8D612F" },
-  indigo: { border: "#D4D6F0", background: "#FAFAFF", dot: "#5A61B9", value: "#5159A1" },
-  warning: { border: "#E5CACA", background: "#FFF9F9", dot: "#A45757", value: "#8B5555" },
-};
+  { label: "Position", value: "Supported with unresolved items" },
+  { label: "Evidence completeness", value: "Partial" },
+  { label: "Further action", value: "Justified for defined items" },
+  { label: "Closure", value: "Not complete" },
+  { label: "Review state", value: "Ready for ownership" },
+];
 
 function Navbar() {
   return (
@@ -103,10 +97,10 @@ function StatementRow({ statement, index, visibleCount, reducedMotion }: { state
           className="relative pl-5 sm:pl-6"
         >
           {index < positionStatements.length - 1 ? <div className="absolute bottom-0 left-[1px] top-0 w-px bg-[#C9D6DE]" aria-hidden="true" /> : null}
-          <span style={{ backgroundColor: styles.dot }} className="absolute left-0 top-[23px] z-10 h-1.5 w-1.5 rounded-full bg-[#0B74DE] ring-2 ring-white" aria-hidden="true" />
+          <span className="absolute -left-[3px] top-[20px] z-10 flex h-3 w-3 items-center justify-center rounded-full bg-white text-[#858D92]" aria-hidden="true"><Check className="h-[9px] w-[9px]" strokeWidth={2.4} /></span>
           <p className="pb-2 pt-1 text-[10px] leading-4 tracking-tight text-[#66737F]">{index === 0 ? "The reported recovery is tested before it becomes a financial position." : "The next statement narrows what the records support."}</p>
           <div className="flex items-center gap-3 px-3 py-3 sm:px-4">
-            <div style={{ color: styles.dot }} className="flex h-6 w-6 shrink-0 items-center justify-center"><Check className="h-3.5 w-3.5" strokeWidth={2.2} /></div>
+            <div className="flex h-6 w-6 shrink-0 items-center justify-center text-[#858D92]"><Check className="h-3.5 w-3.5" strokeWidth={2.2} /></div>
             <p style={{ color: styles.text }} className="min-w-0 text-[12px] leading-5 tracking-tight sm:text-[13px]">
               {statement.amount ? <span className="font-semibold">{statement.amount} </span> : null}{statement.text}
             </p>
@@ -147,23 +141,20 @@ function ConfidencePanel({ visible, reducedMotion }: { visible: boolean; reduced
             <div className="flex items-center gap-2"><Check className="h-4 w-4 text-[#3F6B4E]" strokeWidth={1.9} /><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Evidence confidence</h2></div>
             <span className="text-[11px] text-[#969797]">No score assigned</span>
           </div>
-          <div className="space-y-2.5">
-            {confidenceRows.map((row, index) => {
-              const styles = confidenceStyles[row.tone];
-              return (
-                <motion.div
-                  key={row.label}
-                  initial={reducedMotion ? false : { opacity: 0, x: 8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: reducedMotion ? 0 : 0.3, delay: reducedMotion ? 0 : index * 0.08 }}
-                  style={{ borderColor: styles.border, backgroundColor: styles.background }}
-                  className="rounded-[6px] border px-3 py-3"
-                >
-                  <div className="flex items-center gap-2"><span style={{ backgroundColor: styles.dot }} className="h-1.5 w-1.5 rounded-full" /><span className="text-[11px] text-[#77797A]">{row.label}</span></div>
-                  <p style={{ color: styles.value }} className="mt-1.5 text-[12px] font-medium tracking-tight">{row.value}</p>
-                </motion.div>
-              );
-            })}
+          <div className="relative ml-1 border-l border-[#E4E8E9] pl-5">
+            {confidenceRows.map((row, index) => (
+              <motion.div
+                key={row.label}
+                initial={reducedMotion ? false : { opacity: 0, x: 6 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: reducedMotion ? 0 : 0.28, delay: reducedMotion ? 0 : index * 0.06 }}
+                className="relative grid grid-cols-[minmax(105px,0.8fr)_minmax(0,1.2fr)] gap-3 border-b border-[#EDF1F3] py-3 last:border-b-0"
+              >
+                <span className="absolute -left-[26px] top-[15px] z-10 flex h-3 w-3 items-center justify-center rounded-full bg-white text-[#858D92]" aria-hidden="true"><Check className="h-[9px] w-[9px]" strokeWidth={2.4} /></span>
+                <span className="text-[9px] font-medium uppercase tracking-[0.05em] text-[#7C8991]">{row.label}</span>
+                <span className="text-right text-[11px] font-medium leading-4 text-[#36404A]">{row.value}</span>
+              </motion.div>
+            ))}
           </div>
         </motion.aside>
       ) : null}
@@ -192,22 +183,22 @@ function CarryForwardPanel({ visible, reducedMotion }: { visible: boolean; reduc
 
 function EmbeddedPositionStatus() {
   const rows = [
-    ["Position", "Supported with unresolved items", "#315F89", "#F8FBFE", "#C9DFF2"],
-    ["Evidence completeness", "Partial", "#8D612F", "#FFFBF5", "#EBD1AE"],
-    ["Further action", "Justified for defined items", "#5159A1", "#FAFAFF", "#D4D6F0"],
-    ["Closure", "Not complete", "#8B5555", "#FFF9F9", "#E5CACA"],
-    ["Review state", "Ready for ownership", "#56636B", "#F7F7F7", "#E1E1E1"],
-  ];
+    ["Position", "Supported with unresolved items"],
+    ["Evidence completeness", "Partial"],
+    ["Further action", "Justified for defined items"],
+    ["Closure", "Not complete"],
+    ["Review state", "Ready for ownership"],
+  ] as const;
 
   return (
     <aside className="overflow-hidden bg-white">
       <div className="mb-4 flex items-center gap-2 border-b border-[#E7EEF2] px-1 pb-4"><div><h2 className="text-[14px] font-semibold tracking-tight text-[#18191A]">Position status</h2><p className="mt-1 text-[11px] text-[#969797]">The position is carried forward with its limits visible.</p></div><span className="text-[10px] text-[#969797]">No score assigned</span><div className="h-px flex-1 bg-[#DCE8EE]" /></div>
       <div className="relative pl-5 sm:pl-7">
         <div className="absolute bottom-4 left-[3px] top-3 w-px bg-[#E4E8E9]" aria-hidden="true" />
-        {rows.map(([label, value, color], index) => (
-          <div key={label} className={`relative pb-4 pl-5 ${index > 1 ? "ml-8" : index === 1 ? "ml-4" : ""}`}>
-            <span className="absolute -left-[1px] top-1 z-10 h-[10px] w-[10px] rounded-full bg-[#4169D7] ring-2 ring-white" aria-hidden="true" />
-            <p className="text-[10px] text-[#7E8589]">{label}</p><p style={{ color }} className="mt-1 text-[12px] font-medium tracking-tight">{value}</p>
+        {rows.map(([label, value], index) => (
+          <div key={label} className={`relative border-b border-[#EDF1F3] pb-3 pl-5 pt-1 last:border-b-0 ${index > 1 ? "ml-8" : index === 1 ? "ml-4" : ""}`}>
+            <span className="absolute -left-[1px] top-1 z-10 flex h-3 w-3 items-center justify-center rounded-full bg-white text-[#858D92]" aria-hidden="true"><Check className="h-[9px] w-[9px]" strokeWidth={2.4} /></span>
+            <p className="text-[9px] font-medium uppercase tracking-[0.05em] text-[#7C8991]">{label}</p><p className="mt-1 text-[11px] font-medium leading-5 tracking-tight text-[#36404A]">{value}</p>
           </div>
         ))}
       </div>
@@ -231,11 +222,11 @@ function DecisionReadySummary() {
         <div className="absolute bottom-6 left-[8px] top-2 w-px bg-[#E4E8E9]" aria-hidden="true" />
         {rows.map(([label, amount], index) => (
           <div key={label} className={`relative pb-5 pl-6 ${index > 1 ? "ml-12" : index === 1 ? "ml-7" : ""}`}>
-            <span className="absolute -left-[1px] top-1 z-10 h-[10px] w-[10px] rounded-full bg-[#4169D7] ring-2 ring-white" aria-hidden="true" />
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><p className="text-[12px] font-medium leading-tight tracking-tight text-[#182026]">{label}</p><span className="text-[13px] font-semibold tracking-tight text-[#315F89]">{amount}</span></div>
+            <span className="absolute -left-[3px] top-1 z-10 flex h-3 w-3 items-center justify-center rounded-full bg-white text-[#858D92]" aria-hidden="true"><Check className="h-[9px] w-[9px]" strokeWidth={2.4} /></span>
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><p className="text-[12px] font-medium leading-tight tracking-tight text-[#36404A]">{label}</p><span className="text-[13px] font-semibold tracking-tight text-[#36404A]">{amount}</span></div>
           </div>
         ))}
-        <div className="relative ml-12 border-l border-[#E4E8E9] pl-6"><span className="absolute -left-[5px] top-1 h-[10px] w-[10px] rounded-full border border-[#B9BFC1] bg-white" aria-hidden="true" /><p className="text-[12px] font-medium text-[#182026]">Open position within baseline <span className="ml-2 font-semibold text-[#944A4A]">$6,300</span></p><p className="mt-2 text-[11px] leading-5 text-[#747C80]">$4,200 payment not verified + $2,100 incomplete evidence = $6,300. This is included within the $42,800 baseline, not added to it.</p></div>
+        <div className="relative ml-12 border-l border-[#E4E8E9] pl-6"><span className="absolute -left-[8px] top-1 z-10 flex h-3 w-3 items-center justify-center rounded-full bg-white text-[#858D92]" aria-hidden="true"><Check className="h-[9px] w-[9px]" strokeWidth={2.4} /></span><p className="text-[12px] font-medium text-[#36404A]">Open position within baseline <span className="ml-2 font-semibold text-[#36404A]">$6,300</span></p><p className="mt-2 text-[11px] leading-5 text-[#747C80]">$4,200 payment not verified + $2,100 incomplete evidence = $6,300. This is included within the $42,800 baseline, not added to it.</p></div>
       </div>
     </section>
   );
@@ -253,10 +244,10 @@ function SceneFiveFinancialAnalysis({ reducedMotion, onAskMargin }: { reducedMot
         <header className="px-1 pb-4 sm:px-2"><p className="text-[10px] font-medium text-[#7C8A92]">Financial Analysis</p><h2 className="mt-1 text-[20px] font-normal tracking-[-0.025em] text-[#182026] sm:text-[25px]">Financial analysis</h2><p className="mt-2 max-w-[780px] text-[12px] leading-5 text-[#6D7880]">The position is deconstructed paragraph by paragraph so each conclusion remains connected to the evidence boundary that produced it.</p></header>
         <div className="relative pl-8 sm:pl-12"><div className="absolute bottom-8 left-[11px] top-2 w-px bg-[#E4E8E9]" aria-hidden="true" />
           <div className="space-y-0">
-            {paragraphs.map((paragraph, index) => <motion.div key={paragraph} initial={reducedMotion ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.35, delay: reducedMotion ? 0 : index * 0.12 }} className={`relative pb-5 pl-6 ${index === 1 ? "ml-7" : index === 2 ? "ml-14" : ""}`}><span className="absolute -left-[1px] top-1 z-10 h-[10px] w-[10px] rounded-full bg-[#4169D7] ring-2 ring-white" aria-hidden="true" /><p className="text-[13px] leading-6 text-[#59666E]">{paragraph}</p></motion.div>)}
-            <div className="ml-14 border-l border-[#E4E8E9] pb-2 pl-6"><div className="flex items-center gap-2"><span className="relative z-10 -ml-[31px] flex h-[10px] w-[10px] shrink-0 rounded-full bg-[#4169D7] ring-2 ring-white" aria-hidden="true" /><h3 className="text-[14px] font-medium leading-tight tracking-[-0.02em] text-[#182026]">Financial position established</h3></div><p className="mt-2 text-[12px] leading-5 text-[#747C80]">The conclusion can move into finance, leadership, operations, or a provider conversation.</p></div>
-            <div className="ml-14 border-l border-[#E4E8E9] pl-6 pt-4"><div className="flex items-center gap-2"><span className="relative z-10 -ml-[31px] flex h-[10px] w-[10px] shrink-0 rounded-full bg-[#4169D7] ring-2 ring-white" aria-hidden="true" /><h3 className="text-[14px] font-medium leading-tight tracking-[-0.02em] text-[#182026]">Supported paid · $31,400</h3></div><p className="mt-2 text-[12px] leading-5 text-[#747C80]">Payout, settlement, and ledger treatment agree.</p><p className="mt-3 text-[11px] leading-5 text-[#7E8589]">Open position · $6,300 — $4,200 payment not verified plus $2,100 incomplete evidence.</p></div>
-            <div className="ml-14 border-l border-[#E4E8E9] pl-6 pt-4"><div className="flex items-center gap-2"><span className="relative z-10 -ml-[31px] flex h-[10px] w-[10px] shrink-0 rounded-full border border-[#B9BFC1] bg-white" aria-hidden="true" /><h3 className="text-[14px] font-medium leading-tight tracking-[-0.02em] text-[#182026]">Action boundary</h3></div><p className="mt-2 text-[12px] leading-5 text-[#747C80]">Defined items justify follow-through; the full provider-reported baseline does not.</p></div>
+            {paragraphs.map((paragraph, index) => <motion.div key={paragraph} initial={reducedMotion ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.35, delay: reducedMotion ? 0 : index * 0.12 }} className={`relative pb-5 pl-6 ${index === 1 ? "ml-7" : index === 2 ? "ml-14" : ""}`}><span className="absolute -left-[3px] top-1 z-10 flex h-3 w-3 items-center justify-center rounded-full bg-white text-[#858D92]" aria-hidden="true"><Check className="h-[9px] w-[9px]" strokeWidth={2.4} /></span><p className="text-[13px] leading-6 text-[#59666E]">{paragraph}</p></motion.div>)}
+            <div className="ml-14 border-l border-[#E4E8E9] pb-2 pl-6"><div className="flex items-center gap-2"><span className="relative z-10 -ml-[33px] flex h-3 w-3 shrink-0 items-center justify-center rounded-full bg-white text-[#858D92]" aria-hidden="true"><Check className="h-[9px] w-[9px]" strokeWidth={2.4} /></span><h3 className="text-[14px] font-medium leading-tight tracking-[-0.02em] text-[#182026]">Financial position established</h3></div><p className="mt-2 text-[12px] leading-5 text-[#747C80]">The conclusion can move into finance, leadership, operations, or a provider conversation.</p></div>
+            <div className="ml-14 border-l border-[#E4E8E9] pl-6 pt-4"><div className="flex items-center gap-2"><span className="relative z-10 -ml-[33px] flex h-3 w-3 shrink-0 items-center justify-center rounded-full bg-white text-[#858D92]" aria-hidden="true"><Check className="h-[9px] w-[9px]" strokeWidth={2.4} /></span><h3 className="text-[14px] font-medium leading-tight tracking-[-0.02em] text-[#182026]">Supported paid · $31,400</h3></div><p className="mt-2 text-[12px] leading-5 text-[#747C80]">Payout, settlement, and ledger treatment agree.</p><p className="mt-3 text-[11px] leading-5 text-[#7E8589]">Open position · $6,300 — $4,200 payment not verified plus $2,100 incomplete evidence.</p></div>
+            <div className="ml-14 border-l border-[#E4E8E9] pl-6 pt-4"><div className="flex items-center gap-2"><span className="relative z-10 -ml-[33px] flex h-3 w-3 shrink-0 items-center justify-center rounded-full bg-white text-[#858D92]" aria-hidden="true"><Check className="h-[9px] w-[9px]" strokeWidth={2.4} /></span><h3 className="text-[14px] font-medium leading-tight tracking-[-0.02em] text-[#182026]">Action boundary</h3></div><p className="mt-2 text-[12px] leading-5 text-[#747C80]">Defined items justify follow-through; the full provider-reported baseline does not.</p></div>
             <div className="mt-5 flex justify-end border-t border-[#E4E8E9] pt-4"><button type="button" onClick={onAskMargin} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18191A]/30 focus-visible:ring-offset-2">Ask Margin</button></div>
           </div>
         </div>
