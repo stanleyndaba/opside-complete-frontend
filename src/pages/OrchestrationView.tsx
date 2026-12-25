@@ -120,14 +120,15 @@ export function CarouselOrchestrationDiagram({ className, phase }: { className: 
   const reduceMotion = useReducedMotion() ?? false;
   const iconsVisible = phase === "icons" || phase === "icon-hold";
   const cardsVisible = phase === "cards" || phase === "focus-first" || phase === "scroll" || phase === "scroll-hold" || phase === "zoom-out" || phase === "finished";
-  const zoomed = phase === "focus-first" || phase === "scroll" || phase === "scroll-hold";
+  const zoomed = phase === "icons-exit" || phase === "focus-first" || phase === "scroll" || phase === "scroll-hold";
   const cardsScrolling = phase === "scroll" || phase === "scroll-hold";
   const keepCardZoomOrigin = zoomed || phase === "zoom-out";
+  const zoomScale = phase === "icons-exit" ? 1.18 : phase === "focus-first" || phase === "scroll" || phase === "scroll-hold" ? 1.22 : 1;
 
   return (
     <div className={`relative mx-auto ${className} w-full max-w-6xl`} aria-label="All connected systems flow through Margin to five platform categories" data-sequence-phase={phase}>
       <div className="absolute right-[3%] top-[2%] z-10 text-[9px] font-semibold uppercase tracking-[0.15em] text-[#899497] sm:right-[4%] sm:top-[1%]">Platform Sources</div>
-      <motion.div className="absolute inset-0" animate={{ scale: zoomed ? 1.12 : 1 }} style={{ transformOrigin: keepCardZoomOrigin ? "80% 12%" : "50% 50%" }} transition={{ duration: reduceMotion ? 0 : phase === "focus-first" ? 0.8 : phase === "zoom-out" ? 0.8 : 0.45, ease: [0.22, 1, 0.36, 1] }}>
+      <motion.div className="absolute inset-0" animate={{ scale: zoomScale }} style={{ transformOrigin: phase === "icons-exit" ? "45% 50%" : keepCardZoomOrigin ? "80% 12%" : "50% 50%" }} transition={{ duration: reduceMotion ? 0 : phase === "focus-first" || phase === "icons-exit" ? 0.8 : phase === "zoom-out" ? 0.8 : 0.45, ease: [0.22, 1, 0.36, 1] }}>
       <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 1000 640" preserveAspectRatio="none" fill="none" aria-hidden="true">
         <motion.path d={pathFrom([{ x: erpIconTrunkX, y: 10 }, { x: erpIconTrunkX, y: 90 }])} stroke="#D1D5DB" strokeWidth="1" initial={false} animate={{ pathLength: iconsVisible ? 1 : 0, opacity: iconsVisible ? 0.58 : 0 }} transition={{ delay: reduceMotion ? 0 : iconsVisible ? 0.12 : 0, duration: reduceMotion ? 0 : 0.7, ease: "easeOut" }} />
         <motion.path d={pathFrom([{ x: erpCardTrunkX, y: 12 }, { x: erpCardTrunkX, y: 80 }])} stroke="#D1D5DB" strokeWidth="1" initial={false} animate={{ pathLength: cardsVisible ? 1 : 0, opacity: cardsVisible ? 0.48 : 0 }} transition={{ delay: reduceMotion ? 0 : cardsVisible ? 0.2 : 0, duration: reduceMotion ? 0 : 0.7, ease: "easeOut" }} />
@@ -170,7 +171,7 @@ export function CarouselOrchestrationDiagram({ className, phase }: { className: 
         </motion.div>
       </div>
 
-      <motion.div className="absolute inset-0 z-30" animate={{ y: cardsScrolling ? "-36%" : "0%" }} transition={{ duration: reduceMotion ? 0 : phase === "scroll" ? 4.5 : 0.65, ease: phase === "scroll" ? [0.35, 0.02, 0.65, 1] : [0.22, 1, 0.36, 1] }}>
+      <motion.div className="absolute inset-0 z-30" animate={{ y: cardsScrolling ? "-68%" : "0%" }} transition={{ duration: reduceMotion ? 0 : phase === "scroll" ? 4.5 : 0.65, ease: phase === "scroll" ? [0.35, 0.02, 0.65, 1] : [0.22, 1, 0.36, 1] }}>
         {carouselCategoryCards.map((source, index) => <SourceCard key={source.id} source={source} reduceMotion={reduceMotion} showLogos={false} visible={cardsVisible} revealDelay={0.15 + index * 0.34} staged />)}
       </motion.div>
       </motion.div>
