@@ -319,16 +319,16 @@ function DemoControlBar({ sceneNumber, label, canProgress, paused, onProgress, o
 }
 
 const demoStatements: Record<number, { first: string; second: string }> = {
-  1: { first: "The number is visible.", second: "The explanation is not." },
-  2: { first: "The records exist.", second: "The answer is spread across them." },
-  3: { first: "Finance should not have to rebuild the trail every time.", second: "The investigation needs a defined path." },
-  4: { first: "A reported recovery is not a close-ready position.", second: "The underlying records have to prove what happened." },
-  5: { first: "What the records support becomes clear.", second: "What remains open receives an owner." },
-  6: { first: "The next action is defined.", second: "Decision authority stays with Finance." },
-  7: { first: "The work leaves the inbox and spreadsheet.", second: "The position becomes visible to the people responsible for it." },
-  8: { first: "The close does not need another status update.", second: "It needs an answer the records can support." },
-  9: { first: "Know what happened.", second: "Know what remains." },
-  10: { first: "Know what to do next.", second: "With the position still intact." },
+  1: { first: "The question is anchored.", second: "The Controller gets context." },
+  2: { first: "Scope stays bounded.", second: "The Controller focuses on relevant records." },
+  3: { first: "The Controller no longer has to chase evidence across systems.", second: "Findings stay tied to source records." },
+  4: { first: "Each amount keeps its own evidence status visible.", second: "The Controller can distinguish approval from actual payment." },
+  5: { first: "The Controller carries a defensible position.", second: "Known limits remain visible in it." },
+  6: { first: "Defined work can move forward.", second: "The Controller retains decision authority." },
+  7: { first: "A handoff preserves evidence, context, and ownership.", second: "Shared context lets the team act without retracing the investigation." },
+  8: { first: "Review separates supported findings from unresolved evidence gaps.", second: "The Controller sees what is and isn’t established." },
+  9: { first: "Evidence stays attached.", second: "The position persists." },
+  10: { first: "Action follows what records establish.", second: "The Controller retains final authority." },
 };
 
 function DemoStatementScreen({ statement, opening = false, closing = false, betweenScene = false, autoAdvance, onContinue }: { statement: string; opening?: boolean; closing?: boolean; betweenScene?: boolean; autoAdvance: boolean; onContinue: () => void }) {
