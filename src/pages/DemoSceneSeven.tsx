@@ -85,7 +85,7 @@ function SurgicalAuthorizationHero({ approved }: { approved: boolean }) {
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#315F89]">Limited execution mandate · Q1 2026</p>
             <h2 className="mt-2 max-w-[800px] text-[22px] font-semibold leading-tight tracking-tight text-[#182026] sm:text-[27px]">Authorize payout trace on $4,200 unverified recovery</h2>
-            <p className="mt-2 text-[11px] font-medium text-[#59676F]">Baseline: $42,800 · Example Holdings Inc. · Amazon US · Case 1842 · <span className="text-[#315F89]">{approved ? "Follow-through authorized" : "Awaiting controller authorization"}</span></p>
+            <p className="mt-2 text-[11px] font-medium text-[#59676F]">Provider-reported: $42,800 · Avenrow Commerce Group · Amazon US · Case 1842 · <span className="text-[#315F89]">{approved ? "Follow-through authorized" : "Awaiting controller authorization"}</span></p>
           </div>
           <span className={`border-l-2 pl-3 py-1.5 text-[10px] font-semibold ${approved ? "border-[#79A88A] text-[#3F6B4E]" : "border-[#D94A32] text-[#B94432]"}`}>{approved ? "Authorized" : "Authorization required"}</span>
         </div>
@@ -106,7 +106,7 @@ function SurgicalAuthorizationHero({ approved }: { approved: boolean }) {
       <div className="mt-5 border-y border-[#D9E0E3]">
         <div className="hidden grid-cols-3 border-b border-[#E8ECEE] py-2 text-[9px] font-semibold uppercase tracking-[0.1em] text-[#7C8991] sm:grid"><p>Position disposition</p><p className="border-l border-[#E8ECEE] pl-5">Decision item</p><p className="border-l border-[#E8ECEE] pl-5">Decision authority</p></div>
         <div className="grid sm:grid-cols-3">
-          <div className="border-b border-[#E8ECEE] py-3 sm:border-b-0 sm:pr-5"><p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#7C8991] sm:hidden">Position disposition</p><p className="mt-1 text-[20px] font-semibold tabular-nums tracking-tight text-[#26353D]">$38,600</p><p className="mt-1 text-[10px] text-[#69757B]">Resolved or routed</p><p className="mt-1 text-[10px] leading-4 text-[#69757B]">Reconciled, routed, or closed</p></div>
+          <div className="border-b border-[#E8ECEE] py-3 sm:border-b-0 sm:pr-5"><p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#7C8991] sm:hidden">Position disposition</p><p className="mt-1 text-[20px] font-semibold tabular-nums tracking-tight text-[#26353D]">$38,600</p><p className="mt-1 text-[10px] text-[#69757B]">Classified or routed</p><p className="mt-1 text-[10px] leading-4 text-[#69757B]">Reconciled, routed, or closed</p></div>
           <div className="border-b border-[#E8ECEE] py-3 sm:border-b-0 sm:border-l sm:px-5"><p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#7C8991] sm:hidden">Decision item</p><p className="mt-1 text-[20px] font-semibold tabular-nums tracking-tight text-[#26353D]">$4,200</p><p className="mt-1 text-[10px] text-[#69757B]">Decision requested</p><p className="mt-1 text-[10px] leading-4 text-[#69757B]">One defined payout trace</p></div>
           <div className="py-3 sm:border-l sm:pl-5"><p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#7C8991] sm:hidden">Decision authority</p><p className="mt-1 text-[16px] font-semibold tracking-tight text-[#26353D]">100% customer-held</p><p className="mt-1 text-[10px] text-[#69757B]">Authority retained</p><p className="mt-1 text-[10px] leading-4 text-[#69757B]">Account, ledger, scope, decisions</p></div>
         </div>

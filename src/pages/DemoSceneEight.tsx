@@ -86,7 +86,7 @@ function EvidenceTimeline({ stage, reducedMotion }: { stage: number; reducedMoti
               <div className="min-w-0 flex-1 rounded-[6px] border border-[#EEF0F0] bg-[#FCFCFC] px-3 py-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <p className="text-[12px] font-medium tracking-tight text-[#333637]">{step.label}</p>
-                  <span className={`text-[10px] ${active ? "text-[#4A7D5A]" : "text-[#A0A3A4]"}`}>{active ? "Reviewed" : "Awaiting"}</span>
+                  <span className={`text-[10px] ${active ? "text-[#4A7D5A]" : "text-[#A0A3A4]"}`}>{active ? "Staged" : "Awaiting"}</span>
                 </div>
                 <p className="mt-1 text-[11px] leading-4 text-[#858889]">{step.detail}</p>
               </div>
@@ -214,7 +214,7 @@ function EmbeddedVerificationWorkspace() {
                         {recorded ? <Check className="h-2.5 w-2.5" strokeWidth={2.1} /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}
                       </motion.div>
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><p className="text-[12px] font-medium tracking-tight text-[#333637]">{step.label}</p><span className={`text-[10px] ${recorded ? "text-[#4A7D5A]" : "text-[#A0A3A4]"}`}>{recorded ? "Recorded" : "Awaiting"}</span></div>
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><p className="text-[12px] font-medium tracking-tight text-[#333637]">{step.label}</p><span className={`text-[10px] ${recorded ? "text-[#4A7D5A]" : "text-[#A0A3A4]"}`}>{recorded ? "Staged" : "Awaiting"}</span></div>
                         <p className="mt-1 text-[11px] leading-4 text-[#858889]">{step.detail}</p>
                       </div>
                     </motion.div>
@@ -222,8 +222,8 @@ function EmbeddedVerificationWorkspace() {
                 })}
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DDE3E6] pt-4">
-                <p className="text-[11px] font-medium tracking-tight text-[#577383]">{stage} of 5 evidence items reviewed</p>
-                <button type="button" data-demo-target="evidence-change-next" onClick={() => setStage((value) => Math.min(value + 1, evidenceSteps.length))} disabled={stage >= evidenceSteps.length} className="border-b border-[#315F89] pb-0.5 text-[11px] font-semibold text-[#315F89] disabled:border-[#BFC7CA] disabled:text-[#A0A3A4]">{stage >= evidenceSteps.length ? "Evidence review complete" : "Review next evidence item"}</button>
+                <p className="text-[11px] font-medium tracking-tight text-[#577383]">{stage} of 5 evidence items staged</p>
+                <button type="button" data-demo-target="evidence-change-next" onClick={() => setStage((value) => Math.min(value + 1, evidenceSteps.length))} disabled={stage >= evidenceSteps.length} className="border-b border-[#315F89] pb-0.5 text-[11px] font-semibold text-[#315F89] disabled:border-[#BFC7CA] disabled:text-[#A0A3A4]">{stage >= evidenceSteps.length ? "Review sequence staged" : "Stage next evidence item"}</button>
               </div>
             </section>
 

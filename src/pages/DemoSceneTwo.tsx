@@ -10,7 +10,7 @@ import { FinancialResolutionWorkflow } from "./Routine";
 void FinancialResolutionWorkflow;
 
 const scopeRows = [
-  ["Legal entity & account", "Example Holdings Inc. (US operating entity) · Seller Account A"],
+  ["Legal entity & account", "Avenrow Commerce Group (US operating entity) · Seller Account A"],
   ["Marketplace", "Amazon US"],
   ["Claim anchor", "Provider Case 1842 (Atom Squares) · ASIN B0MARGIN42"],
   ["Accounting window", "Q1 2026 · January 1–March 31, 2026"],
@@ -158,7 +158,7 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit, onEvidenceReviewCom
           </div>
         </div>
         <dl className="mt-5 grid grid-cols-2 divide-x divide-y divide-[#DCE5EA] border-y border-[#DCE5EA] sm:grid-cols-4 sm:divide-y-0">
-          <div className="py-3 pr-3 sm:pr-4"><dt className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#7B8991]">Entity / marketplace</dt><dd className="mt-1 text-[11px] font-medium leading-4 text-[#303638]">Example Holdings Inc. (US) · Amazon US</dd></div>
+          <div className="py-3 pr-3 sm:pr-4"><dt className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#7B8991]">Entity / marketplace</dt><dd className="mt-1 text-[11px] font-medium leading-4 text-[#303638]">Avenrow Commerce Group (US) · Amazon US</dd></div>
           <div className="py-3 pl-3 sm:px-4"><dt className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#7B8991]">Accounting period</dt><dd className="mt-1 text-[11px] font-medium leading-4 text-[#303638]">Q1 2026</dd></div>
           <div className="py-3 pr-3 sm:px-4"><dt className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#7B8991]">Provider case</dt><dd className="mt-1 text-[11px] font-medium leading-4 text-[#303638]">1842</dd></div>
           <div className="py-3 pl-3 sm:pl-4"><dt className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#7B8991]">Claimed recovery</dt><dd className="mt-1 text-[11px] font-semibold leading-4 text-[#303638]">${reportedAmount}</dd></div>
@@ -166,12 +166,12 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit, onEvidenceReviewCom
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] font-semibold uppercase tracking-[0.08em] text-[#56717F]">
           <span>{examining ? "Read-only review underway" : "Perimeter staged"}</span><span aria-hidden="true" className="text-[#9AA7AD]">→</span><span>{examining ? "Q1 boundary defined" : "Ready for read-only examination"}</span><span className="font-medium normal-case tracking-normal text-[#7B8991]">· Read-only</span>
         </div>
-        <p className="mt-3 max-w-[900px] text-[11px] leading-5 text-[#5F686D]">Margin has defined the investigation perimeter and outlined the evidence chain required to examine whether ${reportedAmount} in reported recovery represents real, closeable substance for Example Holdings Inc.</p>
+        <p className="mt-3 max-w-[900px] text-[11px] leading-5 text-[#5F686D]">Margin has defined the investigation perimeter and outlined the evidence chain required to examine whether ${reportedAmount} in reported recovery represents real, closeable substance for Avenrow Commerce Group</p>
       </header>
       <section className="border-b border-[#AABBC5] py-6 sm:py-7">
         <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#607887]">Material question under examination</p>
         <h2 className="mt-3 max-w-[1000px] text-[19px] font-semibold leading-[1.35] tracking-tight text-[#182026] sm:text-[24px]">Does provider case 1842’s reported ${reportedAmount} represent verified economic substance—issued by Amazon, realized in cash, free of reversal exposure, and defensible for Q1 2026 close?</h2>
-        <p className="mt-4 border-t border-[#E7ECEF] pt-3 text-[10px] leading-5 text-[#6D7B83]">Example Holdings Inc. (US) · Seller Account A · Amazon US · Q1 2026 · January 1–March 31, 2026 · Strict read-only · zero writes or mutations</p>
+        <p className="mt-4 border-t border-[#E7ECEF] pt-3 text-[10px] leading-5 text-[#6D7B83]">Avenrow Commerce Group (US) · Seller Account A · Amazon US · Q1 2026 · January 1–March 31, 2026 · Strict read-only · zero writes or mutations</p>
       </section>
       <section className="mt-6 border-b border-[#AABBC5] pb-5">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#AABBC5] pb-3">
