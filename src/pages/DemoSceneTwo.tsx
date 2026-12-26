@@ -7,6 +7,8 @@ import { YouCursor as MousePointer2 } from "@/components/demo/YouCursor";
 import { EvidenceReviewOnly } from "@/pages/EvidenceRequired";
 import { FinancialResolutionWorkflow } from "./Routine";
 
+void FinancialResolutionWorkflow;
+
 const scopeRows = [
   ["Legal entity & account", "Example Holdings Inc. (US operating entity) · Seller Account A"],
   ["Marketplace", "Amazon US"],
@@ -27,8 +29,8 @@ const evidenceStreams = [
   ["Seller Central Reimbursement Log", "Q1 2026", true],
   ["Inventory & Fee Adjustment Ledger", "ASIN B0MARGIN42", true],
   ["Bank Cash Receipt & Clearing Trace", "Cash realization path", true],
-  ["Post-Event Reversal & Clawback Window", "Subsequent exposure", true],
-  ["Settlement Batch Payout Detail", "1 settlement period", false],
+  ["Supporting correspondence & reversal trail", "Request outstanding", false],
+  ["Settlement Batch Payout Detail", "Partial payout detail", false],
 ] as const;
 
 type ScenePhase = "scope" | "evidence-hover" | "evidence-click" | "evidence-review" | "button-hover" | "button-click" | "examining";
@@ -80,28 +82,28 @@ function ScopeRow({ label, value }: { label: string; value: string }) {
   return <div className="grid gap-1 border-b border-[#EEEEEE] py-3 last:border-b-0 sm:grid-cols-[190px_minmax(0,1fr)] sm:gap-4"><span className="text-[11px] font-medium text-[#77797A]">{label}</span><span className="text-[12px] font-semibold tracking-tight text-[#222425]">{value}</span></div>;
 }
 
-function EvidenceReadiness() {
-  return <section className="mt-9 border-y border-[#C8D4DA] py-5 sm:py-6">
-    <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#DCE5EA] pb-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#607887]">Substance &amp; evidence readiness</p><h2 className="mt-1 text-[16px] font-semibold tracking-tight text-[#18191A]">5 of 6 source streams staged</h2></div><p className="text-[11px] font-semibold text-[#B85443]">1 blocking gap isolated</p></div>
-    <div className="relative mt-4">{evidenceStreams.map(([title, detail, staged], index) => <div key={title} className="relative grid grid-cols-[22px_minmax(0,1fr)] gap-3 pb-4 last:pb-0"><span aria-hidden="true" className={`relative z-10 mt-0.5 flex h-[18px] w-[18px] items-center justify-center bg-white text-[12px] font-bold ${staged ? "text-[#3F6B4E]" : "text-[#B85443]"}`}>{staged ? "✓" : "!"}</span>{index < evidenceStreams.length - 1 ? <span aria-hidden="true" className="absolute bottom-0 left-[8px] top-4 w-px bg-[#CDD8DD]" /> : null}<div><p className={`text-[11px] font-semibold tracking-tight ${staged ? "text-[#303638]" : "text-[#8C4338]"}`}>{title}</p><p className="mt-0.5 text-[10px] leading-4 text-[#77797A]">{detail} · {staged ? "Staged" : "Missing · Blocking close"}</p></div></div>)}</div>
-    <p className="mt-4 border-t border-[#DCE5EA] pt-3 text-[11px] font-semibold leading-5 text-[#4D5D66]">The investigation is ready except for one precise evidence gap. The settlement payout detail is isolated as the sole gap preventing a full cash-to-ledger tie-out.</p>
+function EvidenceReadiness({ reviewReady = false }: { reviewReady?: boolean }) {
+  return <section data-review-ready={reviewReady} className="mt-9 border-y border-[#C8D4DA] py-5 sm:py-6">
+    <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#DCE5EA] pb-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#607887]">Substance &amp; evidence readiness</p><h2 className="mt-1 text-[16px] font-semibold tracking-tight text-[#18191A]">Six evidence categories defined for review</h2></div><p className="text-[11px] font-semibold text-[#B85443]">2 open evidence requirements</p></div>
+    <div className="relative mt-4">{evidenceStreams.map(([title, detail, staged], index) => <div key={title} className="relative grid grid-cols-[22px_minmax(0,1fr)] gap-3 pb-4 last:pb-0"><span aria-hidden="true" className={`relative z-10 mt-0.5 flex h-[18px] w-[18px] items-center justify-center bg-white text-[12px] font-bold ${staged ? "text-[#607887]" : "text-[#B85443]"}`}>{staged ? "·" : "!"}</span>{index < evidenceStreams.length - 1 ? <span aria-hidden="true" className="absolute bottom-0 left-[8px] top-4 w-px bg-[#CDD8DD]" /> : null}<div><p className={`text-[11px] font-semibold tracking-tight ${staged ? "text-[#303638]" : "text-[#8C4338]"}`}>{title}</p><p className="mt-0.5 text-[10px] leading-4 text-[#77797A]">{detail} · {staged ? "Scoped" : "Open · Gap remains"}</p></div></div>)}</div>
+    <p className="mt-4 border-t border-[#DCE5EA] pt-3 text-[11px] font-semibold leading-5 text-[#4D5D66]">The boundary is staged for review, not concluded. Payout detail is partial; supporting correspondence and cash-to-ledger matching remain open before close position can be stated.</p>
   </section>;
 }
 
 function ControlGuardrails() {
   const guardrails = [
-    ["Substance over claim", "Provider reports remain unverified assertions until tied to Amazon settlement and bank realization."],
-    ["Zero silent assumptions", "Missing payout detail and any unverified settlement link stay explicitly flagged."],
-    ["Non-invasive read-only trace", "Source ledgers and Seller Central records remain untouched throughout verification."],
+    ["Substance over claim", "Provider reports remain unverified claims pending authorized review of settlement and bank realization."],
+    ["Zero silent assumptions", "Partial payout detail and correspondence remain visible as distinct open requirements."],
+    ["Non-invasive read-only trace", "Source records remain untouched absent customer authorization to access them."],
   ];
-  return <section className="mt-8 border-t-2 border-[#AABBC5] py-5"><div className="mb-4 flex items-center gap-2 border-b border-[#DCE5EA] pb-3"><BookOpen className="h-4 w-4 text-[#315F89]" strokeWidth={1.7} /><h2 className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#18191A]">Control guardrails active</h2></div><div className="grid gap-4 sm:grid-cols-3 sm:gap-0">{guardrails.map(([title, description], index) => <div key={title} className={`py-2 sm:px-4 sm:first:pl-0 sm:last:pr-0 ${index > 0 ? "border-t border-[#E1E6E8] sm:border-l sm:border-t-0" : ""}`}><p className="text-[10px] font-semibold uppercase tracking-[0.07em] text-[#3E596C]">{title}</p><p className="mt-2 text-[10px] leading-5 text-[#666869]">{description}</p></div>)}</div></section>;
+  return <section className="mt-8 border-t-2 border-[#AABBC5] py-5"><div className="mb-4 flex items-center gap-2 border-b border-[#DCE5EA] pb-3"><BookOpen className="h-4 w-4 text-[#315F89]" strokeWidth={1.7} /><h2 className="text-[12px] font-semibold uppercase tracking-[0.1em] text-[#18191A]">Control guardrails defined</h2></div><div className="grid gap-4 sm:grid-cols-3 sm:gap-0">{guardrails.map(([title, description], index) => <div key={title} className={`py-2 sm:px-4 sm:first:pl-0 sm:last:pr-0 ${index > 0 ? "border-t border-[#E1E6E8] sm:border-l sm:border-t-0" : ""}`}><p className="text-[10px] font-semibold uppercase tracking-[0.07em] text-[#3E596C]">{title}</p><p className="mt-2 text-[10px] leading-5 text-[#666869]">{description}</p></div>)}</div></section>;
 }
 
 function CurrentInfoBoundary({ onContinue }: { onContinue: () => void }) {
-  return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-white px-3 py-5 font-google-sans text-[#182026] sm:px-6 sm:py-8 lg:px-10 lg:py-10"><div className="mx-auto w-full max-w-[1500px] lg:-translate-x-16"><FinancialResolutionWorkflow sceneZero workspaceNative /><div className="flex justify-end border-t border-[#E1E6E8] px-1 pt-5 sm:px-2"><button type="button" onClick={onContinue} className="rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Continue</button></div></div></motion.div>;
+  return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-white px-3 py-5 font-google-sans text-[#182026] sm:px-6 sm:py-8 lg:px-10 lg:py-10"><div className="mx-auto w-full max-w-[1500px] lg:-translate-x-16"><EvidenceReadiness /><div className="flex justify-end border-t border-[#E1E6E8] px-1 pt-5 sm:px-2"><button type="button" onClick={onContinue} className="rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Continue</button></div></div></motion.div>;
 }
 
-function EvidenceControlShell({ reducedMotion, showComplete, onComplete }: { reducedMotion: boolean; showComplete: boolean; onComplete: () => void }) {
+export function EvidenceControlShell({ reducedMotion, showComplete, onComplete }: { reducedMotion: boolean; showComplete: boolean; onComplete: () => void }) {
   const chain = [
     ["Expected inbound", "ShipmentPlan-FBA18QZ7M4K2.json", "0.99"],
     ["Observed delivery", "POD-FBA18QZ7M4K2.pdf", "0.98"],
@@ -133,7 +135,7 @@ function EvidenceReviewInterlude({ reducedMotion, onComplete }: { reducedMotion:
     const advanceTimer = window.setTimeout(onComplete, 6500);
     return () => { window.clearTimeout(evidenceTimer); window.clearTimeout(completeTimer); window.clearTimeout(advanceTimer); };
   }, [onComplete, reducedMotion]);
-  return <motion.div initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} className="relative min-h-[calc(100vh-68px)] w-full flex-1 overflow-y-auto bg-white">{showEvidence ? <motion.div initial={reducedMotion ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="mx-auto min-h-[calc(100vh-68px)] w-full py-4"><EvidenceControlShell reducedMotion={reducedMotion} showComplete={showComplete} onComplete={onComplete} /></motion.div> : null}</motion.div>;
+  return <motion.div initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} className="relative min-h-[calc(100vh-68px)] w-full flex-1 overflow-y-auto bg-white">{showEvidence ? <motion.div initial={reducedMotion ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.45 }} className="mx-auto min-h-[calc(100vh-68px)] w-full py-4"><EvidenceReadiness reviewReady={showComplete} /></motion.div> : null}</motion.div>;
 }
 
 function BoundaryWorkspace({ phase, reducedMotion, onCommit, onEvidenceReviewComplete, onStartEvidenceReview }: { phase: ScenePhase; reducedMotion: boolean; onCommit: () => void; onEvidenceReviewComplete: () => void; onStartEvidenceReview: () => void }) {
@@ -162,9 +164,9 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit, onEvidenceReviewCom
           <div className="py-3 pl-3 sm:pl-4"><dt className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#7B8991]">Claimed recovery</dt><dd className="mt-1 text-[11px] font-semibold leading-4 text-[#303638]">${reportedAmount}</dd></div>
         </dl>
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] font-semibold uppercase tracking-[0.08em] text-[#56717F]">
-          <span>{examining ? "Read-only trace active" : "Perimeter staged"}</span><span aria-hidden="true" className="text-[#9AA7AD]">→</span><span>{examining ? "Q1 scope locked" : "Ready for read-only examination"}</span><span className="font-medium normal-case tracking-normal text-[#7B8991]">· Read-only</span>
+          <span>{examining ? "Read-only review underway" : "Perimeter staged"}</span><span aria-hidden="true" className="text-[#9AA7AD]">→</span><span>{examining ? "Q1 boundary defined" : "Ready for read-only examination"}</span><span className="font-medium normal-case tracking-normal text-[#7B8991]">· Read-only</span>
         </div>
-        <p className="mt-3 max-w-[900px] text-[11px] leading-5 text-[#5F686D]">Margin has locked the investigation perimeter and mapped the evidentiary chain required to prove whether ${reportedAmount} in reported recovery represents real, closeable substance for Example Holdings Inc..</p>
+        <p className="mt-3 max-w-[900px] text-[11px] leading-5 text-[#5F686D]">Margin has defined the investigation perimeter and outlined the evidence chain required to examine whether ${reportedAmount} in reported recovery represents real, closeable substance for Example Holdings Inc.</p>
       </header>
       <section className="border-b border-[#AABBC5] py-6 sm:py-7">
         <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#607887]">Material question under examination</p>
@@ -186,7 +188,7 @@ function BoundaryWorkspace({ phase, reducedMotion, onCommit, onEvidenceReviewCom
           </aside>
         </div>
       </section>
-      <div className="sticky bottom-0 z-30 -mx-5 mt-5 border-y border-[#C8D4DA] bg-white/95 px-5 py-3 backdrop-blur sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10"><div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-x-6 gap-y-2"><div><p className={`text-[10px] font-semibold ${examining ? "text-[#3F6B4E]" : "text-[#56636B]"}`}>{examining ? "Read-only trace active" : "Perimeter staged · Read-only · 1 blocking evidence gap"}</p><p className="mt-1 text-[9px] leading-4 text-[#66737F]">{examining ? "Q1 2026 scope locked · 5 streams staged · 1 evidence gap isolated" : "This commits the Q1 2026 scope and traces all five staged streams while flagging the missing settlement payout detail."}</p></div><SceneCursorTarget scene={2} label="Lock Perimeter & Run Read-Only Trace" targetId="begin-examination" completeLabel="Read-only trace started" onCommit={onCommit} /></div></div>
+      <div className="sticky bottom-0 z-30 -mx-5 mt-5 border-y border-[#C8D4DA] bg-white/95 px-5 py-3 backdrop-blur sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10"><div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-x-6 gap-y-2"><div><p className={`text-[10px] font-semibold ${examining ? "text-[#3F6B4E]" : "text-[#56636B]"}`}>{examining ? "Read-only review underway" : "Boundary defined · Read-only · 2 open evidence needs"}</p><p className="mt-1 text-[9px] leading-4 text-[#66737F]">{examining ? "Q1 2026 review scoped · evidence needs listed · payout and correspondence open" : "This continues the Q1 2026 review perimeter with six defined source evidence categories; payout and correspondence remain open requirements."}</p></div><SceneCursorTarget scene={2} label="Continue to Read-Only Evidence Review" targetId="begin-examination" completeLabel="Review boundary continues" onCommit={onCommit} /></div></div>
       <EvidenceReadiness />
       <ControlGuardrails />
     </div>

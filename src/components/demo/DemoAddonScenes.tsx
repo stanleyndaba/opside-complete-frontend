@@ -36,7 +36,7 @@ const durations: Record<AddonSceneId, number> = {
 };
 
 const activityItems = [
-  "Can the provider’s $42,800 claim be traced to Amazon reimbursement IDs?",
+  "Is synthetic Example Holdings’ $42,800 claim supported by Amazon reimbursement IDs?",
   "Do those reimbursement IDs map to Case 1842 and the underlying shipment events?",
   "Do shipment, receiving, and inventory records reconcile at the unit level?",
   "Can each supported event be followed into a specific settlement batch and credit line?",

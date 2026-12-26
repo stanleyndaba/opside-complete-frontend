@@ -719,16 +719,16 @@ function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => 
     { reference: "Q1-FBA-0002", title: "Amazon settlement records", summary: "Settlement activity is available for the review period and is being matched to the reported reimbursement event.", source: "Amazon settlement records", scope: "January 1–March 31 · Amazon US", state: "Available", status: "In review", tone: "green", movement: "Source connected", readiness: "Settlement relationship under review", detail: "Settlement source" },
     { reference: "Q1-FBA-0003", title: "Inventory movement records", summary: "The underlying units and inventory movement are available to test whether the reported event belongs to this reimbursement position.", source: "Inventory movement records", scope: "ASIN B0MARGIN42 · Account A", state: "Available", status: "In review", tone: "green", movement: "Source connected", readiness: "Event identity under review", detail: "Operational source" },
     { reference: "Q1-FBA-0004", title: "Amazon case history", summary: "Provider case 1842 is connected as correspondence evidence. Case activity explains the claim but does not prove that cash was paid.", source: "Amazon case history", scope: "Provider case 1842 · Q1 close", state: "Available", status: "In review", tone: "blue", movement: "Evidence linked", readiness: "Approval fact requires payout test", detail: "Correspondence source" },
-    { reference: "Q1-FBA-0005", title: "Payout records", summary: "One settlement-period payout detail is missing. This is the first break in the evidence chain and keeps the reported amount unverified.", source: "Payout records", scope: "One settlement period · Amazon US", state: "Missing", status: "Open", tone: "red", movement: "Evidence blocker", readiness: "Payout-to-ledger match required", detail: "Missing financial source" },
+    { reference: "Q1-FBA-0005", title: "Payout records", summary: "Payout detail for one settlement period is partial. The cash-to-ledger relationship remains open; the reported amount remains unverified for the close.", source: "Payout records", scope: "One settlement period · Amazon US", state: "Partial", status: "Open", tone: "red", movement: "Evidence blocker", readiness: "Payout-to-ledger match required", detail: "Partial financial source" },
     { reference: "Q1-FBA-0006", title: "Accounting ledger", summary: "The ledger trail is available for comparison, but it cannot establish receipt of the reimbursement without the missing payout detail.", source: "Accounting ledger", scope: "Example Holdings Inc. · Account A", state: "Available", status: "In review", tone: "green", movement: "Source connected", readiness: "Ledger treatment pending match", detail: "Accounting source" },
   ];
   const visibleRecords = records.filter((record) => {
     const matchesQuery = !query.trim() || Object.values(record).join(" ").toLowerCase().includes(query.toLowerCase());
-    const matchesFilter = activeFilter === "all" || (activeFilter === "available" ? record.state === "Available" : record.state === "Missing" || record.status === "Open");
+    const matchesFilter = activeFilter === "all" || (activeFilter === "available" ? record.state === "Available" : record.state === "Partial" || record.status === "Open");
     return matchesQuery && matchesFilter && (showProcessed || record.movement !== "Evidence linked");
   });
   const availableCount = records.filter((record) => record.state === "Available").length;
-  const missingCount = records.filter((record) => record.state === "Missing").length;
+  const partialCount = records.filter((record) => record.state === "Partial").length;
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -805,16 +805,16 @@ function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => 
           </header>
 
           <div className="mt-4 grid gap-x-8 gap-y-3 rounded-[9px] border border-[#DCE4E7] bg-[#F8FAFB] px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(260px,0.72fr)] sm:items-end">
-            <div className="text-[12px] text-[#69757B]">Example Holdings Inc. · Amazon US · ASIN B0MARGIN42 · January 1–March 31</div>
+            <div className="text-[12px] text-[#69757B]">Example Holdings Inc. · Amazon US · ASIN B0MARGIN42 · Synthetic · Q1 2026</div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#69757B]">
-              <span>Provider case 1842 · Account A · Read-only review</span>
-              <span className="font-semibold text-[#0B74DE]">{availableCount} available source records · {missingCount} missing</span>
+              <span>Provider case 1842 · Reported · Account A · Read-only</span>
+              <span className="font-semibold text-[#0B74DE]">{availableCount} available source records · {partialCount} partial</span>
             </div>
           </div>
 
           <div data-demo-scroll="question" className="mt-5 rounded-[10px] border border-[#DCE4E7] bg-white px-4 py-4 sm:px-5 sm:py-5">
             <p className="max-w-5xl text-[13px] font-normal leading-6 text-[#667074]">The current question is whether the provider-reported <span className="font-semibold text-[#0B74DE]">$42,800</span> can be supported as paid, reconciled, reversed, or unresolved.</p>
-            <p className="mt-3 max-w-4xl text-[13px] leading-6 text-[#667074]">The missing payout detail prevents the investigation from establishing that position.</p>
+            <p className="mt-3 max-w-4xl text-[13px] leading-6 text-[#667074]">The partial payout detail prevents the investigation from establishing that position.</p>
           </div>
 
           <p className="mt-4 max-w-5xl rounded-[8px] border border-[#D7E4EA] bg-[#F6FAFC] px-4 py-3 text-[13px] font-medium leading-6 text-[#1769AA]">The reported recovery is recorded as a controlled investigation, not as settled cash. Each source is being tested against the same reimbursement question.</p>
@@ -836,8 +836,8 @@ function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => 
                 <p className="mt-2 text-[12px] font-semibold text-[#36404A]">{record.detail}: {record.summary}</p>
                 <p className="mt-2 text-[12px] font-semibold leading-5 text-[#36404A]">{record.movement} · {record.readiness}</p>
                 <p className="mt-1 text-[12px] leading-5 text-[#667074]">Evidence lineage: <span className="font-semibold text-[#36404A]">{record.source}</span> — this record remains attached to the investigation and its financial question.</p>
-                <p className="mt-1 text-[12px] leading-5 text-[#667074]">Control decision: {record.state === "Missing" ? "Hold the position until the payout source is supplied and matched." : record.state === "Reported" ? "Keep the provider amount visible without treating it as reconciled cash." : "Keep the source connected while Margin tests the reimbursement relationship."}</p>
-                <div className="mt-2 flex flex-wrap items-center gap-3"><span className="text-[12px] font-semibold text-[#36404A]">Next controlled step: {record.state === "Missing" ? "Resolve payout evidence gap" : record.state === "Reported" ? "Open review boundary" : "Test evidence relationship"}</span></div>
+                <p className="mt-1 text-[12px] leading-5 text-[#667074]">Control decision: {record.state === "Partial" ? "Hold the position until the payout source is supplied and matched." : record.state === "Reported" ? "Keep the provider amount visible without treating it as reconciled cash." : "Keep the source connected while Margin tests the reimbursement relationship."}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-3"><span className="text-[12px] font-semibold text-[#36404A]">Next controlled step: {record.state === "Partial" ? "Resolve payout evidence gap" : record.state === "Reported" ? "Open review boundary" : "Test evidence relationship"}</span></div>
               </div>
             </article>)}
             {visibleRecords.length === 0 ? <div className="px-6 py-20 text-center text-[12px] text-[#7B8A97]">No investigation records match this search.</div> : null}
