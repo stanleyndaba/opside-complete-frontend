@@ -54,8 +54,8 @@ const drillDowns: Record<DrillDownId, DrillDownModel> = {
       { label: "Bank / GL cash clearing", detail: "Unconfirmed" },
     ],
     rows: [
-      { reference: "Unlinked Reimbursement #1", present: "Reimbursement log entry (Q1 2026)", missing: "No matching settlement batch payout ID or bank deposit trace tied to the account", amount: "$2,850", disposition: "Hold — Payout unmatched" },
-      { reference: "Pending Settlement Leg #2", present: "Reimbursement approval + settlement window reference", missing: "Settlement batch payout / bank clearing confirmation not yet matched to ledger", amount: "$1,350", disposition: "Hold — Clearing unverified" },
+      { reference: "Unlinked Reimbursement #1", present: "Reimbursement log entry (Q1 2026)", missing: "No matching settlement batch payout ID or bank deposit trace tied to the account", amount: "Not allocated", disposition: "Hold — Payout unmatched" },
+      { reference: "Pending Settlement Leg #2", present: "Reimbursement approval + settlement window reference", missing: "Settlement batch payout / bank clearing confirmation not yet matched to ledger", amount: "Not allocated", disposition: "Hold — Clearing unverified" },
     ],
     rule: "Do not treat portal or report approval as collected cash until payout and ledger tie out.",
     requiredCheck: "Match reimbursement IDs to settlement batch disbursements and bank deposit credits.",
@@ -94,12 +94,12 @@ const drillDowns: Record<DrillDownId, DrillDownModel> = {
       { label: "Ledger & close determination", detail: "Blocked" },
     ],
     rows: [
-      { reference: "Unclosed Settlement Window #1", present: "Provider report reference + Q1 2026 inventory / case log (Case 1842)", missing: "Settlement batch payout detail for 1 settlement period: credit, fee netting, or roll-forward cannot be confirmed", amount: "$1,450", disposition: "Hold — Missing payout detail" },
-      { reference: "Unmapped Claim Line #2", present: "Summary provider recovery line (ASIN B0MARGIN42)", missing: "Underlying Amazon reimbursement ID and unit-level breakdown cannot tie the lump-sum claim to a specific Seller Central event", amount: "$650", disposition: "Hold — Unmapped event lineage" },
+      { reference: "Unclosed Settlement Window #1", present: "Provider report reference + Q1 2026 inventory / case log (Case 1842)", missing: "Settlement batch payout detail for 1 settlement period: credit, fee netting, or roll-forward cannot be confirmed", amount: "Not allocated", disposition: "Hold — Missing payout detail" },
+      { reference: "Unmapped Claim Line #2", present: "Summary provider recovery line (ASIN B0MARGIN42)", missing: "Underlying Amazon reimbursement ID and unit-level breakdown cannot tie the lump-sum claim to a specific Seller Central event", amount: "Pending", disposition: "Hold — Unmapped event lineage" },
     ],
     rule: "An unsupported slice stays quarantined as incomplete evidence—never rounded into recognized income or quietly written off without rationale.",
     requiredCheck: "Generate a targeted evidence request naming only the two missing artifacts and keep the slice quarantined until both arrive.",
-    clearance: ["Upload or ingest the missing settlement batch payout report for the open Q1 2026 period ($1,450).", "Supply the provider's unit-level reimbursement schedule or Amazon reimbursement IDs for the lump-sum claim line ($650)."],
+    clearance: ["Upload or ingest the missing settlement batch payout report for the open Q1 2026 period (amount unallocated).", "Supply the provider's reimbursement schedule or Amazon reimbursement IDs for the lump-sum claim line (amount unallocated)."],
     actions: ["Generate targeted evidence request", "Keep quarantined · reclassify upon receipt"],
   },
   "no-action": {
@@ -115,8 +115,8 @@ const drillDowns: Record<DrillDownId, DrillDownModel> = {
       { label: "No Substantiated Claim", detail: "Close With Rationale" },
     ],
     rows: [
-      { reference: "Non-Recoverable / Already Accounted Line #1", present: "Settlement & reimbursement logs (Q1 2026)", missing: "Already accounted for or outside recoverable reimbursement rules; pursuing a claim has no evidentiary support", amount: "$900", disposition: "Close with rationale — No action" },
-      { reference: "Unbacked / Out-of-Scope Claim Line #2", present: "Inbound, receiving & ERP variance records", missing: "No underlying variance or qualifying event supports this reported amount in the reviewed Q1 trail", amount: "$600", disposition: "Close with rationale — Substantiated non-action" },
+      { reference: "Non-Recoverable / Already Accounted Line #1", present: "Settlement & reimbursement logs (Q1 2026)", missing: "Already accounted for or outside recoverable reimbursement rules; pursuing a claim has no evidentiary support", amount: "Pending", disposition: "Close with rationale — No action" },
+      { reference: "Unbacked / Out-of-Scope Claim Line #2", present: "Inbound, receiving & ERP variance records", missing: "No underlying variance or qualifying event supports this reported amount in the reviewed Q1 trail", amount: "Pending", disposition: "Close with rationale — Substantiated non-action" },
     ],
     rule: "Document why no action is taken so reviewers and auditors see an intentional determination rather than an oversight.",
     requiredCheck: "Confirm the available Q1 trail was checked across inbound, receiving, settlement, reimbursement, and ledger records.",
@@ -264,7 +264,7 @@ function CommitClassificationModal({ onCancel, onConfirm }: { onCancel: () => vo
     <div className="fixed inset-0 z-[200] flex items-center justify-center bg-[#182026]/45 px-4 py-6 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="commit-classification-title">
       <motion.div initial={{ opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="max-h-[calc(100vh-3rem)] w-full max-w-[920px] overflow-y-auto rounded-[10px] border border-[#D5DEE3] bg-white shadow-[0_24px_70px_rgba(24,32,38,0.25)]">
         <div className="flex items-start justify-between gap-4 border-b border-[#E6EBEE] px-5 py-5 sm:px-7">
-          <div><p className="text-[10px] font-semibold text-[#7C8991]">Final classification control</p><h2 id="commit-classification-title" className="mt-1 text-[18px] font-semibold tracking-tight text-[#18191A]">Commit Q1 2026 Classified Position · Case 1842 ($42,800 Baseline)</h2><p className="mt-2 max-w-[760px] text-[11px] leading-5 text-[#65727A]">Locks this state decomposition into the durable financial register for Avenrow Commerce Group (Amazon US · Q1 2026) while preserving open holds and audit notes.</p></div>
+          <div><p className="text-[10px] font-semibold text-[#7C8991]">Final classification control</p><h2 id="commit-classification-title" className="mt-1 text-[18px] font-semibold tracking-tight text-[#18191A]">Commit Q1 2026 Classified Position · Case 1842 ($42,800 Baseline)</h2><p className="mt-2 max-w-[760px] text-[11px] leading-5 text-[#65727A]">Locks this state decomposition into the durable financial register for Example Holdings Inc. (Amazon US · Q1 2026) while preserving open holds and audit notes.</p></div>
           <button type="button" onClick={onCancel} className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#DDE4E8] text-[#69767D] transition hover:bg-[#F1F4F5]" aria-label="Close commit confirmation"><X className="h-3.5 w-3.5" /></button>
         </div>
         <div className="space-y-5 px-5 py-5 sm:px-7">
@@ -343,7 +343,7 @@ function ForensicEvidenceTrail({ compact = false }: { compact?: boolean }) {
 
 const financialPositionTimeline = [
   { step: "01", title: "The provider reports a recovery", description: "The review begins with the provider-reported $42,800 recovery for Case 1842. It is a claim entering the close process, not yet verified cash.", evidence: "Provider report · Case 1842 · Q1 2026", effect: "$42,800 is held as the baseline under review." },
-  { step: "02", title: "The operating event is connected", description: "Margin connects the claim to the underlying operational event, account, marketplace, entity, and period so the reported amount has a defined boundary.", evidence: "Operational event · Amazon US · Avenrow Commerce Group", effect: "The review tests one bounded position instead of treating the claim as a free-floating total." },
+  { step: "02", title: "The operating event is connected", description: "Margin connects the claim to the underlying operational event, account, marketplace, entity, and period so the reported amount has a defined boundary.", evidence: "Operational event · Amazon US · Example Holdings Inc.", effect: "The review tests one bounded position instead of treating the claim as a free-floating total." },
   { step: "03", title: "Amazon’s decision is separated from cash", description: "The Amazon case and reimbursement decision show what was accepted or processed. That decision is evidence of an outcome, but it does not by itself prove that money reached the account.", evidence: "Amazon case · Reimbursement decision · Settlement period", effect: "Approval can support a follow-through, but it cannot be counted as paid until the cash path agrees." },
   { step: "04", title: "Settlement and payout are traced", description: "The available settlement and payout records are compared with the case and the ledger. This is where the reported amount separates into a supported paid leg and unresolved payment paths.", evidence: "Settlement batch · Payout record · Bank / cash trace", effect: "$31,400 is supported as paid and reconciled; $4,200 remains unverified." },
   { step: "05", title: "Offsets and later movements are applied", description: "Subsequent settlement or account movements are checked so an earlier recovery is not carried forward after a reversal, clawback, or offset reduces it.", evidence: "Reversal check · Subsequent movement · Settlement adjustment", effect: "$3,600 is recorded as reversed or offset rather than preserved as supported recovery." },

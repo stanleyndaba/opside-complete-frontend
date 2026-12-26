@@ -176,7 +176,7 @@ export function IntroductionScene({ onInvestigate }: IntroductionSceneProps = {}
           <div>
             <p className="text-[10px] font-medium text-[#929D9E]">Close exception · Provider case 1842</p>
             <h1 className="mt-1 text-[17px] font-normal leading-tight tracking-[-0.025em] text-[#26343A] sm:text-[20px]">Q1 reimbursement cannot be matched to payout</h1>
-            <p className="mt-1 text-[11px] text-[#778487] sm:text-[12px]">Avenrow Commerce Group · Amazon US · ASIN B0MARGIN42 · 12 days open · 6 follow-ups · 3 owners</p>
+            <p className="mt-1 text-[11px] text-[#778487] sm:text-[12px]">Example Holdings Inc. · Amazon US · ASIN B0MARGIN42 · 12 days open · 6 follow-ups · 3 owners</p>
           </div>
           <div className="flex shrink-0 items-center gap-1 text-[#778487]">
             <button

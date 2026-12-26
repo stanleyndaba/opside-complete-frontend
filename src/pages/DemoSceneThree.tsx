@@ -32,15 +32,15 @@ async function tapSceneTarget(viewport: HTMLElement, selector: string, setCursor
 }
 
 const evidenceChain: EvidenceNode[] = [
-  { title: "Inventory event", detail: "18 units not reflected in receiving", source: "Inventory movement record" },
+  { title: "Inventory event", detail: "FBA inventory event under review Q1", source: "Inventory movement record" },
   { title: "Shipment / receiving record", detail: "Inbound shipment receiving gap", source: "Shipment receiving record" },
   { title: "Amazon case", detail: "Case 1842", source: "Amazon case history" },
   { title: "Provider report", detail: "Recovered", source: "Provider recovery report" },
-  { title: "Amazon response", detail: "Approved amount: $8,400", source: "Amazon response record" },
-  { title: "Settlement line", detail: "Settlement amount: $6,900", source: "Settlement transaction" },
+  { title: "Amazon response", detail: "Approved amount: $4,200", source: "Amazon response record" },
+  { title: "Settlement line", detail: "Settlement amount: $31,400", source: "Settlement transaction" },
   { title: "Payout", detail: "Paid through marketplace payout", source: "Payout record" },
-  { title: "Reversal / offset check", detail: "Later offset: $1,500", source: "Offset review" },
-  { title: "Ledger treatment", detail: "Ledger posting: $8,400", source: "Accounting ledger" },
+  { title: "Reversal / offset check", detail: "Later offset: $3,600", source: "Offset review" },
+  { title: "Ledger treatment", detail: "Ledger posting: $31,400", source: "Accounting ledger" },
 ];
 
 function Navbar() {
@@ -94,7 +94,7 @@ function CaseHeader({ revealedCount, reducedMotion, title, reportedAmount, embed
 function ReconciliationNarrative({ visible, reducedMotion }: { visible: boolean; reducedMotion: boolean }) {
   return <AnimatePresence>
     {visible ? <motion.section initial={reducedMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: reducedMotion ? 0 : 0.5 }} className="rounded-[8px] border border-[#DEDEDE] bg-white px-5 py-5 sm:px-6">
-      <p className="text-[12px] leading-6 tracking-tight text-[#595B5C] sm:text-[13px] sm:leading-7"><span className="font-semibold text-[#18191A]">Selected reimbursement item</span> — Case 1842. <span className="font-medium text-[#77797A]">Subject:</span> FBA inventory reimbursement — Q1. <span className="font-medium text-[#77797A]">Provider status:</span> Recovered. <span className="font-medium text-[#77797A]">Approved amount:</span> $8,400. <span className="font-medium text-[#77797A]">Item state:</span> Under examination. <span className="font-medium text-[#77797A]">Case-level reported recovery:</span> $42,800. One item selected from the reported recovery. <span className="font-semibold text-[#2F553C]">Reconciliation signal</span> — Connected evidence: the approved amount is $8,400, the settlement amount is $6,900, the later offset is $1,500, and the ledger posting is $8,400. <span className="font-medium text-[#587361]">Conclusion:</span> Approval, settlement, payout, reversal check, and ledger treatment are connected; classification is still required before the case can be closed. The $8,400 approved amount resolves to $6,900 in settlement plus a later $1,500 offset. This is evidence for the state decision—not proof that the full provider-reported $42,800 was paid.</p>
+      <p className="text-[12px] leading-6 tracking-tight text-[#595B5C] sm:text-[13px] sm:leading-7"><span className="font-semibold text-[#18191A]">Selected reimbursement item</span> — Case 1842. <span className="font-medium text-[#77797A]">Subject:</span> FBA inventory reimbursement — Q1. <span className="font-medium text-[#77797A]">Provider status:</span> Recovered. <span className="font-medium text-[#77797A]">Approved amount:</span> $4,200. <span className="font-medium text-[#77797A]">Item state:</span> Under examination. <span className="font-medium text-[#77797A]">Case-level reported recovery:</span> $42,800. One item selected from the reported recovery. <span className="font-semibold text-[#2F553C]">Reconciliation signal</span> — Connected evidence: the approved amount is $4,200, the settlement amount is $31,400, the later offset is $3,600, and the ledger posting is $31,400. <span className="font-medium text-[#587361]">Conclusion:</span> Approval, settlement, payout, reversal check, and ledger treatment are connected; classification is still required before the case can be closed. The approved $4,200 remains unverified; $31,400 is reconciled cash, while $3,600 was offset later. This is evidence for the state decision—not proof that the full provider-reported $42,800 was paid.</p>
     </motion.section> : null}
   </AnimatePresence>;
 }
