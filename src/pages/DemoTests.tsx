@@ -261,7 +261,7 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#25292a] text-[10px] font-semibold text-white">M</span>
               <div className="min-w-0">
                 <p className="truncate text-[11px] font-semibold text-[#25292a]">Margin team</p>
-                <p className="truncate text-[10px] text-[#969797]">Avenrow Commerce Group</p>
+                <p className="truncate text-[10px] text-[#969797]">Example Holdings Inc.</p>
               </div>
             </div>
           </div>
@@ -271,7 +271,7 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
           {!contentOnly && <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <button type="button" className="hidden min-w-0 shrink-0 items-center gap-1 rounded-[8px] border border-[#dedede] bg-white px-2.5 py-2 text-left text-[11px] font-medium text-[#25292a] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#f4f4f4] md:flex" aria-label="Switch workspace">
-                <span className="max-w-[150px] truncate">Avenrow Commerce Group / Amazon US</span>
+                <span className="max-w-[150px] truncate">Example Holdings Inc. / Amazon US</span>
                 <ChevronDown className="h-3 w-3 shrink-0 text-[#77797a]" />
               </button>
               <div className="relative min-w-0 max-w-[610px] flex-1">
@@ -423,8 +423,8 @@ function DemoTestsFlow() {
   // and Slack immediately before the approval boundary.
   const showGmailHandoff = sceneNumber === 2 && !completedGmailHandoff;
   const showGmailEvidence = sceneNumber === 3 && !completedEvidenceSource;
-  const showFinanceHandoff = sceneNumber === 6 && completedHandoff !== "finance";
-  const showApprovalHandoff = sceneNumber === 7 && completedHandoff !== "approval";
+  const showFinanceHandoff = sceneNumber === 7 && completedHandoff !== "finance";
+  const showApprovalHandoff = sceneNumber === 8 && completedHandoff !== "approval";
   const addonSlot = sceneNumber === 1 && openingStatementComplete && !introductionComplete
     ? "pre-intro"
     : sceneNumber === 1 && introductionComplete && statementComplete
@@ -523,8 +523,8 @@ function DemoTestsFlow() {
     }
     if (sceneNumber === 2) setCompletedGmailHandoff(false);
     if (sceneNumber === 3) setCompletedEvidenceSource(false);
-    if (sceneNumber === 6) setCompletedHandoff((current) => current === "finance" ? null : current);
-    if (sceneNumber === 7) setCompletedHandoff((current) => current === "approval" ? null : current);
+    if (sceneNumber === 7) setCompletedHandoff((current) => current === "finance" ? null : current);
+    if (sceneNumber === 8) setCompletedHandoff((current) => current === "approval" ? null : current);
     setStatementComplete(false);
   }, [sceneNumber]);
 
@@ -543,7 +543,7 @@ function DemoTestsFlow() {
       <DemoControlBar sceneNumber={sceneNumber} label={controlLabel} canProgress={!requestedInvestigationBasis && !showClosingStatement} paused={flow.playback.status === "paused"} onProgress={progress} onReplay={replay} onPrevious={previous} onPauseToggle={pauseToggle} />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={displayMode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-          {requestedErpSystemsBeforeBasis ? <DemoAddonScene id="erp-systems" onComplete={advanceToInvestigationBasis} /> : requestedInvestigationBasis ? <DemoTestsShell embedded sceneNumber={1} activeWorkspace="Financial questions" stageLabel="Investigation basis"><DemoAddonScene id="investigation-basis" onComplete={() => setRequestedInvestigationBasis(false)} /></DemoTestsShell> : showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance={false} onContinue={() => undefined} /> : showOpeningStatement ? <DemoStatementScreen opening statement="Recovered in the provider’s report. Unproven in Finance’s books." autoAdvance={false} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={String(sceneNumber)} betweenScene autoAdvance={DEMO_AUTO_PLAYBACK_ENABLED && sceneNumber <= 2} onContinue={() => setStatementComplete(true)} /> : activeAddon === "recovery-position" ? <DemoTestsShell embedded sceneNumber={sceneNumber} activeWorkspace="Close records" stageLabel="Portfolio position"><DemoAddonScene id={activeAddon} onComplete={advanceAddon} /></DemoTestsShell> : activeAddon ? <DemoAddonScene id={activeAddon} onComplete={advanceAddon} /> : showIntroduction ? <DemoTestsShell sceneNumber={sceneNumber} activeWorkspace="Close exceptions" stageLabel="Scene 0 · Introduction"><SceneZeroIntroduction onInvestigate={() => { setIntroductionComplete(true); setReturnToQuestionDetail(false); }} onGetInvestigationBasis={() => { setReturnToQuestionDetail(true); setRequestedErpSystemsBeforeBasis(true); }} startInDetail={returnToQuestionDetail} registerProgress={(handler) => { sceneZeroProgress.current = handler; }} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval recorded" detail="Margin prepares the action; Slack shows customer authority approving the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
+          {requestedErpSystemsBeforeBasis ? <DemoAddonScene id="erp-systems" onComplete={advanceToInvestigationBasis} /> : requestedInvestigationBasis ? <DemoTestsShell embedded sceneNumber={1} activeWorkspace="Financial questions" stageLabel="Investigation basis"><DemoAddonScene id="investigation-basis" onComplete={() => setRequestedInvestigationBasis(false)} /></DemoTestsShell> : showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance={false} onContinue={() => undefined} /> : showOpeningStatement ? <DemoStatementScreen opening statement="Recovered in the provider’s report. Unproven in Finance’s books." autoAdvance={false} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={String(sceneNumber)} betweenScene autoAdvance={DEMO_AUTO_PLAYBACK_ENABLED && sceneNumber <= 2} onContinue={() => setStatementComplete(true)} /> : activeAddon === "recovery-position" ? <DemoTestsShell embedded sceneNumber={sceneNumber} activeWorkspace="Close records" stageLabel="Portfolio position"><DemoAddonScene id={activeAddon} onComplete={advanceAddon} /></DemoTestsShell> : activeAddon ? <DemoAddonScene id={activeAddon} onComplete={advanceAddon} /> : showIntroduction ? <DemoTestsShell sceneNumber={sceneNumber} activeWorkspace="Close exceptions" stageLabel="Scene 0 · Introduction"><SceneZeroIntroduction onInvestigate={() => { setIntroductionComplete(true); setReturnToQuestionDetail(false); }} onGetInvestigationBasis={() => { setReturnToQuestionDetail(true); setRequestedErpSystemsBeforeBasis(true); }} startInDetail={returnToQuestionDetail} registerProgress={(handler) => { sceneZeroProgress.current = handler; }} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval requested" detail="Margin prepares the action; Slack shows customer authority considering the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
         </motion.div>
       </AnimatePresence>
     </div>

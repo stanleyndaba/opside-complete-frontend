@@ -10,7 +10,7 @@ export type DemoStage =
   | "position-established"
   | "assigned"
   | "approved"
-  | "verified"
+  | "reviewed"
   | "recorded"
   | "next-step";
 
@@ -67,7 +67,7 @@ const stageByScene: Record<number, DemoStage> = {
   5: "position-established",
   6: "assigned",
   7: "approved",
-  8: "verified",
+  8: "reviewed",
   9: "recorded",
   10: "next-step",
 };
@@ -80,7 +80,7 @@ const initialState: DemoFlowState = {
     title: "FBA inventory reimbursement — Q1 financial position",
     reportedAmount: 42800,
     marketplace: "Amazon US",
-    entity: "Avenrow Commerce Group",
+    entity: "Example Holdings Inc.",
     asin: "B0MARGIN42",
     providerCaseId: "1842",
     period: "January 1–March 31",

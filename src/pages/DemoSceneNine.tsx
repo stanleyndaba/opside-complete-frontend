@@ -7,7 +7,7 @@ import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 type ViewKey = "finance" | "operations" | "provider" | "executive" | "ledger";
 
 const views: Array<{ key: ViewKey; label: string; detail: string }> = [
-  { key: "finance", label: "Finance position", detail: "Final amount classification and closure state" },
+  { key: "finance", label: "Finance position", detail: "Draft amount classification and open-item state" },
   { key: "operations", label: "Operations action list", detail: "Owners, actions, and unresolved dependencies" },
   { key: "provider", label: "Provider verification record", detail: "Evidence requests and verification lineage" },
   { key: "executive", label: "Executive summary", detail: "The conclusion without the reconstruction work" },
@@ -16,13 +16,13 @@ const views: Array<{ key: ViewKey; label: string; detail: string }> = [
 
 const recordFields = [
   ["Question examined", "Validate the provider-reported reimbursement position for inventory — Q1"],
-  ["Review boundary", "Seller account A · Amazon US · January 1–March 31 · Read-only"],
-  ["Source records", "Provider report · settlement records · inventory movement · case history · payout records · accounting ledger"],
+  ["Review boundary", "Example Holdings Inc. · Amazon US · Q1 2026 · Read-only · Scope"],
+  ["Evidence types", "Illustrative only: provider · settlement · inventory movement · case history · payout records · accounting ledger"],
   ["Evidence lineage", "Inventory event → Amazon case → provider report → settlement line → payout → reversal check → ledger"],
-  ["State history", "Reported → approved → payment verified → reconciled; one item remains unresolved"],
+  ["State history", "Reported → classified; paid status supported; open items remain unresolved"],
   ["Amount classification", "$31,400 paid and reconciled · $4,200 approved, payment not verified · $3,600 reversed or offset"],
   ["Owner", "Margin owns evidence continuity and payout tracing; customer finance owns ledger treatment"],
-  ["Approved actions", "Trace the defined $4,200 position and maintain the follow-up record"],
+  ["Requested work", "Trace proposed $4,200 payout; approval, payment, and closure remain unverified"],
   ["Unresolved items", "$2,100 incomplete evidence · $4,200 payment not verified · $6,300 open position within the $42,800 baseline"],
   ["Closure conditions", "Supporting payout evidence, settlement match, reversal check, and reviewed ledger treatment"],
 ];
@@ -30,7 +30,7 @@ const recordFields = [
 const viewNotes: Record<ViewKey, { heading: string; rows: Array<[string, string]> }> = {
   finance: {
     heading: "Finance position",
-    rows: [["Use this view for", "Period close, controller review, and the accounting record"], ["Focus", "Amount classification and closure conditions"], ["Conclusion", "The recorded position remains $31,400 paid and reconciled with defined unresolved items." ]],
+    rows: [["Use this view for", "Period close, controller review, and the accounting record"], ["Focus", "Amount classification and closure conditions"], ["Conclusion", "The draft position remains $31,400 paid and reconciled with defined unresolved items." ]],
   },
   operations: {
     heading: "Operations action list",
@@ -42,11 +42,11 @@ const viewNotes: Record<ViewKey, { heading: string; rows: Array<[string, string]
   },
   executive: {
     heading: "Executive summary",
-    rows: [["Use this view for", "Leadership review and a concise decision record"], ["Focus", "What is supported, what remains open, and why"], ["Conclusion", "The position is supported with unresolved items; closure is not overstated." ]],
+    rows: [["Use this view for", "Leadership review and a concise decision record"], ["Focus", "What is supported, what remains open, and why"], ["Conclusion", "The draft position shows unresolved items; closure is not asserted here." ]],
   },
   ledger: {
     heading: "Evidence ledger",
-    rows: [["Use this view for", "A source-by-source audit trail"], ["Focus", "Source records, state history, and treatment"], ["Conclusion", "Every presentation resolves to the same evidence-backed financial position." ]],
+    rows: [["Use this view for", "A source-by-source audit trail"], ["Focus", "Source records, state history, and treatment"], ["Conclusion", "Every preview shows the same demo financial position here." ]],
   },
 };
 
@@ -83,10 +83,10 @@ function SceneHeader({ ready, reducedMotion }: { ready: boolean; reducedMotion: 
           transition={{ duration: reducedMotion ? 0 : 0.35 }}
           className="rounded-full border px-3 py-1.5 text-[11px]"
         >
-          {ready ? "Ready for handoff" : "Building the record"}
+          {ready ? "Draft for review" : "Building the preview"}
         </motion.div>
       </div>
-      <p className="mt-3 max-w-[800px] text-[12px] leading-5 text-[#77797A]">The established position must survive handoffs, so the business can use the same evidence-backed truth across finance, operations, providers, and leadership.</p>
+      <p className="mt-3 max-w-[800px] text-[12px] leading-5 text-[#77797A]">This draft preview carries the same position across finance, operations, providers, and leadership without asserting any persistence, export, or final sign-off.</p>
     </div>
   );
 }
@@ -117,18 +117,18 @@ function PositionRecord({ visible, reducedMotion }: { visible: boolean; reducedM
         <div className="flex items-start gap-3">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EEF5FA] text-[#4D7894]"><FileText className="h-[17px] w-[17px]" strokeWidth={1.7} /></div>
           <div>
-            <p className="text-[11px] text-[#648094]">Canonical record</p>
+            <p className="text-[11px] text-[#648094]">Draft preview</p>
             <h2 className="mt-1 text-[18px] font-semibold tracking-tight text-[#222526]">Financial Position Record</h2>
-            <p className="mt-1 text-[11px] text-[#858889]">Inventory reimbursement — Q1 · Position established with unresolved items</p>
+            <p className="mt-1 text-[11px] text-[#858889]">Inventory reimbursement — Q1 · Draft preview with unresolved items</p>
           </div>
         </div>
-        <div className="flex items-center gap-1.5 rounded-full border border-[#CFE3D5] bg-[#F8FCF9] px-2.5 py-1 text-[10px] text-[#4A7D5A]"><Check className="h-3 w-3" strokeWidth={2} /> Evidence-backed</div>
+        <div className="flex items-center gap-1.5 rounded-full border border-[#CFE3D5] bg-[#F8FCF9] px-2.5 py-1 text-[10px] text-[#4A7D5A]"><Check className="h-3 w-3" strokeWidth={2} /> Draft</div>
       </div>
       <div className="mt-2 grid gap-x-8 lg:grid-cols-2">
         {recordFields.map(([label, value], index) => <RecordField key={label} label={label} value={value} index={index} visible={visible} reducedMotion={reducedMotion} />)}
       </div>
       <div className="mt-4 border-t border-[#DCEBDF] bg-[#F8FCF9] px-4 py-3.5">
-        <p className="text-[10px] text-[#5E8068]">Final outcome</p>
+        <p className="text-[10px] text-[#5E8068]">Position summary</p>
         <p className="mt-1 text-[14px] font-semibold tracking-tight text-[#45684E]">$31,400 is supported as paid and reconciled. Defined unresolved items remain visible rather than being collapsed into the result.</p>
       </div>
     </motion.section>
@@ -145,10 +145,10 @@ function ViewSwitcher({ visible, selected, onSelect, reducedMotion }: { visible:
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ECECEC] pb-4">
         <div>
-          <p className="text-[11px] text-[#969797]">Export and share views</p>
-          <h2 className="mt-1 text-[14px] font-semibold tracking-tight text-[#2D2F30]">Choose the handoff without changing the position</h2>
+          <p className="text-[11px] text-[#969797]">Preview views by role</p>
+          <h2 className="mt-1 text-[14px] font-semibold tracking-tight text-[#2D2F30]">Choose a view without changing the position</h2>
         </div>
-        <div className="flex items-center gap-2 text-[10px] text-[#77797A]"><Share2 className="h-3.5 w-3.5" strokeWidth={1.7} /> Same underlying truth</div>
+        <div className="flex items-center gap-2 text-[10px] text-[#77797A]"><Share2 className="h-3.5 w-3.5" strokeWidth={1.7} /> One position preview</div>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         {views.map((view) => {
@@ -170,8 +170,8 @@ function ViewSwitcher({ visible, selected, onSelect, reducedMotion }: { visible:
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#ECECEC] pt-4">
         <p className="text-[11px] text-[#77797A]">Selected view: <span className="font-medium text-[#3D4041]">{views.find((view) => view.key === selected)?.label}</span></p>
         <div className="flex gap-2">
-          <button type="button" className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#DADADA] px-3 py-2 text-[11px] text-[#565859]"><Download className="h-3.5 w-3.5" strokeWidth={1.7} /> Export view</button>
-          <button type="button" className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#DADADA] px-3 py-2 text-[11px] text-[#565859]"><Share2 className="h-3.5 w-3.5" strokeWidth={1.7} /> Share record</button>
+          <button type="button" disabled className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#DADADA] px-3 py-2 text-[11px] text-[#A0A3A4]"><Download className="h-3.5 w-3.5" strokeWidth={1.7} /> Export unavailable</button>
+          <button type="button" disabled className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#DADADA] px-3 py-2 text-[11px] text-[#A0A3A4]"><Share2 className="h-3.5 w-3.5" strokeWidth={1.7} /> Sharing unavailable</button>
         </div>
       </div>
     </motion.section>
@@ -235,8 +235,8 @@ const reconciliationRows = [
 function ReconciliationLedger({ visible, reducedMotion }: { visible: boolean; reducedMotion: boolean }) {
   return (
     <motion.section initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }} transition={{ duration: reducedMotion ? 0 : 0.4 }} className="mt-8" aria-labelledby="reconciliation-ledger-title">
-      <div className="border-t-2 border-[#AABBC5] py-4"><p className="text-[10px] font-semibold uppercase tracking-[0.11em] text-[#648094]">Complete baseline reconciliation</p><h2 id="reconciliation-ledger-title" className="mt-1 text-[17px] font-semibold tracking-tight text-[#222526]">Every dollar tied to proof, treatment, ownership, and a next gate</h2><p className="mt-2 text-[11px] leading-5 text-[#68757B]">The original provider claim is fully accounted for. These classifications are not additional exposure; they are the controlled treatment of the same $42,800 baseline.</p></div>
-      <div className="overflow-x-auto"><table className="w-full min-w-[980px] border-collapse text-left"><thead className="border-b border-[#AABBC5] text-[9px] text-[#6D7B83]"><tr><th className="px-4 py-3 font-semibold">Classification</th><th className="px-3 py-3 text-right font-semibold">Amount</th><th className="px-3 py-3 text-right font-semibold">Share</th><th className="px-3 py-3 font-semibold">Evidentiary proof & trail</th><th className="px-3 py-3 font-semibold">Q1 close & fee treatment</th><th className="px-4 py-3 font-semibold">Owner & next gate</th></tr></thead><tbody>{reconciliationRows.map((row) => <tr key={row[0]} className="border-t border-[#E4E9EC] align-top"><td className="px-4 py-3 text-[11px] font-semibold text-[#343637]">{row[0]}</td><td className="px-3 py-3 text-right text-[12px] font-semibold text-[#315F89]">{row[1]}</td><td className="px-3 py-3 text-right text-[11px] text-[#68757B]">{row[2]}</td><td className="px-3 py-3 text-[10px] leading-4 text-[#59676F]">{row[3]}</td><td className="px-3 py-3 text-[10px] leading-4 text-[#59676F]">{row[4]}</td><td className="px-4 py-3 text-[10px] leading-4 font-medium text-[#4D5A61]">{row[5]}</td></tr>)}</tbody><tfoot><tr className="border-t-2 border-[#AABBC5]"><td className="px-4 py-3 text-[11px] font-semibold text-[#222526]">Total investigated baseline</td><td className="px-3 py-3 text-right text-[12px] font-semibold text-[#315F89]">$42,800</td><td className="px-3 py-3 text-right text-[11px] font-semibold text-[#315F89]">100%</td><td className="px-3 py-3 text-[10px] text-[#59676F]">9 source artifacts linked</td><td className="px-3 py-3 text-[10px] font-semibold text-[#45684E]">$31,400 defensible · $6,300 open hold · $5,100 excluded</td><td className="px-4 py-3 text-[10px] font-medium text-[#4D5A61]">Full chain preserved in MRG-FPR-1842-Q1</td></tr></tfoot></table></div>
+      <div className="border-t-2 border-[#AABBC5] py-4"><p className="text-[10px] font-semibold uppercase tracking-[0.11em] text-[#648094]">Baseline review preview</p><h2 id="reconciliation-ledger-title" className="mt-1 text-[17px] font-semibold tracking-tight text-[#222526]">Each classification states its displayed treatment, owner, and next gate clearly</h2><p className="mt-2 text-[11px] leading-5 text-[#68757B]">Displayed categories sum arithmetically to the provider-reported baseline. These classifications are not additional exposure; they are the controlled treatment of the same $42,800 baseline.</p></div>
+      <div className="overflow-x-auto"><table className="w-full min-w-[980px] border-collapse text-left"><thead className="border-b border-[#AABBC5] text-[9px] text-[#6D7B83]"><tr><th className="px-4 py-3 font-semibold">Classification</th><th className="px-3 py-3 text-right font-semibold">Amount</th><th className="px-3 py-3 text-right font-semibold">Share</th><th className="px-3 py-3 font-semibold">Evidence type & trail</th><th className="px-3 py-3 font-semibold">Q1 status & current treatment</th><th className="px-4 py-3 font-semibold">Owner & next gate</th></tr></thead><tbody>{reconciliationRows.map((row) => <tr key={row[0]} className="border-t border-[#E4E9EC] align-top"><td className="px-4 py-3 text-[11px] font-semibold text-[#343637]">{row[0]}</td><td className="px-3 py-3 text-right text-[12px] font-semibold text-[#315F89]">{row[1]}</td><td className="px-3 py-3 text-right text-[11px] text-[#68757B]">{row[2]}</td><td className="px-3 py-3 text-[10px] leading-4 text-[#59676F]">{row[3]}</td><td className="px-3 py-3 text-[10px] leading-4 text-[#59676F]">{row[4]}</td><td className="px-4 py-3 text-[10px] leading-4 font-medium text-[#4D5A61]">{row[5]}</td></tr>)}</tbody><tfoot><tr className="border-t-2 border-[#AABBC5]"><td className="px-4 py-3 text-[11px] font-semibold text-[#222526]">Provider-reported baseline total</td><td className="px-3 py-3 text-right text-[12px] font-semibold text-[#315F89]">$42,800</td><td className="px-3 py-3 text-right text-[11px] font-semibold text-[#315F89]">100%</td><td className="px-3 py-3 text-[10px] text-[#59676F]">Source samples previewed here</td><td className="px-3 py-3 text-[10px] font-semibold text-[#45684E]">$31,400 defensible · $6,300 open hold · $5,100 excluded</td><td className="px-4 py-3 text-[10px] font-medium text-[#4D5A61]">Draft reference shown only · MRG-FPR-1842-Q1</td></tr></tfoot></table></div>
       <p className="mt-3 border-t border-[#DCE3E7] pt-3 text-[11px] font-medium leading-5 text-[#59676F]">These classifications are not additional exposure. They are the controlled treatment of the same $42,800 baseline.</p>
     </motion.section>
   );
@@ -251,26 +251,26 @@ function DecisionBoundary() {
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-b border-[#E7EBED] py-3.5 sm:grid-cols-[110px_110px_minmax(0,1fr)] sm:items-center sm:gap-4"><p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#59676F]">Recognize</p><p className="text-right text-[17px] font-semibold tabular-nums tracking-tight text-[#26353D]">$31,400</p><p className="col-span-2 text-[10px] leading-4 text-[#59676F] sm:col-span-1">$31,400 is supported as paid and reconciled for Q1 recognition and fee-basis validation.</p></div>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 py-3.5 sm:grid-cols-[110px_110px_minmax(0,1fr)] sm:items-center sm:gap-4"><p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#59676F]">Hold</p><p className="text-right text-[17px] font-semibold tabular-nums tracking-tight text-[#26353D]">$6,300</p><p className="col-span-2 text-[10px] leading-4 text-[#59676F] sm:col-span-1">$6,300 remains outside the closeable position until payout or missing evidence is established.</p></div>
       </div>
-      <div className="mt-4 grid gap-x-6 gap-y-1 border-t border-[#E7EBED] py-4 sm:grid-cols-[150px_minmax(0,1fr)]"><p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#758087]">Change condition</p><p className="text-[10px] leading-5 text-[#59676F]">The position changes only when connected payout, settlement, reversal, ledger, or source evidence changes the classification.</p></div>
+      <div className="mt-4 grid gap-x-6 gap-y-1 border-t border-[#E7EBED] py-4 sm:grid-cols-[150px_minmax(0,1fr)]"><p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[#758087]">Change condition</p><p className="text-[10px] leading-5 text-[#59676F]">This draft changes only when payout, settlement, reversal, ledger, or source evidence changes the classification itself.</p></div>
     </section>
   );
 }
 
 function HandoffCards({ visible, selected, onSelect, reducedMotion }: { visible: boolean; selected: ViewKey; onSelect: (view: ViewKey) => void; reducedMotion: boolean }) {
-  return <motion.section initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }} transition={{ duration: reducedMotion ? 0 : 0.4 }} className="mt-8 border-t border-[#DCE3E7] pt-4" aria-labelledby="handoff-views-title"><div className="mb-3 flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-semibold text-[#777BAE]">Role-based handoff views</p><h2 id="handoff-views-title" className="mt-1 text-[16px] font-semibold tracking-tight text-[#343637]">One locked truth, tailored to each room</h2></div><span className="text-[10px] text-[#68757B]">Changing the view does not change the position.</span></div><div role="tablist" aria-label="Role-specific record views" className="flex flex-wrap border-y border-[#DCE3E7]">{views.map((view) => <button key={view.key} type="button" role="tab" onClick={() => onSelect(view.key)} aria-selected={selected === view.key} aria-pressed={selected === view.key} className={`min-w-[150px] flex-1 border-b-2 px-3 py-3 text-left transition-colors ${selected === view.key ? "border-[#315F89] text-[#315F89]" : "border-transparent text-[#4D5A61] hover:border-[#C7D2D7]"}`}><span className="block text-[11px] font-semibold">{view.label}</span><span className="mt-1 block text-[10px] leading-4 text-[#7A8387]">{view.key === "finance" ? "Close-ready classification, hold, and source index" : view.key === "executive" ? "What hit the P&L and what was prevented" : view.key === "provider" ? "Claim challenge and fee validation" : view.key === "operations" ? "Owners, deadlines, and missing records" : "Timestamped lineage to source files"}</span></button>)}</div></motion.section>;
+  return <motion.section initial={reducedMotion ? false : { opacity: 0, y: 10 }} animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }} transition={{ duration: reducedMotion ? 0 : 0.4 }} className="mt-8 border-t border-[#DCE3E7] pt-4" aria-labelledby="handoff-views-title"><div className="mb-3 flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-semibold text-[#777BAE]">Role-based handoff views</p><h2 id="handoff-views-title" className="mt-1 text-[16px] font-semibold tracking-tight text-[#343637]">One draft view, tailored to each room</h2></div><span className="text-[10px] text-[#68757B]">Changing the view does not change the position.</span></div><div role="tablist" aria-label="Role-specific record views" className="flex flex-wrap border-y border-[#DCE3E7]">{views.map((view) => <button key={view.key} type="button" role="tab" onClick={() => onSelect(view.key)} aria-selected={selected === view.key} aria-pressed={selected === view.key} className={`min-w-[150px] flex-1 border-b-2 px-3 py-3 text-left transition-colors ${selected === view.key ? "border-[#315F89] text-[#315F89]" : "border-transparent text-[#4D5A61] hover:border-[#C7D2D7]"}`}><span className="block text-[11px] font-semibold">{view.label}</span><span className="mt-1 block text-[10px] leading-4 text-[#7A8387]">{view.key === "finance" ? "Supported/open preview and evidence-category index" : view.key === "executive" ? "What is supported, still open, and not established here" : view.key === "provider" ? "Provider claim and source-evidence follow-up" : view.key === "operations" ? "Owners and open evidence needs" : "Draft lineage shows categories only"}</span></button>)}</div></motion.section>;
 }
 
-const recordHistory = ["Reported", "Examined", "Connected", "Classified", "Established", "Assigned", "Approved", "Verified", "Recorded"];
+const recordHistory = ["Reported", "Examined", "Connected", "Classified", "Draft", "Ownership", "Approval", "Pending", "Preview"];
 const historyDetails = [recordFields[0], recordFields[1], recordFields[3], recordFields[5], recordFields[4], recordFields[6], recordFields[7], recordFields[8], recordFields[2]];
 
 function RecordTimeline({ selectedIndex, onSelect }: { selectedIndex: number; onSelect: (index: number) => void }) {
   const [label, detail] = historyDetails[selectedIndex];
   return (
     <section className="mt-8 border-t border-[#DCE3E7] pt-4" aria-labelledby="record-lineage-title">
-      <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#77797A]">Immutable evidence & audit trail</p><h2 id="record-lineage-title" className="mt-1 text-[15px] font-semibold tracking-tight text-[#343637]">The truth remains referable without reconstruction</h2></div><span className="text-[10px] text-[#68757B]">Current version · source lineage preserved</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#77797A]">Lineage shown in preview</p><h2 id="record-lineage-title" className="mt-1 text-[15px] font-semibold tracking-tight text-[#343637]">Draft view shown without source reconstruction</h2></div><span className="text-[10px] text-[#68757B]">Current draft · source lineage shown</span></div>
       <div className="mt-4 flex w-full items-start overflow-x-auto border-y border-[#DCE3E7] py-3">{recordHistory.map((item, index) => <div key={item} className="flex min-w-max flex-1 items-center"><button type="button" aria-pressed={selectedIndex === index} onClick={() => onSelect(index)} className={`border-b-2 px-2 pb-2 text-[10px] font-medium transition-colors ${selectedIndex === index ? "border-[#315F89] text-[#315F89]" : "border-transparent text-[#718087] hover:text-[#315F89]"}`}>{item}</button>{index < recordHistory.length - 1 ? <span className="px-1 text-[#A5AAAC]" aria-hidden="true">→</span> : null}</div>)}</div>
       <div className="grid gap-x-6 gap-y-2 border-b border-[#E8ECEE] py-3 sm:grid-cols-[150px_minmax(0,1fr)]"><p className="text-[10px] font-semibold text-[#68757B]">{label} · {recordHistory[selectedIndex]}</p><p className="text-[11px] leading-5 text-[#59676F]">{detail}</p></div>
-      <p className="mt-4 text-[11px] leading-5 text-[#68757B]">The conclusion, evidence lineage, ownership, decision history, and unresolved items travel together. Exporting or sharing a role-scoped view does not change the underlying position.</p>
+      <p className="mt-4 text-[11px] leading-5 text-[#68757B]">This draft shows only synthetic demo position, evidence categories, owners, and unresolved items. Role views remain previews only; export, sharing, and persistence are unavailable.</p>
     </section>
   );
 }
@@ -278,7 +278,7 @@ function RecordTimeline({ selectedIndex, onSelect }: { selectedIndex: number; on
 function RecordFooter({ ready }: { ready: boolean }) {
   return (
     <footer className="mt-8 border-t-2 border-[#AABBC5] py-5">
-      <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#68757B]">Investigation Dispute Report · Complete</p><p className="mt-2 text-[10px] leading-5 text-[#68757B]">Record ID: MRG-FPR-1842-Q1 · Version: v1 · Status: {ready ? "Established & locked" : "Building the position"}</p><p className="text-[10px] leading-5 text-[#68757B]">Source lineage: Preserved · Controller sign-off: Recorded</p></div><div className="flex flex-wrap gap-2"><button type="button" className="inline-flex items-center gap-1.5 border border-[#DADADA] px-3 py-2 text-[10px] text-[#565859]"><Download className="h-3.5 w-3.5" strokeWidth={1.7} /> Export audit packet</button><button type="button" className="inline-flex items-center gap-1.5 border border-[#DADADA] px-3 py-2 text-[10px] text-[#565859]"><Share2 className="h-3.5 w-3.5" strokeWidth={1.7} /> Share role-scoped view</button></div></div>
+      <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#68757B]">Financial Position Record · Draft</p><p className="mt-2 text-[10px] leading-5 text-[#68757B]">Draft ref: MRG-FPR-1842-Q1 · Preview: v1 · Status: {ready ? "Review draft" : "Building the position"}</p><p className="text-[10px] leading-5 text-[#68757B]">Source lineage: Shown · Controller sign-off: Pending</p></div><div className="flex flex-wrap gap-2"><button type="button" disabled className="inline-flex items-center gap-1.5 border border-[#DADADA] px-3 py-2 text-[10px] text-[#A0A3A4]"><Download className="h-3.5 w-3.5" strokeWidth={1.7} /> Packet export unavailable</button><button type="button" disabled className="inline-flex items-center gap-1.5 border border-[#DADADA] px-3 py-2 text-[10px] text-[#A0A3A4]"><Share2 className="h-3.5 w-3.5" strokeWidth={1.7} /> Sharing unavailable now</button></div></div>
     </footer>
   );
 }
@@ -287,16 +287,16 @@ function EmbeddedRecordWorkspace() {
   const flow = useDemoFlow();
   const [selected, setSelected] = useState<ViewKey>("finance");
   const [selectedStage, setSelectedStage] = useState(recordHistory.length - 1);
-  const ready = flow.record.built || flow.currentScene >= 9;
+  const ready = flow.currentScene >= 9;
 
   return (
     <main className="h-full min-h-0 w-full overflow-hidden bg-[#FAFAFA] text-[#18191A]">
       <div className="h-full min-h-0 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
         <div className="mx-auto w-full max-w-[1120px]">
           <header className="border-b border-[#E4E4E4] pb-5">
-            <div className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Close record</h1><p className="mt-2 text-[11px] font-medium tracking-tight text-[#59676F]">Avenrow Commerce Group (US) · Amazon US · January 1–March 31 · Baseline claim: $42,800</p></div><span className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold ${ready ? "border-[#CFE3D5] bg-[#EAF4ED] text-[#3F6B4E]" : "border-[#D9E3E9] bg-[#F5F8FA] text-[#577383]"}`}>{ready ? "Established & locked · v1" : "Building the position"}</span></div>
-            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] text-[#68757B]"><span className="font-semibold text-[#45684E]">Audit-defensible</span><span>9 connected source records</span><span>Controller sign-off recorded</span><span>Source lineage preserved</span></div>
-            <div className="mt-4 flex flex-wrap gap-2"><button type="button" className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#DADADA] px-3 py-2 text-[11px] text-[#565859]"><Download className="h-3.5 w-3.5" strokeWidth={1.7} /> Export audit packet</button><button type="button" className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#DADADA] px-3 py-2 text-[11px] text-[#565859]"><Share2 className="h-3.5 w-3.5" strokeWidth={1.7} /> Share role-scoped view</button></div>
+            <div className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Close record</h1><p className="mt-2 text-[11px] font-medium tracking-tight text-[#59676F]">Example Holdings Inc. (US) · Amazon US · January 1–March 31 · Baseline claim: $42,800</p></div><span className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold ${ready ? "border-[#CFE3D5] bg-[#EAF4ED] text-[#3F6B4E]" : "border-[#D9E3E9] bg-[#F5F8FA] text-[#577383]"}`}>{ready ? "Review draft · v1" : "Building the position"}</span></div>
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] text-[#68757B]"><span className="font-semibold text-[#45684E]">Draft</span><span>Source record sample shown</span><span>Controller sign-off pending</span><span>Illustrative evidence sequence</span></div>
+            <div className="mt-4 flex flex-wrap gap-2"><button type="button" disabled className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#DADADA] px-3 py-2 text-[11px] text-[#565859]"><Download className="h-3.5 w-3.5" strokeWidth={1.7} /> Packet export unavailable</button><button type="button" disabled className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#DADADA] px-3 py-2 text-[11px] text-[#565859]"><Share2 className="h-3.5 w-3.5" strokeWidth={1.7} /> Sharing unavailable now</button></div>
           </header>
           <p className="mt-5 max-w-[900px] text-[14px] font-medium leading-6 tracking-tight text-[#343637]">This record converts the provider’s claim into a defensible financial stance: what can be recognized, what must remain open, what was excluded, who owns the next gate, and what evidence would change the conclusion.</p>
           <ExecutiveTruthBlock visible={ready} reducedMotion={false} />
@@ -306,8 +306,8 @@ function EmbeddedRecordWorkspace() {
           <ViewDetail selected={selected} visible={ready} reducedMotion={false} />
           <RecordTimeline selectedIndex={selectedStage} onSelect={setSelectedStage} />
 
-          <SceneCursorTarget scene={9} targetId="durable-record" label="Build and export the durable record" completeLabel="Durable record built and exported" onCommit={() => flow.markExported()} />
-          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The financial position is now durable and shareable. The next commercial decision can be based on what the evidence justifies—not on the original uncertainty.</p>
+          <SceneCursorTarget scene={9} targetId="draft-record" label="Build and review the position record" completeLabel="Position record prepared for review"  />
+          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">This draft position preview is reviewable but not durable. No export, sharing, persistence, or closure is demonstrated in this scene. The customer retains close decisions.</p>
           <RecordFooter ready={ready} />
         </div>
       </div>
@@ -347,8 +347,8 @@ export default function DemoSceneNine({ embedded = false }: { embedded?: boolean
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
             <SceneHeader ready={stage >= 3} reducedMotion={reducedMotion} />
-            <p className="mt-3 text-[11px] font-medium leading-5 text-[#59676F]">{flow.caseFile.title} · Provider-reported baseline: ${flow.caseFile.reportedAmount.toLocaleString("en-US")} · Avenrow Commerce Group (US) · Amazon US · January 1–March 31</p>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-y border-[#DCE3E7] py-3"><div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] text-[#68757B]"><span className="font-semibold text-[#45684E]">Audit-defensible</span><span>9 connected source records</span><span>Controller sign-off recorded</span><span>Source lineage preserved</span><span className="font-semibold text-[#315F89]">{stage >= 3 ? "Established & locked · v1" : "Building the record"}</span></div><div className="flex flex-wrap gap-2"><button type="button" className="inline-flex items-center gap-1.5 border border-[#DADADA] px-3 py-2 text-[10px] text-[#565859]"><Download className="h-3.5 w-3.5" strokeWidth={1.7} /> Export audit packet</button><button type="button" className="inline-flex items-center gap-1.5 border border-[#DADADA] px-3 py-2 text-[10px] text-[#565859]"><Share2 className="h-3.5 w-3.5" strokeWidth={1.7} /> Share role-scoped view</button></div></div>
+            <p className="mt-3 text-[11px] font-medium leading-5 text-[#59676F]">{flow.caseFile.title} · Provider-reported baseline: ${flow.caseFile.reportedAmount.toLocaleString("en-US")} · Example Holdings Inc. (US) · Amazon US · January 1–March 31</p>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-y border-[#DCE3E7] py-3"><div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] text-[#68757B]"><span className="font-semibold text-[#45684E]">Draft</span><span>Synthetic example; no source</span><span>Controller sign-off pending</span><span>Illustrative evidence sequence</span><span className="font-semibold text-[#315F89]">{stage >= 3 ? "Draft preview · v1" : "Building the preview"}</span></div><div className="flex flex-wrap gap-2"><button type="button" disabled className="inline-flex items-center gap-1.5 border border-[#DADADA] px-3 py-2 text-[10px] text-[#A0A3A4]"><Download className="h-3.5 w-3.5" strokeWidth={1.7} /> Packet export unavailable</button><button type="button" disabled className="inline-flex items-center gap-1.5 border border-[#DADADA] px-3 py-2 text-[10px] text-[#A0A3A4]"><Share2 className="h-3.5 w-3.5" strokeWidth={1.7} /> Sharing unavailable now</button></div></div>
             <p className="mt-5 max-w-[900px] text-[14px] font-medium leading-6 tracking-tight text-[#343637]">This record converts the provider’s claim into a defensible financial stance: what can be recognized, what must remain open, what was excluded, who owns the next gate, and what evidence would change the conclusion.</p>
             <ExecutiveTruthBlock visible={stage >= 1} reducedMotion={reducedMotion} />
             <ReconciliationLedger visible={stage >= 2} reducedMotion={reducedMotion} />
@@ -359,11 +359,11 @@ export default function DemoSceneNine({ embedded = false }: { embedded?: boolean
             {embedded ? (
               <SceneCursorTarget
                 scene={9}
-                label="Build and export the durable record"
-                completeLabel="Durable record built and exported"
+                label="Build and review the draft position"
+                completeLabel="Draft position ready for review"
                 onCommit={() => {
                   setStage(3);
-                  flow.markExported();
+                  setStage(3);
                 }}
               />
             ) : null}

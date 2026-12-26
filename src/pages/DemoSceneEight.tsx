@@ -6,11 +6,11 @@ import { SceneFlowControls } from "@/components/demo/SceneFlowControls";
 import { SceneEightSandboxEvents } from "@/components/demo/SandboxEventInsertions";
 
 const evidenceSteps = [
-  { label: "Payout record received", detail: "Payment line supplied for the approved position" },
-  { label: "Amazon response logged", detail: "Response attached to the continuing case record" },
-  { label: "Settlement matched", detail: "Amount and settlement period agree" },
-  { label: "Reversal check completed", detail: "No later offset found for the matched payment" },
-  { label: "Ledger treatment reviewed", detail: "Financial state is ready for a recorded conclusion" },
+  { label: "Payout evidence missing", detail: "Payment evidence is not yet in record" },
+  { label: "Amazon response missing", detail: "Response absent in the continuing case record" },
+  { label: "Settlement unverified", detail: "Amount and period remain unverified" },
+  { label: "Reversal check pending", detail: "No later offset is confirmed for this payment" },
+  { label: "Ledger treatment pending", detail: "Financial state awaits a conclusion supported by evidence" },
 ];
 
 function Navbar() {
@@ -46,7 +46,7 @@ function SceneHeader({ complete, reducedMotion }: { complete: boolean; reducedMo
           transition={{ duration: reducedMotion ? 0 : 0.35 }}
           className="rounded-full border px-3 py-1.5 text-[11px]"
         >
-          {complete ? "Closure states recorded" : "Evidence review in progress"}
+          {complete ? "Evidence review staged" : "Evidence review in progress"}
         </motion.div>
       </div>
       <p className="mt-3 max-w-[780px] text-[12px] leading-5 text-[#77797A]">A matter is not closed because a provider marked it approved; it is closed only when new evidence supports the financial state recorded.</p>
@@ -86,7 +86,7 @@ function EvidenceTimeline({ stage, reducedMotion }: { stage: number; reducedMoti
               <div className="min-w-0 flex-1 rounded-[6px] border border-[#EEF0F0] bg-[#FCFCFC] px-3 py-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                   <p className="text-[12px] font-medium tracking-tight text-[#333637]">{step.label}</p>
-                  <span className={`text-[10px] ${active ? "text-[#4A7D5A]" : "text-[#A0A3A4]"}`}>{active ? "Recorded" : "Awaiting"}</span>
+                  <span className={`text-[10px] ${active ? "text-[#4A7D5A]" : "text-[#A0A3A4]"}`}>{active ? "Reviewed" : "Awaiting"}</span>
                 </div>
                 <p className="mt-1 text-[11px] leading-4 text-[#858889]">{step.detail}</p>
               </div>
@@ -121,8 +121,8 @@ function ResultCard({ supported, visible, reducedMotion }: { supported: boolean;
             <span className={`rounded-full border px-2.5 py-1 text-[10px] ${supported ? "border-[#CFE3D5] bg-white text-[#4A7D5A]" : "border-[#E5D6D1] bg-white text-[#A66554]"}`}>{supported ? "Supported" : "Unresolved"}</span>
           </div>
           <div className={`mt-5 border-t pt-4 ${supported ? "border-[#DCEBDF]" : "border-[#F0DFDA]"}`}>
-            <p className={`text-[12px] font-medium tracking-tight ${supported ? "text-[#45684E]" : "text-[#804E42]"}`}>{supported ? "Closed as paid and reconciled" : "Closed as unresolved with reason recorded."}</p>
-            <p className="mt-2 text-[11px] leading-5 text-[#77797A]">{supported ? "Payout record, settlement match, reversal check, and ledger treatment support the recorded financial state." : "No matching payout record was received for this approved item. The approval remains part of the history, not proof of payment."}</p>
+            <p className={`text-[12px] font-medium tracking-tight ${supported ? "text-[#45684E]" : "text-[#804E42]"}`}>{supported ? "Closed as paid and reconciled" : "Unresolved; no durable closure is claimed."}</p>
+            <p className="mt-2 text-[11px] leading-5 text-[#77797A]">{supported ? "Payout record, settlement match, reversal check, and ledger treatment support the recorded financial state." : "Available evidence does not establish payout for this approved item. The approval remains part of the history, not proof of payment."}</p>
           </div>
         </motion.section>
       ) : null}
@@ -135,13 +135,13 @@ function EmbeddedVerificationWorkspace() {
   const reducedMotion = useReducedMotion() ?? false;
   const committed = flow.verification.committed;
   const [stage, setStage] = useState(0);
-  const [outcome, setOutcome] = useState<"positive" | "unresolved">("positive");
+  const [outcome, setOutcome] = useState<"positive" | "unresolved">("unresolved");
   const ledgerRows = [
     ["Approved amount", "$4,200"],
-    ["Payout evidence", "$4,200"],
-    ["Settlement match", "Confirmed"],
-    ["Later offset", "None found"],
-    ["Ledger treatment", "Matched"],
+    ["Payout evidence", "Not provided"],
+    ["Settlement match", "Unconfirmed"],
+    ["Later offset", "Not assessed"],
+    ["Ledger treatment", "Unconfirmed"],
   ];
 
   return (
@@ -161,7 +161,7 @@ function EmbeddedVerificationWorkspace() {
                   transition={{ duration: 0.35 }}
                   className="border-l-2 border-[#D9E3E9] pl-3 text-[11px] font-semibold"
                 >
-                  {committed ? "Outcome recorded" : "Verification in progress"}
+                  {committed ? "Review staged" : "Verification in progress"}
                 </motion.span>
                 <span className="text-[12px] font-semibold tracking-tight text-[#315F89]">Provider-reported baseline: $42,800</span>
               </div>
@@ -192,7 +192,7 @@ function EmbeddedVerificationWorkspace() {
               <div className="flex justify-between gap-4"><span className="text-[#969797]">Case</span><span className="font-medium text-[#4D4F50]">Case 1842</span></div>
               <div className="sm:col-span-2"><span className="text-[#969797]">Verification question</span><p className="mt-1 text-[12px] font-medium tracking-tight text-[#4D4F50]">Did the payment reach the account and reconcile to the ledger?</p></div>
             </div>
-            <p className="mt-5 border-t border-[#EBD1AE] pt-3 text-[10px] leading-4 text-[#97662F]">No closure is recorded until the evidence steps are complete.</p>
+            <p className="mt-5 border-t border-[#EBD1AE] pt-3 text-[10px] leading-4 text-[#97662F]">No closure is asserted unless available source evidence supports it.</p>
           </section>
 
           <div className="mt-7 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]">
@@ -200,7 +200,7 @@ function EmbeddedVerificationWorkspace() {
               <div className="flex items-end justify-between gap-4 border-b border-[#DDE3E6] pb-3">
                 <div>
                   <p className="text-[11px] font-semibold text-[#577383]">Execution feedback</p>
-                  <h2 className="mt-1 text-[16px] font-semibold tracking-tight text-[#252728]">Evidence changes recorded</h2>
+                  <h2 className="mt-1 text-[16px] font-semibold tracking-tight text-[#252728]">Evidence review shown</h2>
                 </div>
                 <FileCheck2 className="h-[18px] w-[18px] text-[#577383]" strokeWidth={1.7} />
               </div>
@@ -222,22 +222,22 @@ function EmbeddedVerificationWorkspace() {
                 })}
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#DDE3E6] pt-4">
-                <p className="text-[11px] font-medium tracking-tight text-[#577383]">{stage} of 5 evidence changes recorded</p>
-                <button type="button" data-demo-target="evidence-change-next" onClick={() => setStage((value) => Math.min(value + 1, evidenceSteps.length))} disabled={stage >= evidenceSteps.length} className="border-b border-[#315F89] pb-0.5 text-[11px] font-semibold text-[#315F89] disabled:border-[#BFC7CA] disabled:text-[#A0A3A4]">{stage >= evidenceSteps.length ? "Evidence sequence complete" : "Record next evidence change"}</button>
+                <p className="text-[11px] font-medium tracking-tight text-[#577383]">{stage} of 5 evidence items reviewed</p>
+                <button type="button" data-demo-target="evidence-change-next" onClick={() => setStage((value) => Math.min(value + 1, evidenceSteps.length))} disabled={stage >= evidenceSteps.length} className="border-b border-[#315F89] pb-0.5 text-[11px] font-semibold text-[#315F89] disabled:border-[#BFC7CA] disabled:text-[#A0A3A4]">{stage >= evidenceSteps.length ? "Evidence review complete" : "Review next evidence item"}</button>
               </div>
             </section>
 
             <aside className="border-l border-[#DDE3E6] pl-0 lg:pl-8">
               <div className="border-b border-[#DDE3E6] pb-3"><p className="text-[11px] font-semibold text-[#577383]">Verification ledger</p><h2 className="mt-1 text-[16px] font-semibold tracking-tight text-[#343637]">Financial comparison</h2></div>
               <div className="divide-y divide-[#EEF1F2] text-[11px]">{ledgerRows.map(([label, value]) => <div key={label} className="flex justify-between gap-4 py-3"><span className="text-[#969797]">{label}</span><span className={`text-right font-medium tracking-tight ${value === "Confirmed" || value === "Matched" ? "text-[#4A7D5A]" : "text-[#4D4F50]"}`}>{value}</span></div>)}</div>
-              <div className="mt-5 border-t border-[#CFE3D5] pt-4"><p className="text-[10px] text-[#5E8068]">Final verified state</p><p className="mt-1 text-[16px] font-semibold tracking-tight text-[#45684E]">Paid and reconciled</p></div>
+              <div className="mt-5 border-t border-[#CFE3D5] pt-4"><p className="text-[10px] text-[#5E8068]">Current evidence state</p><p className="mt-1 text-[16px] font-semibold tracking-tight text-[#45684E]">Outcome remains unverified</p></div>
             </aside>
           </div>
 
-          {stage >= evidenceSteps.length ? <section className={`mt-8 border-y py-5 ${outcome === "positive" ? "border-[#CFE3D5]" : "border-[#E5D6D1]"}`}><div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8ECEE] pb-4"><p className={`text-[11px] font-semibold ${outcome === "positive" ? "text-[#5E8068]" : "text-[#A66554]"}`}>Outcome decision</p><div className="flex flex-wrap gap-3"><button type="button" onClick={() => setOutcome("positive")} className={`border-b pb-0.5 text-[11px] font-semibold ${outcome === "positive" ? "border-[#4A7D5A] text-[#4A7D5A]" : "border-transparent text-[#77797A]"}`}>Record supported result</button><button type="button" onClick={() => setOutcome("unresolved")} className={`border-b pb-0.5 text-[11px] font-semibold ${outcome === "unresolved" ? "border-[#A65B48] text-[#A65B48]" : "border-transparent text-[#77797A]"}`}>Record unresolved result</button></div></div><div className="flex items-start gap-3 pt-4"><div className={outcome === "positive" ? "text-[#4A7D5A]" : "text-[#A65B48]"}>{outcome === "positive" ? <CircleCheck className="h-[18px] w-[18px]" strokeWidth={1.8} /> : <CircleX className="h-[18px] w-[18px]" strokeWidth={1.8} />}</div><div><h2 className="text-[16px] font-semibold tracking-tight text-[#303334]">{outcome === "positive" ? "$4,200 paid and reconciled" : "Not supported by available evidence"}</h2><p className="mt-2 text-[12px] leading-5 text-[#4D4F50]">{outcome === "positive" ? "Payout record, settlement match, reversal check, and ledger treatment support the recorded financial state." : "Closed as unresolved with reason recorded. The approval remains history, not proof of payment."}</p><p className="mt-3 text-[11px] text-[#77797A]">Source records: Payout record · Settlement record · Amazon response · Accounting ledger</p></div></div></section> : null}
+          {stage >= evidenceSteps.length ? <section className={`mt-8 border-y py-5 ${outcome === "positive" ? "border-[#CFE3D5]" : "border-[#E5D6D1]"}`}><div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8ECEE] pb-4"><p className={`text-[11px] font-semibold ${outcome === "positive" ? "text-[#5E8068]" : "text-[#A66554]"}`}>Outcome decision</p><div className="flex flex-wrap gap-3"><button type="button" disabled onClick={() => setOutcome("positive")} className={`border-b pb-0.5 text-[11px] font-semibold ${outcome === "positive" ? "border-[#4A7D5A] text-[#4A7D5A]" : "border-transparent text-[#77797A]"}`}>Supported result unavailable</button><button type="button" onClick={() => setOutcome("unresolved")} className={`border-b pb-0.5 text-[11px] font-semibold ${outcome === "unresolved" ? "border-[#A65B48] text-[#A65B48]" : "border-transparent text-[#77797A]"}`}>Show unresolved result</button></div></div><div className="flex items-start gap-3 pt-4"><div className={outcome === "positive" ? "text-[#4A7D5A]" : "text-[#A65B48]"}>{outcome === "positive" ? <CircleCheck className="h-[18px] w-[18px]" strokeWidth={1.8} /> : <CircleX className="h-[18px] w-[18px]" strokeWidth={1.8} />}</div><div><h2 className="text-[16px] font-semibold tracking-tight text-[#303334]">{outcome === "positive" ? "$4,200 paid and reconciled" : "Not supported by available evidence"}</h2><p className="mt-2 text-[12px] leading-5 text-[#4D4F50]">{outcome === "positive" ? "Payout record, settlement match, reversal check, and ledger treatment support the recorded financial state." : "Unresolved; no durable closure is claimed. The approval remains history, not proof of payment."}</p><p className="mt-3 text-[11px] text-[#77797A]">Evidence types: Payout record · Settlement record · Amazon response · Accounting ledger</p></div></div></section> : null}
 
-          <SceneCursorTarget scene={8} targetId="verified-outcome" label="Apply evidence and record outcome" completeLabel="Evidence outcome recorded" />
-          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The outcome is now supported—or honestly marked unresolved. Margin can preserve that result as a durable financial record.</p>
+          <SceneCursorTarget scene={8} targetId="verified-outcome" label="Review evidence and stage outcome" completeLabel="Evidence review staged" />
+          <p className="mt-7 border-t border-[#E4E4E4] pt-5 text-[15px] font-medium tracking-tight text-[#4D4F50]">The outcome remains unresolved on current evidence. Margin can carry that limit into a draft position record for review.</p>
         </div>
       </div>
     </main>
@@ -292,7 +292,7 @@ export default function DemoSceneEight({ embedded = false }: { embedded?: boolea
                     transition={{ duration: reducedMotion ? 0 : 0.4 }}
                     className="grid gap-5 lg:grid-cols-2"
                   >
-                    <ResultCard supported visible={complete} reducedMotion={reducedMotion} />
+                    <ResultCard supported visible={false} reducedMotion={reducedMotion} />
                     <ResultCard supported={false} visible={complete} reducedMotion={reducedMotion} />
                   </motion.div>
                 ) : null}
@@ -312,11 +312,11 @@ export default function DemoSceneEight({ embedded = false }: { embedded?: boolea
               </AnimatePresence>
             </div>
             <SceneEightSandboxEvents />
-            {embedded ? (
+            {embedded && stage >= evidenceSteps.length ? (
               <SceneCursorTarget
                 scene={8}
-                label="Apply evidence and record outcome"
-                completeLabel="Evidence outcome recorded"
+                label="Review evidence and stage outcome"
+                completeLabel="Evidence review staged"
                 onCommit={() => setStage(evidenceSteps.length + 1)}
               />
             ) : null}
