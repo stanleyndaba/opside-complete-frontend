@@ -18,26 +18,6 @@ function waitFor(duration: number) {
   return new Promise<void>((resolve) => window.setTimeout(resolve, duration));
 }
 
-async function zoomSceneTarget(viewport: HTMLElement, camera: HTMLDivElement, selector: string, scale: number, setScale: (value: number) => void, setOrigin: (value: string) => void) {
-  const target = viewport.querySelector<HTMLElement>(selector);
-  if (!target) return false;
-  target.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
-  await waitFor(650);
-  const frame = camera.getBoundingClientRect();
-  const rect = target.getBoundingClientRect();
-  const view = viewport.getBoundingClientRect();
-  const targetX = rect.left + rect.width / 2 - frame.left;
-  const targetY = rect.top + rect.height / 2 - frame.top;
-  const centerX = view.left + viewport.clientWidth / 2 - frame.left;
-  const centerY = view.top + viewport.clientHeight * 0.42 - frame.top;
-  const originX = (scale * targetX - centerX) / (scale - 1);
-  const originY = (scale * targetY - centerY) / (scale - 1);
-  setOrigin(`${(originX / frame.width) * 100}% ${(originY / frame.height) * 100}%`);
-  setScale(scale);
-  await waitFor(850);
-  return true;
-}
-
 async function tapSceneTarget(viewport: HTMLElement, selector: string, setCursor: (position: { left: number; top: number; key: number } | null) => void, key: number) {
   const target = viewport.querySelector<HTMLButtonElement>(selector);
   if (!target || target.disabled) return false;
@@ -189,7 +169,6 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
   const flow = useDemoFlow();
   const { caseFile } = flow;
   const viewportRef = useRef<HTMLDivElement>(null);
-  const cameraRef = useRef<HTMLDivElement>(null);
   const [revealedCount, setRevealedCount] = useState(embedded ? 0 : reducedMotion ? evidenceChain.length : 0);
   const [proofVisible, setProofVisible] = useState(false);
   const [proofComplete, setProofComplete] = useState(false);
@@ -198,8 +177,6 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
   const [trailPreludeVisible, setTrailPreludeVisible] = useState(false);
   const [trailPreludeReady, setTrailPreludeReady] = useState(false);
   const [evidencePhaseStarted, setEvidencePhaseStarted] = useState(false);
-  const [zoomScale, setZoomScale] = useState(1);
-  const [zoomOrigin, setZoomOrigin] = useState("50% 0%");
   const [cursor, setCursor] = useState<{ left: number; top: number; key: number } | null>(null);
   const cursorKey = useRef(0);
 
@@ -236,20 +213,12 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
   useEffect(() => {
     if (!embedded) return;
     const viewport = viewportRef.current;
-    const camera = cameraRef.current;
-    if (!viewport || !camera) return;
+    if (!viewport) return;
     let cancelled = false;
     const sequence = async () => {
       await waitFor(350);
-      await zoomSceneTarget(viewport, camera, '[data-scene3-focus="header"]', 2.5, setZoomScale, setZoomOrigin);
-      await waitFor(1500);
-      if (cancelled) return;
-      setZoomScale(1);
-      await waitFor(700);
-      await zoomSceneTarget(viewport, camera, '[data-demo-target="proof-required"]', 2.8, setZoomScale, setZoomOrigin);
       if (cancelled) return;
       await tapSceneTarget(viewport, '[data-demo-target="proof-required"]', setCursor, ++cursorKey.current);
-      setZoomScale(1);
     };
     void sequence();
     return () => { cancelled = true; };
@@ -258,27 +227,20 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
   useEffect(() => {
     if (!embedded || !proofVisible || proofComplete) return;
     const viewport = viewportRef.current;
-    const camera = cameraRef.current;
-    if (!viewport || !camera) return;
-    let cancelled = false;
-    void zoomSceneTarget(viewport, camera, '[data-scene3-focus="proof-content"]', 2.05, setZoomScale, setZoomOrigin);
+    if (!viewport) return;
     const scrollTimer = window.setInterval(() => { viewport.scrollTo({ top: viewport.scrollHeight, behavior: "smooth" }); }, 700);
-    return () => { cancelled = true; window.clearInterval(scrollTimer); if (cancelled) setZoomScale(1); };
+    return () => window.clearInterval(scrollTimer);
   }, [embedded, proofComplete, proofVisible]);
 
   useEffect(() => {
     if (!embedded || !proofComplete || postProofStage !== "idle") return;
     const viewport = viewportRef.current;
-    const camera = cameraRef.current;
-    if (!viewport || !camera) return;
+    if (!viewport) return;
     let cancelled = false;
     const sequence = async () => {
-      setZoomScale(1);
       await waitFor(500);
-      await zoomSceneTarget(viewport, camera, '[data-demo-target="proof-collect"]', 2.8, setZoomScale, setZoomOrigin);
       if (cancelled) return;
       await tapSceneTarget(viewport, '[data-demo-target="proof-collect"]', setCursor, ++cursorKey.current);
-      setZoomScale(1);
     };
     void sequence();
     return () => { cancelled = true; };
@@ -287,15 +249,12 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
   useEffect(() => {
     if (!embedded || postProofStage !== "determination" || !determinationComplete) return;
     const viewport = viewportRef.current;
-    const camera = cameraRef.current;
-    if (!viewport || !camera) return;
+    if (!viewport) return;
     let cancelled = false;
     const sequence = async () => {
       await waitFor(450);
-      await zoomSceneTarget(viewport, camera, '[data-demo-target="evidence-continue"]', 2.8, setZoomScale, setZoomOrigin);
       if (cancelled) return;
       await tapSceneTarget(viewport, '[data-demo-target="evidence-continue"]', setCursor, ++cursorKey.current);
-      setZoomScale(1);
     };
     void sequence();
     return () => { cancelled = true; };
@@ -304,20 +263,14 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
   useEffect(() => {
     if (!embedded || !trailPreludeVisible) return;
     const viewport = viewportRef.current;
-    const camera = cameraRef.current;
-    if (!viewport || !camera) return;
+    if (!viewport) return;
     let cancelled = false;
     const sequence = async () => {
-      await zoomSceneTarget(viewport, camera, '[data-scene3-focus="trail-map"]', 1.55, setZoomScale, setZoomOrigin);
       await waitFor(3200);
       if (cancelled) return;
-      setZoomScale(1);
       setTrailPreludeReady(true);
       await waitFor(500);
-      await zoomSceneTarget(viewport, camera, '[data-demo-target="trail-prelude-continue"]', 2.8, setZoomScale, setZoomOrigin);
-      if (cancelled) return;
       await tapSceneTarget(viewport, '[data-demo-target="trail-prelude-continue"]', setCursor, ++cursorKey.current);
-      setZoomScale(1);
       setEvidencePhaseStarted(true);
     };
     void sequence();
@@ -327,8 +280,7 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
   useEffect(() => {
     if (!embedded || !evidencePhaseStarted) return;
     const viewport = viewportRef.current;
-    const camera = cameraRef.current;
-    if (!viewport || !camera) return;
+    if (!viewport) return;
     let cancelled = false;
     const sequence = async () => {
       setRevealedCount(0);
@@ -340,10 +292,8 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
         viewport.scrollTop = viewport.scrollHeight;
       }
       await waitFor(500);
-      await zoomSceneTarget(viewport, camera, '[data-demo-target="evidence-chain"]', 2.8, setZoomScale, setZoomOrigin);
       if (cancelled) return;
       await tapSceneTarget(viewport, '[data-demo-target="evidence-chain"]', setCursor, ++cursorKey.current);
-      setZoomScale(1);
     };
     void sequence();
     return () => { cancelled = true; };
@@ -355,7 +305,7 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
         {!embedded && <Navbar />}
         {!embedded && <SceneFlowControls current={3} />}
         <div ref={viewportRef} className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-white px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
-          <motion.div ref={cameraRef} animate={{ scale: embedded ? zoomScale : 1 }} transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: zoomOrigin }} className="mx-auto w-full max-w-[1120px]">
+          <div className="mx-auto w-full max-w-[1120px]">
             {trailPreludeVisible ? <EvidenceTrailPrelude title={caseFile.title} ready={trailPreludeReady} onContinue={() => { setTrailPreludeVisible(false); setTrailPreludeReady(false); }} /> : <>
             <CaseHeader revealedCount={revealedCount} reducedMotion={reducedMotion} title={caseFile.title} reportedAmount={caseFile.reportedAmount} embedded={embedded} proofVisible={proofVisible} postProofStage={postProofStage} onProofRequired={() => { setProofVisible(true); setProofComplete(false); }} />
             {postProofStage !== "idle" ? <>{postProofStage === "intake" ? <EvidenceIntakeStage stage="documents" /> : postProofStage === "register" ? <EvidenceRegisterStage /> : postProofStage === "reconciliation" ? <EvidenceMatchStage /> : <><ArtifactAnalysisStage onComplete={() => setDeterminationComplete(true)} />{determinationComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="evidence-continue" onClick={() => { setDeterminationComplete(false); setProofVisible(false); setProofComplete(false); setPostProofStage("idle"); setTrailPreludeVisible(true); setTrailPreludeReady(false); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Continue</button></div> : null}</>}</> : proofVisible ? <><div data-scene3-focus="proof-content"><ProofRequiredVisual demoMode workspaceNative onComplete={() => setProofComplete(true)} /></div>{proofComplete ? <div className="mt-5 flex justify-end border-t border-[#E4E4E4] pt-5"><button type="button" data-demo-target="proof-collect" onClick={() => { setProofVisible(false); setProofComplete(false); setDeterminationComplete(false); setPostProofStage("intake"); }} className="inline-flex items-center rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#303233]">Collect</button></div> : null}</> : <><div className="mt-5 space-y-5">
@@ -367,7 +317,7 @@ export default function DemoSceneThree({ embedded = false }: { embedded?: boolea
             ) : null}
             </>}
             </>}
-          </motion.div>
+          </div>
         </div>
         <AnimatePresence>{cursor ? <motion.div key={cursor.key} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.85 }} transition={{ duration: 0.22 }} style={{ position: "fixed", left: cursor.left, top: cursor.top, zIndex: 100, pointerEvents: "none" }} aria-hidden="true"><MousePointer2 className="h-7 w-7 fill-white text-[#18191A] drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]" /><motion.span className="absolute -left-1 -top-1 h-5 w-5 rounded-full border-2 border-[#0B74DE]" animate={{ scale: [0.6, 1.25, 0.9], opacity: [0.75, 0.15, 0] }} transition={{ duration: 0.65, repeat: Infinity }} /></motion.div> : null}</AnimatePresence>
       </section>
