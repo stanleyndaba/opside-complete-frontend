@@ -12,7 +12,7 @@ void FinancialResolutionWorkflow;
 const scopeRows = [
   ["Legal entity & account", "Avenrow Commerce Group (US operating entity) · Seller Account A"],
   ["Marketplace", "Amazon US"],
-  ["Claim anchor", "Provider Case 1842 (Atom Squares) · ASIN B0MARGIN42"],
+  ["Claim anchor", "Provider Case 1842 (Alderwick Partners) · ASIN B0MARGIN42"],
   ["Accounting window", "Q1 2026 · January 1–March 31, 2026"],
   ["Execution posture", "Strict read-only · zero writes or mutations"],
 ] as const;

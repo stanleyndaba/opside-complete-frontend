@@ -15,7 +15,7 @@ const sourceLabels = [
   "Accounting ledger",
 ];
 
-const recoveryServiceName = "Atom Squares";
+const recoveryServiceName = "Alderwick Partners";
 
 type ScenePhase = "inbox" | "mail-click" | "notification-open" | "notification-focus" | "notification-expand" | "notification-click" | "notification-expanded" | "notification-review-focus" | "notification-open-click" | "workspace-focus" | "workspace-hold" | "workspace-retract" | "workspace-see-more-focus" | "workspace-click" | "detail";
 
@@ -240,7 +240,7 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
   const components = [
     {
       title: "Provider claim",
-      scope: "Atom Squares · Case 1842 · ASIN B0MARGIN42",
+      scope: "Alderwick Partners · Case 1842 · ASIN B0MARGIN42",
       status: "Reported",
       detail: "The provider reports $42,800 recovered. The underlying Amazon reimbursement IDs and item-level support are not in evidence.",
       evidenceRequired: "Provider event-level export with Amazon reimbursement IDs and item-level amounts.",
@@ -340,7 +340,7 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
             <tr className="border-b border-[#E7ECEE]"><th scope="row" className="py-3 pr-3 text-left align-top font-semibold text-[#68757C] sm:pr-5">Control decision</th><td className="py-3 align-top"><p className="font-semibold leading-5 text-[#252A2C]">Treat $31,400 as reconciled; keep $6,300 open within baseline</p><p className="mt-1 leading-5 text-[#667074]">Keep $31,400 supported; $6,300 open within $42,800 baseline; $5,100 reversed, offset, or closed with rationale, without ever adding it twice to baseline.</p></td></tr>
             <tr className="border-b border-[#E7ECEE]"><th scope="row" className="py-2.5 pr-3 text-left align-top font-medium text-[#566268] sm:pr-5">GL account / posting</th><td className="py-2.5 align-top font-medium text-[#4D585D]">Not established</td></tr>
             <tr className="border-b border-[#E7ECEE]"><th scope="row" className="py-2.5 pr-3 text-left align-top font-medium text-[#566268] sm:pr-5">Recognition period</th><td className="py-2.5 align-top font-medium text-[#4D585D]">Pending evidence</td></tr>
-            <tr className="border-b border-[#DCE4E7]"><th scope="row" className="py-3 pr-3 text-left align-top font-semibold text-[#1769AA] sm:pr-5">Next evidence request</th><td className="py-3 align-top"><p className="font-semibold leading-5 text-[#252A2C]">Start with the provider export</p><p className="mt-1 leading-5 text-[#566268]">Request Amazon reimbursement IDs, linked case references, and item-level amounts from Atom Squares. Use those identifiers to trace settlement, payout, bank, ledger, and reversal activity.</p></td></tr>
+            <tr className="border-b border-[#DCE4E7]"><th scope="row" className="py-3 pr-3 text-left align-top font-semibold text-[#1769AA] sm:pr-5">Next evidence request</th><td className="py-3 align-top"><p className="font-semibold leading-5 text-[#252A2C]">Start with the provider export</p><p className="mt-1 leading-5 text-[#566268]">Request Amazon reimbursement IDs, linked case references, and item-level amounts from Alderwick Partners. Use those identifiers to trace settlement, payout, bank, ledger, and reversal activity.</p></td></tr>
             <tr className="border-b border-[#E7ECEE]"><th scope="row" className="py-2.5 pr-3 text-left align-top font-medium text-[#566268] sm:pr-5">Owner</th><td className="py-2.5 align-top font-medium text-[#4D585D]">Not assigned in this view</td></tr>
             <tr><th scope="row" className="py-2.5 pr-3 text-left align-top font-medium text-[#566268] sm:pr-5">Due date</th><td className="py-2.5 align-top font-medium text-[#4D585D]">Not set</td></tr>
           </tbody>
