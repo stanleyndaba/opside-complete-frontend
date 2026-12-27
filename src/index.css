@@ -2411,3 +2411,21 @@ body:has(.demo-tests-google-sans) #root {
   margin-left: auto;
   margin-right: auto;
 }
+
+/* Final /demo-tests font hierarchy: Inter for product UI, Google Sans for
+   headings, and the existing Merriweather treatment for the Margin wordmark.
+   This intentionally follows the legacy demo-wide !important font reset above. */
+html body .demo-tests-google-sans.demo-tests-google-sans,
+html body .demo-tests-google-sans.demo-tests-google-sans * {
+  font-family: var(--font-sans) !important;
+}
+
+html body .demo-tests-google-sans.demo-tests-google-sans :is(h1, h2, h3, h4, h5, h6),
+html body .demo-tests-google-sans.demo-tests-google-sans :is(h1, h2, h3, h4, h5, h6) * {
+  font-family: var(--font-google-sans) !important;
+}
+
+html body .demo-tests-google-sans.demo-tests-google-sans .brand-wordmark,
+html body .demo-tests-google-sans.demo-tests-google-sans .brand-wordmark * {
+  font-family: 'Merriweather', Georgia, serif !important;
+}
