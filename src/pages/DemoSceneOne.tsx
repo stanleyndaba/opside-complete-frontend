@@ -133,14 +133,18 @@ function NotificationPanel({ phase, expanded, onExpand, onOpenWorkspace }: { pha
 function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSequence, registerProgress }: { onInvestigate: () => void; onGetInvestigationBasis: () => void; skipAutoSequence?: boolean; registerProgress: (handler: () => void) => void }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const basisButtonRef = useRef<HTMLButtonElement>(null);
   const [openEvidenceIndex, setOpenEvidenceIndex] = useState<number | null>(null);
   const transitionTimer = useRef<number | null>(null);
   const autoSequenceCancelledRef = useRef(false);
+  const autoEvidenceOpeningRef = useRef(false);
+  const autoEvidencePanelRef = useRef(false);
+  const proofReviewCompleteRef = useRef(false);
+  const markProofReviewComplete = useRef<() => void>(() => { proofReviewCompleteRef.current = true; });
+  const zoomPaddingRef = useRef(0);
   const [ctaCursor, setCtaCursor] = useState<{ left: number; top: number } | null>(null);
-  const [basisOrigin, setBasisOrigin] = useState("100% 0%");
+  const [evidenceFocusOrigin, setEvidenceFocusOrigin] = useState("0px 0px");
   const [zoomScrollPadding, setZoomScrollPadding] = useState(0);
-  const [camera, setCamera] = useState<"normal" | "heading" | "basis-button" | "zoom-out">("normal");
+  const [camera, setCamera] = useState<"normal" | "heading" | "evidence-button" | "evidence-panel" | "zoom-out">("normal");
   const progressReadView = () => onInvestigate();
 
   useEffect(() => {
@@ -157,15 +161,22 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
     }, 700);
   };
   const openRequiredEvidence = (index: number) => {
-    autoSequenceCancelledRef.current = true;
-    setCamera("normal");
+    const automatedOpen = autoEvidenceOpeningRef.current;
+    autoEvidenceOpeningRef.current = false;
+    if (!automatedOpen) {
+      autoSequenceCancelledRef.current = true;
+      autoEvidencePanelRef.current = false;
+    }
+    setCamera(automatedOpen ? "zoom-out" : "normal");
     setZoomScrollPadding(0);
+    zoomPaddingRef.current = 0;
     setCtaCursor(null);
     setOpenEvidenceIndex((current) => current === index ? null : index);
   };
 
   useEffect(() => {
     if (openEvidenceIndex === null) return;
+    if (autoEvidencePanelRef.current) return;
     const frame = window.requestAnimationFrame(() => {
       document.getElementById(`required-evidence-${openEvidenceIndex}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
@@ -179,13 +190,15 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
   useEffect(() => {
     if (skipAutoSequence) return;
     autoSequenceCancelledRef.current = false;
+    autoEvidencePanelRef.current = false;
     const viewport = viewportRef.current;
     if (!viewport) return;
     let cancelled = false;
     const shouldStop = () => cancelled || autoSequenceCancelledRef.current;
     const scrollViewportTo = (top: number, duration = 1400) => new Promise<void>((resolve) => {
       const start = viewport.scrollTop;
-      const distance = top - start;
+      const target = Math.max(0, Math.min(top, viewport.scrollHeight - viewport.clientHeight));
+      const distance = target - start;
       const started = performance.now();
       const tick = (now: number) => {
         if (shouldStop()) { resolve(); return; }
@@ -201,37 +214,89 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
       await wait(1000);
       if (shouldStop()) return;
       const headingZoomContent = contentRef.current;
-      if (headingZoomContent) setZoomScrollPadding(headingZoomContent.scrollHeight * 0.65);
+      const headingElement = headingZoomContent?.querySelector<HTMLElement>('[data-demo-target="unresolved-question-heading"]');
+      if (headingZoomContent && headingElement) {
+        const headingRect = headingElement.getBoundingClientRect();
+        const contentRect = headingZoomContent.getBoundingClientRect();
+        setEvidenceFocusOrigin(`${headingRect.left - contentRect.left}px ${headingRect.top - contentRect.top}px`);
+      }
+      if (headingZoomContent) {
+        zoomPaddingRef.current = headingZoomContent.scrollHeight * 0.65;
+        setZoomScrollPadding(zoomPaddingRef.current);
+      }
       setCamera("heading");
-      await wait(750);
+      await wait(720);
       if (shouldStop()) return;
-      await scrollViewportTo(viewport.scrollHeight - viewport.clientHeight);
+      await wait(1500);
       if (shouldStop()) return;
-      setCamera("normal");
+      const headingBottom = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+      const headingDistance = Math.abs(headingBottom - viewport.scrollTop);
+      await scrollViewportTo(headingBottom, Math.max(4500, headingDistance / 180 * 1000));
+      if (shouldStop()) return;
+      setCamera("zoom-out");
       setZoomScrollPadding(0);
-      await scrollViewportTo(0, 900);
+      zoomPaddingRef.current = 0;
+      await wait(380);
       if (shouldStop()) return;
-      await wait(1000);
+      await wait(1500);
       if (shouldStop()) return;
-      const buttonBeforeZoom = basisButtonRef.current;
       const content = contentRef.current;
-      if (buttonBeforeZoom && content) {
-        const buttonRect = buttonBeforeZoom.getBoundingClientRect();
-        const contentRect = content.getBoundingClientRect();
-        setBasisOrigin(`${buttonRect.left + buttonRect.width / 2 - contentRect.left}px ${buttonRect.top + buttonRect.height / 2 - contentRect.top}px`);
-      }
-      setCamera("basis-button");
-      await wait(750);
+      const reviewButton = content?.querySelector<HTMLButtonElement>('[data-demo-target="review-required-evidence"]');
+      if (!content || !reviewButton) return;
+      const initialButtonRect = reviewButton.getBoundingClientRect();
+      const initialViewportRect = viewport.getBoundingClientRect();
+      const reviewButtonTop = viewport.scrollTop + initialButtonRect.top - initialViewportRect.top - viewport.clientHeight * 0.52;
+      const returnDistance = Math.abs(reviewButtonTop - viewport.scrollTop);
+      await scrollViewportTo(reviewButtonTop, Math.max(1800, returnDistance / 220 * 1000));
       if (shouldStop()) return;
-      const button = basisButtonRef.current;
-      if (button) {
-        const rect = button.getBoundingClientRect();
-        const viewportRect = viewport.getBoundingClientRect();
-        setCtaCursor({ left: rect.left - viewportRect.left + viewport.scrollLeft + rect.width * 0.5, top: rect.top - viewportRect.top + viewport.scrollTop + rect.height * 0.55 });
-      }
-      await wait(750);
+      const buttonRect = reviewButton.getBoundingClientRect();
+      const contentRect = content.getBoundingClientRect();
+      setEvidenceFocusOrigin(`${buttonRect.left + buttonRect.width / 2 - contentRect.left}px ${buttonRect.top + buttonRect.height / 2 - contentRect.top}px`);
+      setCamera("evidence-button");
+      await wait(760);
       if (shouldStop()) return;
-      basisButtonRef.current?.click();
+      const focusedButtonRect = reviewButton.getBoundingClientRect();
+      const focusedViewportRect = viewport.getBoundingClientRect();
+      setCtaCursor({ left: focusedButtonRect.left - focusedViewportRect.left + viewport.scrollLeft + focusedButtonRect.width * 0.5, top: focusedButtonRect.top - focusedViewportRect.top + viewport.scrollTop + focusedButtonRect.height * 0.55 });
+      await wait(500);
+      if (shouldStop()) return;
+      proofReviewCompleteRef.current = false;
+      autoEvidencePanelRef.current = true;
+      autoEvidenceOpeningRef.current = true;
+      reviewButton.click();
+      await wait(420);
+      if (shouldStop()) return;
+      const evidencePanel = document.getElementById("required-evidence-0");
+      if (!evidencePanel) { autoEvidencePanelRef.current = false; return; }
+      const panelRect = evidencePanel.getBoundingClientRect();
+      const panelTop = viewport.scrollTop + panelRect.top - viewport.getBoundingClientRect().top - 12;
+      await scrollViewportTo(panelTop, 900);
+      if (shouldStop()) return;
+      const focusedPanelRect = evidencePanel.getBoundingClientRect();
+      const panelContentRect = content.getBoundingClientRect();
+      setEvidenceFocusOrigin(`${focusedPanelRect.left - panelContentRect.left}px ${focusedPanelRect.top - panelContentRect.top}px`);
+      zoomPaddingRef.current = content.scrollHeight * 0.65;
+      setZoomScrollPadding(zoomPaddingRef.current);
+      setCamera("evidence-panel");
+      await wait(720);
+      if (shouldStop()) return;
+      let previousFrame = performance.now();
+      while (!shouldStop() && !proofReviewCompleteRef.current) {
+        await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+        const now = performance.now();
+        const maxScroll = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+        viewport.scrollTop = Math.min(maxScroll, viewport.scrollTop + Math.max(0, now - previousFrame) * 0.18);
+        previousFrame = now;
+      }
+      if (shouldStop()) return;
+      const unscaledContentHeight = Math.max(0, content.scrollHeight - zoomPaddingRef.current);
+      zoomPaddingRef.current = unscaledContentHeight * 0.5;
+      setZoomScrollPadding(zoomPaddingRef.current);
+      await wait(80);
+      const finalBottom = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+      const finalDistance = Math.abs(finalBottom - viewport.scrollTop);
+      await scrollViewportTo(finalBottom, Math.max(1400, finalDistance / 180 * 1000));
+      autoEvidencePanelRef.current = false;
     };
     void run();
     return () => { cancelled = true; };
@@ -281,7 +346,7 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
   ];
 
   return <div ref={viewportRef} className="relative h-full min-h-0 overflow-x-hidden overflow-y-auto bg-white">
-    <motion.div ref={contentRef} initial={{ opacity: 0, y: 14, scale: 1 }} animate={{ opacity: 1, y: 0, scale: camera === "heading" ? 1.65 : camera === "basis-button" ? 2 : 1 }} style={{ transformOrigin: camera === "heading" ? "0% 0%" : camera === "basis-button" ? basisOrigin : "50% 50%", paddingBottom: zoomScrollPadding }} transition={{ duration: camera === "normal" ? 0.55 : 0.7, ease: [0.22, 1, 0.36, 1] }} className="min-h-full bg-white px-4 py-4 font-google-sans text-[#182026] sm:px-6 sm:py-6 lg:px-10 lg:py-8">
+    <motion.div ref={contentRef} initial={{ opacity: 0, y: 14, scale: 1 }} animate={{ opacity: 1, y: 0, scale: camera === "heading" ? 1.65 : camera === "evidence-button" ? 2.2 : camera === "evidence-panel" ? 1.5 : 1 }} style={{ transformOrigin: camera === "heading" || camera === "evidence-button" || camera === "evidence-panel" || camera === "zoom-out" ? evidenceFocusOrigin : "50% 50%", paddingBottom: zoomScrollPadding }} transition={{ duration: camera === "zoom-out" ? 0.32 : camera === "normal" ? 0.55 : 0.7, ease: [0.22, 1, 0.36, 1] }} className="min-h-full bg-white px-4 py-4 font-google-sans text-[#182026] sm:px-6 sm:py-6 lg:px-10 lg:py-8">
       <div className="mx-auto w-full max-w-[1180px]">
         <div className="bg-white">
         <div className="px-4 py-4 sm:px-7 sm:py-6 lg:px-10 lg:py-8">
@@ -291,7 +356,7 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
                 <h1 data-demo-target="unresolved-question-heading" className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Unresolved Financial Matter</h1>
                 <p className="mt-3 max-w-[860px] text-[13px] leading-6 text-[#667074]">{recoveryServiceName} logged a $42,800 recovery result 3 days ago. $31,400 is paid and reconciled; $6,300 remains open within the baseline; $5,100 is reversed, offset, or closed with rationale for this case.</p>
               </div>
-              <button ref={basisButtonRef} type="button" data-demo-target="get-investigation-basis" onClick={openInvestigationBasis} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#F0F0F0] px-4 py-2.5 text-[12px] font-semibold text-[#18191A] transition hover:bg-[#E5E5E5]">Get investigation basis</button>
+              <button type="button" data-demo-target="get-investigation-basis" onClick={openInvestigationBasis} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#F0F0F0] px-4 py-2.5 text-[12px] font-semibold text-[#18191A] transition hover:bg-[#E5E5E5]">Get investigation basis</button>
             </div>
           </div>
 
@@ -325,9 +390,9 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
               <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1"><div><h3 className="text-[13px] font-semibold tracking-tight text-[#252A2C]">{item.title}</h3><p className="mt-0.5 text-[10px] text-[#7A858A]">{item.scope}</p></div><span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${item.tone}`}>{item.status}</span></div>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <div><p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#879398]">Current finding</p><p className="mt-1 text-[11px] leading-5 text-[#566268]">{item.detail}</p></div>
-                <div className="rounded-[6px] bg-[#F7F9FA] px-3 py-2"><p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#68757C]">Evidence required</p><p className="mt-1 text-[11px] leading-5 text-[#566268]">{item.evidenceRequired}</p><button type="button" aria-expanded={openEvidenceIndex === index} aria-controls={`required-evidence-${index}`} onClick={() => openRequiredEvidence(index)} className="mt-3 inline-block cursor-pointer border-0 bg-transparent p-0 text-[11px] font-semibold text-[#0B74DE] no-underline transition hover:text-[#095EA9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B74DE]/40 focus-visible:ring-offset-2">Review required evidence</button></div>
+                <div className="rounded-[6px] bg-[#F7F9FA] px-3 py-2"><p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#68757C]">Evidence required</p><p className="mt-1 text-[11px] leading-5 text-[#566268]">{item.evidenceRequired}</p><button type="button" data-demo-target={index === 0 ? "review-required-evidence" : undefined} aria-expanded={openEvidenceIndex === index} aria-controls={`required-evidence-${index}`} onClick={() => openRequiredEvidence(index)} className="mt-3 inline-block cursor-pointer border-0 bg-transparent p-0 text-[11px] font-semibold text-[#0B74DE] no-underline transition hover:text-[#095EA9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B74DE]/40 focus-visible:ring-offset-2">Review required evidence</button></div>
               </div>
-              <AnimatePresence initial={false}>{openEvidenceIndex === index ? <motion.div id={`required-evidence-${index}`} key={`required-evidence-${item.title}`} initial={{ height: 0, opacity: 0, y: 8 }} animate={{ height: "auto", opacity: 1, y: 0 }} exit={{ height: 0, opacity: 0, y: 8 }} transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }} className="mt-4 overflow-hidden rounded-[8px] border border-[#D7E4EA] bg-white"><ProofRequiredVisual /></motion.div> : null}</AnimatePresence>
+              <AnimatePresence initial={false}>{openEvidenceIndex === index ? <motion.div id={`required-evidence-${index}`} key={`required-evidence-${item.title}`} initial={{ height: 0, opacity: 0, y: 8 }} animate={{ height: "auto", opacity: 1, y: 0 }} exit={{ height: 0, opacity: 0, y: 8 }} transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }} className="mt-4 overflow-hidden rounded-[8px] border border-[#D7E4EA] bg-white"><ProofRequiredVisual onComplete={markProofReviewComplete.current} /></motion.div> : null}</AnimatePresence>
             </div>
           </article>)}
         </div>
@@ -347,10 +412,10 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
         </table>
       </section>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E6E8] pt-5"><p className="max-w-[650px] text-[12px] leading-5 text-[#667074]">Trace the event trail to bind the claim to Amazon settlement, cash, ledger, and reversal evidence.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="relative inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Trace &amp; Reconcile Event Trail <ArrowRight className="h-3.5 w-3.5" />{ctaCursor ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 22, y: 16 }} animate={{ opacity: [0, 1, 1, 1, 0], x: [22, 0, 0, 0, 0], y: [16, 0, 0, 0, 0] }} transition={{ duration: 1.3, times: [0, 0.2, 0.68, 0.88, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute right-3 top-1/2 z-20 -translate-y-1/2"><MousePointer2 className="h-6 w-6 fill-white stroke-[#18191A] drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]" strokeWidth={1.25} /></motion.span> : null}</button></div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E6E8] pt-5"><p className="max-w-[650px] text-[12px] leading-5 text-[#667074]">Trace the event trail to bind the claim to Amazon settlement, cash, ledger, and reversal evidence.</p><button type="button" data-demo-target="scene-zero-investigate" onClick={onInvestigate} className="relative inline-flex items-center gap-2 rounded-[7px] bg-[#18191A] px-4 py-2.5 text-[12px] font-semibold text-white transition hover:bg-black">Trace &amp; Reconcile Event Trail <ArrowRight className="h-3.5 w-3.5" /></button></div>
         </div>
       </div>
-    </div>
+      </div>
     </motion.div>
     {ctaCursor ? <motion.span aria-hidden="true" initial={{ opacity: 0, x: 34, y: 22 }} animate={{ opacity: [0, 1, 1, 1], x: [34, 0, 0, 0], y: [22, 0, 0, 0], scale: [0.82, 1, 1, 0.82] }} transition={{ duration: 0.72, times: [0, 0.55, 0.8, 1], ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute z-[100]" style={{ left: ctaCursor.left, top: ctaCursor.top }}><MousePointer2 className="h-7 w-7 fill-[#18191A] stroke-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)]" strokeWidth={1.25} /></motion.span> : null}
   </div>;
