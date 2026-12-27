@@ -102,12 +102,13 @@ function Navbar() {
   );
 }
 
-function RegisterHeader({ complete, reducedMotion }: { complete: boolean; reducedMotion: boolean }) {
+function RegisterHeader({ complete, reducedMotion, context }: { complete: boolean; reducedMotion: boolean; context: string }) {
   return (
     <div className="border-b border-[#E4E4E4] pb-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Ownership register</h1>
+          <p className="mb-1 text-[11px] font-medium tracking-tight text-[#4D4F50]">{context}</p>
+          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Action register</h1>
         </div>
         <motion.div
           animate={complete ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#F4F4F4", color: "#77797A", borderColor: "#E5E5E5" }}
@@ -117,8 +118,6 @@ function RegisterHeader({ complete, reducedMotion }: { complete: boolean; reduce
           {complete ? "Actions assigned" : "Assigning ownership"}
         </motion.div>
       </div>
-      <p className="mt-3 max-w-[760px] text-[12px] leading-5 text-[#77797A]">Margin has established the position and separated the supported, unresolved, offset, incomplete, and closed states. You do not need to reconstruct the case again; this page shows the small, defined share of work that remains.</p>
-      <p className="mt-4 max-w-[900px] text-[15px] font-semibold leading-6 tracking-tight text-[#27333A]">The investigation is separated into work Margin owns, work your team must authorize and work is not currently pursued.</p>
     </div>
   );
 }
@@ -328,11 +327,12 @@ function EmbeddedActionWorkspace() {
         <div className="mx-auto w-full max-w-[1120px]">
           <header className="border-b border-[#E4E4E4] pb-5">
 
-            <div className="mt-2 flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Ownership register</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title} · $42,800 baseline · {flow.caseFile.entity} · {flow.caseFile.marketplace}</p></div><span className="text-[11px] font-semibold tracking-tight text-[#315F89]">{assigned ? "Handoff active" : "Handoff ready"}</span></div>
-            <p className="mt-3 max-w-[900px] text-[11px] leading-5 text-[#77797A]">Margin has established the position and separated the supported, unresolved, offset, incomplete, and closed states. You do not need to reconstruct the case again; this page shows the small, defined share of work that remains.</p>
-            <p className="mt-4 max-w-[900px] text-[15px] font-semibold leading-6 tracking-tight text-[#27333A]">The investigation is separated into work Margin owns, work your team must authorize and work is not currently pursued.</p>
+            <div className="mb-1 text-[11px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title} · $42,800 baseline · {flow.caseFile.entity} · {flow.caseFile.marketplace}</div>
+            <div className="mt-2 flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Action register</h1></div><span className="text-[11px] font-semibold tracking-tight text-[#315F89]">{assigned ? "Handoff active" : "Handoff ready"}</span></div>
           </header>
 
+          <p className="mt-3 max-w-[900px] text-[11px] leading-5 text-[#77797A]">Margin has established the position and separated the supported, unresolved, offset, incomplete, and closed states. You do not need to reconstruct the case again; this page shows the small, defined share of work that remains.</p>
+          <p className="mt-4 max-w-[900px] text-[15px] font-semibold leading-6 tracking-tight text-[#27333A]">The investigation is separated into work Margin owns, work your team must authorize and work is not currently pursued.</p>
           <WorkloadReliefBanner active={assigned} />
           <HandoffLane customer={false} />
           <div className="my-8 border-y border-[#E5EAED] py-6"><p className="max-w-[800px] text-[19px] font-semibold leading-7 tracking-tight text-[#26353D]">Your team is not being asked to re-investigate the case.</p><p className="mt-2 max-w-[860px] text-[12px] leading-5 text-[#59676F]">Margin has isolated the financial consequence, prepared the evidence and left only the authority-bound actions with your team.</p></div>
@@ -360,8 +360,9 @@ export default function DemoSceneSix({ embedded = false }: { embedded?: boolean 
         {!embedded && <SceneFlowControls current={6} />}
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
-            <RegisterHeader complete={complete} reducedMotion={reducedMotion} />
-            <p className="mt-3 text-[11px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title} · ${flow.caseFile.reportedAmount.toLocaleString()} baseline · {flow.caseFile.entity} · {flow.caseFile.marketplace}</p>
+            <RegisterHeader complete={complete} reducedMotion={reducedMotion} context={`${flow.caseFile.title} · $${flow.caseFile.reportedAmount.toLocaleString()} baseline · ${flow.caseFile.entity} · ${flow.caseFile.marketplace}`} />
+            <p className="mt-3 max-w-[900px] text-[11px] leading-5 text-[#77797A]">Margin has established the position and separated the supported, unresolved, offset, incomplete, and closed states. You do not need to reconstruct the case again; this page shows the small, defined share of work that remains.</p>
+            <p className="mt-4 max-w-[900px] text-[15px] font-semibold leading-6 tracking-tight text-[#27333A]">The investigation is separated into work Margin owns, work your team must authorize and work is not currently pursued.</p>
             <WorkloadReliefBanner active={complete} />
             <HandoffLane customer={false} />
             <div className="my-8 border-y border-[#E5EAED] py-6"><p className="max-w-[800px] text-[19px] font-semibold leading-7 tracking-tight text-[#26353D]">Your team is not being asked to re-investigate the case.</p><p className="mt-2 max-w-[860px] text-[12px] leading-5 text-[#59676F]">Margin has isolated the financial consequence, prepared the evidence and left only the authority-bound actions with your team.</p></div>

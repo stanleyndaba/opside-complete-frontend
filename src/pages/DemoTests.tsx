@@ -89,35 +89,35 @@ const navigationGroups: NavGroup[] = [
   {
     label: "Workspace",
     items: [
-      { label: "Close exceptions", icon: LayoutDashboard, scene: 1 },
+      { label: "Financial close", icon: LayoutDashboard, scene: 1 },
       { label: "Financial questions", icon: ClipboardList, scene: 1 },
     ],
   },
   {
     label: "Investigation",
     items: [
-      { label: "Review boundaries", icon: FolderSearch, scene: 2 },
-      { label: "Evidence lineage", icon: FileCheck2, scene: 3 },
-      { label: "Financial states", icon: CheckSquare, scene: 4 },
+      { label: "Review scope", icon: FolderSearch, scene: 2 },
+      { label: "Evidence chain", icon: FileCheck2, scene: 3 },
+      { label: "Financial classification", icon: CheckSquare, scene: 4 },
     ],
   },
   {
     label: "Position",
-    items: [{ label: "Position statements", icon: Activity, scene: 5 }],
+    items: [{ label: "Financial position", icon: Activity, scene: 5 }],
   },
   {
     label: "Follow-through",
     items: [
-      { label: "Ownership register", icon: ListChecks, scene: 6 },
-      { label: "Authority boundaries", icon: ShieldCheck, count: 3, scene: 8 },
+      { label: "Action register", icon: ListChecks, scene: 6 },
+      { label: "Outcome verification", icon: ShieldCheck, count: 3, scene: 8 },
       { label: "Reconciliation status", icon: CheckSquare },
     ],
   },
   {
     label: "Record",
     items: [
-      { label: "Close records", icon: FileOutput, scene: 9 },
-      { label: "Dispositions", icon: Activity, scene: 10 },
+      { label: "Position record", icon: FileOutput, scene: 9 },
+      { label: "Decisions", icon: Activity, scene: 10 },
     ],
   },
   {
@@ -135,29 +135,29 @@ const viewMap: Record<string, NavItem[]> = {
     { label: "Financial question", icon: Activity, scene: 1 },
   ],
   "Review boundaries": [
-    { label: "Review boundary", icon: Activity, scene: 2 },
+    { label: "Review scope", icon: Activity, scene: 2 },
   ],
   "Evidence lineage": [
-    { label: "Evidence lineage", icon: Activity, scene: 3 },
+    { label: "Evidence chain", icon: Activity, scene: 3 },
   ],
   "Financial states": [
-    { label: "Financial state classification", icon: Activity, scene: 4 },
+    { label: "Financial classification", icon: Activity, scene: 4 },
   ],
   "Position statements": [
-    { label: "Position statement", icon: Activity, scene: 5 },
+    { label: "Financial position", icon: Activity, scene: 5 },
   ],
   "Ownership register": [
     { label: "Action register", icon: Activity, scene: 6 },
-    { label: "Operating handoff", icon: Activity, scene: 7 },
+    { label: "Approval request", icon: ShieldCheck, scene: 7 },
   ],
   "Authority boundaries": [
-    { label: "Authority boundary", icon: Activity, scene: 8 },
+    { label: "Outcome verification", icon: CheckSquare, scene: 8 },
   ],
   "Close records": [
-    { label: "Close record", icon: Activity, scene: 9 },
+    { label: "Position record", icon: Activity, scene: 9 },
   ],
   Dispositions: [
-    { label: "Disposition", icon: Activity, scene: 10 },
+    { label: "Decision", icon: Activity, scene: 10 },
   ],
 };
 
@@ -206,7 +206,7 @@ export function DemoTestsShell({ children, embedded = false, contentOnly = false
   const location = useLocation();
   const navigate = useNavigate();
   const flow = useDemoFlow();
-  const [active, setActive] = useState("Close exceptions");
+  const [active, setActive] = useState("Financial close");
   const currentScene = sceneNumber ? sceneByNumber[sceneNumber] : undefined;
   const currentActive = activeWorkspace ?? currentScene?.parent ?? active;
   const activeViews = viewMap[currentActive] ?? [];
@@ -543,7 +543,7 @@ function DemoTestsFlow() {
       <DemoControlBar sceneNumber={sceneNumber} label={controlLabel} canProgress={!requestedInvestigationBasis && !showClosingStatement} paused={flow.playback.status === "paused"} onProgress={progress} onReplay={replay} onPrevious={previous} onPauseToggle={pauseToggle} />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={displayMode} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-          {requestedErpSystemsBeforeBasis ? <DemoAddonScene id="erp-systems" onComplete={advanceToInvestigationBasis} /> : requestedInvestigationBasis ? <DemoTestsShell embedded sceneNumber={1} activeWorkspace="Financial questions" stageLabel="Investigation basis"><DemoAddonScene id="investigation-basis" onComplete={() => setRequestedInvestigationBasis(false)} /></DemoTestsShell> : showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance={false} onContinue={() => undefined} /> : showOpeningStatement ? <DemoStatementScreen opening statement="Recovered in the provider’s report. Unproven in Finance’s books." autoAdvance={false} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={String(sceneNumber)} betweenScene autoAdvance={DEMO_AUTO_PLAYBACK_ENABLED && sceneNumber <= 2} onContinue={() => setStatementComplete(true)} /> : activeAddon === "recovery-position" ? <DemoTestsShell embedded sceneNumber={sceneNumber} activeWorkspace="Close records" stageLabel="Portfolio position"><DemoAddonScene id={activeAddon} onComplete={advanceAddon} /></DemoTestsShell> : activeAddon ? <DemoAddonScene id={activeAddon} onComplete={advanceAddon} /> : showIntroduction ? <DemoTestsShell sceneNumber={sceneNumber} activeWorkspace="Close exceptions" stageLabel="Scene 0 · Introduction"><SceneZeroIntroduction onInvestigate={() => { setIntroductionComplete(true); setReturnToQuestionDetail(false); }} onGetInvestigationBasis={() => { setReturnToQuestionDetail(true); setRequestedInvestigationBasis(true); }} startInDetail={returnToQuestionDetail} registerProgress={(handler) => { sceneZeroProgress.current = handler; }} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval requested" detail="Margin prepares the action; Slack shows customer authority considering the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
+          {requestedErpSystemsBeforeBasis ? <DemoAddonScene id="erp-systems" onComplete={advanceToInvestigationBasis} /> : requestedInvestigationBasis ? <DemoTestsShell embedded sceneNumber={1} activeWorkspace="Financial questions" stageLabel="Investigation basis"><DemoAddonScene id="investigation-basis" onComplete={() => setRequestedInvestigationBasis(false)} /></DemoTestsShell> : showClosingStatement ? <DemoStatementScreen closing statement="Know what counts. Know what remains. Know what to do." autoAdvance={false} onContinue={() => undefined} /> : showOpeningStatement ? <DemoStatementScreen opening statement="Recovered in the provider’s report. Unproven in Finance’s books." autoAdvance={false} onContinue={() => setOpeningStatementComplete(true)} /> : showStatement ? <DemoStatementScreen statement={String(sceneNumber)} betweenScene autoAdvance={DEMO_AUTO_PLAYBACK_ENABLED && sceneNumber <= 2} onContinue={() => setStatementComplete(true)} /> : activeAddon === "recovery-position" ? <DemoTestsShell embedded sceneNumber={sceneNumber} activeWorkspace="Position record" stageLabel="Portfolio position"><DemoAddonScene id={activeAddon} onComplete={advanceAddon} /></DemoTestsShell> : activeAddon ? <DemoAddonScene id={activeAddon} onComplete={advanceAddon} /> : showIntroduction ? <DemoTestsShell sceneNumber={sceneNumber} activeWorkspace="Financial close" stageLabel="Scene 0 · Introduction"><SceneZeroIntroduction onInvestigate={() => { setIntroductionComplete(true); setReturnToQuestionDetail(false); }} onGetInvestigationBasis={() => { setReturnToQuestionDetail(true); setRequestedInvestigationBasis(true); }} startInDetail={returnToQuestionDetail} registerProgress={(handler) => { sceneZeroProgress.current = handler; }} /></DemoTestsShell> : showGmailHandoff ? <ExternalHandoffShell><GmailHandoffTransition playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showGmailEvidence ? <ExternalHandoffShell><GmailHandoffInterlude playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showFinanceHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={financeControlSlackContext} label="Operational handoff" detail="Margin assigns the work; Slack shows that ownership reaches the operating team." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : showApprovalHandoff ? <ExternalHandoffShell><SlackHandoffInterlude context={settlementReviewSlackContext} label="Customer approval requested" detail="Margin prepares the action; Slack shows customer authority considering the defined boundary." playing={flow.playback.status === "playing"} onComplete={() => undefined} /></ExternalHandoffShell> : <DemoTestsShell sceneNumber={sceneNumber}><Scene embedded /></DemoTestsShell>}
         </motion.div>
       </AnimatePresence>
     </div>

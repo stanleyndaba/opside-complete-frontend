@@ -159,7 +159,7 @@ function PositionHeader({ complete, reducedMotion, title }: { complete: boolean;
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
 
-          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial states</h1>
+          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial classification</h1>
           <p className="mt-2 text-[11px] text-[#77797A]">{title}</p>
         </div>
         <div className="rounded-[8px] border border-[#DEDEDE] bg-white px-4 py-3 text-right">
@@ -613,7 +613,7 @@ function EmbeddedClassificationWorkspace({ reducedMotion }: { reducedMotion: boo
           <header className="border-b border-[#E4E4E4] pb-5">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial states</h1>
+                <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Financial classification</h1>
                 <p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title}</p>
                 <p className="mt-1 text-[10px] tracking-tight text-[#77797A]">{flow.caseFile.entity} · {flow.caseFile.marketplace} · Q1 2026 · Case {flow.caseFile.providerCaseId}</p>
               </div>

@@ -76,7 +76,7 @@ function SceneHeader({ ready, reducedMotion }: { ready: boolean; reducedMotion: 
     <div className="border-b border-[#E4E4E4] pb-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Close record</h1>
+          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Position record</h1>
         </div>
         <motion.div
           animate={ready ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#F4F4F4", color: "#77797A", borderColor: "#E5E5E5" }}
@@ -294,7 +294,7 @@ function EmbeddedRecordWorkspace() {
       <div className="h-full min-h-0 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10">
         <div className="mx-auto w-full max-w-[1120px]">
           <header className="border-b border-[#E4E4E4] pb-5">
-            <div className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Close record</h1><p className="mt-2 text-[11px] font-medium tracking-tight text-[#59676F]">Avenrow Commerce Group (US) · Amazon US · January 1–March 31 · Baseline claim: $42,800</p></div><span className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold ${ready ? "border-[#CFE3D5] bg-[#EAF4ED] text-[#3F6B4E]" : "border-[#D9E3E9] bg-[#F5F8FA] text-[#577383]"}`}>{ready ? "Review draft · v1" : "Building the position"}</span></div>
+            <div className="flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Position record</h1><p className="mt-2 text-[11px] font-medium tracking-tight text-[#59676F]">Avenrow Commerce Group (US) · Amazon US · January 1–March 31 · Baseline claim: $42,800</p></div><span className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold ${ready ? "border-[#CFE3D5] bg-[#EAF4ED] text-[#3F6B4E]" : "border-[#D9E3E9] bg-[#F5F8FA] text-[#577383]"}`}>{ready ? "Review draft · v1" : "Building the position"}</span></div>
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] text-[#68757B]"><span className="font-semibold text-[#45684E]">Draft</span><span>Source record sample shown</span><span>Controller sign-off pending</span><span>Illustrative evidence sequence</span></div>
             <div className="mt-4 flex flex-wrap gap-2"><button type="button" disabled className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#DADADA] px-3 py-2 text-[11px] text-[#565859]"><Download className="h-3.5 w-3.5" strokeWidth={1.7} /> Packet export unavailable</button><button type="button" disabled className="inline-flex items-center gap-1.5 rounded-[6px] border border-[#DADADA] px-3 py-2 text-[11px] text-[#565859]"><Share2 className="h-3.5 w-3.5" strokeWidth={1.7} /> Sharing unavailable now</button></div>
           </header>

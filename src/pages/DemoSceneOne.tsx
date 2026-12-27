@@ -353,7 +353,7 @@ function SceneZeroReadView({ onInvestigate, onGetInvestigationBasis, skipAutoSeq
           <div className="-mx-4 border-b border-[#E2E6E8] bg-white px-4 pb-5 pt-2 sm:-mx-7 sm:px-7 lg:-mx-10 lg:px-10">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h1 data-demo-target="unresolved-question-heading" className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Unresolved Financial Matter</h1>
+                <h1 data-demo-target="unresolved-question-heading" className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Financial close exception</h1>
                 <p className="mt-3 max-w-[860px] text-[13px] leading-6 text-[#667074]">{recoveryServiceName} logged a $42,800 recovery result 3 days ago. $31,400 is paid and reconciled; $6,300 remains open within the baseline; $5,100 is reversed, offset, or closed with rationale for this case.</p>
               </div>
               <button type="button" data-demo-target="get-investigation-basis" onClick={openInvestigationBasis} className="inline-flex shrink-0 items-center gap-2 rounded-[7px] bg-[#F0F0F0] px-4 py-2.5 text-[12px] font-semibold text-[#18191A] transition hover:bg-[#E5E5E5]">Get investigation basis</button>
@@ -518,7 +518,7 @@ function NotificationWorkspace({ phase, onOpenCase, sceneZero = false }: { phase
     <div className="border-b border-[#DCE8EE] bg-white px-5 py-7 sm:px-7 lg:px-9 lg:py-8">
       <div className="mx-auto max-w-[1180px]">
         <div className="flex items-start justify-between gap-4">
-          <div><h1 data-demo-target="unresolved-question-heading" className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Unresolved Financial Matters</h1><p className="mt-2.5 max-w-xl text-[13px] leading-6 text-[#66737F]">Review the reported recovery, connected evidence, and the financial questions that must be answered before close.</p></div>
+          <div><h1 data-demo-target="unresolved-question-heading" className="max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Open financial exceptions</h1><p className="mt-2.5 max-w-xl text-[13px] leading-6 text-[#66737F]">Review the reported recovery, connected evidence, and the financial questions that must be answered before close.</p></div>
           <button type="button" className="hidden h-9 items-center gap-2 rounded-md border border-[#DCE8EE] bg-white px-3 text-[12px] font-medium tracking-tight text-[#4D5B66] sm:inline-flex"><Settings2 className="h-3.5 w-3.5" /> Preferences</button>
         </div>
       </div>
@@ -865,7 +865,7 @@ function EmbeddedIntakeWorkspace({ onAddonComplete }: { onAddonComplete?: () => 
       <div className="mx-auto min-w-0 max-w-[1120px] px-3 py-5 font-google-sans sm:px-6 sm:py-7 lg:px-10 lg:py-8">
         <section aria-label="Q1 financial position review register" className="overflow-visible bg-transparent p-0">
           <header className="mb-4 border-b border-[#E5ECEF] pb-4">
-            <h1 className="font-google-sans max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Investigation basis</h1>
+            <h1 className="font-google-sans max-w-[860px] text-[28px] font-semibold leading-tight tracking-[-0.035em] text-[#18191A] sm:text-[40px]">Review basis</h1>
             <p className="mt-3 max-w-4xl text-[13px] leading-6 text-[#667074]">Margin is testing the provider-reported recovery against the underlying Amazon event, settlement, payout, and ledger evidence.</p>
           </header>
 

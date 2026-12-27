@@ -47,7 +47,7 @@ function BoundaryHeader({ ready, reducedMotion }: { ready: boolean; reducedMotio
     <div className="border-b border-[#E4E4E4] pb-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Authority boundary</h1>
+          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Approval request</h1>
         </div>
         <motion.div
           animate={ready ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#F4F4F4", color: "#77797A", borderColor: "#E5E5E5" }}
@@ -57,7 +57,6 @@ function BoundaryHeader({ ready, reducedMotion }: { ready: boolean; reducedMotio
           {ready ? "Approval boundary ready" : "Defining control"}
         </motion.div>
       </div>
-      <p className="mt-3 max-w-[780px] text-[12px] leading-5 text-[#77797A]">Margin has already established the financial position and prepared the next step. You are approving one defined follow-through—not handing over the business or giving Margin authority beyond the agreed work.</p>
     </div>
   );
 }
@@ -307,11 +306,11 @@ function EmbeddedApprovalWorkspace() {
           <header className="border-b border-[#E4E4E4] pb-5">
 
             <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-              <div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Authority boundary</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title} · {flow.caseFile.entity} · {flow.caseFile.marketplace} · Case {flow.caseFile.providerCaseId}</p></div>
+              <div><h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Approval request</h1><p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title} · {flow.caseFile.entity} · {flow.caseFile.marketplace} · Case {flow.caseFile.providerCaseId}</p></div>
               <div className="flex flex-wrap items-center justify-end gap-2"><span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold tracking-tight ${approved ? "border-[#CFE3D5] bg-[#EAF4ED] text-[#3F6B4E]" : "border-[#D94A32] bg-[#D94A32] text-white"}`}>{approved ? "Defined follow-through approved" : "Authorization required"}</span><span className="text-[12px] font-semibold tracking-tight text-[#315F89]">Provider-reported baseline: $42,800</span></div>
             </div>
-            <p className="mt-3 max-w-[780px] text-[12px] leading-5 text-[#77797A]">Margin carries the agreed financial work forward while the customer retains authority over consequential decisions, scope, and external action.</p>
           </header>
+          <p className="mt-3 max-w-[780px] text-[12px] leading-5 text-[#77797A]">Margin carries the agreed financial work forward while the customer retains authority over consequential decisions, scope, and external action.</p>
 
           <SurgicalAuthorizationHero approved={approved} />
           <GuardrailComparison />
@@ -371,6 +370,7 @@ export default function DemoSceneSeven({ embedded = false }: { embedded?: boolea
         <div className={embedded ? "min-h-0 flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10" : "min-h-[calc(100vh-68px)] flex-1 overflow-y-auto bg-[#FBFBFB] px-5 py-7 sm:px-8 lg:px-10"}>
           <div className="mx-auto w-full max-w-[1120px]">
             <BoundaryHeader ready={stage >= 3} reducedMotion={reducedMotion} />
+            <p className="mt-3 max-w-[780px] text-[12px] leading-5 text-[#77797A]">Margin has already established the financial position and prepared the next step. You are approving one defined follow-through—not handing over the business or giving Margin authority beyond the agreed work.</p>
             <p className="mt-3 text-[11px] font-medium leading-5 tracking-tight text-[#4D4F50]">{flow.caseFile.title} · Provider-reported baseline: <strong className="font-semibold text-[#315F89]">${flow.caseFile.reportedAmount.toLocaleString("en-US")}</strong> · {flow.caseFile.entity} · {flow.caseFile.marketplace} · Case {flow.caseFile.providerCaseId}</p>
             <SurgicalAuthorizationHero approved={embeddedApproved} />
             <GuardrailComparison />

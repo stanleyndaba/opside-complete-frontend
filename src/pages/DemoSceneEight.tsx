@@ -39,7 +39,7 @@ function SceneHeader({ complete, reducedMotion }: { complete: boolean; reducedMo
     <div className="border-b border-[#E4E4E4] pb-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Reconciliation status</h1>
+          <h1 className="text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Outcome verification</h1>
         </div>
         <motion.div
           animate={complete ? { backgroundColor: "#EAF4ED", color: "#3F6B4E", borderColor: "#CFE3D5" } : { backgroundColor: "#F4F4F4", color: "#77797A", borderColor: "#E5E5E5" }}
@@ -151,8 +151,8 @@ function EmbeddedVerificationWorkspace() {
           <header className="border-b border-[#DDE3E6] pb-5">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-tight text-[#7A8B94]">Scene 8 · Outcome verification</p>
-                <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Reconciliation status</h1>
+                <p className="text-[10px] font-semibold uppercase tracking-tight text-[#7A8B94]">Financial evidence · Q1 2026</p>
+                <h1 className="mt-2 text-[23px] font-semibold leading-tight tracking-tight text-[#18191A] sm:text-[29px]">Outcome verification</h1>
                 <p className="mt-2 text-[12px] font-medium tracking-tight text-[#4D4F50]">{flow.caseFile.title}</p>
               </div>
               <div className="flex flex-wrap items-center justify-end gap-3">
