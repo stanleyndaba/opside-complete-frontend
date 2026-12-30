@@ -2054,37 +2054,6 @@ function SecuritySection() {
   );
 }
 
-function ConsumerRecoverySection({ onCta }: { onCta: () => void }) {
-  return (
-    <section className="relative overflow-hidden bg-[var(--margin-canvas)] py-12 sm:py-10 md:py-12" aria-labelledby="consumer-recovery-title">
-      <div className={containerClass}>
-        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-14">
-          <motion.div {...revealProps} role="link" tabIndex={0} onClick={onCta} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') onCta(); }} className="consumer-recovery-card group relative flex min-h-[360px] cursor-pointer items-center justify-center overflow-hidden rounded-[4px] p-8 shadow-[0_24px_60px_rgba(72,103,122,0.14)] outline-none transition-transform duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[var(--margin-blue)] sm:min-h-[420px] sm:p-10" style={{ background: 'radial-gradient(ellipse at 18% 18%, rgba(184, 247, 250, 0.72) 0%, transparent 42%), radial-gradient(ellipse at 82% 82%, rgba(82, 64, 244, 0.8) 0%, transparent 52%), linear-gradient(135deg, #8DE8F1 0%, #78BDF2 42%, #5A48F5 100%)' }}>
-            <div className="absolute inset-0 bg-white/5" />
-              {/* Noise texture overlay */}
-              <div className="absolute inset-0 opacity-[0.25] mix-blend-overlay pointer-events-none" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22 opacity=%220.6%22/%3E%3C/svg%3E")', backgroundSize: '120px 120px' }} />
-            <div className="relative z-10 flex flex-col items-center text-center text-white">
-              <img src="/logoimagetwo.png" alt="Margin" className="h-16 w-auto object-contain brightness-0 invert sm:h-20" />
-              <p className="mt-4 font-lora text-[24px] leading-tight tracking-[-0.04em] !text-white sm:text-[30px]">Separate early-access route</p>
-            </div>
-            <p className="absolute bottom-6 left-6 right-6 z-10 mx-auto max-w-[420px] text-center text-[11px] leading-5 !text-white sm:bottom-8 sm:text-[12px]">For the initial Early Access program, Margin focuses on high-value Amazon consumer claims where the potential recovery justifies a managed investigation. Each claim is assessed against the available evidence and applicable recovery route before action is taken.</p>
-            <span className="absolute bottom-3 right-5 z-10 text-[13px] font-semibold text-white underline decoration-white/70 underline-offset-4 transition-colors group-hover:text-white sm:bottom-5 sm:right-7 sm:text-[14px]">Read more <ArrowRight className="ml-1 inline h-3.5 w-3.5" /></span>
-          </motion.div>
-          <motion.div {...revealProps} transition={{ ...revealProps.transition, delay: 0.1 }} className="max-w-[620px]">
-            <h2 id="consumer-recovery-title" className="font-lora text-[32px] leading-[1.03] tracking-[-0.045em] text-[var(--margin-text-primary)] sm:text-[42px] md:text-[50px]" style={{ fontWeight: 400 }}>
-              <span className="heading-tone-dark">When a company owes you money, you shouldn't have to chase it alone.</span>
-            </h2>
-            <p className="mt-4 max-w-[580px] text-[14px] leading-6 text-[var(--margin-text-secondary)] sm:text-[15px] sm:leading-7"><LandingResponsiveCopy desktop={'Margin investigates qualifying high-value consumer claims, examines the supporting purchase and transaction records, assembles the evidence and manages the authorized recovery process. It tracks the claim&apos;s progress and subsequent response, keeping the consumer informed of what has been established, what is outstanding and what happens next.'} mobile={'Margin investigates qualifying high-value consumer claims, examines the supporting purchase and transaction records, assembles the evidence and manages the authorized recovery process. It tracks the claim&apos;s progress and subsequent response, keeping the consumer informed of what has been established, what is outstanding and what happens next.'} /></p>
-            <p className="mt-4 text-[15px] font-medium leading-7 text-[var(--margin-text-primary)] sm:text-[17px]">Starting with evidence-backed consumer financial resolution.</p>
-            <Button type="button" onClick={onCta} className={`${landingPrimaryCtaClass} mt-6`}>Join Early Access <ChevronRight className="h-4 w-4" /></Button>
-            <p className="mt-3 text-[11px] leading-5 text-[var(--margin-text-muted)]">Early access planned for late November 2026.</p>
-          </motion.div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function Index() {
   usePageMeta(PUBLIC_ROUTE_META['/']);
   const navigate = useNavigate();

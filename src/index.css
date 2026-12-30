@@ -1417,7 +1417,6 @@ body:has(.demo-tests-google-sans) #root {
 .landing-page .built-for-marquee-card p,
 .landing-page > main > section[aria-labelledby="enterprise-reviews-title"] p,
 .landing-page > main > section.recovery-routing-section .routing-card-subtitle,
-.landing-page > main > section[aria-labelledby="consumer-recovery-title"] .consumer-recovery-card p,
 .landing-page > main > section[aria-label="Financial control handoff"] .closing-review-card p {
   color: #FFFFFF !important;
   -webkit-text-fill-color: #FFFFFF !important;

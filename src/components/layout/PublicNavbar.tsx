@@ -173,9 +173,6 @@ export const PublicNavbar = ({ variant = 'dark' }: PublicNavbarProps) => {
                         <Link to="/sales" className={desktopNavLinkClass}>
                                 Enterprise
                         </Link>
-                        <Link to="/consumer-recovery" className={desktopNavLinkClass}>
-                            B2C Recovery
-                        </Link>
                     </nav>
 
                     <div className="col-start-2 flex items-center justify-end gap-2 sm:gap-3 md:col-start-3 md:gap-4 lg:order-last lg:flex-1">
@@ -321,12 +318,6 @@ export const PublicNavbar = ({ variant = 'dark' }: PublicNavbarProps) => {
                                     onClick={() => setMobileMenuOpen(false)}
                                     className={cn("flex items-center rounded-none border-b px-5 py-4 text-[13px] font-sans font-medium tracking-normal transition-colors", isLight ? "border-[#DCE5E7]/60 text-[#25313A] hover:bg-white/20 hover:text-[#182026]" : "border-white/15 text-white hover:bg-white/10 hover:text-white")}>
                                     Company
-                                </Link>
-                                <Link
-                                    to="/consumer-recovery"
-                                    onClick={() => setMobileMenuOpen(false)}
-                                    className={cn("flex items-center rounded-none border-b px-5 py-4 text-[13px] font-sans font-medium tracking-normal transition-colors", isLight ? "border-[#DCE5E7]/60 text-[#25313A] hover:bg-white/20 hover:text-[#182026]" : "border-white/15 text-white hover:bg-white/10 hover:text-white")}>
-                                    B2C Recovery
                                 </Link>
                                 <div className="mt-auto px-5 pb-3 pt-7">
                                     <p className={cn("font-sans text-[13px] font-medium leading-5", isLight ? "text-[#52616C]" : "text-white/80")}>Start with a controlled financial review.</p>
